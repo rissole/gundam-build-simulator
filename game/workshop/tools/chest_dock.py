@@ -1,7 +1,7 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
 SUB = "dock"
 CABLES = "chest_dock_cables"
-STAGES = {CABLES: ("Core dock cables", "frontrun", "cabled")}
+STAGES = {CABLES: ("Core dock cables", "branch", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
     "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
@@ -9,6 +9,7 @@ PAGES = {
     "shoulder": [("Shoulder cables", [10, 2, 2, 2, 2], "Press the magnet clips onto the spine and beam. Pull each shoulder cable out to the arm and fit the plug.", [.6, .45, 1], [0, 1, 0])],
     "frontpost": [("Front sockets", [4, 2, 2, 2, 2], "Press two magnets into each foot. Fit the rubber feet and spring contacts, then screw the front sockets down.", [.6, .45, -1], [0, 1, 0])],
     "frontrun": [("Front cables", [8, 2, 2, 2, 2], "Clip the front cables under the bands. Push the plugs into the front sockets and leave the bare ends by the shoulder cables.", [.6, .45, -1], [0, 1, 0])],
+    "branch": [("Branches", [2, 4, 4, 2, 2], "Cap the bare ends. Squeeze the two halves until the teeth bite both cables, then turn the yellow knobs.", [.6, .45, 1], [0, 1, 0])],
 }
 
 
@@ -30,6 +31,16 @@ def prepare(chest, uid, slot):
     if source["family"] == "CH-199-A" and 6 <= int(uid[-3:]) <= 7:
         side = 1 if source["position"][0] > 0 else -1
         slot.update(render="separate", wind=dict(command="slide", axis=[-side, 0, 0], rise=.04, turns=0, at=[0, .018], radius=.014, verb="Plug in"))
+    if source["family"] in ("CH-193-B", "CH-193-C"):
+        n = int(uid[-3:])
+        centre = "CH-193-B__%03d" % (3 if n % 2 else 4)
+        if uid == centre:
+            slot.update(render="separate", wind=dict(command="squeeze", axis=[0, 0, 1], rise=.034, turns=0, at=[0, .012], radius=.03, verb="Squeeze"))
+            slot["requires"].append("CH-193-B__%03d" % (n-2))
+        else:
+            slot.update(render="separate", jaw=dict(leader=centre, shift=.034 if n > 2 else -.034))
+    if source["family"] == "CH-193-D":
+        slot.update(render="separate", wind=dict(command="wind", axis=[0, 0, -1], rise=.008, turns=1.25, at=[.015, .033], radius=.019, verb="Tighten"))
     if "line" not in source:
         return
     line = source["line"]

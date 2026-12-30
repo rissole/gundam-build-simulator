@@ -20,6 +20,7 @@ var pull := 0.0
 var grip: RefCounted
 var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
+var jaws := {}
 var places := {}
 var home := {}
 
@@ -29,7 +30,13 @@ func setup(workshop: Node) -> void:
 	arrows = WayArrows.new();add_child(arrows);arrows.setup(game.runtime)
 	for owner in game.model.assemblies:
 		for sid in game.model.assemblies[owner].slots:
-			var spec: Dictionary = game.model.slot_definition(owner,sid).get("wind",{})
+			var slot: Dictionary = game.model.slot_definition(owner,sid)
+			if slot.has("jaw"):
+				var lead: String = owner+"."+slot.jaw.leader
+				if not jaws.has(lead):jaws[lead] = []
+				jaws[lead].append(sid)
+				game.runtime.mounted_poses[owner+"."+sid] = _jaw_pose.bind(owner,sid,lead)
+			var spec: Dictionary = slot.get("wind",{})
 			if spec.is_empty():continue
 			var key: String = owner+"."+sid
 			places[key] = {"owner":owner,"sid":sid,"spec":spec};home[key] = 0.0
@@ -41,6 +48,11 @@ func _in(key: String, model: AssemblyModel = null) -> bool:
 func _emptied() -> void:
 	for key in home:
 		if home[key] > 0.0 and not _in(key):home[key] = 0.0
+
+func _jaw_pose(owner: String, sid: String, lead: String) -> Transform3D:
+	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+	pose.origin.z += float(game.model.slot_definition(owner,sid).jaw.shift)*(1.0-home[lead])
+	return pose
 
 func _axis(key: String) -> Vector3:
 	var axis: Array = places[key].spec.get("axis",[0,1,0])
@@ -69,6 +81,10 @@ func _draw(key: String) -> void:
 	piece.transform = _pose(key)
 	_feed(key,piece)
 	var owner: Node3D = game.runtime.node(places[key].owner)
+	if jaws.has(key):
+		for child in owner.get_children():
+			var sid: String = child.get_meta("slot_id","")
+			if sid in jaws[key]:child.transform = _jaw_pose(places[key].owner,sid,key)
 	owner.set_meta("visual_revision",int(owner.get_meta("visual_revision",0))+1)
 
 ## Standing in its thread, the crane's hook off it.
@@ -133,7 +149,7 @@ func _wind(on: bool, delta: float, key: String) -> void:
 		pull = 0.0
 	if grip.held != key or grip.spent:return
 	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
-	var turned: float = pull if places[key].spec.get("command","") in ["pull","press","slide","across"] else grip.turns(delta,_spot(key))
+	var turned: float = pull if places[key].spec.get("command","") in ["pull","press","slide","squeeze","across"] else grip.turns(delta,_spot(key))
 	pull = 0.0
 	if turned == 0.0:return
 	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
@@ -141,10 +157,11 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 
 func drag(_action: String, motion: Vector2, _reset := false) -> void:
-	if places.has(grip.held) and places[grip.held].spec.get("command","") in ["pull","press","slide","across"]:
+	if places.has(grip.held) and places[grip.held].spec.get("command","") in ["pull","press","slide","squeeze","across"]:
 		var spec: Dictionary = places[grip.held].spec
 		match spec.command:
 			"across":pull += motion.x*float(spec.side)/150.0
+			"squeeze":pull += motion.x/130.0
 			"press":pull += motion.y/100.0
 			_:pull -= motion.y/220.0
 	else:grip.move(motion)
@@ -154,9 +171,10 @@ func physics(_delta: float) -> void:
 	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
 	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
-	if places[key].spec.get("command","") in ["pull","press","slide","across"]:
+	if places[key].spec.get("command","") in ["pull","press","slide","squeeze","across"]:
 		var way := -(at.basis*_axis(key)) if places[key].spec.command == "slide" else Vector3.DOWN if places[key].spec.command == "press" else Vector3.UP
 		if places[key].spec.command == "across":way = Vector3.RIGHT*float(places[key].spec.side)
+		if places[key].spec.command == "squeeze":way = game.camera.global_basis.x
 		arrows.along([_spot(key)-way*.15,_spot(key)],game.camera.global_position,.8)
 		return
 	var up: Vector3 = (at.basis*_axis(key)).normalized();var middle: Vector3 = at.origin+up*up.dot(_spot(key)-at.origin)
@@ -168,10 +186,10 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-const MANUAL_COMMANDS = ["wind","shut","pull","press","slide","across","quarter"]
+const MANUAL_COMMANDS = ["wind","shut","pull","press","slide","squeeze","across","quarter"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return {"across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
+	return {"squeeze":"Squeeze","across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
 		"quarter":"Turn","shut":"Turn the cover"}.get(action,"Screw it in")
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_state() -> Dictionary:
