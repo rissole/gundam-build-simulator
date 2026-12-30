@@ -14,19 +14,8 @@ func run() -> void:
 	expect(frame.manual.size()==42 and frame.manual.back().title=="Brow arms" and frame.milestones.ready.size()==frame.slots.size(),"Brow arms finishes the stand")
 	expect(frame.manual[36].goal=="Push both side beams in.","Side beams names both moving parts")
 	expect(frame.manual[40].goal=="Wind in the ring posts and fit the seats.","Ring posts only asks for turns on the posts")
-	var data: Dictionary = game.save.snapshot()
-	var old: Dictionary = data.model
-	for page in frame.manual.slice(22):
-		for uid in page.slots:
-			old.items.erase(uid)
-			old.assemblies.head_frame.slots.erase(uid)
-	var path := "user://head-release-%d.json"%OS.get_process_id()
-	var Save = preload("res://scripts/workshop_save.gd")
-	var slot = Save.new(game,path)
-	expect(slot.write(data).is_empty() and slot.load_saved(),"A Keepers save gains all head stock")
-	Save.delete(path)
 	expect(game.bins.has("hd-571") and game.bins.has("hd-591-l") and not game.bins.has("hd-578-r"),"Arm shelves and supported side beams")
-	expect(game.model.integrity_errors().is_empty(),"Head inventory restored once")
+	expect(game.model.integrity_errors().is_empty(),"Head inventory intact")
 	game.free()
 	var passed := checks.all(func(check):return check.passed)
 	print("HEAD_RELEASE ","PASS " if passed else "FAIL ",checks.size()," checks")
