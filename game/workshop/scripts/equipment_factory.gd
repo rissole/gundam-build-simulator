@@ -55,6 +55,7 @@ func _init(workshop: Node) -> void:
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
 		_row("finger_drive",preload("res://scripts/finger_drive.gd"),42,42,_setup_plain),
 		_row("head_stand",preload("res://scripts/head_stand.gd"),43,43,_setup_plain),
+		_row("head_hoist",preload("res://scripts/head_hoist.gd"),44,44,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

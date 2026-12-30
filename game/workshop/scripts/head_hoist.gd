@@ -1,0 +1,261 @@
+extends "res://scripts/head_drive.gd"
+## Fixed parent at the neck datum. The bench and the stand share the same
+## assembly, including during a partial stroke and while restoring a save.
+const M = preload("res://scripts/head_motion.gd")
+const ID := "head_frame"
+var strokes := {}
+var loose := {}
+var groups := {}
+var stock: Dictionary
+var ghost: Node3D
+var coast := 0.0
+var bench: StaticBody3D
+var trolley: Node3D
+var line: MeshInstance3D
+var clamp: Node3D
+
+func setup(workshop: Node) -> void:
+	equipment_id = "head_hoist"
+	build_id = ID
+	setup_drive(workshop)
+	if not game.model.assemblies.has(ID):return
+	stock = Core.data(Core.EYE).sources
+	strokes = game.runtime.definition(ID).strokes
+	for cmd in strokes:labels[cmd] = strokes[cmd].label
+	for sid in game.runtime.definition(ID).slots:
+		groups[sid] = game.model.slot_definition(ID,sid).page
+	ghost = Target.new(game.runtime)
+	add_child(ghost)
+	_unpack()
+
+func _on_stand() -> bool:
+	return not strokes.is_empty() and game.model.milestone("chest","head_crown_retained")
+
+func _unpack() -> void:
+	if not _on_stand():return
+	if bench==null:
+		bench = StaticBody3D.new()
+		bench.name = "HeadBench"
+		bench.collision_layer = PhysicsLayers.WORLD
+		add_child(bench)
+		bench.global_transform = game.runtime.node(ID).global_transform
+		_build_bench()
+	for cmd in ["take_501","take_502","take_747"]:
+		var uid: String = strokes[cmd].load
+		var show_piece: bool = not made.has(cmd) and (cmd!="take_747" or made.has("shelf"))
+		if show_piece and not loose.has(uid):
+			var node := MeshInstance3D.new()
+			node.mesh = Core.mesh(uid)
+			bench.add_child(node)
+			loose[uid] = node
+		if loose.has(uid):
+			loose[uid].visible = show_piece
+			if show_piece:loose[uid].transform = pose(uid)
+
+	_rig()
+
+func _build_bench() -> void:
+	var builder = preload("res://scripts/rig_builder.gd").new()
+	builder.begin(bench,"HeadBench")
+	for x in [.87,2.41]:
+		for z in [-.52,.62]:
+			builder.box("leg"+str(x)+str(z),Vector3(x,-.4,z),Vector3(.09,.7,.09),"frame","floor")
+	builder.box("deck",M.BENCH+Vector3(0,-.025,.05),Vector3(1.78,.05,1.30),"deck","leg0.87-0.52")
+	builder.box("post",Vector3(2.47,.995,.82),Vector3(.13,3.49,.13),"frame","floor")
+	builder.box("arm",Vector3(2.47,2.67,.37),Vector3(.13,.14,.77),"frame","post")
+	builder.box("track",Vector3(.87,2.53,.045),Vector3(3.33,.14,.13),"foundation","arm")
+	# The bench bolts to the stand foot. A continuous sole closes the
+	# unusable gap under the load, leaving the front and rear aisles free.
+	builder.box("sole",Vector3(.70,-.683,0),Vector3(.46,.11,1.1),"foundation","floor")
+	builder.finish()
+	_block(Vector3(.70,-.683,0),Vector3(.46,.11,1.1))
+	_block(Vector3(2.47,.995,.82),Vector3(.13,3.49,.13))
+	trolley = Node3D.new()
+	bench.add_child(trolley)
+	builder.begin(trolley,"HeadTrolley")
+	builder.box("motor",Vector3.ZERO,Vector3(.28,.15,.21),"moving","host")
+	builder.finish()
+	line = MeshInstance3D.new()
+	var wire := CylinderMesh.new()
+	wire.top_radius = .009
+	wire.bottom_radius = .009
+	wire.height = 1
+	wire.material = Core.Finish.material("K.Steel")
+	line.mesh = wire
+	trolley.add_child(line)
+	clamp = Node3D.new()
+	bench.add_child(clamp)
+	builder.begin(clamp,"HeadClamp")
+	builder.box("beam",Vector3.ZERO,Vector3(1.53,.06,.065),"moving","host")
+	for side in [-1,1]:
+		builder.box("jaw"+str(side),Vector3(.75*side,-.74,0),Vector3(.036,1.42,.05),"metal","beam")
+		builder.box("shoe"+str(side),Vector3(.735*side,-1.43,0),Vector3(.055,.06,.075),"grip","jaw"+str(side))
+	builder.finish()
+	_block(M.BENCH+Vector3(0,-.375,.05),Vector3(1.78,.75,1.30))
+
+func _block(at: Vector3, size: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var solid := CollisionShape3D.new()
+	solid.shape = shape
+	solid.position = at
+	bench.add_child(solid)
+
+func _rig() -> void:
+	var cmd := pending()
+	var point := Vector3(M.BENCH.x,2.2,.045)
+	clamp.visible = not made.has("turn_base")
+	if clamp.visible:
+		var centre := M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))*M.BASE_CENTRE
+		if not made.has("take_502"):centre.y += .43*(1-_stroke("take_502"))
+		point = centre+Vector3.UP*1.43
+		clamp.position = point
+	elif cmd in ["lower_left","lower_right"]:
+		var centre := M.RIGHT_CENTRE
+		if cmd=="lower_left":centre.x *= -1
+		centre.y = 1.46
+		point = M.gate(amount)*centre
+	trolley.position = Vector3(point.x,2.385,point.z)
+	line.scale.y = maxf(.001,trolley.position.y-point.y)
+	line.position.y = -line.scale.y*.5
+
+func pending() -> String:
+	for cmd in strokes:
+		if made.has(cmd):continue
+		var sid: String = strokes[cmd].after
+		return cmd if sid.is_empty() or not game.model.assemblies[ID].slots[sid].is_empty() else ""
+	return ""
+
+func _stroke(cmd: String) -> float:
+	if made.has(cmd):return 1.0
+	return amount if cmd==pending() else 0.0
+
+func pose(sid: String) -> Transform3D:
+	var seat := Core.seat(sid)
+	var number: String = stock[sid].family
+	var side := "left" if seat.origin.x<0 else "right"
+	var at := Transform3D.IDENTITY
+	match groups[sid]:
+		"hub":
+			at = M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))
+			if number=="HD-501":at.origin.y += .16*(1-_stroke("take_501"))
+			if number=="HD-502":at.origin.y += .43*(1-_stroke("take_502"))
+		"dress","feet","lintel","slide","brace":
+			at = M.gate(_stroke("lower_"+side))
+			if groups[sid]=="brace":
+				at *= M.brace(number,signf(seat.origin.x),_stroke("swing_"+side),_stroke("wind_"+side))
+		"tub","nose","inlet","boards","coils","rotor","fanon","lid":
+			at = M.box(_stroke("shelf"))
+			if groups[sid] in ["coils","rotor"]:
+				var spin := _stroke("spin")+2*(1-coast)*(1-coast) if made.has("spin") else _stroke("spin")
+				at *= M.fan(groups[sid]=="rotor",spin,_stroke("fan"))
+			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
+		"ends","socket":
+			var t := _stroke("draw")
+			at.origin = (M.BENCH+Vector3(.42,0,0))*(1-t)
+			at.origin.y += 1.58*sin(t*PI)+.12*(1-_stroke("take_747"))
+	return at*seat
+
+func show_motion() -> void:
+	_unpack()
+	super()
+
+func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis)
+
+func turns_needed(cmd: String) -> float:
+	if cmd.begins_with("wind_"):return 4
+	return .25
+
+func controls() -> Array[Dictionary]:
+	if not _on_stand() or coast>0:return []
+	var cmd := pending()
+	if cmd.is_empty():return []
+	var stroke: Dictionary = strokes[cmd]
+	var sid: String = seats[stroke.grip][0]
+	if cmd.ends_with("_left") and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
+	var node: MeshInstance3D = loose[sid] if not stroke.load.is_empty() else _mesh(sid)
+	if node==null:return []
+	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":node.global_position,
+		"input":"drag","manual_command":cmd,"verb":labels[cmd].get_slice(" ",0)}
+	var kind: String = game.model.slot_definition(ID,sid).accepts
+	var entry := control_entry(node,cmd+":"+ID,Names.brief(Names.part(game.model,kind)),.085,extra)
+	# This fixed bench has no turning stand. Mark the actual part from the aisle.
+	entry.guide_grip = false
+	return [entry]
+
+func action_error(action: String) -> String:
+	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	return ""
+
+func placement_error(owner: String, sid: String) -> String:
+	if owner==ID and not _on_stand():return "Fit the crown"
+	return super(owner,sid)
+
+func physics(delta: float) -> void:
+	if game.paused or not _on_stand():return
+	if coast>0:
+		coast = maxf(0,coast-delta/1.25)
+		show_motion()
+		if coast==0:game.model.changed.emit()
+	else:handle_grip(delta)
+
+func released(cmd: String) -> void:
+	if cmd=="spin" and amount>=1:coast = 1
+	super(cmd)
+
+func work(owner: String, cmd: String) -> void:
+	var uid: String = strokes[cmd].load
+	if not uid.is_empty() and game.model.assemblies[ID].slots[uid].is_empty():
+		var support: String = game.model.slot_definition(ID,uid).source_supports[0]
+		var result: Dictionary = game.model.install_supported(ID,uid,uid,support)
+		if not result.ok:
+			push_error(result.error)
+			return
+		game.components.sync(ID)
+	super(owner,cmd)
+
+func refresh_ghost() -> void:
+	super()
+	if ghost==null:return
+	ghost.clear()
+	if not arrows.visible:return
+	var cmd := pending()
+	if cmd.is_empty() or cmd=="spin":return
+	var before := amount
+	var pieces := []
+	amount = 1
+	for node in game.runtime.node(ID).get_children():
+		var sid: String = node.get_meta("slot_id","")
+		if sid.is_empty() or not node is MeshInstance3D:continue
+		var target := pose(sid)
+		if not target.is_equal_approx(node.transform):pieces.append({"node":node,"pose":bench.global_transform*target})
+	var uid: String = strokes[cmd].load
+	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*pose(uid)})
+	amount = before
+	if not pieces.is_empty():
+		ghost.show_parts(pieces,cmd)
+		Target.show_ready(ghost.material,amount>=1)
+
+func capture() -> Dictionary:
+	return {"made":made.duplicate(),"amount":amount,"coast":coast}
+
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid head hoist"]
+	if not data is Dictionary or not data.get("made") is Dictionary:return bad
+	for key in ["amount","coast"]:
+		if typeof(data.get(key)) not in [TYPE_FLOAT,TYPE_INT] or not (data[key]>=0 and data[key]<=1):return bad
+	if data.made.size()>strokes.size():return bad
+	for cmd in strokes.keys().slice(0,data.made.size()):
+		if data.made.get(cmd)!=true:return bad
+		for sid in [strokes[cmd].after,strokes[cmd].load]:
+			if candidate!=null and sid!="" and candidate.assemblies[ID].slots[sid]=="":return bad
+	return []
+
+func apply(data: Dictionary) -> void:
+	made = data.made.duplicate()
+	amount = data.amount
+	coast = data.coast
+	grip = ""
+	winding.let_go()
+	show_motion()
