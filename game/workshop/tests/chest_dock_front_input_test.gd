@@ -18,3 +18,5 @@ func aim_from_floor(label: String, point: Callable, seen: Callable, places: Arra
 		deck.append(Vector3(x,1.82,9.48+dz))
 	stand = Vector3.ZERO
 	return await super(label,point,seen,deck)
+
+func span() -> Vector2i:return Vector2i(0,7)

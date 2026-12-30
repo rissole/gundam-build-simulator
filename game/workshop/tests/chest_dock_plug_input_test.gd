@@ -1,6 +1,6 @@
 extends "res://tests/chest_ribs_hand_input_test.gd"
 ## Use the real drawer, hand and mouse for these pages only.
-func pages() -> Array:return ["Neck cable","The first plug"]
+func pages() -> Array:return ["The first plug"]
 func named() -> String:return "CHEST_DOCK_PLUG_INPUT"
 
 func floors(point: Vector3) -> Array:

@@ -299,6 +299,12 @@ ROUTINE = (
     'chest_cage_push_rods_input_test',
     'chest_cage_bow_screws_input_test',
     'chest_cage_draw_input_test',
+    'chest_dock_pull_input_test',
+    'chest_dock_far_input_test',
+    'chest_dock_jaws_input_test',
+    'chest_dock_sleeves_input_test',
+    'chest_dock_across_input_test',
+    'chest_dock_plugs_input_test',
     'chest_cage_shoes_input_test',
     'chest_cage_front_input_test',
     'chest_cage_rear_input_test',
@@ -313,7 +319,7 @@ ROUTINE = (
     'chest_cage_bumpers_input_test',
     'chest_cage_seal_input_test',
     'chest_cage_hang_input_test',
-    'chest_dock_plug_input_test',  # Neck cable, The first plug by hand.
+    'chest_dock_plug_input_test',  # The first plug by hand.
     'chest_dock_sockets_input_test',  # Backpack sockets by hand.
     'chest_dock_shoulder_input_test',  # Shoulder cables by hand.
     'chest_dock_front_input_test',  # Front sockets on the band.
@@ -797,6 +803,12 @@ STAGED = {
     'chest_cage_push_rods_input_test': 'chest_dock_cage',
     'chest_cage_bow_screws_input_test': 'chest_dock_cage',
     'chest_cage_draw_input_test': 'chest_dock_cage',
+    'chest_dock_pull_input_test': 'chest_dock_cables',
+    'chest_dock_far_input_test': 'chest_dock_cables',
+    'chest_dock_jaws_input_test': 'chest_dock_cables',
+    'chest_dock_sleeves_input_test': 'chest_dock_cables',
+    'chest_dock_across_input_test': 'chest_dock_cables',
+    'chest_dock_plugs_input_test': 'chest_dock_cables',
     'chest_cage_shoes_input_test': 'chest_dock_cage',
     'chest_cage_front_input_test': 'chest_dock_cage',
     'chest_cage_rear_input_test': 'chest_dock_cage',

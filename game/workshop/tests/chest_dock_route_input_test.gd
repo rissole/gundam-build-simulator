@@ -33,6 +33,9 @@ func run() -> void:
 func drive_leg(code: Key,axis: int,destination: float) -> bool:
 	var turn:=axis==3
 	var direction:=1 if code in [KEY_A,KEY_S,KEY_SPACE] else -1
+	# Keep steering and height at normal cadence. On the long straights
+	# use the rig tests' held travel clock. The platform sweeps every move.
+	Engine.time_scale=3 if axis in [0,2] else 1
 	driver.key(code)
 	for tick in 1100:
 		await frames(1)
@@ -43,6 +46,7 @@ func drive_leg(code: Key,axis: int,destination: float) -> bool:
 	var error: String=platform.blocked_reason
 	driver.key(code,false)
 	await frames(16)
+	Engine.time_scale=1
 	var reached: float=platform.rotation.y if turn else platform.height if axis==1 else platform.position[axis]
 	var ok: bool=error.is_empty() and platform.drive_controls.is_open and absf(reached-destination)<.035
 	expect(ok,"platform to "+str(destination)+" "+str(platform.capture())+" "+error)
