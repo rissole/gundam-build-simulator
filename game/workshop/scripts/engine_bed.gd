@@ -2,7 +2,8 @@ extends "res://scripts/pit_stand.gd"
 ## The engines' service bed with the axle block as its end piece (models/rigs/engine-stands), one machine
 ## on a plate in the floor. It comes up once both chambers are finished, or as soon as an axle is wanted.
 ## A turned chamber stands on its four shoes. The rider slides them in under it with the bar on the
-## crane's platform while it still hangs on the magnets; then their soles rise and take it.
+## crane's platform while it still hangs on the magnets; then their soles rise and take it. On its way
+## to the pump the same bar pulls them out again, once the magnets have it.
 const RigShape = preload("res://scripts/rig_kit_shape.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
@@ -12,9 +13,10 @@ const AXLES := ["booster_axle_1","booster_axle_2"]
 const CHAMBER := "booster_chamber_1"
 const ENGINE := "booster_engine_1"
 const SEAT := "support:service_bed"
-const TRIPS := ["service_1"]
+const TRIPS := ["service_1","joined_1"]
 const BAR := "shoes"
-const LABELS := {"shoes":"Push the shoes in"}
+const OUT := "shoes_out"
+const LABELS := {"shoes":"Push the shoes in","shoes_out":"Pull the shoes out"}
 const GUIDES := ["A0","A1","B0","B1"]
 ## The bar on the platform's inboard rail, and how far it goes over it.
 const BAR_AT := Vector3(-.50,1.17,.22)
@@ -107,6 +109,10 @@ func _laid() -> bool:return game.model.assemblies.has(CHAMBER) and game.model.as
 ## It stands on them, or still hangs over them on the magnets.
 func _hung() -> bool:return ride != null and _laid() and _crane().uid == CHAMBER and _crane().attached_count() > 0 and not _crane().raised and _crane().motion.is_empty()
 
+## The crane fetches it, so the shoes come out; and it has been fetched.
+func _leaves() -> bool:return ride != null and _crane().task == TRIPS[1]
+func _gone() -> bool:return game.model.assemblies.has(CHAMBER) and not str(game.model.assemblies[CHAMBER].parent).is_empty()
+
 func settle() -> void:
 	super()
 	lay(game,TRIPS[0],"receiver")
@@ -114,9 +120,9 @@ func settle() -> void:
 	pressed = floorf(pushed)
 	_pose_shoes()
 
-## The shoes in under a chamber that has just been supplied.
-func supply() -> void:
-	pushed = float(_laid());pressed = pushed
+## The shoes in under a chamber that has just been supplied, or out for its way to the pump.
+func supply(under := true) -> void:
+	pushed = float(under and _laid());pressed = pushed
 	_pose_shoes()
 
 func physics(delta: float) -> void:
@@ -131,15 +137,18 @@ func physics(delta: float) -> void:
 
 func _pulled() -> bool:return kit != null and kit.held_id() == BAR and float(kit.grab.get("want",1.0)) < .9
 
-## The bar's way over the rail, before the hand starts, and where it ends.
+## The bar's way over the rail, while no hand is on it, and where it ends.
 func _show_way() -> void:
 	if kit == null:return
-	if pushed > 0.0 or not kit_error(BAR,1).is_empty():
+	var end := 0.0 if _leaves() else 1.0
+	if pushed == end or not kit_error(BAR,1 if end == 1.0 else -1).is_empty():
 		arrows.clear();ghost.clear()
 		return
 	var at: Node3D = kit.parts[BAR].root
-	arrows.along([.2,.55,.9,1.25].map(func(share):return at.global_transform*(Vector3.LEFT*PUSH*share+Vector3.UP*.07)),game.camera.global_position,.6)
-	ghost.show_node(kit.parts[BAR].grip,BAR,at.global_transform.translated_local(Vector3.LEFT*PUSH))
+	var from := 1.0-end
+	if kit.held_id() == BAR:arrows.clear()
+	else:arrows.along([.2,.55,.9,1.25].map(func(share):return at.global_transform*(Vector3.LEFT*PUSH*lerpf(from,end,share)+Vector3.UP*.07)),game.camera.global_position,.6)
+	ghost.show_node(kit.parts[BAR].grip,BAR,at.global_transform.translated_local(Vector3.LEFT*PUSH*end))
 	RigTarget.show_ready(ghost.material,false)
 
 func kit_value(_id: String) -> float:return pushed
@@ -171,7 +180,7 @@ func shoes_error() -> String:return "" if pressed == 1.0 else Refusal.MOVING if 
 
 # ------------------------------------------------------------------ where the crane brings the chamber
 func start_error(uid: String = "") -> String:
-	if uid == CHAMBER and not game.model.milestone(ENGINE,"ready"):return "Finish the wiring loom"
+	if uid == CHAMBER and not game.model.milestone(ENGINE,"loomed"):return "Finish the wiring loom"
 	return receiving_error(uid)
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	return "" if way == 1.0 else blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
@@ -189,10 +198,14 @@ func placement_error(owner: String, sid: String) -> String:
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
-func manual_proves(condition: Dictionary) -> bool:return condition.get("turned","") == BAR and _laid() and pressed == 1.0
-func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
+func manual_proves(condition: Dictionary) -> bool:
+	match condition.get("turned",""):
+		BAR:return _gone() or _leaves() or _laid() and pressed == 1.0
+		OUT:return _gone() or _leaves() and pushed == 0.0 and pressed == 0.0
+	return false
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if ride == null:return []
-	return controls() if _hung() else ride.manual_control_entries("ride_land") if not ride.out_of_reach() else _crane().console_entries()
+	return controls() if _hung() else ride.manual_control_entries("ride_engage" if objective.command == OUT else "ride_land") if not ride.out_of_reach() else _crane().console_entries()
 func manual_target(_objective: Dictionary) -> Variant:return Marker.bounds_of(ghost) if ghost != null and ghost.visible else null
 
 # ------------------------------------------------------------------ the save
@@ -205,8 +218,11 @@ func apply(saved: Dictionary) -> void:
 
 # ------------------------------------------------------------------ where the crane takes the axles
 func source_error(_uid: String = "") -> String:return "" if way == 1.0 else Refusal.MOVING
-## Nothing is gripped or lifted before the crane's head is down round it.
-func lift_error(_uid: String = "") -> String:return game.equipment.get_equipment("engine_head").frame_error()
+## Nothing is gripped or lifted before the crane's head is down round it, and no chamber on the magnets
+## goes up before its shoes are out.
+func lift_error(uid: String = "") -> String:
+	var error: String = game.equipment.get_equipment("engine_head").frame_error()
+	return error if not error.is_empty() or uid != CHAMBER or pushed == 0.0 or _crane().attached_count() == 0 else ask("kit:"+BAR,LABELS[OUT])
 
 ## Wanted from the end of the chambers on, and by whoever begins with an axle.
 func needed() -> bool:

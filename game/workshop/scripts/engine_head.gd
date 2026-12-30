@@ -5,7 +5,7 @@ extends "res://scripts/turn_rig.gd"
 ## chamber's rim. The axle head takes a finished axle between two grips over its
 ## shoulder and swings it from its tongue to lying, in the air. Trips and numbers: tools/engine_crane.py.
 const ENGINE := "booster_engine_1"
-const LABELS := {"clear":RAISED,"axle_1":"Lay the axle down","axle_1_off":RAISED,"axle_2":"Lay the axle down","axle_2_off":RAISED,"base_off":RAISED,"served":RAISED}
+const LABELS := {"clear":RAISED,"axle_1":"Lay the axle down","axle_1_off":RAISED,"axle_2":"Lay the axle down","axle_2_off":RAISED,"base_off":RAISED,"served":RAISED,"joined_off":RAISED}
 const AXLES := {"axle_1":"booster_axle_1","axle_2":"booster_axle_2"}
 const PLATE := "BP-212__001"
 const CHAMBER := "booster_chamber_1"
@@ -101,5 +101,6 @@ func manual_proves(condition: Dictionary) -> bool:
 	if ride == null or not game.model.assemblies.has(id) or not LABELS.has(made):return false
 	if AXLES.has(made):return _is_over(AXLES[made])
 	var crane := _crane()
-	var laid: String = id if made in ["clear","served"] else PLATE if made == "base_off" else AXLES[made.trim_suffix("_off")]
+	if made == "served" and crane.task == "joined_1":return true
+	var laid: String = CHAMBER if made in ["served","joined_off"] else id if made == "clear" else PLATE if made == "base_off" else AXLES[made.trim_suffix("_off")]
 	return _is_over(laid) and not _carried(laid) and (crane.uid != laid or _up())

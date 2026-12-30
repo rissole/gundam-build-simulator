@@ -2,14 +2,15 @@ extends WorkshopEquipment
 ## The thrust frame on the engine cart: what goes on it by hand and still has a way to go once it is set
 ## in place. A beam slides down its slots under the hand, a dowel is tapped in, a pipe is pushed home on
 ## its seal, a socket is screwed in, a loom is pressed into its clips one by one. Each stands off its seat along its own way (`moves` in
-## tools/author_thrust.py) and stays where the hand leaves it.
+## tools/author_thrust.py) and stays where the hand leaves it. The chamber's flange screws are the same,
+## pushed up as it lands on the pump (`on`, tools/author_chamber.py).
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
 const LoomClips = preload("res://scripts/loom_clips.gd")
-const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips"}
+const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws in","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012
@@ -20,7 +21,10 @@ const DROP := .12
 const PUSH := .05
 ## Turns between two arrowheads round a spun piece, and the heads' size on a slide and on a small piece.
 const APART := .07
-const HEAD := {"slide":1.0,"tap":.4,"push":.5,"spin":.5,"snap":.5}
+## A screw wound by the key in its tip has its heads round that, so far out and so many degrees apart.
+const TIP := .034
+const STEP := 50.0
+const HEAD := {"slide":1.0,"tap":.4,"push":.5,"spin":.5,"snap":.5,"wind":.3}
 var engines := {}
 var ghost: RigTarget
 var arrows: WayArrows
@@ -43,10 +47,13 @@ func setup(workshop: Node, cart: Node) -> void:
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("engine"):continue
-		engines[id] = {"moves":d.engine.moves,"home":{},"drawn":{},"clips":{},"held":"","slid":"","dirty":false,"made":{}}
+		var on := str(d.engine.get("on",""))
+		# Seated until its build is on the engine.
+		var seated := 0.0 if on.is_empty() else 1.0
+		engines[id] = {"moves":d.engine.moves,"on":on,"joined":on.is_empty(),"waits":d.engine.get("waits",{}),"home":{},"drawn":{},"clips":{},"held":"","slid":"","dirty":false,"made":{}}
 		for command in d.engine.moves:
 			for sid in d.engine.moves[command].pieces:
-				engines[id].home[sid] = 0.0;engines[id].drawn[sid] = 0.0
+				engines[id].home[sid] = seated;engines[id].drawn[sid] = seated
 				if d.engine.moves[command].how == "snap":engines[id].clips[sid] = LoomClips.new(d.engine.moves[command].spots)
 				game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 	# It lies on the cart, beside the frame.
@@ -66,6 +73,10 @@ func _out(id: String, sid: String) -> Vector3:
 	return AssemblyRuntime.vec(move.out) if move.has("out") else game.runtime.local_slot_pose(id,sid,false).basis.y.normalized()
 func _filled(id: String, sid: String) -> bool:return not str(game.model.assemblies[id].slots[sid]).is_empty()
 func _frame(id: String) -> Transform3D:return game.runtime.node(id).global_transform
+## The build it is part of now, whose solids take the player's look.
+func _root(id: String) -> String:return game.model.top_level(id)
+## Whether it is on the engine its pieces go into.
+func _on(id: String) -> bool:return engines[id].on.is_empty() or game.model.assemblies[id].parent == engines[id].on
 
 ## Off its seat along its way, as far as it still has to go; a spun piece turned back by as much.
 func _pose(id: String, sid: String, home := INF) -> Transform3D:
@@ -93,9 +104,10 @@ func _set_home(id: String, sid: String, value: float, at_once := false) -> void:
 
 ## What `command` still has to send home, and whether all of it is.
 func _open(id: String, command: String) -> Array:
+	if not engines[id].joined:return []
 	return engines[id].moves[command].pieces.filter(func(sid):return _filled(id,sid) and (engines[id].drawn[sid] < 1.0 or grip.held == id+":"+sid or engines[id].slid == sid))
 func _done(id: String, command: String) -> bool:
-	return engines[id].moves[command].pieces.all(func(sid):return _filled(id,sid) and engines[id].drawn[sid] == 1.0 and engines[id].slid != sid)
+	return engines[id].joined and engines[id].moves[command].pieces.all(func(sid):return _filled(id,sid) and engines[id].drawn[sid] == 1.0 and engines[id].slid != sid)
 
 func _note(id: String) -> void:
 	for command in engines[id].moves:
@@ -132,7 +144,7 @@ func controls() -> Array[Dictionary]:
 				if move.how == "snap":
 					for k in engines[id].clips[sid].open():result.append(control_entry(piece,_action(id,sid,k),move.name,.05,{"verb":VERBS.snap,"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid,k)}))
 					continue
-				var extra := {"verb":VERBS[move.how],"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid)}
+				var extra := {"verb":move.get("verb",VERBS[move.how]),"allowed":[game.assembly_node(_root(id))],"on_build":_root(id),"on_work":true,"point":_spot(id,sid)}
 				if move.how == "slide":extra.input = "drag"
 				if move.how == "spin":extra.merge({"input":"spin","drag_target":self})
 				if move.how in ["spin","push"] and not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_hold.bind(id,sid))
@@ -187,7 +199,7 @@ func _hold(on: bool, delta: float, id: String, sid: String) -> void:
 	if move.how == "push":
 		state.held = sid if on and near and (state.held == sid or action_error(_action(id,sid)).is_empty()) and state.home[sid] < 1.0 else ""
 		if state.held == sid:
-			_set_home(id,sid,minf(1.0,state.home[sid]+PUSH/float(move.far)*delta),true)
+			_set_home(id,sid,minf(1.0,state.home[sid]+float(move.get("speed",PUSH))/float(move.far)*delta),true)
 			state.dirty = true
 		return
 	var key := id+":"+sid
@@ -209,6 +221,7 @@ func physics(delta: float) -> void:
 	mallet.step(delta)
 	for id in engines:
 		var state: Dictionary = engines[id]
+		if state.joined != _on(id):_join(id)
 		if not state.slid.is_empty() and not _dragged(id,state.slid):state.slid = ""
 		for sid in state.home:
 			if state.drawn[sid] >= state.home[sid]:continue
@@ -227,9 +240,29 @@ func physics(delta: float) -> void:
 	# The player goes round the work.
 	if not guided.is_empty():_target()
 
+## Its build has landed on the engine, which pushes its pieces off their seats, or is off it again.
+func _join(id: String) -> void:
+	engines[id].joined = _on(id)
+	engines[id].made = {}
+	for sid in engines[id].home:_set_home(id,sid,0.0 if engines[id].joined else 1.0,true)
+	engines[id].dirty = true
+
+## The build `command` is worked on: the engine itself, or what hangs on it.
+func _build_of(engine: String, command: String) -> String:
+	if not engines.has(engine) or engines[engine].moves.has(command):return engine
+	for id in engines:
+		if engines[id].on == engine and engines[id].moves.has(command):return id
+	return engine
+
 ## What waits for a piece that isn't home yet says so.
 func placement_error(owner: String, sid: String) -> String:
 	if not engines.has(owner):return ""
+	var first: String = engines[owner].waits.get(sid,"")
+	if not first.is_empty():
+		var id := _build_of(owner,first)
+		if not _done(id,first):
+			var next := _next(id,first)
+			return ask(_action(id,next),LABELS[first]) if not next.is_empty() else Refusal.use("crane")
 	for before in game.model.slot_definition(owner,sid).get("requires",[]):
 		if engines[owner].home.has(before) and _filled(owner,before) and engines[owner].drawn[before] < 1.0:return ask(_action(owner,before),LABELS[_command(owner,before)])
 	return ""
@@ -241,6 +274,7 @@ func supplied(id: String, sid: String) -> void:
 
 ## The work of `command` as the hand leaves it, for the walks.
 func work(id: String, command: String) -> void:
+	engines[id].joined = _on(id)
 	for sid in engines[id].moves[command].pieces:_set_home(id,sid,1.0,true)
 	_note(id)
 
@@ -254,11 +288,12 @@ func manual_state() -> Dictionary:
 		for command in engines[id].made:done.append(id+"/"+command)
 	return {"done":",".join(done)}
 func manual_proves(condition: Dictionary) -> bool:
-	var id := str(condition.get("owner",""));var command := str(condition.get("turned",""))
+	var command := str(condition.get("turned",""))
+	var id := _build_of(str(condition.get("owner","")),command)
 	return engines.has(id) and engines[id].made.has(command)
 
 func manual_count(objective: Dictionary) -> Vector2i:
-	var id: String = objective.completed_by.owner
+	var id := _build_of(objective.completed_by.owner,objective.command)
 	var pieces: Array = engines[id].moves[objective.command].pieces
 	if engines[id].clips.has(pieces[0]):
 		var clips: LoomClips = engines[id].clips[pieces[0]]
@@ -279,7 +314,7 @@ func _next(id: String, command: String) -> String:
 	return "" if open.is_empty() else open[0]
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
-	var id := _tracked()
+	var id := _build_of(_tracked(),objective.command)
 	if not engines.has(id) or not _manual_refusal(objective).is_empty():return []
 	var sid := _next(id,objective.command)
 	return controls().filter(func(entry):return entry.action == _action(id,sid)) if not sid.is_empty() else ([] as Array[Dictionary])
@@ -288,6 +323,7 @@ func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
 	guided = _tracked() if guide is Object and guide.get("machine") == self and engines.has(_tracked()) else ""
 	goal = "" if guided.is_empty() else str(guide.objective.command)
+	guided = _build_of(guided,goal)
 	_target()
 
 ## The next piece home, green once it is there, and the way to it.
@@ -310,6 +346,10 @@ func _target() -> void:
 	# Down to its place, or for a small piece the way to it.
 	var out: Vector3 = (frame.basis*_out(guided,sid)).normalized()
 	var from: Vector3 = at*spot
+	if move.how == "push" and move.has("turns"):
+		var side: Vector3 = (eye-from).slide(out).normalized()*TIP
+		arrows.along([-1.5,-.5,.5,1.5].map(func(step):return from+side.rotated(-out,deg_to_rad(STEP)*step)),eye,HEAD.wind)
+		return
 	if move.how == "slide":arrows.along([0.0,.35,.7,1.0].map(func(share):return frame*_pose(guided,sid,lerpf(state.home[sid],1.0,share))*spot),eye,HEAD.slide)
 	else:arrows.along([.12,.08,.04].map(func(far):return from+out*far),eye,HEAD[move.how])
 
@@ -340,9 +380,10 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	mallet.taps.clear();mallet.swing = {}
 	for id in engines:
+		engines[id].joined = _on(id)
 		engines[id].slid = "";engines[id].held = ""
 		for sid in engines[id].home:
-			if not engines[id].clips.has(sid) or not data[id].has(sid):_set_home(id,sid,float(data[id].get(sid,0.0)),true);continue
+			if not engines[id].clips.has(sid) or not data[id].has(sid):_set_home(id,sid,float(data[id].get(sid,0.0 if engines[id].joined else 1.0)),true);continue
 			var clips: LoomClips = engines[id].clips[sid]
 			clips.home = data[id][sid].duplicate();clips.drawn = clips.home.duplicate()
 			engines[id].home[sid] = LoomClips.share(clips.home);engines[id].drawn[sid] = engines[id].home[sid]

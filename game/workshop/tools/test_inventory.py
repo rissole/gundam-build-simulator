@@ -339,6 +339,9 @@ ROUTINE = (
     'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
     'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
     'service_ride_test',  # The first chamber by crane onto the service bed, its four shoes slid in under it by hand before the magnets let go.
+    'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
+    'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
+    'barrel_test',  # The barrel's halves pushed in, its seam pins, washers and twelve big screws.
     'chamber_ports_test',  # Six flange screws, the clip nut and the actuator lead into the hanging chamber's ports, from under it.
     'frame_pump_test',  # The finished pump by hand onto its brackets, and the loom pressed into five clips.
     'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
@@ -477,6 +480,9 @@ STAGED = {
     'frame_pump_test': 'booster_engine_pump',
     'service_ride_test': 'booster_engine_chamber',
     'chamber_ports_test': 'booster_served',
+    'joined_ride_test': 'booster_hung',
+    'flange_screws_test': 'booster_landed',
+    'barrel_test': 'booster_met',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -807,7 +813,8 @@ CUE_WALKS = {
     'cue_booster_beams': 'booster_beams',
     'cue_booster_base': 'booster_base',
     'cue_booster_engine_pump': 'booster_engine_pump',
-    'cue_booster_engine_chamber': 'booster_engine_chamber',
+    'cue_booster_engine_chamber_1': 'booster_engine_chamber:1:3',
+    'cue_booster_engine_chamber_2': 'booster_engine_chamber:4:9999:booster_met',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

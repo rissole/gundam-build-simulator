@@ -308,7 +308,7 @@
       "title": "Booster chamber mounting",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Crane the finished chamber onto the service bed and hang its port screws from below."
+      "you_do": "Crane the first chamber onto its pump and close the barrel round them."
     },
     {
       "id": "backpack",

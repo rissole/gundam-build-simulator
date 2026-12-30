@@ -422,6 +422,8 @@ def served(reg, name, root, slots, shown, hung):
         if uid in aim:
             slots[uid].update(target_offset=aim[uid],sight_depth=.03)
     slots[lead]["collision_shapes"] = []
+    for uid in screws:
+        slots[uid]["render"] = "separate"    # wound down once it stands on the pump (scripts/engine_frame.gd)
     # Drawn as it stands there, the second page from under it.
     def view(title, sources, context, direction, offsets):
         return [dict(title=title,sources=sources,context=context,direction=direction,up=[0,-1,0],offsets=offsets,context_padding=.04)]
@@ -707,6 +709,9 @@ def chamber(reg, unit, pages, hung=()):
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
                     frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=ready,**(dict(hung=list(slots)) if hung else {})),slots=slots,manual=manual,
+                    # Pushed up by the pump's flanges, by the key in its tip each goes back down into its thread.
+                    **(dict(engine=dict(on="booster_engine_1",moves=dict(screws=dict(how="push",pieces=list(hung[:6]),name="Flange screw",verb="Screw in",out=[0,-1,0],
+                                                                                    far=.012,turns=8,speed=.012,grip=[0,.024,0],near=.04)))) if hung else {}),
                     chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,ring=rings,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))

@@ -128,12 +128,22 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 
 ## The chamber on the service bed: t12 of the first engine
 
-- Stage and chapter "Booster chamber mounting" (`booster_engine_chamber`), two pages of `booster_chamber_1` after its own thirteen (`author_chamber.py served()`): Service bed, Under the chamber. The chamber's `ready` is as before, `hung` is with these. The pieces are the thrust frame's stock (`thrust.json`).
+- Stage and chapter "Booster chamber mounting" (`booster_engine_chamber`), five pages, the first two of `booster_chamber_1` after its own thirteen (`author_chamber.py served()`): Service bed, Under the chamber. The chamber's `ready` is as before, `hung` is with these. The pieces are the thrust frame's stock (`thrust.json`).
 - The trip is `service_1` (`engine_crane.py`), the head WM5's `transfer_head`, a third kind in `engine_head.gd`. It starts once the wiring loom is in.
 - **The shoes** (`scripts/engine_bed.gd`): the load lands at its own height and stays on the magnets (`seat_holds` false). The rider pushes the bar on the platform's inboard rail 174 mm; slide and ram each take half of it, then the soles rise 14 mm under the flare. Only then do the magnets let go. How far they are in is saved.
 - A load counts as turned over wherever a later trip takes it (`turn_rig.gd _is_over`).
-- Tests `service_ride_test` and `chamber_ports_test` (save `booster_served`), cue case `cue_booster_engine_chamber`.
-- **Next:** t13, the chamber onto the pump.
+- Tests `service_ride_test` and `chamber_ports_test` (save `booster_served`), cue case `cue_booster_engine_chamber_1`.
+
+## The chamber on the pump, the barrel: t13 to t15 of the first engine
+
+- Pages 3 to 5 of the same chapter, on `booster_engine_1`: Pump meets chamber, Barrel, Twelve big screws. The engine's milestones go on: `sealed_ports`, `met`, `barrelled`, `bolted`. What waited for `ready` before asks for `loomed` now.
+- **No towers.** The trip is `joined_1`; the crane holds the chamber until `bolted` (`engine_cart.gd support_secured`), and says "Fasten the booster chamber" at the magnets until then. The reason is in [engine cart](../../rig-redesign/engine_cart.md).
+- **The shoes come out first:** with the chamber on the magnets the same bar pulls them back; until then it isn't lifted ("Pull the shoes out"). `engine_bed.gd _leaves()` turns the arrows round.
+- **The six flange screws** belong to the chamber. `chamber.json` gives them moves of their own (`engine.on`), and `engine_frame.gd` works them once the chamber hangs on that engine: the landing pushes all six up 12 mm, held E winds each in. The barrel halves wait for them (`engine.waits`).
+- The barrel halves stand on their rims in the beam rack (`engine_stands.py BAYS`) and are pushed in 0.30 m. The seam pins slide down 0.42 m.
+- Saves `booster_hung`, `booster_landed`, `booster_met`; tests `joined_ride_test`, `flange_screws_test`, `barrel_test`, cue cases `cue_booster_engine_chamber_1` and `_2`.
+- **Open:** OR-080 overlaps BP-130 and BP-185 by 1.3 mm in the models (both port faces lie flat on each other).
+- **Next:** t16, the outside leads.
 
 ## Slice three: pages c5 and c6 of both chambers
 

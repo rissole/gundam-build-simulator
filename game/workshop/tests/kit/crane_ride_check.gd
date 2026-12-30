@@ -244,6 +244,8 @@ func fly_legs(legs: Array, label: String) -> bool:
 
 ## The load seated, its magnets still on.
 func on_magnets() -> void:pass
+## Whether the magnets let go there and then: a load that others hold only later keeps them on.
+func lets_go() -> bool:return true
 
 ## Rides `key` end to end as the player does: teleport aboard, across and down
 ## into the pickup zone, seat the spreader, engage the magnets with E at the
@@ -297,6 +299,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
 	await on_magnets()
+	if not lets_go():return true
 	expect(ride.lamps.all(func(lamp):return lamp.visible),label+"its landing lamps, if any, stand on something: "+str(ride.lamps.map(func(lamp):return lamp.global_position)))
 	if crane.config.spec.get("flange_shoes",false):
 		var pilot = PlayerDriver.new(game)

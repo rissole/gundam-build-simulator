@@ -83,11 +83,15 @@ def cart():
 # pieces' datum over each and its Z, all in the rack's frame. The first engine's on the upper one.
 HAND = dict(origin=[-11.99, 0, 32.80], turn=-90, front=.34, solids=[[-2.49, 2.49, 0, 1.72, -.34, .34]])
 SHELVES = (1.15, .46)
-BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)]}
+# Its outside faces this way in the drawing; turned to the shelf's front.
+HALF = -30
+BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)],
+        # Half a barrel stands on its rim, its back to the front.
+        "BP-231": [(.95, .2874, 0, HALF), (1.95, .2874, 0, HALF)]}
 
 
 # As they stand there, on their edge.
-SIZES = {"BP-208": [1.264, .505, .171], "BP-209": [1.281, .505, .290]}
+SIZES = {"BP-208": [1.264, .505, .171], "BP-209": [1.281, .505, .290], "BP-231": [.880, .570, .452]}
 
 
 def hand_rack():

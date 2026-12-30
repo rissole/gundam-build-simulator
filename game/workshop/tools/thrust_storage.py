@@ -11,12 +11,12 @@ from workshop_zones import ASSETS
 
 # The drawers before these are the chamber's in homes.csv; its small pieces went to the east side's
 # first cabinet instead, so they stay open.
-WALL = [None, "BP-221", "BP-228", "BP-241", "BP-229"] + [None]*3 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220, 226) + bp(205, 206)
-SHARED = {9: "OR-038", 10: "R-80", 12: "OR-028", 13: "OR-066"}
+WALL = [None, "BP-221", "BP-228", "BP-241", "BP-229", "BP-230"] + [None]*2 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220, 226) + bp(205, 206)
+SHARED = {9: "OR-038", 10: "R-80", 12: "OR-028", 13: "OR-066", 14: "OR-080", 15: "H-16055"}
 # The axles low: they are the heaviest thing here that is carried.
 SHELF = ("L", ["BP-203", "BP-202"])
 # Screws no other section has, in the hardware bank.
-BANK = dict(small=["H-08040", "D-12040"])
+BANK = dict(small=["H-08040", "D-12040", "H-08035"])
 assert len(WALL) == 23
 
 
@@ -30,7 +30,7 @@ def cabinet(places):
 SMALL, PUMPS, *REST = chamber_storage.RUN["east"]
 # The next free bays: the air way and the lower loom opposite the end wall's way in, the large thin seals flat in the corner.
 AIR = ("L", ["BP-210", "BP-227"])
-SEALS = ("s", [None, "OR-552", None])
+SEALS = ("s", [None, "OR-552", "BP-232"])
 # The pump brackets on the last free shelf among the pumps' larger pieces.
 WEST = [("k", places[:-1]+["BP-214"]) if kind == "k" and places[-1] is None else (kind, places) for kind, places in chamber_storage.RUN["west"]]
 BRACKETS = [column for column in WEST if "BP-214" in column[1]]
@@ -38,7 +38,7 @@ assert len(BRACKETS) == 1
 RUN = dict(chamber_storage.RUN, west=WEST+[SEALS], east=[SMALL, cabinet(PUMPS)]+REST+[AIR], back=[("m", WALL), SHELF])
 PLACES = {pn for pn in WALL+list(SHARED.values())+SHELF[1]+AIR[1]+SEALS[1]+BANK["small"]+["BP-214"] if pn}
 # The crane takes these from the plate rack, and both hands these from the beam rack (engine_stands.py).
-RACKED = {"BP-201", "BP-208", "BP-209", "BP-212"}
+RACKED = {"BP-201", "BP-208", "BP-209", "BP-212", "BP-231"}
 
 
 def stock(doc):

@@ -78,6 +78,7 @@
       "axle_2",
       "base_1",
       "service_1",
+      "joined_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -2298,6 +2299,30 @@
           "lamp_offsets": []
         },
         "service_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "joined_1": {
           "side": [
             0,
             0,
@@ -13786,18 +13811,9 @@
       "service_1": {
         "payload": "assembly",
         "title": "Booster chamber",
-        "owner": "booster_chamber_1",
-        "slot": "",
         "load_uid": "booster_chamber_1",
-        "source_support": "chamber_bed_over_1",
         "support": "crane_rigging",
-        "receiver_support": "service_bed",
-        "source_equipment": "engine_head",
-        "receiver_equipment": "engine_bed",
         "rig_adapter": "engine_head",
-        "secured": {
-          "milestone": ""
-        },
         "sign": false,
         "console_position": [
           7.4,
@@ -13810,7 +13826,6 @@
           18
         ],
         "overhead_y": 23.0,
-        "up_y": 10,
         "endpoint_ids": [
           "magnet_a",
           "magnet_b",
@@ -13822,9 +13837,9 @@
           "above": 2.6,
           "reel": 1.4,
           "pivot": [
-            -0.0,
+            0.0,
             0.02,
-            -0.0
+            0.0
           ]
         },
         "spreader_points": [
@@ -13904,6 +13919,16 @@
           ]
         },
         "rig_clearance": 1.7,
+        "owner": "booster_chamber_1",
+        "slot": "",
+        "source_support": "chamber_bed_over_1",
+        "receiver_support": "service_bed",
+        "source_equipment": "engine_head",
+        "receiver_equipment": "engine_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "up_y": 10,
         "source_pose": {
           "position": [
             3.0,
@@ -13967,6 +13992,190 @@
           [
             1.6,
             2.44,
+            18.5
+          ]
+        ]
+      },
+      "joined_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "load_uid": "booster_chamber_1",
+        "support": "crane_rigging",
+        "rig_adapter": "engine_head",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "owner": "booster_engine_1",
+        "slot": "chamber",
+        "source_support": "service_bed",
+        "source_equipment": "engine_bed",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "secured": {
+          "milestone": "bolted",
+          "after": "sealed_ports"
+        },
+        "up_y": 3.8,
+        "source_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            2.28,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            1.6,
+            2.44,
+            18.5
+          ],
+          [
+            1.6,
+            2.84,
+            18.5
+          ],
+          [
+            1.6,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            2.98,
+            18.5
+          ],
+          [
+            -0.65,
+            2.48,
+            18.5
+          ],
+          [
+            -0.65,
+            2.28,
             18.5
           ]
         ]
@@ -20219,7 +20428,7 @@
           "families": [
             null,
             "OR-552",
-            null
+            "BP-232"
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -20286,8 +20495,8 @@
             null,
             "OR-028",
             "OR-066",
-            null,
-            null,
+            "OR-080",
+            "H-16055",
             null,
             null,
             null,
@@ -20437,7 +20646,7 @@
             "BP-228",
             "BP-241",
             "BP-229",
-            null,
+            "BP-230",
             null,
             null,
             "BP-204",
@@ -21805,6 +22014,11 @@
           -45.0,
           180.0,
           180.0
+        ],
+        "BP-232": [
+          -90,
+          0,
+          -90
         ],
         "BP-214": [
           -90,
@@ -23315,7 +23529,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "H-08035",
             "x": 0.36375,
             "y": 1.505,
             "w": 0.1365,
@@ -27123,6 +27337,70 @@
           ],
           "card": [
             -0.315,
+            1.05,
+            0.222
+          ]
+        },
+        {
+          "kind": "bp-231",
+          "number": "BP-231",
+          "seats": [
+            {
+              "at": [
+                0.9218,
+                2.0826,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                1.9218,
+                2.0826,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                0.9218,
+                1.3926,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                1.9218,
+                1.3926,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            }
+          ],
+          "size": [
+            0.88,
+            0.57,
+            0.452
+          ],
+          "card": [
+            0.95,
             1.05,
             0.222
           ]

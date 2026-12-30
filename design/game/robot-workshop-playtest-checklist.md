@@ -274,14 +274,17 @@ Load **Booster pump mounting** (`./play.command -- --stage=booster_engine_pump`)
 | ☐ STEP 1 OF 2 · Pump | (new) Lower the finished booster pump onto its three brackets, its inlet over the fuel elbow's nose. Lay a washer on each foot and drive the screws. | You carry the whole pump by hand from the bench to the cart: right, or should it hang from something? |
 | ☐ STEP 2 OF 2 · Wiring loom | (new) Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead. | Pressing the loom in clip by clip: does it feel like it snaps? |
 
-Load **Booster chamber mounting** (`./play.command -- --stage=booster_engine_chamber`). The chapter **Booster chamber mounting** opens at STEP 1 OF 2; the first chamber stands on the low bed with its rings on, the thrust frame with its pump on the engine cart, the empty service bed beside it. Stage text (new): “Crane the finished chamber onto the service bed and hang its port screws from below.”
+Load **Booster chamber mounting** (`./play.command -- --stage=booster_engine_chamber`). The chapter **Booster chamber mounting** opens at STEP 1 OF 5; the first chamber stands on the low bed with its rings on, the thrust frame with its pump on the engine cart, the empty service bed beside it. Stage text (new): “Crane the first chamber onto its pump and close the barrel round them.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 2 · Service bed | (new) Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets. | From the platform, do you see the four shoes go in under the chamber as you push the bar? |
-| ☐ STEP 2 OF 2 · Under the chamber | (new) Reach up from under the chamber. Hang six flange screws in its two ports, hook the clip nut on and plug in the actuator lead. | Working overhead: clear where each piece goes, and not too cramped? |
+| ☐ STEP 1 OF 5 · Service bed | (new) Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets. | From the platform, do you see the four shoes go in under the chamber as you push the bar? |
+| ☐ STEP 2 OF 5 · Under the chamber | (new) Reach up from under the chamber. Hang six flange screws in its two ports, hook the clip nut on and plug in the actuator lead. | Working overhead: clear where each piece goes, and not too cramped? |
+| ☐ STEP 3 OF 5 · Pump meets chamber | (new) Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off and wind the seven flange screws from under the ports. | The crane goes on holding the chamber while you work beside it: does that feel right, and is it clear that you may leave the platform? |
+| ☐ STEP 4 OF 5 · Barrel | (new) Close the barrel round the pump: set each half beside it and push it in. Slide a seam pin down each side and lock it with a screw. | Does pushing a barrel half home round the pump feel heavy enough? |
+| ☐ STEP 5 OF 5 · Twelve big screws | (new) Lay a washer on each of the twelve holes and drive the big screws down into the barrel. Then take the crane off the chamber. | Is it a good moment when the crane lets go and the engine stands by itself? |
 
-New names: “Shoes” (the bar on the crane's platform), “Flange screw”, “Clip nut”, “Actuator lead”. New refusals: “Push the shoes in”, “Finish the wiring loom”.
+New names: “Shoes” (the bar on the crane's platform), “Flange screw”, “Clip nut”, “Actuator lead”. “Barrel half”, “Seam pin”, “Gas seal”, “beam rack”. New prompts: “Screw in” at a flange screw, “Push in” at a barrel half. New refusals: “Push the shoes in”, “Pull the shoes out”, “Finish the wiring loom”, “Wind the flange screws in”, “Push the barrel half in”, “Slide the seam pins down”; at the magnets while the barrel is open: “Fasten the booster chamber”.
 
 New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
 
