@@ -1,0 +1,288 @@
+extends WorkshopEquipment
+## Bench gear trains and the short manual coast on the lift's fixed track.
+const Shape = preload("res://scripts/rig_kit_shape.gd")
+const FRAME = "cockpit_frame"
+const TRACK = "floor_track"
+# Rear beam centre. The wheels touch at design height 12.350.
+const REST = Vector3(-7.4,.254,7.2)
+var jobs := {}
+var made := {}
+var gates := {}
+var fixtures := {}
+var grip := ""
+var stroke := 0.0
+var coast := {}
+var track: Node3D
+var distance_rolled := 0.0
+var lamps: Array[MeshInstance3D] = []
+var blink := 0.0
+
+func setup(workshop: Node) -> void:
+	game = workshop
+	equipment_id = "cockpit_work"
+	if not game.model.assemblies.has(FRAME):return
+	for owner in game.model.assemblies:
+		var spec: Dictionary = game.runtime.definition(owner)
+		if not spec.has("cockpit_actions"):continue
+		gates[owner] = spec.cockpit_gates
+		for key in spec.cockpit_actions:
+			jobs[key] = spec.cockpit_actions[key].duplicate()
+			jobs[key].owner = owner
+		for sid in spec.slots:
+			if spec.slots[sid].has("accepts"):
+				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
+	resting_place(TRACK,FRAME,Transform3D(Basis.IDENTITY,REST+Vector3.UP*.02),Vector3(2.1,.6,2),func(_id):return "")
+	track = game.stations[TRACK]
+	for i in 2:
+		var z := REST.z-1.3*i
+		_fixture("stand"+str(i),Vector3(REST.x,.09,z),Vector3(.94,.18,.18),"slate")
+		for j in 2:
+			var shape := Shape.new()
+			var x := .22*(2*j-1)
+			var points := [Vector3(-.09,-.02,-.115),Vector3(-.09,.02,-.115),Vector3(-.09,.02,.115)]
+			shape.prism(points,Vector3.RIGHT*.18,"yellow")
+			var key := "wedge"+str(i*2+j)
+			fixtures[key] = shape.commit(self,key)
+			fixtures[key].position = Vector3(REST.x+x,.20,z)
+	for sign_x in [1,-1]:
+		var lamp := MeshInstance3D.new()
+		var lens := SphereMesh.new()
+		lens.radius = .007
+		lens.height = .014
+		lamp.mesh = lens
+		lamp.material_override = game.material(Color("71f58f"),0,true)
+		track.add_child(lamp)
+		lamp.position = Vector3(.2325*sign_x,.016,-.756)
+		lamps.append(lamp)
+	_update_track()
+
+func _fixture(key: String, at: Vector3, size: Vector3, finish: String) -> void:
+	var shape := Shape.new()
+	shape.box(Transform3D.IDENTITY,size,finish)
+	fixtures[key] = shape.commit(self,key)
+	fixtures[key].position = at
+
+func _progress(key: String) -> float:
+	return 1.0 if made.has(key) else stroke if key == grip else 0.0
+
+func _roll() -> float:
+	if made.has("roll"):return .15
+	if grip!="roll":return distance_rolled
+	return lerpf(distance_rolled,.15,clampf((stroke-.2)*1.25,0,1))
+
+func _update_track() -> void:
+	if track==null:return
+	var active: bool = game.model.assemblies[FRAME].location=="station:"+TRACK
+	for i in lamps.size():
+		var slots: Dictionary = game.model.assemblies[FRAME].slots
+		lamps[i].visible = active and blink<.45 and not slots["CH-467__00"+str(i+1)].is_empty() and slots["CH-472__001"].is_empty()
+	var at := REST + Vector3.UP*.02*(1-_progress("wedge3")) + Vector3.BACK*_roll()
+	track.global_position = at
+	for key in fixtures:
+		var mesh: MeshInstance3D = fixtures[key]
+		mesh.visible = active and not made.has(key)
+		var wedge: bool = key.begins_with("wedge")
+		var index := int(key.right(1))
+		mesh.position.z = REST.z-1.3*(index/2 if wedge else index)-_progress(key)*(.32 if wedge else .65)
+
+func _available(cmd: String) -> bool:
+	if made.has(cmd):return false
+	var job: Dictionary = jobs[cmd]
+	var owner: String = job.owner
+	var a: Dictionary = game.model.assemblies[owner]
+	if a.location!="station:"+game.runtime.definition(owner).only_station:return false
+	for key in game.runtime.definition(owner).cockpit_actions:
+		if key==cmd:break
+		if not made.has(key):return false
+	return job.requires.all(func(s):return not a.slots[s].is_empty())
+
+func _mesh(id: String, target: String) -> MeshInstance3D:
+	if fixtures.has(target):return fixtures[target]
+	for owner in game.runtime.descendants(id):
+		for mesh in game.runtime.node(owner).get_children():
+			var sid := str(mesh.get_meta("slot_id",""))
+			if mesh is MeshInstance3D and (sid==target or sid.get_slice("__",0)==target):return mesh
+	return null
+
+func controls() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for key in jobs:
+		if not _available(key):continue
+		var job: Dictionary = jobs[key]
+		var mesh := _mesh(job.owner,job.target)
+		if mesh==null:continue
+		var point := mesh.global_transform*mesh.mesh.get_aabb().get_center()
+		var allowed := []
+		for owner in game.runtime.descendants(job.owner):allowed.append(game.assembly_node(owner))
+		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
+		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
+		if job.target=="CH-468":point.y += .034
+		if job.target.begins_with("CH-474"):point.y += .022
+		if job.target.begins_with("stand"):point.z -= .09
+		if job.target.begins_with("wedge"):point.z -= .11
+		var label := str(job.verb).split(" the ")[-1].capitalize()
+		if key=="roll":label = "Brake release"
+		entries.append(control_entry(mesh,key,label,.045,{"input":"drag","drag_verb":job.verb.get_slice(" ",0),
+			"point":point,"on_build":job.owner,"on_work":job.owner!=FRAME,"allowed":allowed,"outline":true}))
+	return entries
+
+func action_error(action: String) -> String:
+	if game.hands.occupied():return Refusal.HANDS_FULL
+	return "" if jobs.has(action) and _available(action) else "Already there"
+
+func placement_error(owner: String, sid: String) -> String:
+	var key: String = gates.get(owner,{}).get(sid,"")
+	if not key.is_empty() and not made.has(key):return ask(key,jobs[key].verb)
+	return ""
+
+func busy_reason(subject: String) -> String:
+	var owner := subject.trim_prefix("build:")
+	if not subject.begins_with("build:") or not gates.has(owner):return ""
+	if owner==FRAME and game.model.assemblies[owner].location=="station:"+TRACK:return "On the track"
+	for key in game.runtime.definition(owner).cockpit_actions:
+		if _available(key):return ask(key,jobs[key].verb)
+	return ""
+
+func manual_commands() -> Array:return jobs.keys()
+func command_label(action: String, _task: String = "") -> String:return jobs.get(action,{}).get("verb","")
+func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
+func manual_state() -> Dictionary:return {"done":",".join(made.keys())}
+func manual_proves(condition: Dictionary) -> bool:return made.has(condition.get("turned",""))
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	return controls().filter(func(e):return e.action==objective.command)
+func way_controls(way: Array) -> Array[Dictionary]:
+	return controls().filter(func(e):return e.action in way)
+
+func _direction(key: String) -> Vector2:
+	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
+	if key.begins_with("pull") or key.begins_with("stand"):return Vector2.UP
+	if key=="roll":return Vector2.DOWN if stroke<.2 else Vector2.UP
+	return Vector2.RIGHT
+
+func refresh_ghost() -> void:
+	var guide = game.get("manual_control_guidance")
+	if guide!=null and guide.machine==self:
+		for entry in manual_control_entries(guide.objective):
+			show_arrows(entry.point,_direction(entry.action),false,stroke>=1)
+			return
+	clear_arrows()
+
+func drag(action: String, motion: Vector2, reset := false) -> void:
+	if reset or not action_error(action).is_empty():return
+	if grip!=action:
+		stroke = 0
+		grip = action
+	var distance := 54.0 if action.begins_with("lock") or action.begins_with("tap") else 155.0
+	var limit := .2 if action=="roll" and stroke<.2 else 1.0
+	stroke = clampf(stroke+motion.dot(_direction(action))/distance,0,limit)
+	_draw()
+	if stroke>=1.0 and action!="roll":work(jobs[action].owner,action)
+
+func work(owner: String, command: String) -> void:
+	if not jobs.has(command) or owner!=jobs[command].owner or not _available(command):return
+	made[command] = true
+	if command.begins_with("flick"):coast[owner] = 1.0
+	grip = ""
+	stroke = 0
+	_draw()
+
+func physics(delta: float) -> void:
+	if game.paused or track==null:return
+	if game.model.assemblies[FRAME].location=="station:"+TRACK:blink = fmod(blink+delta,1.0)
+	if not grip.is_empty():
+		var held: Dictionary = game.desktop_input.dragged()
+		if held.get("controller")!=self or held.get("action")!=grip:
+			if grip=="roll" and stroke>=1.0:work(FRAME,grip)
+			else:
+				if grip=="roll":distance_rolled = _roll()
+				grip = ""
+				stroke = 0
+				_draw()
+	for owner in coast.keys():
+		coast[owner] = maxf(0,coast[owner]-delta*.45)
+		_show(owner)
+		if coast[owner]<=0:coast.erase(owner)
+	_update_track()
+
+func _draw() -> void:
+	_update_track()
+	for owner in gates:_show(owner)
+
+func _show(owner: String) -> void:
+	for mesh in game.runtime.node(owner).get_children():
+		if mesh is MeshInstance3D and mesh.has_meta("slot_id"):
+			mesh.transform = _pose(owner,mesh.get_meta("slot_id"))
+
+func _pose(owner: String, sid: String) -> Transform3D:
+	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+	var family := sid.get_slice("__",0)
+	if owner==FRAME:
+		if family=="CH-474":
+			var t := _progress("turn:"+sid.right(3))
+			pose.basis = Basis(Vector3.UP,(t-1)*PI/2)*pose.basis
+			pose.origin.y += .008*(1-t)
+		if family=="CH-476":pose.origin.y += .035*(1-_progress("shut"))
+		if family=="CH-468" and grip=="roll":pose.origin.y += .026*minf(1,stroke*5)
+		if family=="D-20100":pose.origin.y += .025*(1-_progress("pin"))
+		return pose
+	var n := owner.right(1)
+	var drive := owner.begins_with("drive")
+	var rolling := _roll()/.09 if game.model.top_level(owner)==FRAME else 0.0
+	var angle := rolling + TAU*_progress("spin"+n)
+	if n=="2":angle -= 2*rolling
+	if grip=="rock"+n:angle += .18*sin(stroke*TAU)
+	if grip=="pull"+n:angle += TAU*stroke
+	if owner.begins_with("plain"):
+		angle = rolling+TAU*(_progress("flick"+n)-4*pow(coast.get(owner,0.0),2))
+		if n=="2":angle = -angle
+		if family not in ["CH-412","CH-413"]:return pose
+	if owner.begins_with("rim"):
+		if family=="CH-413":pose.origin.x += .02*(1-_progress("tap"+n))
+	if drive:
+		var release := stroke if grip=="pull"+n or grip=="roll" else 0.0
+		if family=="CH-426":pose.origin.x -= release*.015
+		if family=="CH-423":pose.origin.x -= release*.0005
+		if family=="CH-425":pose.origin.x -= .01*(1-_progress("press"+n))
+		if family=="CH-424":
+			var extra := .01*(1-_progress("press"+n))
+			pose.origin.x -= extra*.5
+			pose.basis = Basis.from_scale(Vector3(1+extra/.02,1,1))*pose.basis
+		if family in ["CH-407","CH-408"]:angle = -4.4*(angle+(TAU*_progress("mesh")/20 if n=="1" else 0.0))
+		elif family in ["CH-409","CH-419","CH-420","CH-422"]:angle = 20*angle+TAU*_progress("mesh")
+		elif family not in ["CH-414","CH-415","CH-416","CH-417"]:return pose
+	var rotation := Basis(Vector3.RIGHT,angle)
+	if drive and family=="CH-414":
+		var pivot := Vector3(0,-.086,0)
+		pose.origin = pivot+rotation*(pose.origin-pivot)
+	if owner.begins_with("rim") and family=="H-06025":pose.origin = rotation*pose.origin
+	pose.basis = rotation*pose.basis
+	return pose
+
+func capture() -> Dictionary:return {"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
+
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid cockpit movement."]
+	if not data is Dictionary or not data.get("made") is Array or not data.get("grip") is String:return bad
+	if not PoseCodec.number(data.get("stroke")) or data.stroke<0 or data.stroke>1:return bad
+	if not PoseCodec.number(data.get("distance")) or data.distance<0 or data.distance>.15:return bad
+	var model := candidate if candidate!=null else game.model as AssemblyModel
+	var seen := {}
+	for cmd in data.made+([] if data.grip.is_empty() else [data.grip]):
+		if not jobs.has(cmd) or seen.has(cmd):return bad
+		var owner: String = jobs[cmd].owner
+		for prev in game.runtime.definition(owner).cockpit_actions:
+			if prev==cmd:break
+			if not seen.has(prev):return bad
+		for slot in jobs[cmd].requires:
+			if model.assemblies[owner].slots[slot].is_empty():return bad
+		seen[cmd] = true
+	return []
+
+func apply(data: Dictionary) -> void:
+	made.clear()
+	for cmd in data.made:made[cmd] = true
+	grip = data.grip
+	stroke = data.stroke
+	distance_rolled = data.distance
+	coast.clear()
+	_draw()

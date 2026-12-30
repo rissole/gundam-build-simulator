@@ -167,6 +167,9 @@ def cockpit():
     columns[-10.65][1][8] = "CH-428"
     assert drawers[43] is None
     drawers[43] = "H-10060"
+    # The shared bank has no fronts for these two screw lengths.
+    assert drawers[44:46] == [None, None]
+    drawers[44:46] = ["H-06060", "H-12080"]
     return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
 
 

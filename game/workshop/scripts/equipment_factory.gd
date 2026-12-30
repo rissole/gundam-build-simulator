@@ -71,6 +71,7 @@ func _init(workshop: Node) -> void:
 		_row("head_stand",preload("res://scripts/head_stand.gd"),54,54,_setup_plain),
 		_row("head_hoist",preload("res://scripts/head_hoist.gd"),55,55,_setup_plain),
 		_row("cup_tools",preload("res://scripts/cup_tools.gd"),56,56,_setup_plain),
+		_row("cockpit_work",preload("res://scripts/cockpit_work.gd"),57,57,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

@@ -248,6 +248,20 @@
       "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
     },
     {
+      "id": "cockpit_wheels",
+      "title": "Cockpit wheels",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Turn both drives by hand and test the brakes. Build both plain wheels."
+    },
+    {
+      "id": "cockpit_floor",
+      "title": "Cockpit floor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the floor on the track and roll the floor off the stands."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

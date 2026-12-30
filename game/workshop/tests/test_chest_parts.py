@@ -106,6 +106,22 @@ class ChestParts(unittest.TestCase):
         self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])
         self.assertEqual([p["title"] for p in cup["manual"]], [p["title"] for p in pages])
         apart.extend(cup["slots"])
+        for sub, count, total in (("wheels", 12, 140), ("floor", 14, 107)):
+            steps = next(c["steps"] for c in chapters if c["id"] == "cockpit_" + sub)
+            self.assertEqual(len(steps), count)
+            expected = [uid for p in self.data["order"] if p["sub"] == sub for uid in p["slots"]]
+            self.assertEqual(len(expected), total)
+            pieces = []
+            for owner, index in steps:
+                definition = data["assemblies"][owner]
+                if index == 0:
+                    pieces.append(definition["root_slot"])
+                page = definition["manual"][index]
+                pieces.extend(s for s in page["slots"] if "accepts" in definition["slots"][s])
+                self.assertEqual(page["slots"], [sid for row in page["objectives"]
+                    for sid in ([row["slot"]] if row["op"] == "seat" else row.get("slots", []))])
+            self.assertCountEqual(pieces, expected)
+            apart.extend(pieces)
         # The neck's own builds, beside the chest.
         apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())

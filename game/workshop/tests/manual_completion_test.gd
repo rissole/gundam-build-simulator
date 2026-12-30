@@ -266,6 +266,9 @@ func run() -> void:
 	var seat=machine(preload("res://scripts/seat_work.gd"),"seat_work")
 	for owner in game.model.assemblies:
 		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
+	var cockpit=machine(preload("res://scripts/cockpit_work.gd"),"cockpit_work")
+	for owner in game.model.assemblies:
+		for cmd in game.runtime.definition(owner).get("cockpit_actions",{}):cockpit.made[cmd]=true
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	for command in pedal.LABELS:pedal.made[command]=true
 	var hub=machine(preload("res://scripts/hub_drive.gd"),"hub_drive")

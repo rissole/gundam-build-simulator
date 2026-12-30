@@ -215,6 +215,13 @@ func stage_errors(stage: String) -> Array[String]:
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
+		"cockpit_wheels":
+			for id in ["drive_1","drive_2","rim_1","rim_2","plain_1","plain_2"]:_location(errors,id,"loose")
+		"cockpit_floor":
+			_location(errors,"cockpit_frame","loose")
+			for id in ["drive_1","drive_2","plain_1","plain_2"]:
+				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+				_need(errors,model.milestone(id,"ready"),"Finish the wheels")
 		"cockpit_pedals":
 			for id in ["pedal_dampers","pedal_plate","pedal_pair"]:_location(errors,id,"loose")
 		"chest_ribs":
@@ -418,6 +425,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
+		"cockpit_wheels","cockpit_floor":return supply_cockpit(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -983,6 +991,27 @@ func nest_over() -> String:
 	if not error.is_empty():return "chest_nest: "+error
 	game.runtime.mount("chest_neck","chest_nest","chest_nest")
 	game.refresh_assembly_collision("chest_neck")
+	return ""
+
+func supply_cockpit(stage: String, count := 14) -> String:
+	var machine := _equipment("cockpit_work")
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	for step in chapter.steps.slice(0,count):
+		var id: String = step.owner
+		var start := _on_stand(id)
+		if not start.is_empty():return start
+		for obj in step.definition.objectives:
+			match obj.op:
+				"seat":
+					var error := _mount_cylinder(obj.slot,id,obj.slot)
+					if not error.is_empty():return error
+				"fit":_fill(id,obj.slots)
+				"operate":
+					_observe(machine,obj.command)
+					machine.work(id,obj.command)
+		for sid in step.definition.slots:
+			if game.model.assemblies[id].slots[sid].is_empty():return "Fit "+game.model.slot_definition(id,sid).label
+		game.refresh_assembly_collision(id)
 	return ""
 
 ## Supply a prefix of the seat chapter on the same stands used by hand.

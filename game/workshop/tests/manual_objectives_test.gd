@@ -151,6 +151,8 @@ func run() -> void:
 	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").LABELS.keys()
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
+	commands["cockpit_work"] = []
+	for owner in game.model.assemblies:commands["cockpit_work"].append_array(game.runtime.definition(owner).get("cockpit_actions",{}).keys())
 	commands["pedal_bench"] = preload("res://scripts/pedal_bench.gd").LABELS.keys()
 	commands["eye_drive"] = preload("res://scripts/eye_drive.gd").LABELS.keys()
 	commands["range_drive"] = preload("res://scripts/range_drive.gd").LABELS.keys()
