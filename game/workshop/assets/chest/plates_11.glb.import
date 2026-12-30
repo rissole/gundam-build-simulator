@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://evtylyx6hhmh"
-path="res://.godot/imported/seat.glb-f16cb6d635e5d0217cb703897f94cd8c.scn"
+uid="uid://dh4jlg3x5mwmq"
+path="res://.godot/imported/plates_11.glb-44953c62167f0b76e69fb986b358a833.scn"
 
 [deps]
 
-source_file="res://assets/chest/rest/seat.glb"
-dest_files=["res://.godot/imported/seat.glb-f16cb6d635e5d0217cb703897f94cd8c.scn"]
+source_file="res://assets/chest/plates_11.glb"
+dest_files=["res://.godot/imported/plates_11.glb-44953c62167f0b76e69fb986b358a833.scn"]
 
 [params]
 

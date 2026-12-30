@@ -50,6 +50,17 @@ func push_modal(handler: Object) -> void:
 func pop_modal(handler: Object) -> void:
 	_modals.erase(handler)
 
+## Machines carrying the view can restrict interaction and save the exit view.
+func accepts_target(candidate: Dictionary) -> bool:
+	for handler in _modals:
+		if is_instance_valid(handler) and handler.has_method("accepts_target") and not handler.accepts_target(candidate):return false
+	return true
+
+func exit_view() -> Transform3D:
+	for handler in _modals:
+		if is_instance_valid(handler) and handler.has_method("exit_view"):return handler.exit_view()
+	return game.camera.transform
+
 func modal_active() -> bool:
 	for handler in _modals.duplicate():
 		if not is_instance_valid(handler):_modals.erase(handler)
@@ -170,6 +181,13 @@ func handle(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:capture_mouse(true)
 		return
 	if game.started and modal_active():
+		if game.paused:
+			# A paused drive keeps its modal. Outside a modal the manual
+			# browser and normal pause handling below own Escape.
+			if event is InputEventKey and event.physical_keycode==KEY_ESCAPE and event.pressed and not event.echo:
+				game.set_paused(false)
+				game.get_viewport().set_input_as_handled()
+			return
 		# In a drive mode, E goes to the aimed control when its prompt offers E;
 		# otherwise the modal has it (leave).
 		if fresh_interact and not world_blocked() and not game.targeting.offered_key.is_empty() and game.target.get("input","")!="drag":

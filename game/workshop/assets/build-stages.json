@@ -199,6 +199,20 @@
       "you_do": "Build the box the head will stand on: a nest of webs with flange, spoke and ring nut, then the plates round it."
     },
     {
+      "id": "cockpit_seat",
+      "title": "Pilot's seat",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the pilot's seat on the workbenches and buckle up."
+    },
+    {
+      "id": "cockpit_pedals",
+      "title": "Pilot's pedals",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test both pedals on the workbenches."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

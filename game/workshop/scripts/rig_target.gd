@@ -39,10 +39,25 @@ func _init(shared: AssemblyRuntime) -> void:
 func invalidate() -> void:
 	_dirty = true
 	# Never leave an obsolete payload silhouette on screen after an undo/mount.
-	hide()
+	clear()
+
+## A machine keeps updating its pose while the hand cannot reach it.
+var _requested := false
+var _accessible := true
+
+## Access can hide a valid target without cancelling the machine's request.
+func requested() -> bool:return _requested
+
+func stroke_access(accessible: bool) -> void:
+	_accessible = accessible
+	visible = _requested and _accessible
+
+func _show_if_accessible(wanted: bool) -> void:
+	_requested = wanted
+	visible = wanted and _accessible
 
 func clear() -> void:
-	hide()
+	_show_if_accessible(false)
 
 func show_target(id: String, target: Transform3D) -> void:
 	if not is_instance_valid(runtime.node(id)):
@@ -59,7 +74,7 @@ func show_target(id: String, target: Transform3D) -> void:
 	# Jogging re-sends the same pose most ticks; re-setting it would re-dirty
 	# every copied mesh.
 	if global_transform != target:global_transform = target
-	visible = get_child_count() > 0
+	_show_if_accessible(get_child_count() > 0)
 
 ## The same ghost for a machine part (a prop pad, a carriage) at its next stop.
 func show_node(node: Node3D, key: String, target: Transform3D) -> void:
@@ -73,7 +88,7 @@ func show_node(node: Node3D, key: String, target: Transform3D) -> void:
 		_dirty = false
 		_revision += 1
 	if global_transform != target:global_transform = target
-	visible = get_child_count() > 0
+	_show_if_accessible(get_child_count() > 0)
 
 ## Several parts of a machine at once, each at its own target: a rig at its next
 ## stop with what it carries. `parts` is [{node, pose}], where each node will
@@ -94,7 +109,7 @@ func show_parts(parts: Array, key: String) -> void:
 		if holder.transform == parts[i].pose:continue
 		holder.transform = parts[i].pose
 		_revision += 1
-	visible = not parts.is_empty()
+	_show_if_accessible(not parts.is_empty())
 
 ## ManualCueMarker.bounds_of(self), reused while this ghost's pose, copies and
 ## their mesh resources are unchanged (a payload ghost has ~1,000 copies).
