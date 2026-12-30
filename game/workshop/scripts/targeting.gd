@@ -222,6 +222,7 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		if candidate.type == "component" and held.is_empty() and not fitting_part and _later_step(candidate):continue
 		# While the manual lights a control on a build, a connection there that takes something else
 		# only answers a part that still has a place on that build.
 		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
@@ -249,6 +250,15 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Whether a place isn't what the manual is at on that build now. Empty hands get no word from it: only a part
+## tried there is told what comes first.
+func _later_step(place: Dictionary) -> bool:
+	var guidance = game.get("manual_placement_guidance")
+	var open: Dictionary = guidance.open_connections() if is_instance_valid(guidance) else {}
+	if open.has(str(place.owner)+"/"+str(place.sid)):return false
+	var build: String = game.model.top_level(place.owner)
+	return open.keys().any(func(one):return game.model.top_level(one.get_slice("/",0)) == build)
 
 ## Whether the part chosen for the hands has an open place left on `build`.
 func _still_goes_on(build: String) -> bool:

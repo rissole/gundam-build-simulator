@@ -123,7 +123,7 @@ func set_hoist(wanted: Dictionary) -> void:
 		var low: float = -hoist._box(uid).position.y if wanted.has("stands") else hoist.height-hoist._reach(uid)
 		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])]}]
 	game.model.changed.emit()
-	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
+	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid,"holds":[]})
 
 static func set_mast(workshop: Node, place: Dictionary) -> void:
 	var mast = workshop.equipment.get_equipment("arm_mast")
