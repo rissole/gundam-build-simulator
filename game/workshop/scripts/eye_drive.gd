@@ -9,6 +9,7 @@ var turning := {}
 var lenses := {}
 var plate := {}
 var separated := false
+var bridge_pin := 0.0
 var spring := 0.0
 var returning := ""
 var return_amount := 0.0
@@ -66,7 +67,10 @@ func pose(sid: String) -> Transform3D:
 		focus = smoothstep(.32,.56,amount)-smoothstep(.66,.93,amount)
 		yaw = lerpf(-.36*smoothstep(.02,.48,amount),gaze,smoothstep(.52,.9,amount))
 	match number:
-		"HD-603":frame.origin.y += .012*(maxf(amount,spring) if cmd=="lift" else spring)
+		"HD-603":
+			var lift := maxf(amount,spring) if cmd=="lift" else spring
+			if game.model.assemblies[ID].parent=="head_frame":lift = bridge_pin
+			frame.origin.y += .012*lift
 		"HD-614":frame = _rotate(frame,frame.origin,Vector3.BACK,yaw*110)
 		"HD-625":frame = _rotate(frame,AXIS,Vector3.BACK,deg_to_rad(24)*iris)
 		"HD-624":

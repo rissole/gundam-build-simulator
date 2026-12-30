@@ -7960,7 +7960,7 @@
           "axis": [
             0,
             0,
-            -1
+            1
           ],
           "load": ""
         },
@@ -18898,6 +18898,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_002": {
@@ -18910,6 +18915,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_003": {
@@ -18922,6 +18932,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_004": {
@@ -18934,6 +18949,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_005": {
@@ -18946,6 +18966,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_006": {
@@ -18958,6 +18983,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_007": {
@@ -18970,6 +19000,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_008": {
@@ -18982,6 +19017,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_009": {
@@ -18994,6 +19034,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_010": {
@@ -19006,6 +19051,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_011": {
@@ -19018,6 +19068,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "R-5012__HD_bridge_1_012": {
@@ -19030,6 +19085,11 @@
           "plate": true,
           "label": "R-5012 · Flat rivet",
           "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.006,
+            0
+          ],
           "sweep": "R-5012__HD_bridge_1_001"
         },
         "HD-703__HD_bridge_1_001": {
@@ -19809,7 +19869,12 @@
           "page": "bridge",
           "plate": false,
           "label": "H-10065 · M10×65 screw",
-          "collision_shapes": []
+          "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.038,
+            0
+          ]
         },
         "HD-717__HD_bridge_1_002": {
           "accepts": "hd-717",
@@ -19853,7 +19918,12 @@
           "page": "bridge",
           "plate": false,
           "label": "H-10065 · M10×65 screw",
-          "collision_shapes": []
+          "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.038,
+            0
+          ]
         },
         "HD-717__HD_bridge_1_003": {
           "accepts": "hd-717",
@@ -19897,7 +19967,12 @@
           "page": "bridge",
           "plate": false,
           "label": "H-10065 · M10×65 screw",
-          "collision_shapes": []
+          "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.038,
+            0
+          ]
         },
         "HD-717__HD_bridge_1_004": {
           "accepts": "hd-717",
@@ -19941,7 +20016,12 @@
           "page": "bridge",
           "plate": false,
           "label": "H-10065 · M10×65 screw",
-          "collision_shapes": []
+          "collision_shapes": [],
+          "target_offset": [
+            0,
+            0.038,
+            0
+          ]
         },
         "HD-719__HD_bridge_1_001": {
           "accepts": "hd-719",

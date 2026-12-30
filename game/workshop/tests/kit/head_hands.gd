@@ -50,6 +50,13 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 	driver.look(point)
 
 func sight(point: Vector3, field: String, value: String) -> bool:
+	if await from_floor(point,field,value):return true
+	if point.y>1.65 or not game.desktop_input._sweep.is_empty():return false
+	driver.tap(KEY_C)
+	await frames(18)
+	return await from_floor(point,field,value)
+
+func from_floor(point: Vector3, field: String, value: String) -> bool:
 	var eyes: Array = survey._stands(point)
 	if field=="sid" and not game.desktop_input._sweep.is_empty():
 		driver.look(point)
@@ -78,7 +85,9 @@ func row_of_parts(ids: Array) -> bool:
 	if not owner.is_empty():return await carry_instrument(owner,ids[0])
 	var held := false
 	for sid in ids:
-		if not held and not await taken(sid):return false
+		if not held:
+			await stand_up()
+			if not await taken(sid):return false
 		if held and filled(build,sid):continue
 		var ok := await sight(game.components.slot_point(build,sid),"sid",sid)
 		if not ok:
@@ -105,7 +114,8 @@ func stroke(cmd: String) -> bool:
 	if machine.direction(cmd)==Vector3.ZERO:
 		# Begin with a short arc so even the quarter-turn catches
 		# are saved and gripped again before reaching the stop.
-		await driver.circle(.125,85,16)
+		if cmd in ["lock_left","lock_right"]:await driver.circle(.0625,85,48)
+		else:await driver.circle(.125,85,16)
 		if not await regrip(cmd,entries[0].action):return false
 		await driver.circle(machine.turns_needed(cmd)+.15,85,16)
 	else:
@@ -153,6 +163,7 @@ func regrip(cmd: String, action: String) -> bool:
 	return true
 
 func carry_instrument(owner: String, sid: String) -> bool:
+	await stand_up()
 	var body: Node3D = game.bodies[owner]
 	var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
 	for side in [1,-1]:
@@ -168,10 +179,10 @@ func carry_instrument(owner: String, sid: String) -> bool:
 		if eye.y>1.7:continue
 		driver.stage_pose("Head bench",eye-Vector3.UP*1.60)
 		driver.look(point)
-		if not aimed("mount","mount",sid):continue
+		if game.target.get("mount")!=sid:continue
 		await caught_up(body)
 		driver.look(point)
-		if not game.components.access().is_empty():continue
+		if not game.targeting.access(game.targeting.target_receivers()).is_empty():continue
 		click()
 		await frames(4)
 		if at(owner)=="parent":break

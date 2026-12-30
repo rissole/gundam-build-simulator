@@ -1,6 +1,6 @@
 extends "res://tests/eye_bench_test.gd"
 
-func stack(index: int) -> void:
+func stack_section(index: int) -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("head_second"))
 	work_on("head_second")

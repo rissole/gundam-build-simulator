@@ -27,6 +27,11 @@ def build(stock, frame, homes, rows):
                     spec["label"] = stock["parts"][kind]["title"]
                 if sources[uid]["kg"] < .5:
                     spec["collision_shapes"] = []
+                # Sight the exposed head, not the middle of the buried shank.
+                if kind == "r-5012":
+                    spec["target_offset"] = [0,.006,0]
+                if kind == "h-10065":
+                    spec["target_offset"] = [0,.038,0]
                 if uid in homes:
                     cmd = "offer_" + kind + "_" + uid[-3:]
                     down = kind in ("hd-701", "hd-705")
@@ -73,7 +78,7 @@ def build(stock, frame, homes, rows):
                 parts(ids[8+i::4])
         elif key == "plug":
             parts(ids[:3]+ids[-2:]+ids[14:-2]+ids[3:14])
-            control("snap_cap", "Press the cap", ids[13], [0,0,-1])
+            control("snap_cap", "Press the cap", ids[13], [0,0,1])
         elif key == "angle":
             for shell, insert in zip(ids[:3], ids[3:]):
                 parts([shell,insert])

@@ -38,6 +38,8 @@ var shelf_load: MeshInstance3D
 var shelf_solid: CollisionShape3D
 var shelf_uid := ""
 var brow_pad: MeshInstance3D
+var bridge_bed: Node3D
+var caught: StandardMaterial3D
 var trestles: Node3D
 var pin_tray: Node3D
 var loan: MeshInstance3D
@@ -110,11 +112,34 @@ func _unpack() -> void:
 		else:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
+	if made.has("offer_hd-701_001"):_bridge_motion()
+	_bridge_bed(next)
 	_shelf(next)
 	_driver(next)
 	_loan()
 	_top_supports()
 	_rig()
+
+# Two narrow rests on the head bench keep the middle clear for the pins
+# and hanging leads. The locating fingers descend with the plate.
+func _bridge_bed(cmd: String) -> void:
+	var active := (cmd=="offer_hd-701_001" or made.has("offer_hd-701_001")) and not made.has("bring_bridge")
+	if active and not bridge_bed:
+		bridge_bed = Node3D.new()
+		bench.add_child(bridge_bed)
+		var steel := Core.Finish.material("K.Steel")
+		for side in [-1,1]:
+			game.primitives.box(bridge_bed,Bridge.BED+Vector3(side*.607,.095,.064),Vector3(.058,.19,.50),steel)
+		for side in [-1,1]:
+			game.primitives.box(bridge_bed,Bridge.BED+Vector3(side*.43,.19,.145),Vector3(.045,.38,.04),steel)
+	if bridge_bed:
+		bridge_bed.visible = active
+		var lift := 1-_stroke("seat_plate")
+		for i in [2,3]:
+			var post: Node3D = bridge_bed.get_child(i)
+			var height := .25+.13*lift
+			post.position.y = height*.5
+			post.scale.y = height/.38
 
 # Only the exposed shelf of the stand magazine occupies the deck.
 # Present the next support in build order, with the long edge upright.
@@ -419,7 +444,8 @@ func pending() -> String:
 
 func _stroke(cmd: String) -> float:
 	if made.has(cmd):return 1.0
-	return amount if cmd==pending() else 0.0
+	# An idle seat never needs to search the full list of stand strokes.
+	return amount if amount>0 and cmd==pending() else 0.0
 
 func pose(sid: String) -> Transform3D:
 	if not poses.has(sid):poses[sid] = _moving_pose(sid)
@@ -534,11 +560,13 @@ func _fan_lead() -> void:
 func _deform(node: MeshInstance3D, sid: String, bend: Callable, t: float) -> void:
 	var source := Core.mesh(sid)
 	var shaped := ArrayMesh.new()
-	var origin := Core.seat(sid).origin
+	var frame := Core.seat(sid)
+	if stock[sid].sub!="bridge":frame.basis = Basis.IDENTITY
+	var inverse := frame.affine_inverse()
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i in points.size():points[i] = bend.call(origin+points[i],t)-origin
+		for i in points.size():points[i] = inverse*bend.call(frame*points[i],t)
 		arrays[Mesh.ARRAY_VERTEX] = points
 		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		shaped.surface_set_material(surface,source.surface_get_material(surface))
@@ -586,7 +614,17 @@ func _bridge_motion() -> void:
 		else:
 			var cmd := "lock_right" if owner=="head_eye" else "lock_left"
 			var pin: String = drive.seats["HD-603"][0]
-			drive._mesh(pin).transform = drive.pose(pin).translated(Vector3.UP*.012*(1-smoothstep(.89,1,_stroke(cmd))))
+			drive.bridge_pin = 1-smoothstep(.89,1,_stroke(cmd))
+			var mesh: MeshInstance3D = drive._mesh(pin)
+			if mesh:mesh.transform = drive.pose(pin)
+	if not caught:
+		caught = StandardMaterial3D.new()
+		caught.albedo_color = Target.READY_COLOR
+		caught.emission_enabled = true
+		caught.emission = Target.READY_COLOR
+	for sid in seats["HD-714"]:
+		var wing := _mesh(sid)
+		if wing:wing.material_override = caught if made.has("bridge_home") else null
 	for number in ["HD-723","HD-724"]:
 		for sid in seats[number]:
 			var cable := _mesh(sid)
@@ -601,7 +639,6 @@ func show_motion() -> void:
 	poses.clear()
 	_bend()
 	_unpack()
-	if made.has("offer_hd-701_001"):_bridge_motion()
 	super()
 
 func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis).normalized()
@@ -630,8 +667,12 @@ func controls() -> Array[Dictionary]:
 		var held: MeshInstance3D = drive._mesh(drive.seats[stroke.part][0])
 		if not held:return []
 		var label := "Camera" if stroke.grip=="HD-601" else "Yellow knob" if cmd=="pull_mast" else "Mast"
+		var contact := held.global_position
+		# Aim at the crown of the barrel, clear of the lens and rear cap.
+		if stroke.part=="HD-648":contact = held.to_global(Vector3.UP*.099)
+		if stroke.part=="HD-694":contact = held.to_global(Vector3(0,.04,-.04))
 		var entry := control_entry(held,cmd+":"+ID,label,.085,{"allowed":[game.assembly_node(ID),game.assembly_node(stroke.child),bench],
-			"on_work":true,"point":held.global_position,"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)})
+			"on_work":true,"point":contact,"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)})
 		entry.guide_grip = false
 		return [entry]
 	var borrowed: bool = stroke.grip=="HD-303"
@@ -645,6 +686,7 @@ func controls() -> Array[Dictionary]:
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if stroke.grip=="HD-702":point = node.to_global(Vector3(.55,-.015,0))
 	if stroke.grip=="HD-705":point = node.to_global(Vector3.UP*.111)
 	if stroke.has("handle"):point = node.to_global(AssemblyRuntime.vec(stroke.handle)-Core.seat(sid).origin)
 	# The rear casting has open webs. Grip its post flange.
@@ -733,6 +775,22 @@ func refresh_ghost() -> void:
 		amount = 1
 		var target := _moving_pose(sid)
 		if not target.is_equal_approx(start):pieces.append({"node":node,"pose":bench.global_transform*target})
+	if made.has("offer_hd-701_001"):
+		for owner in ["head_eye","head_second","head_range"]:
+			if game.model.assemblies[owner].parent!=ID:continue
+			var root: String = game.runtime.definition(owner).root_slot
+			amount = 0
+			var start := _moving_pose(root)
+			amount = 1
+			var target := _moving_pose(root)
+			if not target.is_equal_approx(start):
+				pieces.append({"node":game.runtime.node(owner),"pose":bench.global_transform*target})
+			elif owner=="head_range" and cmd in ["fold_mast","mast_up"]:
+				var finder = game.equipment.get_equipment("range_drive")
+				var at: Transform3D = bench.global_transform*target
+				var swing := M.about(finder.pivot,Vector3.RIGHT,PI/2 if cmd=="fold_mast" else 0)
+				for sid in finder.swing_parts:
+					pieces.append({"node":finder._mesh(sid),"pose":at*swing*game.runtime.local_slot_pose(owner,sid,false)})
 	var uid: String = strokes[cmd].load
 	amount = 1
 	if cmd in ["try_stud","return_stud"]:
