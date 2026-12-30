@@ -12,7 +12,7 @@ Files in game/workshop/assets/rig-kit. Metres, Y up. Hall boxes give centre then
 | GLB and node | Hall origin and yaw | Solid or approach |
 |---|---|---|
 | engine_plate_rack.glb · PlateRack | (−3.60,0,33.65) +90° | (−3.60,.25,33.65) × (1.20,.50,1.70), against A east end |
-| engine_hand_rack.glb · HandRack | (−13.40,0,32.80) +90° | (−13.40,.86,32.80) × (.68,1.72,4.98), its back against the west wall (moved: it hid chest rack A's loads) |
+| engine_hand_rack.glb · HandRack | (−13.40,0,31.33) +90° | (−13.40,.86,31.33) × (.68,1.72,4.98), its back against the west wall (moved: it hid chest rack A's loads), its end tied to the wall column at z 28.30 |
 | engine_cart_pit.glb · Well | (−.65,0,18.50) 0° | Below floor only, lined envelope 1.48 × 3.59 × 1.48 down from floor |
 | Cover0 / Cover1 | Local (0,−.022,∓.354) box centres, node origins zero | Each 1.406 × .044 × .700, translate −Z / +Z .720 into pockets |
 | Platen | Node (0,−1.50,0), box centre .040 below node | 1.40 × .080 × 1.40, rise 1.50 with empty WM5 engine_cart at local zero |
