@@ -176,8 +176,19 @@ COILS = ["core_coil_%d" % n for n in (2, 3, 4)]
 LEADS = ["core_lead_%d" % n for n in (2, 3, 4)]
 
 
+def settled(value):
+    """Floats to a nanometre: the last digits of sin and cos differ between Mac and Linux."""
+    if isinstance(value, float):
+        return round(value, 9) + 0.0
+    if isinstance(value, dict):
+        return {key: settled(v) for key, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [settled(v) for v in value]
+    return value
+
+
 def dump(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(settled(value), ensure_ascii=False, separators=(",", ":"))
 
 
 def vertices(path, node_name):

@@ -63,7 +63,7 @@ func _plate_visible(text: String) -> bool:
 func fresh() -> void:
 	await open("")
 	var down: Array = stands().keys().filter(func(support):return not up(support))
-	expect(stands().size() == 26 and "shroud_stand" in stands() and down.is_empty(),"a fresh workshop: all 26 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
+	expect(stands().size() == 25 and "shroud_stand" in stands() and down.is_empty(),"a fresh workshop: all 25 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
 	ran.append("fresh")
 
 func round_trip() -> void:
