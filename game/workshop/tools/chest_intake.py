@@ -27,6 +27,7 @@ PAGES = {
     "nose": ("Lock the blades under the nose plate with the big screw.", "Tighten", "long"),
     "arms": ("Bolt the four fan arms to the motor and rubber mounts.", "Tighten", "wrench"),
     "try-fan": ("Spin the fan by hand.", "Spin", "spin"),
+    "guard": ("Give the guard a quarter turn to hook the arms.", "Twist", "guard"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
