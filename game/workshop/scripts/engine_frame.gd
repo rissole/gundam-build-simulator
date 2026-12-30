@@ -10,7 +10,7 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
 const LoomClips = preload("res://scripts/loom_clips.gd")
-const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws in","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
+const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012
@@ -257,15 +257,19 @@ func _build_of(engine: String, command: String) -> String:
 		if engines[id].on == engine and engines[id].moves.has(command):return id
 	return engine
 
+## What `command` on the engine still needs, its next piece lit; "" once all of it is home.
+func undone(engine: String, command: String) -> String:
+	var id := _build_of(engine,command)
+	if _done(id,command):return ""
+	var next := _next(id,command)
+	return ask(_action(id,next),LABELS[command]) if not next.is_empty() else Refusal.use("crane")
+
 ## What waits for a piece that isn't home yet says so.
 func placement_error(owner: String, sid: String) -> String:
 	if not engines.has(owner):return ""
 	var first: String = engines[owner].waits.get(sid,"")
-	if not first.is_empty():
-		var id := _build_of(owner,first)
-		if not _done(id,first):
-			var next := _next(id,first)
-			return ask(_action(id,next),LABELS[first]) if not next.is_empty() else Refusal.use("crane")
+	var error := undone(owner,first) if not first.is_empty() else ""
+	if not error.is_empty():return error
 	for before in game.model.slot_definition(owner,sid).get("requires",[]):
 		if engines[owner].home.has(before) and _filled(owner,before) and engines[owner].drawn[before] < 1.0:return ask(_action(owner,before),LABELS[_command(owner,before)])
 	return ""
