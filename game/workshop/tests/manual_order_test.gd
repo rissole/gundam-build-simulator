@@ -1,7 +1,7 @@
 extends "res://tests/manual_walk_test.gd"
 ## Follows the robot manual as a player does, one row of the page it has open at
-## a time, from a fresh workshop to the finished robot, in four cases of a
-## quarter each (manual_order_*_test). The open page must always be the first
+## a time, from a fresh workshop to the finished robot, in five cases cut
+## at chapter starts (manual_order_*_test). The open page must always be the first
 ## unfinished one: never past it (review 2026-12-25: the leg rig, left standing
 ## as a later page wants it, took the manual there three times) and never back to
 ## one already done.
@@ -32,15 +32,21 @@ func cut(part: int) -> int:
 	while at>0 and order[at].chapter.id==order[at-1].chapter.id:at-=1
 	return at
 
-## Everything before `until` done page by page, with nothing checked on the way.
+## Supply earlier work one build at a time. Refresh before switching
+## owners so interchangeable builds rebind. In this case’s chapter
+## range we still refresh after every single row.
 func prepare(until: int) -> void:
 	for turn in until*2:
 		var next:=0
 		while next<until and progress.status(progress._order[next].owner,progress._order[next].page)=="done":next+=1
 		if next>=until:break
-		var open: Dictionary=progress._order[next]
-		var page: Dictionary=open.definition
-		for row in page.objectives if page.has("objectives") else [{"op":"fit","slots":page.slots}]:work(open,row)
+		var owner: String = progress._order[next].owner
+		while next<until and progress._order[next].owner==owner:
+			var open: Dictionary = progress._order[next]
+			if progress.status(owner,open.page)!="done":
+				var page: Dictionary = open.definition
+				for row in page.objectives if page.has("objectives") else [{"op":"fit","slots":page.slots}]:work(open,row)
+			next+=1
 		progress.refresh()
 	reached=until-1
 
