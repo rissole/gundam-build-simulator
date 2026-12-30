@@ -9,6 +9,7 @@ GRIPS = {
     "203": (.78, 1.66, .04), "204": (.6, 1.66, -.585),
     "205": (.24, 1.665, -.71),
     "103": (1.052, .72, .045),
+    "102": (.98, 1.13, .045),
 }
 
 
@@ -31,6 +32,17 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
     def fasten(pieces):
         for family, group in groupby(pieces, lambda u: sources[u]["family"]):
             run = list(group)
+            if family == "HD-121":
+                for uid in run:
+                    seat(uid)
+                    order.append(uid)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                    cmd = "quarter_"+uid[-3:]
+                    action(cmd, "Turn the stud", family)
+                    commands[cmd]["contact"] = uid
+                    travel = [round(v/30, 7) for v in stock["ways"][uid][0]]
+                    slots[uid].update(stroke=cmd, travel=travel, turns=.25)
+                continue
             for uid in run:
                 seat(uid)
                 order.append(uid)
@@ -73,5 +85,13 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             screws = ids[2+side::2]
             commands[slots[uid]["stroke"]].update(pick=[1.04*(-1 if side else 1), .78, .045], release=screws[1])
             fasten(screws)
+    elif page == "mid":
+        for side in (0, 1):
+            uid = ids[side]
+            offer(uid, "Lower the guard", [.002, .060, -.006])
+            studs = ids[2+side::2]
+            fasten(studs)
+            commands[slots[uid]["stroke"]].update(pick=[.978*(-1 if side else 1), 1.18, .045],
+                                                  release=studs[1], lock=slots[studs[1]]["stroke"])
     assert sorted(order) == sorted(ids)
     return order

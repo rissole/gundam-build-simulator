@@ -321,7 +321,9 @@ func _rig() -> void:
 	for key in strokes:
 		var job: Dictionary = strokes[key]
 		if not job.has("pick") or (key!=cmd and not made.has(key)):continue
-		if not game.model.assemblies[ID].slots[job.release].is_empty():continue
+		if job.has("lock"):
+			if made.has(job.lock):continue
+		elif not game.model.assemblies[ID].slots[job.release].is_empty():continue
 		var pick := AssemblyRuntime.vec(job.pick)+pose(job.load).origin-Core.seat(job.load).origin
 		shell_clamp.visible = true
 		shell_clamp.position = pick+Vector3.UP*.17
