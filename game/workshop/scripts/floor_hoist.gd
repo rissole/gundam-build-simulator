@@ -436,10 +436,12 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if gripped or game.camera.global_position.distance_to(to_global(Vector3(0,.9,-.5))) > NEAR:return result
 	var spun := {"allowed":[body],"allow_body_hit":true,"input":"spin","drag_target":self}
+	if is_instance_valid(fixture) and fixture.transferring():spun.outline = true
 	var stood := to_local(game.player.global_position)
 	if stood.z > .2:result.append(_bar())
 	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))
 	if height > float(data.hook[0])+.001 and not (seated and _slack() >= _give(load_uid)-.001):result.append(_knob(spun))
+	if carrying_fixture():return result
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
 		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"manual_command":"turn","verb":"Turn","outline":true}))
@@ -519,6 +521,10 @@ func entry_for(_id: String) -> Dictionary:return _bar()
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if carrying_fixture():
+		if action not in ["pump","lower","push"]:return "Hook occupied"
+		var why: String = fixture.hoist_error(action)
+		if why!="":return why
 	var uid := action.get_slice(":",1)
 	match action.get_slice(":",0):
 		"push":
@@ -596,7 +602,14 @@ func drag(action: String, motion: Vector2, _reset := false) -> void:
 	elif action == "lower":opening = clampf(opening-motion.x*KNOB_PIXEL,0.0,KNOB)
 
 # Motion ----------------------------------------------------------------------
-func _heavy() -> int:return 1 if not load_uid.is_empty() and not seated else 0
+# Standalone fixtures keep their own work and save its attachment with the job.
+# The hoist still owns the handle, valve, wheels, driver and collision sweep.
+var fixture: Node
+
+func carrying_fixture() -> bool:
+	return is_instance_valid(fixture) and fixture.attached()
+
+func _heavy() -> int:return 1 if carrying_fixture() or (not load_uid.is_empty() and not seated) else 0
 func _slack() -> float:return _reach(load_uid)-(height-_bob.y) if not load_uid.is_empty() else 0.0
 
 func physics(delta: float) -> void:
@@ -629,8 +642,17 @@ func _work_pump(delta: float) -> void:
 
 func _work_valve(delta: float) -> void:
 	if not lowering or opening < OPENS:blocked_reason = "" if lowering else blocked_reason;return
+	# Align the actual carriage before opening the valve over a seat.
+	# A green target alone only proves that the guide has caught the load.
+	if not seated and not load_uid.is_empty() and _down() and _guided(_hang()):
+		if not _centre_for_descent(delta):return
 	var sink := SINK*pow(opening/KNOB,1.5)
 	var room: float = height-float(data.hook[0])
+	if carrying_fixture():
+		room = minf(room,fixture.drop_room())
+		if room<=0:
+			blocked_reason = fixture.lower_error()
+			return
 	if seated:room = minf(room,_give(load_uid)-_slack())
 	elif not load_uid.is_empty():
 		var gap := _gap()
@@ -646,7 +668,41 @@ func _work_valve(delta: float) -> void:
 	var fall := minf(minf(sink,maxf(.012,room/EASE*SINK*.5))*delta,maxf(room,0.0))
 	if fall <= 0.0:return
 	blocked_reason = _in_the_way(global_transform,-fall)
-	if blocked_reason.is_empty():height -= fall
+	if not blocked_reason.is_empty():return
+	if not seated and not load_uid.is_empty() and _down() and _guided(_hang()):
+		# Down a leaning line the hoist goes along, and the part with it.
+		var aside: Vector3 = _place.way*Vector3(1,0,1)*(-fall/_place.way.y)
+		if aside.length() > .00001:
+			if not _shifted(aside):return
+			_bob += aside
+	height -= fall
+
+## The hook over the part's own line into the work, as high as the part hangs: some lean.
+func _centre_for_descent(delta: float) -> bool:
+	var line: Vector3 = _place.to.origin+_place.way*maxf(_along(_hang()),0.0)
+	var offset: Vector3 = (line-hook())*Vector3(1,0,1)
+	if offset.length()>GUIDE+SWING_MOST:
+		blocked_reason = ask("push","Move the hoist closer")
+		return false
+	if offset.length()>.0001:
+		_shifted(offset.limit_length(minf(.008,.24*delta)))
+		return false
+	blocked_reason = ""
+	return _flat(hook()-_bob).length()<.0005 and absf(_askew(_hang()))<.001
+
+## Rolls the hoist aside by `shift` where it has room and floor, else says why not.
+func _shifted(shift: Vector3) -> bool:
+	var to := global_transform.translated(shift)
+	if _depth(to)>0:
+		blocked_reason = _clear_of(_met)
+		return false
+	for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
+		if not _floored(to*wheel,0.0):
+			blocked_reason = _no_floor(to)
+			return false
+	_trail(global_transform,to,-shift.dot(global_basis.z))
+	_stand(to)
+	return true
 
 ## How far the hanging part is over what is under it.
 func _gap() -> float:
@@ -761,6 +817,9 @@ func _drawn(lean: float) -> Transform3D:
 	return Transform3D(Basis(Quaternion(Vector3.UP,Vector3.UP.slerp(chain,lean) if lean > 0.0 else Vector3.UP))*Basis(Vector3.UP,_yaw),_bob)
 
 func _find_lean(delta: float) -> void:
+	if _guided(_hang()):
+		_lean = 0.0
+		return
 	var most := 0.0 if _bob.y > _hung(_flat(_bob),_yaw).origin.y+.002 else minf(_lean+LEAN_BACK*delta,1.0)
 	while most > .01 and _load_depth(_drawn(most)) > 0.0:most *= .6
 	_lean = most if most > .01 else 0.0
@@ -777,7 +836,11 @@ func _hulls(pose: Transform3D, rise: float) -> Array:
 	for group in solids:
 		var up: float = 0.0 if group == "base" else (height+rise-float(data.hook[0]))/2 if group == "mast" else height+rise
 		for solid in solids[group]:
-			if is_zero_approx(rise) or group != "base":result.append([solid.node.shape.size-Vector3.ONE*.01,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up+(Vector3.UP*.04 if solid.at.y < .15 else Vector3.ZERO))])
+			if not is_zero_approx(rise) and group=="base":continue
+			var size: Vector3 = solid.node.shape.size
+			if group!="base":size -= Vector3.ONE*.01
+			result.append([size,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up)])
+	if is_instance_valid(fixture) and fixture.transferring():fixture.add_load_hulls(result,pose,rise)
 	if not load_uid.is_empty() and not seated:result.append(_load_hull(pose*global_transform.affine_inverse()*_hang(),rise))
 	return result
 
@@ -795,14 +858,30 @@ func _depth(pose: Transform3D, rise := 0.0) -> float:return _deep(_hulls(pose,ri
 func _deep(hulls: Array) -> float:
 	_met = null
 	var deepest := 0.0;var space := get_world_3d().direct_space_state;var all := _own();var into := _into()
+	var services: Dictionary = game.get_meta("hall_services",{})
 	for hull in hulls:
+		# Project onto both sets of box axes. Exact for upright loads and
+		# conservative for a swinging load. Keep a depth for backing out.
+		var local := AABB(-.5*hull[0],hull[0])
+		var world: AABB = hull[1]*local
+		for fitting in services:
+			var box: AABB = services[fitting]
+			if not world.intersects(box):continue
+			var other: AABB = hull[1].affine_inverse()*box
+			if not local.intersects(other):continue
+			if _met==null:_met = fitting
+			var gap := (world.get_center()-box.get_center()).abs()
+			var offset := other.get_center().abs()
+			var overlap := ((world.size+box.size)*.5-gap).min((local.size+other.size)*.5-offset)
+			deepest = maxf(deepest,minf(overlap.x,minf(overlap.y,overlap.z)))
 		# The work lets in what is on its line; everything else keeps clear of it.
 		var own: Array[RID] = all+into if hull.size() > 2 and not into.is_empty() and _guided(hull[2]) else all
 		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]
 		query.shape = shape;query.transform = hull[1];query.collision_mask = PhysicsLayers.ALL;query.exclude = own
 		if hull.size() > 2:shape.margin = 0.0
+		if hull.size()==4:query.exclude = own+[hull[3]]
 		var hits := space.intersect_shape(query,1)
-		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,own)
+		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,query.exclude)
 		if hits.is_empty():continue
 		if _met == null:_met = hits[0].collider
 		var pairs := space.collide_shape(query,8);deepest = maxf(deepest,.0001)
@@ -893,6 +972,11 @@ func _moved(along: float, yaw: float) -> Transform3D:
 
 func _try(along: float, yaw: float, stuck: float) -> bool:
 	var from := global_transform;var to := _moved(along,yaw)
+	# Include the handle ends and the hook between frames when turning.
+	var steps := ceili((absf(along)+absf(yaw)*2.0)/.012)
+	for i in range(1,steps):
+		var fraction := float(i)/steps
+		if _depth(_moved(along*fraction,yaw*fraction))>stuck:return _held_by(_clear_of(_met))
 	var deep := _depth(to)
 	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):
 		if not _why.is_empty():return false
@@ -904,7 +988,9 @@ func _try(along: float, yaw: float, stuck: float) -> bool:
 		var feet: Vector3 = game.player.global_position
 		_feet = _slide(to*(from.affine_inverse()*feet)-feet)
 		var was := _strain(from,feet);var now := _strain(to,_feet)
-		if (now.x > 0.0 and now.x > was.x+.0005) or (now.y > ARM and now.y > was.y+.0005) or not _floored(_feet,feet.y):
+		if (now.x>0.0 and now.x>=was.x) or (now.y>ARM and now.y>=was.y):
+			return _held_by(_clear_of(_brushed) if _brushed!=null else Refusal.STEP_BACK)
+		if not _floored(_feet,feet.y):
 			return _held_by(_clear_of(_brushed) if _brushed != null else _no_floor(to))
 	_trail(from,to,along)
 	_stand(to)
@@ -933,7 +1019,7 @@ func _no_floor(to: Transform3D) -> String:
 
 func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
 	var stood: Vector3 = pose.affine_inverse()*feet
-	return Vector2(.61+ELBOW-stood.z,Vector2(stood.x,stood.z-BAR.z-STAND_OFF).length())
+	return Vector2(.614+ELBOW-stood.z,Vector2(stood.x,stood.z-BAR.z-STAND_OFF).length())
 
 ## Where a step takes the pusher, slid along what they brush against.
 func _slide(step: Vector3) -> Vector3:
@@ -1045,6 +1131,12 @@ func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
 	var high := beside.y*clampf(along/.15,0.0,1.0) if not _down() else beside.y
 	_drift -= _flat(Vector3(_drift.x,0,_drift.y)-_place.way*Vector3(_drift.x,0,_drift.y).dot(_place.way))
 	_yaw_speed = 0.0
+	# A flush shoulder slides along the head. Once centred, use the
+	# seat's actual line instead of easing forever against its edge.
+	if _down() and _flat(beside).length()<.0005 and absf(_askew(at))<.001:
+		var seat: Transform3D = _place.to
+		seat.origin += _place.way*along
+		return seat
 	return Transform3D(Basis(Vector3.UP,at.basis.get_euler().y-_askew(at)*pull),_place.to.origin+_place.way*along+Vector3(beside.x,0,beside.z)*(1-pull)+Vector3.UP*high)
 
 func _go_home() -> void:
@@ -1071,6 +1163,8 @@ func _into() -> Array[RID]:
 	if lift != null and build == lift.BASE and lift.start_error("").is_empty():result.append(lift.head.get_rid())
 	var stands: Node = game.equipment.get_equipment("chest_stands")
 	if stands != null and stands.data.builds.has(build):result.append(stands.stands.get_rid())
+	var trestles: Node = game.equipment.get_equipment("chest_trestles")
+	if trestles != null and trestles.data.builds.has(build):result.append_array(trestles.hardware)
 	return result
 
 ## The turn a hand gives the hanging part, from the hoist's own: straight to the one with which the hoist stands
@@ -1212,12 +1306,14 @@ func _pose() -> void:
 	parts.Handle.rotation.x = -deg_to_rad(stroke);parts.Plunger.position.y = .24-.05*sin(deg_to_rad(stroke))
 	parts.Knob.rotation.y = deg_to_rad(opening);parts.Brake.rotation.x = -deg_to_rad(30) if gripped else 0.0
 	var share := clampf(float(_spec(load_uid).kg)/500.0,0,1)*clampf(1-maxf(_slack(),0)/.02,0,1) if not load_uid.is_empty() else 0.0
+	if carrying_fixture():share = fixture.mass()/500.0
 	parts.Needle.basis = parts.Needle.basis.slerp(Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5)*Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5),.2).orthonormalized()
 	var over := 1.885+mast
 	for i in 4:
 		var x := -.125 if i < 2 else .125;var low: float = .60 if i%2 == 0 else height+.25
 		_belts[i].position = Vector3(x,(low+over)/2,-.514 if i%2 == 0 else -.586);_belts[i].scale.y = over-low
 	_pose_load()
+	if carrying_fixture():fixture.pose_load()
 
 func _pose_load() -> void:
 	var near := load_uid if not load_uid.is_empty() else _under()

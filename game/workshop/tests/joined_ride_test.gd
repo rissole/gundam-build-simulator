@@ -56,11 +56,11 @@ func pull_bar(share: float) -> void:
 
 func on_magnets() -> void:
 	expect(game.model.assemblies[CHAMBER].parent == ENGINE and frame.engines[CHAMBER].home.values().all(func(home):return home == 0.0),"it stands on the pump, its flange screws pushed up: "+str(frame.engines[CHAMBER].home.values()))
-	stays("just landed")
+	stays("just landed","Wind the flange screws")
 
-func stays(when: String) -> void:
+func stays(when: String, job: String) -> void:
 	var error: String = ride.request("magnets")
-	expect(error == "Fasten the booster chamber" and crane.attached_count() == crane.required_ends,when+" the magnets keep it: '"+error+"'")
+	expect(error == job and crane.attached_count() == crane.required_ends,when+" the magnets keep it: '"+error+"'")
 
 func held_on(seat: Vector3) -> void:
 	var hangs := func():return game.runtime.node(CHAMBER).global_position.distance_to(seat) < .0005
@@ -69,7 +69,7 @@ func held_on(seat: Vector3) -> void:
 	var hand = PlayerDriver.new(game)
 	hand.look(ride.magnets_cap.global_position);await frames(2)
 	hand.tap(KEY_E);await frames(2)
-	expect(game.target.get("action") == "ride:magnets" and crane.attached_count() == crane.required_ends and prompt().detail == "Fasten the booster chamber","E at the magnet switch says why they stay on: %s %d"%[_said(prompt()),crane.attached_count()])
+	expect(game.target.get("action") == "ride:magnets" and crane.attached_count() == crane.required_ends and prompt().detail == "Wind the flange screws","E at the magnet switch says why they stay on: %s %d"%[_said(prompt()),crane.attached_count()])
 	await kept("the chamber just landed")
 	# The rider jumps off to the floor beside the cart, and the load stands still.
 	ride.controls_ui.shut()
@@ -77,14 +77,17 @@ func held_on(seat: Vector3) -> void:
 	await travel(30)
 	expect(ride.rider() == null and cued_machine_control("engine_frame"),"off the platform the flange screws are lit")
 	frame.work(CHAMBER,"screws")
+	stays("on its six flange screws","Drive the corner screw")
 	fill("met")
 	await travel(4)
 	expect(crane.action_error("up") == "Load is bolted","screwed to the pump it can't be lifted: "+crane.action_error("up"))
-	stays("on its seven screws")
+	stays("on its seven screws","Finish the barrel")
+	fill("barrelled")
+	stays("in the closed barrel","Drive the big screws")
 	var last: String = game.runtime.definition(ENGINE).milestones.bolted.back()
 	fill("bolted",[last])
 	await travel(4)
-	stays("one screw short")
+	stays("one screw short","Drive the big screws")
 	await kept("the chamber one screw short")
 	fill("bolted")
 	await travel(20)
@@ -114,6 +117,7 @@ func kept(what: String) -> void:
 	expect(error.is_empty() and loaded.restored_save and differences.is_empty(),what+" is the same after a load: "+error+" "+"; ".join(differences))
 	var other: Node = loaded.equipment.get_equipment("service_crane")
 	expect(other.attached_count() == other.required_ends and loaded.runtime.node(CHAMBER).global_transform.is_equal_approx(game.runtime.node(CHAMBER).global_transform),what+": it still hangs in its place on every magnet")
+	expect(other.ride.release_error() == ride.release_error(),what+": and the magnets keep it for the same reason: '"+other.ride.release_error()+"'")
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)

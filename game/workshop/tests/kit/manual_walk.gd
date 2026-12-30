@@ -350,7 +350,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"mount_latch","seat_work","pedal_bench","head_hoist","eye_drive","range_drive","finger_drive":
+		"hub_drive","socket_fork","mount_latch","seat_work","pedal_bench","head_hoist","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

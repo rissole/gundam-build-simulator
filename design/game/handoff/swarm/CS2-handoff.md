@@ -1,19 +1,42 @@
-# CS2 handoff: chest stands and test stud
+# CS2 · Stand S and cup stock
 
-Branch `swarm/CS1`; the run's worktree is `AR-22`, branch `swarm/AR-22`. **Next:** the coordinator launches; then judge the run's commit (below) and give the step builder the files.
+Stopped at the packet context limit. Last playable shoulder page is Shoulder joint, STEP 17 OF 17, The brake holds.
+The player sees the pinned right joint bolted to S with the fork folded clear. Trestles and cup stock are ready.
+Power core shell still follows. No left offer. Next is Shoulder cup page 1, Rim.
 
-## Settled
-- **Design, approved:** two stands that sink into the floor, .844 m on two rams each, a lined shaft closed .28 m down, a T-shaped oil line cover from the lift, one foot pedal for both.
-- **Place:** origin at (0.30, 0, 5.0) in the lift's frame, hall (−7.10, 0, 15.40). The 0.30 keeps the hoist 0.10 off the orientation wreck.
-- **For the step builder,** all in `spec.json`: `place`, `rise`, `solids`, `stud`, `holes` (the hall floor's picture is cut there, its collision stays whole), `pedal` (node at the hinge, drawn at rest, a press turns +4° about x) and `notes` (when the stands refuse to move).
-- **Triangles:** 15,000 for the stands (the reader's literal copy came to 13,224), 3,200 for the stud. The fixed design had 8,000.
+## Done
 
-## Checks, `models/rigs/chest-stands/`
-- `make_spec.py` writes `spec.json`. `dry_run.py blocks | faults | place` needs no Blender: blocks pass, 21 planted faults and 5 planted places are refused.
-- `check.py` ran in Blender on the plain blocks: sound blocks pass, 20 faults refused by it and the unknown colour by the kit. It draws the sheet: up, at rest, with beam and hoist, the shaft, the pedal, a pad down.
-- It can't judge: whether bolts sit where they hold, the look of the shaft in the hall's own light, the pedal's press.
+- 1c38ac9d7 Blender stand, geared wheel, four jaws releasing and folding after the bolts seat.
+- 231aaff5e obstruction guard and resumed strokes. 07bf98753 C1 to S input routes for both loads.
+- 2ad5da95c shared trestles and timbers. 07291d07c cup stock through page 12 including C2. ebc68b3d2 H-08020 sharing.
+- 009f4fffd one H-08025 source. f2cc69017 moving solids and persistent locked stand.
+- 8442df44d signed circles, reversible swing and spring brake. 55e037d19 hoist sweeps and centred, level guided descent.
+- b22514708 open fork throat and side reach. 9a073c820 bench lead and outer race wording.
+- Joint fixes in order in `$SWARM_SCRATCH/CS2/joint-fix-commit.txt`. See RVS1 for original reproductions.
 
-## Judging the run
-1. By eye first, beside `models/rigs/chest-lift/output/contact-sheet.jpg`: girder with pockets and stiffeners, not a box; rams round from a kneeling player's eye; shaft lined and light enough; at rest a yellow edge all round the rubber.
-2. Then `check.py` again, `git diff --stat` for files outside `models/rigs/chest-stands/`, and no personal details in `build.py`.
-3. Then tell the step builder the commit and the two GLBs.
+## Pictures and evidence
+
+- `$SWARM_SCRATCH/CS2/stand.jpg` shows S next to the hoist. Wheel and jaws read well. The stowed bench blends into the pedestal and stays fixed.
+- `$SWARM_SCRATCH/CS2/cup.jpg` shows the existing shell on trestles. Silhouette fits. Extra recesses break the approved smooth surface and underside screws are hard to see.
+- Blender views only. Sampled fold clearance above floor was 0.708 m before motor fit. Checked arms against web, head and plate and sampled approaches.
+- Headless input checks passed for both routes, separate reloads before lowering, wheel, stops, tongue, brakes, race and power.
+- Rack and storage checks passed. Booster uniqueness passed. Final chest generation check and 13 parts tests passed.
+- Confirmed S and 186 meshes on core_shell reload. Remaining later boundaries unverified.
+- Still need the exact pauldron corner and stalled operator reproductions, continuous mesh clearance through guidance and a full loaded flip check.
+- Motor 5–6 sustained screw aim remains open. No player verdict or in-game visual review.
+
+## Next in order
+
+1. Recheck those RVS1 cases. Keep one shared pair of trestles with CP6 at x −4.3, z 19.75 ± 0.44 and timbers at x −7, z 19.8.
+2. Resume page 1 with `git apply "$SWARM_SCRATCH/CS2/cup-draft.patch"` from the repo root. Checked it applies. Scratch draft covers pages 1–4 only.
+   It loaded via prepared saves through core_shell. Regenerate chest_base separately before chest_turn,chest_cup,core_shell within the case limit.
+   Check CH-811 partial rack allocation, picker counts, crane to trestles, each hoisted petal, crown and underside screw gesture by input.
+   Check cues and mid-action reloads, add five eye views, inventory entries and checklist wording before committing.
+3. Pages 5–12 start with the box round the motor on S. Keep the joint there through the whole build.
+4. Bearing 13–26 including first grease, test ball and 500 kg trial. Follow the revised page 26 travelling rack note.
+5. Bridge 27–37. Leave the assembly on S. Pages 38–41 and the left side wait.
+
+## Questions
+
+Can the source model owner smooth the cup recesses to match the approved picture? Existing shell left intact.
+Should the stowed bench move during a later operation? No manual action currently calls for it.

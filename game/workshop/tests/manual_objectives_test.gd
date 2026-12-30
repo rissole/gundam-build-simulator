@@ -147,6 +147,8 @@ func run() -> void:
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
 	commands["head_hoist"] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/eye-build.json")).assemblies.head_frame.strokes.keys()
+	commands["hub_drive"] = preload("res://scripts/hub_drive.gd").LABELS.keys()
+	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").LABELS.keys()
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
 	commands["pedal_bench"] = preload("res://scripts/pedal_bench.gd").LABELS.keys()

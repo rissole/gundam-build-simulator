@@ -8,15 +8,11 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves,
 ## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one,
 ## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
-## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and all 28 at the loom's.
-## Moving the pump brackets above the covers recovered ten side looks at the brackets and
-## neighbouring pump shelves. Keep all 33 shelves in the count, with at most 24 wrong picks.
-## The window covers' 28 of 28, the armour arcs' 24, the seam pins' 20; the large seals' beside them lost 2 to
-## the drawers now stocked there and has 20. Both of these are hidden only from 0.8 m or more to the one side
-## where the next cabinet stands.
+## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and all 28 at its pump brackets'
+## on the east side. Add the loom, window covers, armour arcs and seam pins, less two oblique seal views.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343,18,364],"booster_engines":[840,24,924],
+	"core_shell":[343+64,18,364+84],"booster_engines":[840,24,924],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
 	"legs":[444,0,476],
@@ -50,7 +46,7 @@ func card_aim() -> void:
 	var stand := {}
 	var plan: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/stand-bays.json"))
 	for bay in plan:stand[bay[3]] = true
-	expect(stand.size()==136,"136 distinct head stand cards")
+	expect(stand.size()==135,"135 distinct head stand cards")
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
@@ -70,7 +66,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"cockpit":69,"chest":125+77+42+5,"head_stand":136,"fasteners":43,"booster_engines":76+13+26}
+		"leg_drives":83,"core_works":70,"core_shell":83,"legs":0,"cockpit":69,"chest":125+77+42+5+10-1,"head_stand":135,"fasteners":45,"booster_engines":76+13+26}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

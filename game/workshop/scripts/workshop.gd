@@ -913,7 +913,7 @@ func run_stage(stage: String) -> String:
 	# browser warms shaders. The toast afterwards names the stage.
 	var stage_loading: LoadingScreen = null
 	var sequence := Stages.new(self).stages()
-	var supplied: Array = ["orientation"] if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_mast"] else sequence.slice(0,maxi(0,sequence.find(stage)))
+	var supplied: Array = ["orientation"] if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_palm","arm_fingers","arm_grip","arm_mast"] else sequence.slice(0,maxi(0,sequence.find(stage)))
 	var ids_by_title := {}
 	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
 	if not was_automated:

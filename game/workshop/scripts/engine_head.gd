@@ -88,8 +88,7 @@ func rig_solids(pose: Transform3D, _amount: float = 0.0) -> Array[Dictionary]:
 func source_error(uid: String = "") -> String:return "" if game.model.milestone(uid,"ready") else "Finish the chamber"
 ## The magnets keep it on the bed until the shoes are in under it.
 func release_error(uid: String = "") -> String:
-	var bed: Node = game.equipment.get_equipment("engine_bed")
-	return bed.shoes_error() if game.model.assemblies[uid].location == bed.SEAT else ""
+	return game.equipment.get_equipment("engine_bed").release_error(uid)
 
 # ------------------------------------------------------------------ the manual
 func _labels() -> Dictionary:return LABELS

@@ -34,11 +34,13 @@ assert SMALL[1][-2:] == [None]*2
 # The next free bays: the air way and the lower loom opposite the end wall's way in, the large thin seals flat in the corner.
 AIR = ("L", ["BP-210", "BP-227"])
 SEALS = ("s", [None, "OR-552", "BP-232"])
-# Give the pump brackets a full shelf above the covers. In the narrow pump
-# bays a sideways look at the brackets can take the neighbouring stock.
-ARMOUR = ("s", ["BP-237", "BP-238", "BP-214"])
-RUN = dict(chamber_storage.RUN, west=chamber_storage.RUN["west"]+[SEALS], east=[("m", SMALL[1][:-2]+WIDE), cabinet(PUMPS)]+REST+[AIR, ARMOUR], back=[("m", WALL), SHELF])
-PLACES = {pn for pn in WALL+list(SHARED.values())+SHELF[1]+AIR[1]+SEALS[1]+ARMOUR[1]+WIDE+BANK["small"]+BANK["after"] if pn}
+# The armour ring's arcs and the window covers in the next one there.
+ARMOUR = ("s", ["BP-237", "BP-238", None])
+# The upper shelf of the next empty east bay. From the side the narrow west
+# column offered a pump part instead of the bracket (or the reverse).
+BRACKETS = ("L", [None, "BP-214"])
+RUN = dict(chamber_storage.RUN, west=chamber_storage.RUN["west"]+[SEALS], east=[("m", SMALL[1][:-2]+WIDE), cabinet(PUMPS)]+REST+[AIR, BRACKETS, ARMOUR], back=[("m", WALL), SHELF])
+PLACES = {pn for pn in WALL+list(SHARED.values())+SHELF[1]+AIR[1]+SEALS[1]+ARMOUR[1]+WIDE+BANK["small"]+BANK["after"]+["BP-214"] if pn}
 # The crane takes these from the plate rack, and both hands these from the beam rack (engine_stands.py).
 RACKED = {"BP-201", "BP-208", "BP-209", "BP-212", "BP-231"}
 
@@ -54,7 +56,7 @@ def shelved(doc):
     # The room each takes is its drawn size: its solids are slimmer.
     drawn = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]
     sized = dict(doc, parts={k: dict(v, collision_shapes=drawn.get(k, v)["collision_shapes"]) for k, v in doc["parts"].items()})
-    out = core_storage.shelved(sized, [SHELF, AIR, SEALS, ARMOUR], stock(doc))
+    out = core_storage.shelved(sized, [SHELF, AIR, SEALS, ARMOUR, BRACKETS], stock(doc))
     for family, stands in out.items():
         if stands and stands["lean"]:
             stands["rail"] = leg_engine_storage.bearing(family, stands, sized)

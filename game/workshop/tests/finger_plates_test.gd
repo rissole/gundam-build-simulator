@@ -30,11 +30,6 @@ func section(first: int, last: int) -> void:
 			expect(game.held_build()==build,"Carry the finger again")
 	finish("FINGER")
 
-func set_on_bench() -> bool:
-	station = game.manual_placement_guidance._free_station(build)
-	bench = bench_of(station)
-	return await super()
-
 func reload_page(i: int) -> void:
 	await restore_drive()
 	expect(game.restored_save and page_done(build,i),"Restore "+pages()[i].title)

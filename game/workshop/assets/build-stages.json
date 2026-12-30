@@ -192,6 +192,13 @@
       "you_do": "Close ribs, rails and spine, and screw in the four posts the chest will hang from."
     },
     {
+      "id": "chest_neck",
+      "title": "Neck box",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the box the head will stand on: a nest of webs with flange, spoke and ring nut, then the plates round it."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",
@@ -204,6 +211,20 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Build and test both pedals on the workbenches."
+    },
+    {
+      "id": "chest_hub_motor",
+      "title": "Shoulder motor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder motor on stand D, try the brake and run the sun gear."
+    },
+    {
+      "id": "chest_turn",
+      "title": "Shoulder joint",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder joint on the socket stand, fit the motor and try the brake."
     },
     {
       "id": "core_shell",
@@ -492,6 +513,30 @@
       "standalone": true,
       "modules": [],
       "you_do": "Connect the wrist lines and drive both rams."
+    },
+    {
+      "id": "arm_palm",
+      "title": "Palm",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the palm on the locked wrist."
+    },
+    {
+      "id": "arm_fingers",
+      "title": "Fingers",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit four curled fingers to the palm."
+    },
+    {
+      "id": "arm_grip",
+      "title": "Thumb and first grip",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the thumb and close the hand with the glove."
     },
     {
       "id": "left_arm",

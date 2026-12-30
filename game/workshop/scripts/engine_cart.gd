@@ -107,5 +107,11 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 
 ## The chamber stands on the pump's two ports: the magnets keep it until the barrel does.
 func seat_holds(uid: String = "") -> bool:return support_secured(uid)
+func retention_error(uid: String = "") -> String:
+	if uid != CHAMBER:return ""
+	var screws: String = game.equipment.get_equipment("engine_frame").undone(ENGINE,"screws")
+	if not screws.is_empty():return screws
+	if not game.model.milestone(ENGINE,"met"):return "Drive the corner screw"
+	return "Drive the big screws" if game.model.milestone(ENGINE,"barrelled") else "Finish the barrel"
 func support_secured(uid: String = "", model: AssemblyModel = null, _state: Dictionary = {}) -> bool:
 	return uid != CHAMBER or (game.model if model == null else model).milestone(ENGINE,"bolted")

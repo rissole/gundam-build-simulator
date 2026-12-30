@@ -240,7 +240,11 @@ func update_target() -> void:
 		# While the manual lights a control on a build, a connection there that takes something else
 		# only answers a part that still has a place on that build.
 		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
-		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
+		# Stock behind a reachable control can score an exact ray hit
+		# even when the stock itself is outside the player's reach.
+		if candidate.type=="bin" or candidate.has("shelf"):
+			if eye.distance_to(candidate.point)>game.REACH and _control_before(scored,candidate.point,true):continue
+			if candidate.type=="bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
@@ -558,11 +562,11 @@ func _drawer_hidden(bin: Node3D, point: Vector3) -> bool:
 
 ## Whether a control aimed at stands nearer than a bank's drawer: the drawer, aimed
 ## at exactly, would otherwise take every look past the control's middle.
-func _control_before(scored: Array[Dictionary], point: Vector3) -> bool:
+func _control_before(scored: Array[Dictionary], point: Vector3, reachable := false) -> bool:
 	var eye: Vector3 = game.camera.global_position
 	return scored.any(func(entry):
 		var control: Dictionary = entry.candidate
-		return control.type == "equipment" and eye.distance_to(control.point) < eye.distance_to(point) and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)))
+		return control.type == "equipment" and (not reachable or eye.distance_to(control.point)<=game.REACH) and eye.distance_to(control.point) < eye.distance_to(point) and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)))
 
 ## How high up a bin is aimed at: its board, or on a rack whose part stands on
 ## the floor deck, wherever along the part the player looks.
@@ -747,8 +751,9 @@ func present_target(access_error: String, captured := false) -> void:
 	var presentation_point: Vector3 = game.target.get("discovery_hit",game.target.point)
 	# A prompt should not disclose a connection through unrelated scenery. Keep
 	# the target itself so attempting the action can still explain an obstruction.
-	# A machine's place already glows for the part in hand, so it says what hides it.
-	if not captured and (game.camera.is_position_behind(presentation_point) or (not _machine_place() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth()))):
+	# A machine's place already glows for the part in hand, so it says what hides it. So does the control on the
+	# work that the manual has its arrow on.
+	if not captured and (game.camera.is_position_behind(presentation_point) or (not _machine_place() and not _marked_on_work() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth()))):
 		game.hud.present_target("")
 		_present_outline()
 		return
@@ -771,7 +776,7 @@ func present_target(access_error: String, captured := false) -> void:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.
 				action_key = str(game.target.get("held_key",action_key))
-				action_label = "Carry" if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
+				action_label = game.target.get("verb","Carry") if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
 		"bin":
 			pickup_target = true
 			var count: int = game.model.count_at(game.target.kind,"bin")+game.storage.racks.loads(game.target.kind).size()
@@ -877,6 +882,10 @@ func target_allows_body_hit() -> bool:
 func _machine_place() -> bool:
 	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
 
+func _marked_on_work() -> bool:
+	var guide = game.get("manual_control_guidance")
+	return game.target.get("on_work",false) and is_instance_valid(guide) and guide.on_foot_mark() == game.target.get("node") and game.camera.global_position.distance_to(game.target.point) <= game.REACH
+
 ## What to do about something between the player's eye and `point`.
 func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065) -> String:
 	var eye: Vector3 = game.camera.global_position
@@ -909,8 +918,10 @@ func crouch_first(words: String) -> String:
 	var receivers := target_receivers()
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
-	if not can_see(game.target.point,receivers,through,depth,eye):return words
-	if _pace_shows(game.target.point,receivers,through,depth):return words
+	# Some are held by the side that faces the eye, wherever that is.
+	var sees: Callable = game.target.get("seen_from",func(from):return can_see(game.target.point,receivers,through,depth,from))
+	if not sees.call(eye):return words
+	if _pace_shows(game.target.point,sees):return words
 	return Refusal.STAND_UP if low else Refusal.CROUCH
 
 ## Whether the player goes where their feet take them: C lowers them on ropes and driven platforms.
@@ -924,7 +935,7 @@ func on_foot() -> bool:
 
 ## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.
-func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
+func _pace_shows(point: Vector3, sees: Callable) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	if stands == null:return false
 	var eye: Vector3 = game.camera.global_position
@@ -942,7 +953,7 @@ func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) 
 	var feet: Vector3 = game.player.global_position
 	for step: Vector3 in steps:
 		if (eye+step).distance_to(point) > game.REACH:continue
-		if not stands.walks_to(feet,feet+step) or not can_see(point,receivers,through,depth,eye+step):continue
+		if not stands.walks_to(feet,feet+step) or not sees.call(eye+step):continue
 		# Assisted fitting can ignore the receiver. A suggested view still needs
 		# a clear line to the mouth of the hole past the fitted parts.
 		if game.target.type == "component":

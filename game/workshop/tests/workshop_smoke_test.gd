@@ -1,7 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Exactly one fresh scene, no stage replay or equipment journey.
 ## The same count with the core's inserts and clamps on, measured 2026-12-26: lower only.
-const CORE_ON:={"islands":66,"narrow_gaps":10}
+const CORE_ON:={"islands":65,"narrow_gaps":10}
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var game=instantiate_workshop(self)

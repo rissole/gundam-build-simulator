@@ -11,7 +11,11 @@ func fit(resume: bool) -> bool:
 	expect(mast.guide.arrows.visible and mast.guide.goal.visible,"rock ghost and direction")
 	driver.key(KEY_E)
 	await frames(2)
-	motion(Vector2(105,-105))
+	for i in 4:motion(Vector2(105,-105))
+	expect(mast.job.tilt.length()<=mast.job.MAX_TRAVEL+.00001,"one tick of tilt")
+	for i in 20:
+		await frames(1)
+		motion(Vector2(105,-105))
 	await frames(2)
 	expect(mast.job.tilt==Vector2(1,-1),"compound travel")
 	await let_go()
@@ -22,7 +26,10 @@ func fit(resume: bool) -> bool:
 	driver.key(KEY_E)
 	await frames(2)
 	for i in 5:
-		motion(j.direction()*230)
+		for k in 28:
+			motion(j.direction()*230)
+			await frames(1)
+			if j.step==j.END or j.tilt==j.TARGETS[i]:break
 		await frames(2)
 		var t: Transform3D = j.rows[0].mesh.global_transform
 		expect((t*j.BALL).distance_to(j.dock*j.BALL)<.001,"centre fixed")

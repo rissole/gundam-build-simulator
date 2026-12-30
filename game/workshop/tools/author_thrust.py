@@ -457,7 +457,7 @@ def engine(reg, sources, parts):
     on = dict(machine="service_crane", task=task, phase="delivered")
     ride = lambda command, done=on: dict(op="operate", machine="service_crane", command="ride_"+command, task=task, completed_by=done)
     out = dict(op="operate", machine="engine_bed", command="shoes_out", completed_by=dict(machine="engine_bed", owner="@self", turned="shoes_out"))
-    manual.append(dict(title=page(reg, 1, "t13")["title"], goal="Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off and wind the seven flange screws from under the ports.",
+    manual.append(dict(title=page(reg, 1, "t13")["title"], goal="Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off. From under the ports, wind in the six flange screws, then drive the corner screw.",
                        slots=[fuel, gas, "chamber", corner], view="components",
                        objectives=[fit(fuel), fit(gas), ride("call"), ride("pickup"), ride("engage"), out, ride("carry"),
                                    dict(op="seat", slot="chamber", task=task, via=dict(machine="service_crane", command="ride_seat"), completed_by=on), move("screws"), fit(corner)],

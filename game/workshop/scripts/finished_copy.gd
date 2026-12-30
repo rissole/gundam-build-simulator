@@ -118,7 +118,7 @@ func fill(build: String) -> String:
 	var selected: int = game.model.selected_pocket
 	for uid in lying:game.model.set_item_location(uid,"bin")
 	_taken.append_array(lying)
-	assembly.location = "station:fill"
+	if not where.begins_with("support:"):assembly.location = "station:fill"
 	Staging.fill(game,build,permitted)
 	assembly.location = where
 	game.model.selected_pocket = selected
