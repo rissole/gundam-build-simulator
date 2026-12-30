@@ -53,6 +53,7 @@ func _init(workshop: Node) -> void:
 		_row("chamber_valve",preload("res://scripts/chamber_valve.gd"),38,38,_setup_plain),
 		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
 		_row("eye_drive",preload("res://scripts/eye_drive.gd"),40,40,_setup_plain),
+		_row("second_drive",preload("res://scripts/second_drive.gd"),57,57,_setup_plain),
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
 		_row("hub_drive",preload("res://scripts/hub_drive.gd"),43,43,_setup_plain),
 		_row("socket_fork",preload("res://scripts/socket_fork.gd"),44,44,_setup_plain),

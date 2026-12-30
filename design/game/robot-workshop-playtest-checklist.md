@@ -7659,3 +7659,9 @@ New manual goals and control actions
 
 New part cards and grip names — Brow, Brow marker, Crest stud, Front bowl plate, Front corner plate, Lower bowl ring, Lower guard, Lower guard hoop, M10 flanged bolt, M10×20 low screw, M10×30 low screw, M8×20 low screw, Middle guard, Middle guard hoop, Quarter-turn stud, Rear bowl plate, Rear corner plate, Side bowl plate, Upper bowl ring, Upper guard, Upper guard hoop.
 New stage refusal — Fit the brow.
+
+### Second eye · HS10
+
+Load Second eye (`./play.command -- --stage=head_second`). New picker text “Build and test the second camera.”
+
+- [ ] Second eye · STEP 1 OF 6 · Second camera foot (at load). Can you follow the glow from the lock pin to the worm without the first camera’s instructions? New goal “Fit the lock pin, table and worm.”

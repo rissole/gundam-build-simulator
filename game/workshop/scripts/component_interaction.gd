@@ -661,6 +661,8 @@ func home_pose(owner: String) -> Transform3D:
 	var deck := finished_rest(owner)
 	if deck != null:
 		var pose := deck.global_transform.rotated_local(Vector3.UP,PI)
+		if owner in ["head_eye","head_second"]:
+			pose = pose.translated_local(Vector3.RIGHT*(.21 if owner=="head_eye" else -.21))
 		return pose.translated(Vector3.UP*(GAP-(Transform3D(pose.basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[owner])).position.y))
 	if Rack.has(owner):return Rack.pose(game,owner)
 	# A first piece with a place in the parts hall stands as that shelf shows it.

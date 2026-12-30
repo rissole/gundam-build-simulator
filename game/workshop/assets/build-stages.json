@@ -637,6 +637,13 @@
       "you_do": "Hang the hoops, close the bowl and fit the guards and brow."
     },
     {
+      "id": "head_second",
+      "title": "Second eye",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build and test the second camera."
+    },
+    {
       "id": "arm_finger",
       "title": "Robot finger",
       "group": "arms",

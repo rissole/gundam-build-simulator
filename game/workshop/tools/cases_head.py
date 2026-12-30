@@ -1,4 +1,5 @@
 ROUTINE = (
+    "head_second_80_input_test",
     "head_skull_70_input_test",
     "head_skull_71_input_test",
     "head_skull_72_input_test",
@@ -73,6 +74,7 @@ ROUTINE_RANGE = (
 )
 
 STAGED = {
+    "head_second_80_input_test": "head_second",
     "head_skull_70_input_test": "head_skull",
     "head_skull_71_input_test": "head_skull_p2",
     "head_skull_72_input_test": "head_skull_p3",
@@ -145,6 +147,7 @@ STAGED_RANGE = {
 }
 
 CUE_WALKS = {
+    "cue_head_second_80": "head_second:1:1",
     "cue_head_skull_1": "head_skull:1:1",
     "cue_head_skull_2": "head_skull:2:2:head_skull_p2",
     "cue_head_skull_3": "head_skull:3:3:head_skull_p3",

@@ -1,6 +1,6 @@
 extends "res://scripts/head_drive.gd"
 ## The camera in its foot's local frame. Distances in metres.
-const ID = "head_eye"
+var ID := "head_eye"
 const LABELS = {"lift":"Lift the lock pin","turn":"Turn the table","wind":"Spin the worm","close":"Close the iris","focus":"Spin the focus wheel","run":"Test the eye","shelve":"Carry the eye to aisle 6"}
 const PART = {"lift":"HD-603","turn":"HD-608","wind":"HD-614","close":"HD-625","focus":"HD-643","run":"HD-653"}
 const NAME = {"lift":"Lock pin","turn":"Turning table","wind":"Worm","close":"Slot ring","focus":"Focus wheel","run":"Camera"}
@@ -26,15 +26,18 @@ func _init() -> void:
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	equipment_id = "eye_drive"
+	equipment_id = "second_drive" if ID=="head_second" else "eye_drive"
 	setup_drive(workshop)
 	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
-	for sid in data.motions.camera_1.sources:turning[sid] = true
+	var second := ID=="head_second"
+	for sid in data.motions["camera_2" if second else "camera_1"].sources:turning[sid] = true
 	var camera: Array = data.order.filter(func(p):return p.sub=="camera")
-	for sid in camera[9].slots:plate[sid] = true
+	# Both units use the same optical groups, even across stack boundaries.
+	var unit := "_camera_2_" if second else "_camera_1_"
+	for sid in camera[9].slots:plate[sid.replace("_camera_1_",unit)] = true
 	for page in camera.slice(4,9):
-		for sid in page.slots:lenses[sid] = true
+		for sid in page.slots:lenses[sid.replace("_camera_1_",unit)] = true
 
 ## Keep the rear plate beside the lens until all four rods can take it.
 func _apart() -> bool:

@@ -272,6 +272,8 @@ func run() -> void:
 	hub.made=hub.LABELS.size()
 	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
 	fork.made=fork.LABELS.size()
+	var second=machine(preload("res://scripts/second_drive.gd"),"second_drive")
+	for cmd in ["run","shelve"]:second.made[cmd]=true
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

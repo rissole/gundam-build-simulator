@@ -152,6 +152,7 @@ func run() -> void:
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
 	commands["pedal_bench"] = preload("res://scripts/pedal_bench.gd").LABELS.keys()
+	commands["second_drive"] = ["run","shelve"]
 	commands["eye_drive"] = preload("res://scripts/eye_drive.gd").LABELS.keys()
 	commands["range_drive"] = preload("res://scripts/range_drive.gd").LABELS.keys()
 	commands["finger_drive"] = preload("res://scripts/finger_drive.gd").LABELS.keys()
