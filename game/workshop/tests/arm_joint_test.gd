@@ -53,10 +53,21 @@ func fit(resume: bool) -> bool:
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
-	for i in 6:
-		motion(j.direction()*650)
-		await frames(2)
-		if j.step!=n:break
+	if j.book()=="arm_rams" and (j.glide() or j.lifting()):
+		var trial: bool = j.glide()
+		motion(j.direction()*530)
+		await frames(4)
+		expect(j.stroke<.25,label+" load resists flick")
+		await travel(340,func():return j.step!=n or (trial and j.stroke==.5))
+		if trial:
+			expect(j.step==n and j.stroke==.5,label+" reversal")
+			motion(j.direction()*530)
+			await travel(150,func():return j.step!=n)
+	else:
+		for i in 6:
+			motion(j.direction()*650)
+			await frames(2)
+			if j.step!=n:break
 	await let_go()
 	await frames(2)
 	expect(j.step==n+1,label+" complete")

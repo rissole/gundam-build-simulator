@@ -295,6 +295,14 @@
       "you_do": "Join the forearm and turn the elbow wheel."
     },
     {
+      "id": "arm_rams",
+      "title": "Elbow rams",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build and pin both elbow rams."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

@@ -77,7 +77,7 @@ func restore(data: Dictionary) -> void:
 			for i in 2:pair[i].rotation.x = 0
 		_hold_pose(0,PI/4)
 
-func assembled() -> bool:return mast.job!=null and mast.job.book()=="arm_joint"
+func assembled() -> bool:return mast.job!=null and mast.job.book() in ["arm_joint","arm_rams"]
 func active() -> bool:return mast!=null and (mast.swap==5 or assembled())
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)
 func amount(id: String) -> float:return progress if step==id else float(after(id))

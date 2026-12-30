@@ -13,11 +13,15 @@ const Frame = preload("res://scripts/arm_frame.gd")
 
 const Joint = preload("res://scripts/arm_joint.gd")
 
-func start_joint() -> void:
-	start_elbow(true)
+const Rams = preload("res://scripts/arm_rams.gd")
+
+func start_joint(rams := false) -> void:
+	start_ring()
 	var state := capture()
-	state.job = Joint.START
-	state.trip = {"step":"in","progress":0.0}
+	state.height = 4.5
+	state.ring.merge({"step":Ring.END,"angle":0.0},true)
+	state.job = Rams.INITIAL if rams else Joint.START
+	state.trip = {"step":"pin_R" if rams else "in","progress":0.0}
 	apply(state)
 
 func start_elbow(frame := false) -> void:
@@ -154,6 +158,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="swap:ram":return game.hands.error() if job!=null and job.book()=="arm_rams" and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
 	if action=="fit":return game.hands.error(equipment_id) if job!=null else "At stop"
@@ -178,6 +183,7 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="swap:ram":job.swap();return ""
 	if action=="swap:motor":motor.swap();return ""
 	if action=="fit":job.take();return ""
 	if action=="ring":ring.take();return ""
@@ -378,6 +384,7 @@ static func valid(state: Variant) -> bool:
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.has("job"):
+		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
 		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)
 		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
 		return Elbow.valid(state)
@@ -392,7 +399,7 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
-	if job!=null and (not state.has("job") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
+	if job!=null and (not state.has("job") or (job.book()=="arm_rams")!=state.job.has("rams") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
 		guide.lit.clear()
 		job.free()
 		job = null
@@ -438,7 +445,7 @@ func apply(state: Dictionary) -> void:
 		ring.restore(state.ring)
 	if state.has("job"):
 		if job==null:
-			job = Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
+			job = Rams.new() if state.job.has("rams") else Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
 			add_child(job)
 			job.setup(self)
 		job.restore(state.job)
