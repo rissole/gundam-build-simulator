@@ -425,7 +425,8 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
-		"cockpit_wheels","cockpit_floor":return supply_cockpit(stage)
+		"cockpit_wheels":return supply_cockpit(stage)
+		"cockpit_floor":return supply_cockpit(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -993,17 +994,26 @@ func nest_over() -> String:
 	game.refresh_assembly_collision("chest_neck")
 	return ""
 
-func supply_cockpit(stage: String, count := 14, prefix := 0) -> String:
+func supply_cockpit(stage: String, count := 14, prefix := 0, start_at := 0) -> String:
 	var machine := _equipment("cockpit_work")
 	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
-	for index in mini(chapter.steps.size(),count+int(prefix>0)):
+	for index in range(start_at,mini(chapter.steps.size(),count+int(prefix>0))):
 		var step: Dictionary = chapter.steps[index]
 		var id: String = step.owner
 		var start := _on_stand(id)
 		if not start.is_empty():return start
 		var rows: Array = step.definition.objectives
 		if index==count:rows = rows.slice(0,prefix)
+		# One stock scan for consecutive placements. Keep each action
+		# separate when the stage observer needs to see individual cues.
+		var fits := []
 		for obj in rows:
+			if obj.op=="fit" and observer==null:
+				fits.append_array(obj.slots)
+				continue
+			if not fits.is_empty():
+				_fill(id,fits)
+				fits.clear()
 			match obj.op:
 				"seat":
 					var error := _mount_cylinder(obj.slot,id,obj.slot)
@@ -1012,6 +1022,7 @@ func supply_cockpit(stage: String, count := 14, prefix := 0) -> String:
 				"operate":
 					_observe(machine,obj.command)
 					machine.work(id,obj.command)
+		if not fits.is_empty():_fill(id,fits)
 		if index==count:
 			game.refresh_assembly_collision(id)
 			return ""

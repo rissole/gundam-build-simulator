@@ -25,6 +25,8 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 		var feet := Vector3(-6.15,.025,6.5) if stage=="cockpit_floor" else front(game.runtime.definition(step.owner).only_station)
 		await aim(cmd,row.point,feet)
 		expect(aimed("equipment","action",cmd),cmd+" in reach "+told())
+		var tyre: MeshInstance3D = machine._mesh(step.owner,"CH-413")
+		var start := tyre.global_basis
 		driver.click()
 		await frames(2)
 		for tick in 12:
@@ -32,11 +34,32 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 			event.relative = machine._direction(cmd)*16
 			game.automation.send(event)
 			await frames(1)
-			if tick==4:expect(machine.stroke>0 and machine.stroke<1,"partial stroke")
+			if tick==(1 if cmd=="lock1" else 4):
+				expect(machine.stroke>0 and machine.stroke<1,"partial stroke")
+				expect(tyre.global_basis.is_equal_approx(start)==(cmd=="lock1"),"only the brake holds the tyre")
 		driver.click(MOUSE_BUTTON_LEFT,false,false)
 		await frames(4)
 		expect(machine.made.has(cmd),"finish "+cmd)
 		expect(machine.validate(machine.capture()).is_empty(),"save "+cmd)
+	if cmd=="lock1":
+		var release: Array = machine.controls().filter(func(e):return e.action=="pull1")
+		expect(release.size()==1,"the ring frees the braked drive")
+		if not release.is_empty():
+			var tyre: MeshInstance3D = machine._mesh("drive_1","CH-413")
+			var start := tyre.global_basis
+			await aim("pull1",release[0].point,front("prep7"))
+			expect(aimed("equipment","action","pull1"),"reach the ring "+told())
+			driver.click()
+			await frames(2)
+			for tick in 10:
+				var event := InputEventMouseMotion.new()
+				event.relative = Vector2.UP*16
+				game.automation.send(event)
+				await frames(1)
+				if tick==4:expect(not tyre.global_basis.is_equal_approx(start),"the released wheel turns")
+			driver.click(MOUSE_BUTTON_LEFT,false,false)
+			await frames(3)
+			expect(machine.made.has("pull1"),"the cover is released")
 	if cmd=="roll":
 		var lift: Node = game.equipment.get_equipment("chest_lift")
 		var floor_body: Node3D = game.runtime.node(step.owner)

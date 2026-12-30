@@ -35,6 +35,12 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
 		sync()
+	elif first_row>0 and _number(current())==from:
+		# A saved page already includes all the earlier pages.
+		var error: String=stages.supply_cockpit(stage,from-1,first_row,from-1)
+		if not error.is_empty():faults.append(error);return
+		await _ticks(3)
+		sync()
 	var stirred:=true
 	for turn in 3000:
 		# Hand work on a page that is not looked at moves nothing: no frame, and no second reading.

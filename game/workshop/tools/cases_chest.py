@@ -1,4 +1,5 @@
 ROUTINE = (
+    'cockpit_brake_input_test',
     'cockpit_roll_input_test',
     'cockpit_drive_input_test',
     'chest_cup_box_input_test',
@@ -127,6 +128,7 @@ ROUTINE_FRAME = (
 )
 
 STAGED = {
+    'cockpit_brake_input_test': 'cockpit_wheels',
     'cockpit_roll_input_test': 'cockpit_floor',
     'cockpit_drive_input_test': 'cockpit_wheels',
     'chest_cup_box_input_test': 'chest_cup',
@@ -293,8 +295,8 @@ CUE_WALKS = {
     'cue_cockpit_wheels_6': 'cockpit_wheels:6:6',
     'cue_cockpit_wheels_7': 'cockpit_wheels:7:7',
     'cue_cockpit_wheels_8': 'cockpit_wheels:8:8',
-    'cue_cockpit_wheels_9': 'cockpit_wheels:9:9',
-    'cue_cockpit_wheels_10': 'cockpit_wheels:10:10',
+    'cue_cockpit_wheels_9': 'cockpit_wheels:9:9:cockpit_wheels_p9',
+    'cue_cockpit_wheels_10': 'cockpit_wheels:10:10:cockpit_wheels_p10',
     'cue_cockpit_wheels_11': 'cockpit_wheels:11:11',
     'cue_cockpit_wheels_12': 'cockpit_wheels:12:9999',
     'cue_cockpit_floor_1': 'cockpit_floor:1:1',
@@ -309,7 +311,7 @@ CUE_WALKS = {
     'cue_cockpit_floor_10': 'cockpit_floor:10:10',
     'cue_cockpit_floor_11': 'cockpit_floor:11:11',
     'cue_cockpit_floor_12': 'cockpit_floor:12:12',
-    'cue_cockpit_floor_13': 'cockpit_floor:13:13',
+    'cue_cockpit_floor_13': 'cockpit_floor:13:13:cockpit_floor_p13',
     'cue_cockpit_floor_14': 'cockpit_floor:14:9999',
     'cue_cockpit_pedals_1': 'cockpit_pedals:1:4',
     'cue_cockpit_pedals_2': 'cockpit_pedals:5:10',

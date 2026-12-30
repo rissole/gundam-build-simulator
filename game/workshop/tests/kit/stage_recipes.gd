@@ -9,6 +9,9 @@ const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {
+	"cockpit_wheels_p9": "cockpit_wheels",
+	"cockpit_wheels_p10": "cockpit_wheels",
+	"cockpit_floor_p13": "cockpit_floor",
 	"head_arms_p20": "head_arms",
 	"head_arms_p19": "head_arms",
 	"head_arms_p18": "head_arms",
@@ -45,6 +48,8 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
+	if is_recipe(name) and name.begins_with("cockpit_"):
+		return Stages.new(game).supply_cockpit(base(name),int(name.get_slice("_p",1))-1)
 	if name.begins_with("head_"):
 		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		return Stages.new(game)._supply_stand(first,first+int(name.get_slice("_p",1))-1)
@@ -74,6 +79,15 @@ static func make(game: Node, name: String) -> String:
 static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
+	if is_recipe(name) and name.begins_with("cockpit_"):
+		game.manual_progress.refresh()
+		var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==base(name))[0]
+		var first := int(name.get_slice("_p",1))-1
+		for i in chapter.steps.size():
+			var step: Dictionary = chapter.steps[i]
+			if (game.manual_progress.status(step.owner,step.page)=="done")!=(i<first):
+				problems.append("Unexpected cockpit page "+step.title)
+		return problems
 	if name.begins_with("head_"):
 		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		var next := first+int(name.get_slice("_p",1))-1

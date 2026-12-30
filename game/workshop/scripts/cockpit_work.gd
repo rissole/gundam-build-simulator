@@ -118,6 +118,8 @@ func controls() -> Array[Dictionary]:
 		for owner in game.runtime.descendants(job.owner):allowed.append(game.assembly_node(owner))
 		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
 		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
+		# The mesh centre is in the magnet. Grip the far edge of the ring.
+		if job.target=="CH-426":point = mesh.global_transform*Vector3(-.033,0,0)
 		if job.target=="CH-468":point.y += .034
 		if job.target.begins_with("CH-474"):point.y += .022
 		if job.target.begins_with("stand"):point.z -= .09

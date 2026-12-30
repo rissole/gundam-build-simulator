@@ -233,6 +233,7 @@
  "chest_window_hand_input_window_test": 75,
  "clamp_beams_return_test": 67.4,
  "clamp_beams_test": 67.4,
+ "cockpit_brake_input_test": 40,
  "cockpit_drive_input_test": 40,
  "cockpit_roll_input_test": 40,
  "coil_bench_room_input_test": 30.8,

@@ -7,12 +7,12 @@ TRACK = "cockpit_frame"
 EARS = ("ear_1", "ear_2")
 # Each rim goes straight from C to its own drive, leaving C free again.
 STANDS = {
-    "drive_1": ("First drive", "prep7", [0, 0, -90]),
-    "rim_1": ("First drive wheel", "prep3", [0, 0, 90]),
-    "drive_2": ("Second drive", "prep8", [0, 0, -90]),
-    "rim_2": ("Second drive wheel", "prep3", [0, 0, 90]),
-    "plain_1": ("First plain wheel", "prep9", [0, 0, 90]),
-    "plain_2": ("Second plain wheel", "prep10", [0, 0, -90]),
+    "drive_1": ("First drive", "prep7", [90, 0, -90]),
+    "rim_1": ("First drive wheel", "prep3", [90, 0, 90]),
+    "drive_2": ("Second drive", "prep8", [90, 0, -90]),
+    "rim_2": ("Second drive wheel", "prep3", [90, 0, 90]),
+    "plain_1": ("First plain wheel", "prep9", [90, 0, 90]),
+    "plain_2": ("Second plain wheel", "prep10", [90, 0, 90]),
     TRACK: ("Cockpit floor", "floor_track", [0, 0, 0]),
     "ear_1": ("First ear", "bench_2_span", [0, 90, 180]),
     "ear_2": ("Second ear", "bench_1_span", [0, 90, 180]),
@@ -50,6 +50,8 @@ def build(chest, chapters, builds, used):
                 milestones={"ready": []}, cockpit_actions={}, cockpit_gates={})
             builds.append(dict(id=owner, definition=owner, label=name, base=root, home=[0]*3,
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
+            if owner.endswith("_2"):
+                builds[-1]["behind"] = owner[:-1] + "1"
         d = definitions[owner]
         specs = d["slots"]
         prior = list(specs)
