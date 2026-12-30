@@ -37,6 +37,25 @@ def build(stock):
         def seat(uid, source=None):
             kind = kinds[uid]
             spec = dict(accepts=kind, pose_source=uid, requires=list(slots)[-1:], page=key)
+            # Point at the entrance of the lane above each internal seat.
+            # From floor height the walls obscure the foot of a board.
+            if (key in ("tub", "boards") and kind != "hd-755") or kind in ("hd-777", "hd-779"):
+                record = stock["sources"][uid]
+                x, y, z, w = record["quaternion"]
+                up = (2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x))
+                spec["target_offset"] = [round(u*(1.013-record["position"][1]), 6) for u in up]
+            if kind == "hd-785":
+                spec["collision_shapes"] = [dict(type="ring", position=[0,0,0], rotation_degrees=[90,0,0],
+                                                   height=.092, radius=.108, bore=.104)]
+            if kind == "hd-755":
+                # Six millimetre floor and the four walls. The stock box would
+                # fill the open board lanes and hide the backplane connections.
+                spec["collision_shapes"] = [
+                    dict(type="box", position=[.013, -.123, 0], size=[.424, .006, .395]),
+                    *[dict(type="box", position=[.013 + side*.2095, .003, 0], size=[.005, .258, .395])
+                      for side in (-1, 1)],
+                    *[dict(type="box", position=[.013, .003, side*.195], size=[.414, .258, .005])
+                      for side in (-1, 1)]]
             if kind == "d-12030":
                 spec["target_offset"] = [0, .025, 0]
             if kind in stock["parts"]:

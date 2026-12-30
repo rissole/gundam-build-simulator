@@ -59,5 +59,5 @@ static func box(t: float) -> Transform3D:
 	var over := clampf((t-.35)/.30,0,1)
 	var lift := minf(t*4,1)
 	var front := minf(clampf((t-.20)/.15,0,1),clampf((.75-t)/.1,0,1))
-	var path := Vector3(BENCH.x*(1-over),lerpf(-.74,.25,lift)-.25*down,-1.45*front)
+	var path := Vector3(BENCH.x*(1-over),lerpf(-.737,.25,lift)-.25*down,-1.45*front)
 	return Transform3D(Basis.IDENTITY,path)

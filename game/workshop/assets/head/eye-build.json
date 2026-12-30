@@ -5816,6 +5816,73 @@
             "L-08020__HD_frame_1_020"
           ],
           "page": "tub",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "position": [
+                0.013,
+                -0.123,
+                0
+              ],
+              "size": [
+                0.424,
+                0.006,
+                0.395
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.19649999999999998,
+                0.003,
+                0
+              ],
+              "size": [
+                0.005,
+                0.258,
+                0.395
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.2225,
+                0.003,
+                0
+              ],
+              "size": [
+                0.005,
+                0.258,
+                0.395
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.013,
+                0.003,
+                -0.195
+              ],
+              "size": [
+                0.414,
+                0.258,
+                0.005
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.013,
+                0.003,
+                0.195
+              ],
+              "size": [
+                0.414,
+                0.258,
+                0.005
+              ]
+            }
+          ],
           "label": "HD-755 · Signal box"
         },
         "HD-758__HD_wiring_1_001": {
@@ -5825,6 +5892,11 @@
             "HD-755__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2567,
+            0.0
+          ],
           "label": "HD-758 · Snap post",
           "collision_shapes": [],
           "sweep": "HD-758__HD_wiring_1_001"
@@ -5836,6 +5908,11 @@
             "HD-758__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2567,
+            0.0
+          ],
           "label": "HD-758 · Snap post",
           "collision_shapes": [],
           "sweep": "HD-758__HD_wiring_1_001"
@@ -5847,6 +5924,11 @@
             "HD-758__HD_wiring_1_002"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2567,
+            0.0
+          ],
           "label": "HD-758 · Snap post",
           "collision_shapes": [],
           "sweep": "HD-758__HD_wiring_1_001"
@@ -5858,6 +5940,11 @@
             "HD-758__HD_wiring_1_003"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2567,
+            0.0
+          ],
           "label": "HD-758 · Snap post",
           "collision_shapes": [],
           "sweep": "HD-758__HD_wiring_1_001"
@@ -5869,6 +5956,11 @@
             "HD-758__HD_wiring_1_004"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.251699,
+            0.0
+          ],
           "label": "HD-756 · Connector board",
           "collision_shapes": []
         },
@@ -5879,6 +5971,11 @@
             "HD-756__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2448,
+            0.0
+          ],
           "label": "HD-757 · Slot connector",
           "collision_shapes": [],
           "sweep": "HD-757__HD_wiring_1_001"
@@ -5890,6 +5987,11 @@
             "HD-757__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2448,
+            0.0
+          ],
           "label": "HD-757 · Slot connector",
           "collision_shapes": [],
           "sweep": "HD-757__HD_wiring_1_001"
@@ -5901,6 +6003,11 @@
             "HD-757__HD_wiring_1_002"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2448,
+            0.0
+          ],
           "label": "HD-757 · Slot connector",
           "collision_shapes": [],
           "sweep": "HD-757__HD_wiring_1_001"
@@ -5912,6 +6019,11 @@
             "HD-757__HD_wiring_1_003"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.2448,
+            0.0
+          ],
           "label": "HD-757 · Slot connector",
           "collision_shapes": [],
           "sweep": "HD-757__HD_wiring_1_001"
@@ -5923,6 +6035,11 @@
             "HD-757__HD_wiring_1_004"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.1418,
+            0.0
+          ],
           "label": "HD-759 · Guide frame",
           "collision_shapes": []
         },
@@ -5933,6 +6050,11 @@
             "HD-759__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.132999,
+            0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -5944,6 +6066,11 @@
             "HD-760__HD_wiring_1_001"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.132999,
+            0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -5955,6 +6082,11 @@
             "HD-760__HD_wiring_1_002"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            0.132999,
+            0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -5966,6 +6098,11 @@
             "HD-760__HD_wiring_1_003"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            -0.132999,
+            -0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -5977,6 +6114,11 @@
             "HD-760__HD_wiring_1_004"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            -0.132999,
+            -0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -5988,6 +6130,11 @@
             "HD-760__HD_wiring_1_005"
           ],
           "page": "tub",
+          "target_offset": [
+            0.0,
+            -0.132999,
+            -0.0
+          ],
           "label": "HD-760 · Board guide",
           "collision_shapes": [],
           "sweep": "HD-760__HD_wiring_1_001"
@@ -6181,6 +6328,11 @@
             "HD-776__HD_wiring_1_001"
           ],
           "page": "inlet",
+          "target_offset": [
+            0.0,
+            0.1903,
+            0.0
+          ],
           "label": "HD-777 · Inlet wires",
           "collision_shapes": []
         },
@@ -6191,6 +6343,11 @@
             "HD-777__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.137501,
+            0.0
+          ],
           "label": "HD-761 · Clean-up board",
           "collision_shapes": []
         },
@@ -6201,6 +6358,11 @@
             "HD-761__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.137501,
+            0.0
+          ],
           "label": "HD-761 · Clean-up board",
           "collision_shapes": []
         },
@@ -6211,6 +6373,11 @@
             "HD-761__HD_wiring_1_002"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.137501,
+            0.0
+          ],
           "label": "HD-762 · Joining board",
           "collision_shapes": []
         },
@@ -6221,6 +6388,11 @@
             "HD-762__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-763 · Picture chip",
           "collision_shapes": []
         },
@@ -6231,6 +6403,11 @@
             "HD-763__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-763 · Picture chip",
           "collision_shapes": []
         },
@@ -6241,6 +6418,11 @@
             "HD-763__HD_wiring_1_002"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-764 · Joining chip",
           "collision_shapes": []
         },
@@ -6251,6 +6433,11 @@
             "HD-764__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-765 · Chip cooler",
           "collision_shapes": []
         },
@@ -6261,6 +6448,11 @@
             "HD-765__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-765 · Chip cooler",
           "collision_shapes": []
         },
@@ -6271,6 +6463,11 @@
             "HD-765__HD_wiring_1_002"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.128,
+            0.0
+          ],
           "label": "HD-765 · Chip cooler",
           "collision_shapes": []
         },
@@ -6281,6 +6478,11 @@
             "HD-765__HD_wiring_1_003"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.132999,
+            0.0
+          ],
           "label": "HD-767 · Heat sink"
         },
         "HD-768__HD_wiring_1_001": {
@@ -6290,6 +6492,11 @@
             "HD-767__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.183,
+            0.0
+          ],
           "label": "HD-768 · Heat pad",
           "collision_shapes": []
         },
@@ -6300,6 +6507,11 @@
             "HD-768__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.200001,
+            0.0
+          ],
           "label": "HD-766 · Power module",
           "collision_shapes": []
         },
@@ -6310,6 +6522,11 @@
             "HD-766__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.183,
+            0.0
+          ],
           "label": "HD-769 · Module clip",
           "collision_shapes": []
         },
@@ -6320,6 +6537,11 @@
             "HD-769__HD_wiring_1_001"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.0,
+            -0.218
+          ],
           "collision_shapes": []
         },
         "H-06016__HD_wiring_1_004": {
@@ -6329,6 +6551,11 @@
             "H-06016__HD_wiring_1_003"
           ],
           "page": "boards",
+          "target_offset": [
+            0.0,
+            0.0,
+            -0.048
+          ],
           "collision_shapes": []
         },
         "HD-785__HD_wiring_1_001": {
@@ -6338,6 +6565,24 @@
             "H-06016__HD_wiring_1_004"
           ],
           "page": "coils",
+          "collision_shapes": [
+            {
+              "type": "ring",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "rotation_degrees": [
+                90,
+                0,
+                0
+              ],
+              "height": 0.092,
+              "radius": 0.108,
+              "bore": 0.104
+            }
+          ],
           "label": "HD-785 · Fan housing"
         },
         "HD-788__HD_wiring_1_001": {
@@ -6719,6 +6964,11 @@
             "HD-778__HD_wiring_1_003"
           ],
           "page": "lid",
+          "target_offset": [
+            0.0,
+            0.143101,
+            0.0
+          ],
           "label": "HD-779 · Line lamp board",
           "collision_shapes": []
         },

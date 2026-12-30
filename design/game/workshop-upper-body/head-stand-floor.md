@@ -41,6 +41,11 @@ The floor hoist's hook reaches 1.55 m ahead of the mast origin at 0.40–2.75 m
 high. Approaching from the front leaves 0.25 m between chassis and plate.
 With the 0.34 m legs, ring and eyes allow up to 0.425 m above a load.
 The 2.21 m gate tops plus that allowance leave only 0.115 m of travel.
-Use a short centred lifting attachment for the gates and a turning attachment
-for the 451 kg joined base. The standard sling alone cannot invert the base.
-Verify approaches with the actual attachment and load before relying on them.
+The gate needs 0.30 m. Use the travelling hoist on the adjoining bench
+1.64 m east of the seat, with a turning clamp for the joined base. Tip the
+base before fitting the ring so the bench leaves the hub opening accessible.
+The joined base measures about 452 kg from the parts. Each gate is about 150 kg.
+
+With the bench sole reaching the plate the supplied head start counted 59
+islands and 10 narrow gaps. The fresh floor counted 63 and 8. These counts
+cover static equipment. Check moving loads and player clearance separately.

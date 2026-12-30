@@ -6,6 +6,7 @@ const ID := "head_frame"
 var strokes := {}
 var loose := {}
 var groups := {}
+var poses := {}
 var stock: Dictionary
 var ghost: Node3D
 var coast := 0.0
@@ -13,6 +14,7 @@ var bench: StaticBody3D
 var trolley: Node3D
 var line: MeshInstance3D
 var clamp: Node3D
+var hub_grab: Node3D
 
 func setup(workshop: Node) -> void:
 	equipment_id = "head_hoist"
@@ -91,6 +93,14 @@ func _build_bench() -> void:
 		builder.box("jaw"+str(side),Vector3(.75*side,-.74,0),Vector3(.036,1.42,.05),"metal","beam")
 		builder.box("shoe"+str(side),Vector3(.735*side,-1.43,0),Vector3(.055,.06,.075),"grip","jaw"+str(side))
 	builder.finish()
+	# A second, sliding pickup hangs inside the turning yoke until the
+	# hub rests on the bench and the plate can descend.
+	hub_grab = Node3D.new()
+	bench.add_child(hub_grab)
+	builder.begin(hub_grab,"HubGrab")
+	for side in [-1,1]:
+		builder.box("finger"+str(side),Vector3(side*.48,0,0),Vector3(.54,.055,.08),"metal","host")
+	builder.finish()
 	_block(M.BENCH+Vector3(0,-.375,.05),Vector3(1.78,.75,1.30))
 
 func _block(at: Vector3, size: Vector3) -> void:
@@ -103,7 +113,9 @@ func _block(at: Vector3, size: Vector3) -> void:
 
 func _rig() -> void:
 	var cmd := pending()
-	var point := Vector3(M.BENCH.x,2.2,.045)
+	var point := Vector3(2.34,2.2,.045)
+	hub_grab.visible = not made.has("take_501")
+	if hub_grab.visible:hub_grab.position = pose(strokes.take_501.load).origin
 	clamp.visible = not made.has("turn_base")
 	if clamp.visible:
 		var centre := M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))*M.BASE_CENTRE
@@ -131,6 +143,10 @@ func _stroke(cmd: String) -> float:
 	return amount if cmd==pending() else 0.0
 
 func pose(sid: String) -> Transform3D:
+	if not poses.has(sid):poses[sid] = _moving_pose(sid)
+	return poses[sid]
+
+func _moving_pose(sid: String) -> Transform3D:
 	var seat := Core.seat(sid)
 	var number: String = stock[sid].family
 	var side := "left" if seat.origin.x<0 else "right"
@@ -152,11 +168,15 @@ func pose(sid: String) -> Transform3D:
 			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
 		"ends","socket":
 			var t := _stroke("draw")
-			at.origin = (M.BENCH+Vector3(.42,0,0))*(1-t)
-			at.origin.y += 1.58*sin(t*PI)+.12*(1-_stroke("take_747"))
+			# Carry the formed cable above the caps, then lower the
+			# bracket and the run together down the inside of the left post.
+			var across := clampf((t-.3)/.4,0,1)
+			at.origin = (M.BENCH+Vector3(.42,0,0))*(1-across)
+			at.origin.y = 1.49*minf(1,minf(t,1-t)/.30)+.12*(1-_stroke("take_747"))
 	return at*seat
 
 func show_motion() -> void:
+	poses.clear()
 	_unpack()
 	super()
 
@@ -186,6 +206,13 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if pending() in ["take_501","take_502","tip","turn_base","lower_left","lower_right"]:
+		var feet: Vector3 = bench.to_local(game.player.global_position)
+		# The turning plate sweeps farther than its flat edges. Keep
+		# the player's 260 mm capsule outside that whole swept volume.
+		var path := Rect2(-.81,-.62,3.26,1.33)
+		if pending() in ["take_501","take_502","tip"]:path = Rect2(.86,-.62,1.59,1.33)
+		if path.grow(.26).has_point(Vector2(feet.x,feet.z)) and feet.y<1.8:return Refusal.STEP_BACK
 	return ""
 
 func placement_error(owner: String, sid: String) -> String:
@@ -224,14 +251,17 @@ func refresh_ghost() -> void:
 	if cmd.is_empty() or cmd=="spin":return
 	var before := amount
 	var pieces := []
-	amount = 1
 	for node in game.runtime.node(ID).get_children():
 		var sid: String = node.get_meta("slot_id","")
 		if sid.is_empty() or not node is MeshInstance3D:continue
-		var target := pose(sid)
-		if not target.is_equal_approx(node.transform):pieces.append({"node":node,"pose":bench.global_transform*target})
+		amount = 0
+		var start := _moving_pose(sid)
+		amount = 1
+		var target := _moving_pose(sid)
+		if not target.is_equal_approx(start):pieces.append({"node":node,"pose":bench.global_transform*target})
 	var uid: String = strokes[cmd].load
-	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*pose(uid)})
+	amount = 1
+	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*_moving_pose(uid)})
 	amount = before
 	if not pieces.is_empty():
 		ghost.show_parts(pieces,cmd)

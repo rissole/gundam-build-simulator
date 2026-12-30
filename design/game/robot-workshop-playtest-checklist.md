@@ -6518,3 +6518,70 @@ Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot 
 - **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
 - **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
 - **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.
+
+## HS1 head stand
+
+Player feedback remains open. The input tests start at chosen floor positions.
+
+- Load Head frame (`./play.command -- --stage=head_frame`). Head frame, STEP 1 OF 9, Hub and baseplate appears at load. Is the tipped hub opening easy to find for the cable ring?
+- Load Head signal box (`./play.command -- --stage=head_signals`). Go to Head signal box, STEP 6 OF 13, Fan rotor. Can you tell when the rotor starts coasting?
+
+### New stage, chapter and manual text
+
+- **Head frame** Build the frame and lower both sides onto the baseplate.
+- **Head signal box** Build the signal box, spin the fan and clip the cable to the frame.
+- **Hub and baseplate** Lower the hub and baseplate. Bolt the plate, tip the hub and press in the cable ring.
+- **Baseplate on the stand** Lift and turn the baseplate. Lower the hub over the yellow key.
+- **Two front posts** Clamp the collars round the front posts.
+- **Four feet** Drive the pins into the four feet.
+- **Upper rails** Screw the upper rails to the posts.
+- **Bridge rails** Slide the bridge rails into the rear posts.
+- **Braces** Swing both braces into the collars. Turn each turnbuckle four times.
+- **Sides on the baseplate** Lower both sides onto the pins. Hold the mouse button and aim along each row of screws.
+- **Shelf** Lay the shelf beams into the rails.
+- **Signal box** Snap the backplane into the signal box.
+- **Floating socket** Fit the socket nose.
+- **Power inlet** Fit the power inlet.
+- **Boards** Slide the boards into the signal box.
+- **Fan coils** Press the coils onto the fan.
+- **Fan rotor** Fit the rotor and spin the fan.
+- **Fan on the box** Pull the fan's rubber pins through.
+- **Box lid** Turn the lid's knobs.
+- **Box on the shelf** Bolt the signal box to its shelf.
+- **Head cable** Thread both ends of the head cable, then press the contacts on.
+- **Neck socket** Close both ends of the head cable.
+- **Cable run** Draw the cable up the left post and fit the clips.
+- **Keepers** Screw the keepers to the rails.
+
+New controls and refusals
+
+Lower the hub, Lower the baseplate, Tip the hub, Turn the baseplate, Swing the left brace, Turn the left turnbuckle, Swing the right brace, Turn the right turnbuckle, Lower the left side, Lower the right side, Spin the fan, Push the fan, Turn the lid knobs, Lift the signal box, Draw the cable, Draw the head cable, Fit the crown, Fit the head parts, Build the head frame, Fit the bridge keepers.
+
+New stock names
+
+- HD-501 · Hub, HD-502 · Baseplate, HD-503 · Cable ring, HD-504-R · Front post
+- HD-504-L · Front post, HD-505-R · Thread strip, HD-505-L · Thread strip, L-08020 · M8×20 low screw
+- HD-506-R · Rail seat, HD-506-L · Rail seat, HD-507 · Winged collar half, HD-508 · Collar half
+- H-10100 · M10×100 screw, HD-509-R · Knee, HD-509-L · Knee, HD-511-R · Rear post
+- HD-511-L · Rear post, HD-510-R · Rear foot, HD-510-L · Rear foot, HD-512 · Short taper pin
+- HD-513 · Long taper pin, D-12030 · 12×30 pin, HD-514 · Upper side rail, HD-515-R · Front post cap
+- HD-515-L · Front post cap, HD-516-R · Rear post cap, HD-516-L · Rear post cap, C-12030 · M12×30 socket screw
+- HD-517-R · Bridge rail, HD-517-L · Bridge rail, HD-518 · Gusset, H-08020 · M8×20 screw
+- HD-519 · Turnbuckle, N-24019 · Locknut M24, HD-520 · Lower eye rod, HD-521 · Upper eye rod
+- HD-522 · Eye pin, R-16 · Spring ring Ø16, HD-523 · Shelf beam, HD-524 · Shelf plate
+- HD-755 · Signal box, HD-758 · Snap post, HD-756 · Connector board, HD-757 · Slot connector
+- HD-759 · Guide frame, HD-760 · Board guide, HD-770 · Socket nose, HD-775 · Ribbon cable
+- HD-773 · Face spring, HD-771 · Socket block, HD-772 · Guide pin, HD-774 · Nose frame
+- HD-743 · Five-hole insert, HD-744 · Sprung contact, R-75 · Spring ring Ø75, HD-776 · Inlet spring
+- HD-777 · Inlet wires, HD-761 · Clean-up board, HD-762 · Joining board, HD-763 · Picture chip
+- HD-764 · Joining chip, HD-765 · Chip cooler, HD-767 · Heat sink, HD-768 · Heat pad
+- HD-766 · Power module, HD-769 · Module clip, HD-785 · Fan housing, HD-788 · Fan bearing
+- HD-786 · Fan core, HD-787 · Fan coil, HD-796 · Fan cable, HD-789 · Rotor hub
+- HD-790 · Fan shaft, HD-791 · Fan magnet, HD-792 · Fan blade, HD-793 · Hub cap
+- R-08 · Spring ring Ø8, HD-794 · Grille, HD-795 · Rubber pull pin, HD-778 · Line lamp
+- HD-779 · Line lamp board, HD-781 · Lid seal, HD-783 · Press pad, HD-780 · Box lid
+- HD-782 · Quarter-turn knob, W-08 · Washer M8, HD-751 · Earth strap, L-08016 · M8×16 low screw
+- HD-747 · Head cable, HD-733 · Cable nut, HD-745 · Socket ring nut, HD-746 · Socket bracket
+- HD-742 · Socket body, HD-748 · Box plug shell, HD-735 · Plug pin, HD-736 · Five-pin insert
+- HD-734 · Clamp half, HD-750 · Head cable clip, H-06012 · M6×12 screw, HD-727-R · Keeper
+- HD-727-L · Keeper, HD-729 · Rubber stop
