@@ -38,7 +38,7 @@ const Model = preload("res://scripts/arm_mast_model.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const HEIGHTS = [.99,3.0,4.5,7.8]
-const HOME = {"height":.99,"phase":0.0,"closed":false,"travel":0.0,
+const HOME = {"fixture":false,"height":.99,"phase":0.0,"closed":false,"travel":0.0,
 	"roll":0.0,"steer":0.0,"swap":0,"empty":false,"trip":Trip.HOME}
 var empty := false
 var swap := 0
@@ -315,7 +315,7 @@ func saves_in_motion() -> bool:return true
 func capture() -> Dictionary:
 	# Record cart coordinates to a micrometre and angles to a microradian.
 	# JSON drops digits on near-zero floats. Keep detents exact across restores.
-	var result := {"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
+	var result := {"fixture":guide.held,"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
 		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
 		"trip":trip.capture()}
 	if build!=null:result.bone = build.capture()
@@ -329,11 +329,14 @@ static func valid(state: Variant) -> bool:
 		state.merge(HOME)
 		state.empty = true
 		state.swap = 0.0
+	if not state.has("fixture"):state.fixture = false
+	if not state.fixture is bool:return false
 	# AI2/HB1 saves end at the insert exchange.
 	if not state.has("trip") and state.has("height") and state.height is float and state.height<=3:state.trip = Trip.HOME.duplicate()
 	if not state.has_all(HOME.keys()) or not state.empty is bool or not state.closed is bool:return false
 	for key in ["height","phase","travel","roll","steer","swap"]:
 		if not state[key] is float or not is_finite(state[key]):return false
+	if state.fixture and (state.empty or state.height!=3 or state.travel!=0 or state.swap>=5 or (state.has("bone") and state.swap>=2)):return false
 	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
 	if state.has("bone") and not Bone.valid(state):return false
@@ -379,6 +382,7 @@ func apply(state: Dictionary) -> void:
 	rig.pose(height,phase,_caught())
 	cart.pose()
 	guide.sync()
+	if state.get("fixture",false):guide.use()
 	if state.has("bone"):
 		start_bone(state.bone)
 		if swap==2:start_motor(state.get("motor",Motor.HOME))

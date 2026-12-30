@@ -151,6 +151,11 @@ func verb() -> String:
 
 func direction() -> Vector2:
 	if hanging():return hang.direction()
+	if verb()=="Press":
+		var motion := frame_at().basis * -vec(current().way[0])
+		var view: Vector3 = mast.game.camera.global_basis.inverse()*motion.normalized()
+		var screen := Vector2(view.x,-view.y)
+		if screen.length()>.12:return screen.normalized()
 	match verb():
 		"Turn","Flick","Wind","Tighten":return Vector2.RIGHT
 		"Slide":return Vector2.LEFT
@@ -265,6 +270,9 @@ func entry() -> Dictionary:
 
 func point(marker: Node) -> void:
 	if done():return
+	if offer() and mast.game.target.get("action")=="swap:motor":
+		marker.mark(VISE,AABB(),Transform3D.IDENTITY,"swap:motor",AABB(),mast.game.targeting.press_error()=="")
+		return
 	var p: Vector3 = entry().point
 	var ready: bool = mast.game.target.get("action")=="motor" and (held or trial or step>0) and mast.game.targeting.press_error()==""
 	if ready or dragging:

@@ -33,7 +33,7 @@
     {"cues": ["motor100.10"], "title": "Guide tube", "goal": "Slide the guide tube over the rod. Fit the key and tighten the screws.", "figure": false},
     {"cues": ["motor100.11"], "title": "End switches and lead", "goal": "Clip in the switches and connect the motor lead.", "figure": false},
     {"cues": ["motor100.12"], "title": "Nose and seals", "goal": "Press in the seals and tighten the nose screws.", "figure": false},
-    {"cues": ["motor100.13"], "title": "Rod eye, and a first run", "goal": "Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod.", "figure": false},
+    {"cues": ["motor100.13"], "title": "Rod eye, and a first run", "goal": "Fit the rod eye and ball. Connect the bench plug. Pull to pause, reconnect to finish.", "figure": false},
     {"cues": ["seat100"], "title": "100° motor", "goal": "Hang the fixed eye. Pull both rings and the pin. Swing the rod eye in and refit the pin and rings.", "figure": false},
     {"cues": ["motor180.1"], "title": "Bearing block", "goal": "Fit the block. Swap the bare block for a finished motor or press in the bearings.", "figure": false},
     {"cues": ["motor180.2"], "title": "Lead screw", "goal": "Wind on the ring nut. Flick the screw right.", "figure": false},

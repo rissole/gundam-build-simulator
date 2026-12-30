@@ -6533,7 +6533,7 @@ Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. 
 | STEP 31 OF 63 · Guide tube | Slide the guide tube over the rod. Fit the key and tighten the screws. | Can you see how the key meets the slot? |
 | STEP 32 OF 63 · End switches and lead | Clip in the switches and connect the motor lead. | Can you trace the lead to the plug? |
 | STEP 33 OF 63 · Nose and seals | Press in the seals and tighten the nose screws. | Can you distinguish the two outer seals? |
-| STEP 34 OF 63 · Rod eye, and a first run | Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod. | Does the rod stop where you pull the plug? |
+| STEP 34 OF 63 · Rod eye, and a first run | Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod. → Connect the bench plug. Pull to pause, reconnect to finish. | Does the rod stop where you pull the plug? |
 | STEP 35 OF 63 · 100° motor | Hang the fixed eye. Pull both rings and the pin. Swing the rod eye in and refit the pin and rings. | Can you follow the first pin and both rings while the restraint carries the motor? |
 | STEP 36 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Can you discover the finished motor swap without losing the choice to keep building? |
 | STEP 48 OF 63 · Rod eye | Wind in the rod eye, drive the pin and turn the ball. | Is the change straight from the eye to hanging clear? |
