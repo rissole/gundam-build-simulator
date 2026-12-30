@@ -666,10 +666,10 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         title = page.get("title", "")
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
-        return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
+        return ROUTINE + ("chest_forks_crane_input_test" if by == "crane" and "eader" not in title else f"chest_ribs_{by}_input_test") + f" {hand}"
     if stage == "chest_beam":
         title = page.get("title", "")
-        hoisted = {"Shoulder blocks": "hoist", "Neck pad": "pad"}.get(title) or ("back" if "plate" in title else "rails" if "rail" in title else "")
+        hoisted = {"Shoulder blocks": "hoist", "Neck pad": "pad"}.get(title) or ("back" if "plate" in title else "second_rail" if title.startswith("Second") else "rails" if "rail" in title else "")
         by = "crane" if "service_crane" in machines else hoisted
         return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by}_input_test " if by else "") + ("chest_beam_hand_input_test" if aid == "chest_beam" else "chest_beam_fixings_input_test")
     if stage == "chest_covers":
@@ -680,7 +680,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     if stage == "chest_frame":
         title = page.get("title", "")
         by = "chest_rail_hoist" if title == "Front rail" else "chest_frame_hoist" if title == "Front brackets" else "chest_rear_hoist" if title == "Rear brackets" else ("chest_rail" if title == "Rail on" else "chest_bands" if "band" in title and "floor" not in title else "chest_frame") + "_crane" if "service_crane" in machines else ""
-        return ROUTINE + (by + "_input_test " if by else "") + ("" if title.endswith("band floor") else "chest_frame_hand_input_test")
+        return ROUTINE + (by + "_input_test " if by else "") + ("" if title.endswith("band floor") else "chest_rail_hand_input_test" if "ail" in title else "chest_frame_hand_input_test")
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":

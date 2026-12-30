@@ -1,11 +1,13 @@
 extends "res://tests/chest_beam_hand_input_test.gd"
 ## The top frame by hand, by real input: both bands' lugs and screws on the raised stands, side by side; the pins behind
-## the bands; the brackets' screws from under the band floors; the rail's screws and risers on the stands, and its pins.
+## the bands; the brackets' screws from under the band floors. The front rail: chest_rail_hand_input_test.
 ## What the crane and the hoist bring is supplied; their own tests bring it.
 const BANDS := ["chest_band_r","chest_band_l"]
 const RAIL := "chest_rail"
 
 func named() -> String:return "CHEST_FRAME_HAND_INPUT"
+## Whether this case builds the bands and their brackets, or the front rail (chest_rail_hand_input_test).
+func bands() -> bool:return true
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -20,13 +22,15 @@ func run() -> void:
 		on = id
 		for page in game.runtime.definition(id).manual.size():
 			if not await by_hand(page):finish(named());return
-	await saves("both bands on the stands")
+	if bands():await saves("both bands on the stands")
 	on = BASE;stand = Vector3.ZERO
 	for n in 2:
 		expect(stages()._flown_over(BANDS[n]).is_empty(),BANDS[n]+" is on the ribs");await frames(6)
 		if not await by_hand(manual.find_custom(func(row):return BANDS[n] in row.slots)):finish(named());return
 	for title in ["Front brackets","Rear brackets"]:
 		if not await by_hand(manual.find_custom(func(row):return row.title == title)):finish(named());return
+	if bands():
+		await saves("the bands on the ribs");finish(named());return
 	on = RAIL;stand = Vector3.ZERO
 	stands.apply({"version":1,"height":float(stands.data.rise)});await frames(6)
 	for page in game.runtime.definition(RAIL).manual.size():

@@ -1,7 +1,7 @@
 extends "res://tests/chest_ribs_hoist_input_test.gd"
 ## What the floor hoist brings to the shoulder beam on its stands, by real input: both shoulder blocks, off the parts
 ## trolley and pushed into the channel's ends. The neck pad: chest_beam_pad_input_test. What it brings to the beam on the
-## chest: chest_beam_back_input_test and chest_beam_rails_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
+## chest: chest_beam_back_, _rails_ and _second_rail_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
 const STANDS := Vector3(-7.1,0,15.4)
 const JOBS: Array = [
 	["chest_beam","Shoulder blocks","shoulder block",{"ch-222":2}],
