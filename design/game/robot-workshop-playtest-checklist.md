@@ -3,6 +3,11 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+
+## Cables feel rigid (user, 2026-12-31)
+
+- [ ] Deferred by the user, queued as [cables from a coil](handoff/swarm/CABLES-task.md): pick every cable up as a coil, left-click the two places it connects to, a physical cable drapes and trails between them.
+
 ## Second player's playtest, 2026-12-29
 
 About 30 minutes in the browser, new player, trackpad, to roughly halfway through the left foot. Causes marked "code" were read in the scripts, not reproduced. Tasks in priority order.
