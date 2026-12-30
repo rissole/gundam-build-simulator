@@ -2482,6 +2482,64 @@
    }
   },
   {
+   "id": "seat-start",
+   "title": "Back hoop in aisle 4",
+   "stage": "cockpit_seat",
+   "feet": [-1.95, 0, -12.45],
+   "look": [-3.5, 1.47, -12.4]
+  },
+  {"id": "seat-tap", "title": "Corner lugs on the bench", "stage": "cockpit_seat", "page": "Corner lugs", "row": 2, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0.22, -0.33, -0.09], "fov": 43, "hud": "play"},
+  {"id": "seat-web", "title": "Webbing on the bench", "stage": "cockpit_seat", "page": "Webbing", "row": 1, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0, -0.22, -0.065], "fov": 43, "hud": "play"},
+  {"id": "seat-wind", "title": "Belt spool on the bench", "stage": "cockpit_seat", "page": "Belt spool", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.04, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-spring", "title": "Clock spring on the bench", "stage": "cockpit_seat", "page": "Clock spring", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [-0.04, -0.1, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-tug", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 0, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-lock", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 1, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-piston", "title": "Strut rods on the bench", "stage": "cockpit_seat", "page": "Strut rods", "row": 3, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.25, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-crush", "title": "Crush rings on the bench", "stage": "cockpit_seat", "page": "Crush rings", "row": 2, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.22, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-pins", "title": "Lock pins on the bench", "stage": "cockpit_seat", "page": "Lock pins", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.52, 0.1], "fov": 58, "hud": "play"},
+  {"id": "seat-lift", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-push", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-guides", "title": "Guide tubes on the bench", "stage": "cockpit_seat", "page": "Guide tubes", "row": 2, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.46, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-shoulder", "title": "Shoulder straps on the bench", "stage": "cockpit_seat", "page": "Shoulder straps", "row": 1, "turned": [180,0], "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.1, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-headrest", "title": "Headrest on the bench", "stage": "cockpit_seat", "page": "Headrest", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.65, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-front", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-hall", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 2, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-buckle", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 6, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {
+   "id": "pedals-start",
+   "title": "Piston rod drawer in aisle four",
+   "stage": "cockpit_pedals",
+   "feet": [-1.95, 0, -9.8],
+   "look": [-3.5, 1.3, -9.85]
+  },
+  {
+   "id": "pedals-puff",
+   "title": "First puff at the yellow screw",
+   "stage": "cockpit_pedals",
+   "page": "First puff", "row": 1, "by": "pedal_dampers",
+   "feet": [0.32, 0, 0.95],
+   "look": [0, -0.09, 0],
+   "fov": 28
+  },
+  {
+   "id": "pedals-stomp",
+   "title": "First stomp",
+   "stage": "cockpit_pedals",
+   "page": "First stomp", "row": 0, "by": "pedal_plate",
+   "feet": [-0.42, 0, 1.1],
+   "look": [0, -0.04, 0],
+   "fov": 37
+  },
+  {
+   "id": "pedals-finished",
+   "title": "Both treads on the finished pedals",
+   "stage": "cockpit_pedals",
+   "page": "Treads", "row": 1, "by": "pedal_plate",
+   "feet": [0.46, 0, 1.05],
+   "look": [0, -0.03, 0],
+   "fov": 37
+  },
+  {
    "id": "hub-crown",
    "title": "Shoulder motor · Twelve coils",
    "stage": "chest_hub_motor",

@@ -248,6 +248,8 @@ func update_target() -> void:
 		var rival := _place_rival(place,scored)
 		game.target = place.candidate if rival.is_empty() else rival
 	elif game.target.is_empty() and not game.model.hands_occupied():game.target = _near_pickup(candidates)
+	var input = game.get("desktop_input")
+	if input != null and input.has_method("accepts_target") and not input.accepts_target(game.target):game.target = {}
 	_kept_place = _place_key(game.target)
 	# Share one current access result between prompt and preview. Actual clicks
 	# always recheck access, and incompatible parts never run a placement sweep.

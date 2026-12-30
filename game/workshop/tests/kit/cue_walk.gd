@@ -402,6 +402,17 @@ func _follow_work(entry: Dictionary) -> bool:
 	_camera(was)
 	return shown
 
+func _turns_up(stands: Node, entry: Dictionary, point: Vector3) -> bool:
+	var id: String=stands.hold_of(entry.on_build)
+	var found: Array=stands.controls_on(id).filter(func(control):return control.owner==entry.on_build and control.sid==str(entry.action))
+	var was: Transform3D=game.camera.global_transform
+	var shown:=false
+	for eye in _stands(point):
+		_eye(eye,point)
+		if not stands.way_round(id,found).is_empty():shown=true;break
+	game.camera.global_transform=was
+	return shown
+
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
 ## deck or step, or with the player beside them.
 func _refusal_there(entry: Dictionary) -> String:
@@ -429,8 +440,26 @@ func _draws(entry: Dictionary) -> bool:
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
+	elif entry.has("on_build") and entry.get("input","") in ["spin","drag"] and not game.targeting.control_accessible(entry):
+		drawn=_stroke_from_floor(entry,point)
 	_camera(was)
 	return drawn
+
+## A hidden stroke may identify an offered turn, but its stop must wait.
+## Require the actual outline from reachable floor as well.
+func _stroke_from_floor(entry: Dictionary, point: Vector3) -> bool:
+	if guide.visible_controls.has(entry.node):
+		var stands: Node=game.equipment.get_equipment("work_stands")
+		var turn: Dictionary=stands.offer() if stands!=null else {}
+		if turn.get("owner")!=entry.on_build or turn.get("sid")!=entry.action or turn.connection:return false
+		if not _turns_up(stands,entry,point):return false
+		if entry.controller.get_children().any(func(child):return child.has_method("stroke_access") and child.visible):return false
+	for eye in _stands(point):
+		_eye(eye,point)
+		if not game.targeting.control_accessible(entry):continue
+		game.manual_cue_marker.clear();guide.update()
+		return _glows(entry.node)
+	return false
 
 func _glows(node: Node3D) -> bool:
 	var i: int=guide.visible_controls.find(node)

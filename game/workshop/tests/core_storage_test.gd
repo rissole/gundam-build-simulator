@@ -164,7 +164,7 @@ func drawn_stock() -> void:
 			game.camera.global_position = eye
 			hall_node._cull_stock()
 			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
-	expect(visited.size()==12 and visited.has("booster_engines"),"Checked closed backs and open sides throughout the parts hall")
+	expect(visited.size()==13 and visited.has("cockpit") and visited.has("booster_engines"),"Checked closed backs and open sides throughout the parts hall")
 	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
 	# Whoever stands in front of a shelf sees what lies on it, in every aisle.
 	var gone := []

@@ -111,6 +111,13 @@ def run_godot(places, out, check):
         code, log = run_until_done(command, out / f"log-{stage}-{ids.split(',')[0]}.txt")
         print("\n".join(line for line in log.splitlines()
                         if line.startswith(("SHOT", "PAYOFF", "SKIPPED", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
+        for row in (line.split("\t") for line in log.splitlines() if line.startswith(("SHOT\t", "CHECK\t"))):
+            place = next(one for one in places if one["id"] == row[1])
+            said = row[-1] if row[0] == "SHOT" else row[2]
+            # A painted view (`eye`) is a camera only. The rest is what a player sees, so a player must fit there.
+            if said.startswith("no") and "eye" not in place:
+                failed = True
+                print(f"FAILED {place['id']}: nobody can stand there: {said}", flush=True)
         if code or "LOOK_OK" not in log:
             failed = True
             print(f"FAILED {stage}: exit {code}\n" + "\n".join(log.splitlines()[-30:]))

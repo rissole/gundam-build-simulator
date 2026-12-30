@@ -9,6 +9,8 @@ func run() -> void:
 		await supply_pages_before(4)
 	game.manual_progress.pin(BAND,4)
 	await frames(3)
+	# The start is across the room. The stop waits for a reachable grip.
+	expect(handle.ghost.requested() and not handle.ghost.visible,"the first stop stays dark out of reach")
 	if await swing(true,true,true,0):await resume_stroke()
 	finish("BAND_GUIDE")
 
@@ -23,9 +25,15 @@ func resume_stroke() -> void:
 	var moved: Transform3D = first.poses[handle_rail]
 	expect(is_equal_approx(moved.basis.get_rotation_quaternion().get_angle(),deg_to_rad(155)*fraction) and handle._mesh(BAND,handle_rail).transform.is_equal_approx(moved*game.runtime.local_slot_pose(BAND,handle_rail,false)),"reload the physical rail at the saved angle")
 	# The other grip can really be turned with the first page still tracked.
+	var first_feet: Vector3 = game.player.global_position
 	work_on(SECOND)
 	if not await swing(true,false,false,1):return
-	expect(guide_at(BAND,true,false) and first.at==fraction and first.made.is_empty() and handle.bands[SECOND].made.has("open"),"opening the other band out of order leaves the first stroke alone")
+	expect(not handle.ghost.visible and handle.ghost.requested() and handle.guided==BAND and handle.stop==1.0,"the other bench keeps the first destination pending and dark")
+	var other_feet: Vector3 = game.player.global_position
+	await aim("return to the first band",game.stations[game.runtime.definition(BAND).only_station].global_position,first_feet)
+	expect(guide_at(BAND,true,false),"the first stop returns at its saved angle before any new drag")
+	await aim("return to the second band",game.stations[station].global_position,other_feet)
+	expect(first.at==fraction and first.made.is_empty() and handle.bands[SECOND].made.has("open"),"opening the other band out of order leaves the first stroke alone")
 	game.manual_progress.pin(SECOND,4)
 	await frames(3)
 	await roll(false)

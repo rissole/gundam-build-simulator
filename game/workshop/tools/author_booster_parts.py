@@ -104,6 +104,9 @@ def read_models():
             # mount. For example the leg's M8 screw has a 12 mm head.
             if shared and number not in SHARED and number in found:
                 review[number] = name
+            # Keep the booster screw on its existing engine mesh after the seat adds a copy.
+            if name == "chest_hardware" and number == "H-08025":
+                continue
             if (number in SHARED) != shared:
                 continue
             assert uid not in found[number], uid
