@@ -3511,6 +3511,152 @@
    "look": [-7.4, 2.8, 10.8]
   },
   {
+   "id": "dock-neck",
+   "title": "Bare neck lead pulled through the beam",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Neck cable",
+   "finish_page": true,
+   "feet": [
+    -7.4,
+    0,
+    12.55
+   ],
+   "look": [
+    -7.4,
+    2.36,
+    11.3
+   ]
+  },
+  {
+   "id": "dock-plug",
+   "title": "First plug before the collar goes up",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "The first plug",
+   "row": 4,
+   "feet": [
+    -7.4,
+    0,
+    12.42
+   ],
+   "look": [
+    -7.4,
+    2.36,
+    11.3
+   ]
+  },
+  {
+   "id": "dock-sockets",
+   "title": "Power sockets in the header",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Backpack sockets",
+   "finish_page": true,
+   "feet": [
+    -7.4,
+    0,
+    12.64
+   ],
+   "look": [
+    -7.4,
+    0.42,
+    11.45
+   ],
+   "crouch": true
+  },
+  {
+   "id": "dock-shoulder",
+   "title": "Shoulder lead along the beam",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Shoulder cables",
+   "finish_page": true,
+   "feet": [
+    -5.2,
+    0,
+    12.6
+   ],
+   "look": [
+    -6.58,
+    1.74,
+    11.19
+   ]
+  },
+  {
+   "id": "dock-feet",
+   "title": "Front sockets on the band",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Front sockets",
+   "finish_page": true,
+   "feet": [
+    -4.55,
+    0,
+    8.52
+   ],
+   "look": [
+    -5.91,
+    2.55,
+    9.49
+   ]
+  },
+  {
+   "id": "dock-front",
+   "title": "Bare end beside the shoulder lead",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Front cables",
+   "finish_page": true,
+   "feet": [
+    -5.12,
+    0,
+    10.75
+   ],
+   "look": [
+    -6.32,
+    1.72,
+    11.18
+   ]
+  },
+  {
+   "id": "dock-branch",
+   "title": "Branch halves and knob",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Branches",
+   "finish_page": true,
+   "feet": [
+    -5.43,
+    0,
+    10.39
+   ],
+   "look": [
+    -6.32,
+    1.72,
+    11.18
+   ]
+  },
+  {
+   "id": "dock-coils",
+   "title": "Coil under the shoulder",
+   "stage": "chest_dock_cables",
+   "lift": -1.1,
+   "page": "Cockpit coils",
+   "finish_page": true,
+   "feet": [
+    -5.24,
+    0,
+    11.6
+   ],
+   "look": [
+    -6.39,
+    0.39,
+    11.0
+   ],
+   "crouch": true
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

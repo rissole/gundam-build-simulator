@@ -788,6 +788,21 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Core dock cables — 2026-12-31
+
+**Load** "Core dock cables" (`./play.command -- --stage=chest_dock_cables`). These eight questions still need player feedback.
+
+- [ ] **Go to** CORE DOCK CABLES · STEP 1 OF 8, "Neck cable" as soon as the stage loads. **Judge** Can you follow the bare end as you pull it up through the spine?
+- [ ] **Go to** CORE DOCK CABLES · STEP 2 OF 8, "The first plug". **Judge** Can you tell when the contact has bitten and the collar is ready to turn?
+- [ ] **Go to** CORE DOCK CABLES · STEP 3 OF 8, "Backpack sockets". **Judge** Does fitting the second plug feel quick enough?
+- [ ] **Go to** CORE DOCK CABLES · STEP 4 OF 8, "Shoulder cables". **Judge** Do the arrows show which way to pull on each side?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets". **Judge** Can you find a clear view of the magnetic feet from the mobile deck?
+- [ ] **Go to** CORE DOCK CABLES · STEP 6 OF 8, "Front cables". **Judge** Can you see which end goes into the front socket from under the band?
+- [ ] **Go to** CORE DOCK CABLES · STEP 7 OF 8, "Branches". **Judge** Can you see the teeth close on both cables before you turn the knob?
+- [ ] **Go to** CORE DOCK CABLES · STEP 8 OF 8, "Cockpit coils". **Judge** Can you see the cable wind onto the clip?
+
+New text includes the stage title and description, the eight titles and goals in `tools/chest_dock.py`, the matching drawer names, and the control verbs “Pull”, “Pull up”, “Pull out”, “Press on”, “Screw up”, “Slide in”, “Turn”, “Screw down”, “Plug in”, “Squeeze”, “Tighten” and “Wind”. The lift says “Hang both cockpit coils first”. Unfinished connections use the control verb and part name.
+
 ## Neck on — 2026-12-30
 
 The neck goes onto the chest: its foot is keyed upside down on the empty trestles, turns over in its straps on the way up and is screwed to the
