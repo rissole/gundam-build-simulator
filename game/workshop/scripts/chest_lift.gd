@@ -161,7 +161,10 @@ func start_error(uid: String = "") -> String:
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
-func seat_holds(_uid: String = "") -> bool:return true
+## All but what the crane holds until it is fastened (the neck's foot, the neck).
+func seat_holds(_uid: String = "") -> bool:
+	var crane := _crane()
+	return crane == null or crane.ride == null or bool(crane.ride.spec.get("routes",{}).get(crane.task,{}).get("seat_holds",true))
 
 func _body(body: PhysicsBody3D, title: String) -> PhysicsBody3D:
 	body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.collision_mask = 0

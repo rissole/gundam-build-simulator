@@ -2303,6 +2303,9 @@ def chest_base_tasks(layout, data, park):
         if "sling" in spec:  # It rolls upright in its straps, clear of the stands it left.
             lift.insert(0, up(.9))
             turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
+        if "rolled" in spec:  # Over about its own length first, on the way up; the crane turns it level later.
+            lift.insert(1, up(1.8))
+            turned["rotations"]["lift"] = [spec["rotation"], spec["rolled"], spec["rolled"]]
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment=spec.get("receiver","chest_lift"),**(dict(receiver_support=spec.get("receiver_support","chest_lift_bed")) if assembly else {}),
             secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
@@ -2327,7 +2330,7 @@ def chest_base_tasks(layout, data, park):
         beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of both the timbers and the trestles; the spoke's before chest rack A.
-                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(1.9,-1.9)}.get(key)
+                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(1.9,-1.9)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
@@ -2337,6 +2340,8 @@ def chest_base_tasks(layout, data, park):
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
+        if "rolled" in spec:layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
+        if spec.get("held"):layout["crane"]["ride"]["routes"][key]["seat_holds"] = False  # the crane holds it until it is fastened
         if "clear" in spec:  # Its deck on the floor there: the rider steps off.
             route = layout["crane"]["ride"]["routes"][key]
             route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]
