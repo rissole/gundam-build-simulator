@@ -85,7 +85,7 @@ The outline head study allowed 0.04 to 0.08 m between forearm and helmet. The [a
 
 ![The arm pulled apart](arm-apart.jpg)
 
-[Left-arm stock](parts/whole-stock.csv) now totals 2,447 pieces and 527 numbers. The 502 component pages take about 6 h 44 min by the kit estimate, plus rig moves. The turning joint and socket belong to the chest.
+[Left-arm stock](parts/whole-stock.csv) now totals 2,447 pieces and 527 numbers. The 502 component pages take about 6 h 41 min by the kit estimate, plus rig moves. The turning joint and socket belong to the chest.
 
 | Machine | How it works, and what is good to build | Pieces |
 | --- | --- | --- |

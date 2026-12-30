@@ -348,7 +348,7 @@ def ledgers(units):
     expected_time = round(sum(kit.minutes(s) * 60 for s in units.values()))
     totals = (sum(row[8] for row in pages[1:]), len(definition), sum(progress.values()),
               sum(row[9] or 0 for row in pages[1:]))
-    if totals != (2447, 527, 502, 24259) or totals[-1] != expected_time:
+    if totals != (2447, 527, 502, 24064) or totals[-1] != expected_time:
         raise ValueError(f"Review count, timing and whole.md {totals}")
     return {"whole.csv": pages, "whole-stock.csv": stock}
 
@@ -377,7 +377,7 @@ def main():
         selected = [row for row in stock if row[5] == k]
         print(k, len(selected), "numbers,", sum(row[2] for row in selected), "pieces")
     print({k: sum(row[2] for row in stock if row[3] == k) for k in ("pocket", "hand", "two-hand", "crane")})
-    print("Left arm: 2447 pieces, 527 numbers, 502 pages, 24259 kit seconds,",
+    print("Left arm: 2447 pieces, 527 numbers, 502 pages, 24064 kit seconds,",
           len(MOVES), "additional moves,", round(sum(float(row[8]) for row in stock)), "kg estimated")
 
 

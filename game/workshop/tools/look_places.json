@@ -31,6 +31,11 @@
    "eye": [16.49, 1.61, -1.21], "look": [17.74, 0.97, -2.04], "fov": 60
   },
   {
+   "id": "bone-plug", "title": "Parked lead at the junction", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 165,
+   "eye": [18.55, 1.48, -2.60], "look": [17.92, 1.02, -2.39], "fov": 46
+  },
+  {
    "id": "bone-lifted", "title": "First lift with open junction", "stage": "arm_bone",
    "mast_pose": "upright", "bone_count": 165,
    "eye": [20.99, 1.95, -1.52], "look": [23.29, 2.35, -4.52], "fov": 58

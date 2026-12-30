@@ -105,7 +105,7 @@ func build(owner_mast: Node) -> void:
 
 func _home(i: int, small: int) -> Vector3:
 	if i==106:return Vector3(19.08,.60,-1.52)
-	if i in [115,116]:return Vector3(19.32,.16,-1.24 if i==115 else -1.81)
+	if i in [115,116]:return Vector3(19.10,.16,-1.24 if i==115 else -1.81)
 	if i==139:return Vector3(19.21,.69,-3.094)
 	if i==157:return Vector3(19.55,.52,-1.53)
 	if i==144:return Vector3(19.16,.15,-2.91)
@@ -113,9 +113,9 @@ func _home(i: int, small: int) -> Vector3:
 	if i==45:return Vector3(19.35,.38,-2.52)
 	if i in [56,57,58]:return Vector3(19.30,.69,-2.24-(i-56)*.155)
 	if i in [96,97]:return Vector3(19.30,.69,-2.73-(i-96)*.18)
-	if i in [87,92,93,95]:return Vector3(19.35,.16,-2.28-.235*[87,92,93,95].find(i))
+	if i in [87,92,93,95]:return Vector3(19.12 if i in [92,93] else 19.35,.16,-2.28-.235*[87,92,93,95].find(i))
 	if i==1:return Vector3(19.37,1.12,-2.75)
-	if i in [8,13,14,24]:return Vector3(19.26,.35+.18*[8,13,14,24].find(i),-1.55)
+	if i in [8,13,14,24]:return Vector3(19.38 if i==24 else 19.26,.35+.18*[8,13,14,24].find(i),-1.55)
 	if i in [0,9,10,11,12]:return Vector3(19.26,1.08,-1.1-.19*[0,9,10,11,12].find(i))
 	return Vector3(-7.44,.27+.102*floori(small/18.0),-19.57-.079*(small%18))
 
@@ -250,7 +250,7 @@ func update() -> void:
 		var r: Dictionary = rows[i]
 		r.mesh.global_transform = _seat()*r.seat
 	hub.visible = count<45
-	bridge.visible = hub.visible
+	bridge.visible = count<=45
 	_jog(Vector3(19.35,2.19,-2.75))
 	if not building():
 		g.cue = ""
@@ -258,7 +258,7 @@ func update() -> void:
 		return
 	var r := current()
 	g.cue = r.page
-	mast.game.manual_progress.mark_dirty()
+	if mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	highlighted = wheel if winding() else r.mesh
 	g.active = highlighted
 	g._colour(highlighted)
@@ -346,8 +346,14 @@ func verb() -> String:
 	if r.part=="AR-351":return "Press"
 	return "Slide"
 
-func entry() -> Dictionary:
-	var r := current()
+func entries() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for i in range(count,count+1 if held else stack_end()):
+		result.append(entry(rows[i]))
+	return result
+
+func entry(member: Dictionary = {}) -> Dictionary:
+	var r := current() if member.is_empty() else member
 	var point: Vector3 = _seat()*r.at if held else r.home
 	var extra := {"point":point,"verb":verb() if held else ("Hook" if r.has("heavy") else "Take"),
 		"outline":true,"allowed":[cart.body,cart.load_body,rack],"allow_body_hit":true}

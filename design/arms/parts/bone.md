@@ -1,12 +1,12 @@
 # Arm bone
 
-[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 28 minutes of handling, about 760 kg by the kit’s weight sample.
+[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 24 minutes of handling, about 760 kg by the kit’s weight sample.
 
 **How it works.** A crane jib or an excavator arm is a box like this: thin plates kept square by ribs. The ribs' **tabs** stand in slots of all four plates; pins and screws keep the plates from moving off them. The **neck** pulls from inside, its square foot under the thick **neck plate**. The **ball** uses two identical AR-164 half shells, each 676 × 676 × 338 mm, clamped between the neck's shoulder and a nut, with one long key against turning. The **foot rib** is thick because the motor lugs and the foot flange are screwed into it.
 
 ## Pages
 
-Build through the cable on two cart trestles, with the bone resting on its rear plate. Leave the cap off until the drive is seated on the mast. Raise AR-152 and both AR-164 halves by crane. The plate edges need a geared hand wheel and a positive lock at each quarter turn on the trestles. Lock the box rear down again before installing the foot. Verify this attachment with Workshop before implementation.
+Build through the cable on two cart trestles, with the bone resting on its rear plate. Leave the cap off until the drive is seated on the mast. Use the bay jib for AR-152 and both AR-164 halves. The game allows two-hand carries for the 41–60 kg plates and flange (AR-153 and AR-156 through AR-159). Keep the removable support until the flange bears, then drive both pins before tightening the eight screws. The plate edges need a geared hand wheel and a positive lock at each quarter turn on the trestles. Lock the box rear down again before installing the foot. Verify this attachment with Workshop before implementation.
 
 | Page | Pieces | Control | Joint | Held until then by | What you see |
 | --- | --- | --- | --- | --- | --- |

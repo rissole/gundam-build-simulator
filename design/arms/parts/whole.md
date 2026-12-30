@@ -6,11 +6,11 @@ Use the approved [C+B, 1A, 2A design](../direction.md). This is the left build i
 
 ## Stock and time
 
-**2,447 pieces, 527 stock numbers, 502 component pages.** The kit gives 24,259 seconds (6 h 44 min 19 s) of component handling and tests. It charges 5, 9, 16 or 55 seconds per pickup by handling class and 6 seconds per page plus each specified extra. Walking, rig changes and the 80 additional control operations have no measured times. Blanks in the time column mark these operations. The 584 rows include two pages split in two for access. Each split incurs one page allowance. Wrist 30 and lines 32 share one test with separate checks.
+**2,447 pieces, 527 stock numbers, 502 component pages.** The kit gives 24,064 seconds (6 h 41 min 4 s) of component handling and tests. It charges 5, 9, 16 or 55 seconds per pickup by handling class and 6 seconds per page plus each specified extra. Walking, rig changes and the 80 additional control operations have no measured times. Blanks in the time column mark these operations. The 584 rows include two pages split in two for access. Each split incurs one page allowance. Wrist 30 and lines 32 share one test with separate checks.
 
 | Build | Copies | Pieces in all | Pages in all | Kit seconds | Approximate kg |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Arm bone](bone.md) | 1 | 177 | 16 | 1660 | 758 |
+| [Arm bone](bone.md) | 1 | 177 | 16 | 1465 | 758 |
 | [Shoulder motor](motor.md) | 3 | 336 | 39 | 2376 | 81 |
 | [Roll ring](ring.md) | 1 | 106 | 21 | 990 | 198 |
 | [Elbow](elbow.md) | 1 | 100 | 17 | 1424 | 2299 |
@@ -30,7 +30,7 @@ Use the approved [C+B, 1A, 2A design](../direction.md). This is the left build i
 
 Allow about **8.19 tonnes on the mast** before rigging and oil, **9.690 tonnes finished**. The pauldron flies separately, about 1.43 tonnes before ear screws, washers and nose plates. The kit samples each source solid at 600 points, increased to 60,000 on the removable covers, thumb lead, dished cap and wrist boot because the small sample missed it entirely. Treat figures as stock estimates. Resolve actual centre of mass, reactions, acceleration and ratings on the modelled equipment.
 
-Keep 1,746 pocket, 508 hand, 107 two-hand and 86 hoist pickups present at the start. Allocate 89 numbers for 1,143 common fasteners, seals and other hardware, 411 for 1,200 individual arm parts and 27 for 104 sealed items. Keep one bin per number at the first station listed under `allocated_to`, with separate slots for later destinations. The list gives source bounds in descending mm. Rotated placements can give several bounds for one stock item. Use the hardware designation for thread and length, and allow the largest listed envelope plus access. Reserve 525 mm minimum for H-10515. Keep large plates upright on stands, flexible forms and hose racks at their benches and prepared repeats next to their own loose stock.
+Keep 1,746 pocket, 508 hand, 112 two-hand and 81 hoist pickups present at the start. Allocate 89 numbers for 1,143 common fasteners, seals and other hardware, 411 for 1,200 individual arm parts and 27 for 104 sealed items. Keep one bin per number at the first station listed under `allocated_to`, with separate slots for later destinations. The list gives source bounds in descending mm. Rotated placements can give several bounds for one stock item. Use the hardware designation for thread and length, and allow the largest listed envelope plus access. Reserve 525 mm minimum for H-10515. Keep large plates upright on stands, flexible forms and hose racks at their benches and prepared repeats next to their own loose stock.
 
 **Bench tool to model and house.** The [centre plug](ring.md#what-holds-the-poles): aluminium, Ø79 × 480 mm, 5.7 kg, for ring pages 14 and 15. It needs its own model and a home of its own on the bench. It is not arm stock: no number, and outside the 2,447 pieces and 527 bins.
 

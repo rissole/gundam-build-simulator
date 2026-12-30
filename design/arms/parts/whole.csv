@@ -1,11 +1,11 @@
 step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,stock
 1,bone.1,trestles,neck,Neck,slide on,bench,A bright turned neck stands through a thick plate,8,107,AR-151*1 AR-152*1 H-16040*4 D-10035*2
-2,bone.2,trestles,ribs,Rear plate and ribs,slot in,bench,Five cross walls stand in their slots like the ribs of a boat,5,125,AR-153*1 AR-154*3 AR-155*1
-3,bone.3,trestles,sides,Side plates,mallet,bench,Tabs come through the slots; eight pins driven in from the sides end level,10,156,AR-156*1 AR-157*1 D-08060*8
+2,bone.2,trestles,ribs,Rear plate and ribs,slot in,bench,Five cross walls stand in their slots like the ribs of a boat,5,86,AR-153*1 AR-154*3 AR-155*1
+3,bone.3,trestles,sides,Side plates,mallet,bench,Tabs come through the slots; eight pins driven in from the sides end level,10,78,AR-156*1 AR-157*1 D-08060*8
 4,lines.1,trestles,entry,Gland return,press,arm bench,Both flanges sit against the side plate,1,11,AR-351*1
-5,bone.4,trestles,front,Front plate,bolts,bench,The box closes; two bare holes stay for cables,13,131,AR-158*1 H-10040*12
+5,bone.4,trestles,front,Front plate,bolts,bench,The box closes; two bare holes stay for cables,13,92,AR-158*1 H-10040*12
 6,bone.5,trestles,edges,Plate edges,wind the cradle,bench,The bone rolls on its trestles to expose the side and rear screws,8,66,H-10040*8
-7,bone.6,trestles,foot,Foot flange,pin and torque,bench,Two pins locate the flange while the eight screws go in,11,111,AR-159*1 C-12040*8 D-12040*2
+7,bone.6,trestles,foot,Foot flange,pin and torque,bench,Two pins locate the flange while the eight screws go in,11,72,AR-159*1 D-12040*2 C-12040*8
 8,bone.7,trestles,lugs,Motor lugs,hook on,bench,Three forks hug three corners; two are the same part turned over,15,114,AR-160*2 AR-161*1 H-12060*6 C-12040*6
 9,bone.8,trestles,pins,Bushes and motor pins,press,bench,"Bronze in black forks, yellow pins turn in them with a finger",15,101,AR-162*6 AR-163*3 R-40*6
 10,bone.9,trestles,ball,Ball,wind on,bench,"Two bowls close to a ball 0.68 across; the nut goes down inside, a cap makes the ball whole",10,199,AR-164*2 AR-165*1 D-08030*3 AR-166*1 AR-167*1 H-08020*1 AR-168*1

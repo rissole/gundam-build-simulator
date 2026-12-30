@@ -108,7 +108,7 @@ func controls() -> Array[Dictionary]:
 			return [guide.entry()] if cart.locked else [cart.entry_for("bar")]
 		if build.building():
 			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
-			return [build.entry()]
+			return build.entries()
 		entries = entries.filter(func(e):return e.action!="kit:cradle")
 	if not empty:
 		if trip.active():

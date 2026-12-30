@@ -1,15 +1,15 @@
 {
   "standalone": {"arm_bone": {"title": "Arm bone", "pages": [
-    {"cues": ["bone.1"], "title": "Neck", "goal": "Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down.", "figure": false},
+    {"cues": ["bone.1"], "title": "Neck", "goal": "Slide the plate right. Hook the neck and pull down to hoist. Tighten right and drive pins down.", "figure": false},
     {"cues": ["bone.2"], "title": "Rear plate and ribs", "goal": "Slot the rear plate and ribs down.", "figure": false},
     {"cues": ["bone.3"], "title": "Side plates", "goal": "Slide the side plates right. Drive the cross pins down.", "figure": false},
     {"cues": ["lines.1"], "title": "Gland return", "goal": "Press the return grommet down.", "figure": false},
     {"cues": ["bone.4"], "title": "Front plate", "goal": "Slide the front plate right and tighten the screws.", "figure": false},
     {"cues": ["bone.5"], "title": "Plate edges", "goal": "Turn the cradle wheel clockwise to each lock and tighten the edge screws.", "figure": false},
-    {"cues": ["bone.6"], "title": "Foot flange", "goal": "Slide the flange right, tighten the screws and drive the pins down.", "figure": false},
+    {"cues": ["bone.6"], "title": "Foot flange", "goal": "Slide the flange right, drive both pins down and tighten the screws.", "figure": false},
     {"cues": ["bone.7"], "title": "Motor lugs", "goal": "Hook each lug up and tighten the screws.", "figure": false},
     {"cues": ["bone.8"], "title": "Bushes and motor pins", "goal": "Press the bushes, motor pins and rings down.", "figure": false},
-    {"cues": ["bone.9"], "title": "Ball", "goal": "Hoist each half over the key and pins. Wind the nut right and fit the pole cap.", "figure": false},
+    {"cues": ["bone.9"], "title": "Ball", "goal": "Hoist one half. Slide in the key, drive the pins and hoist the other half. Wind the nut right, tighten the screws and fit the pole cap.", "figure": false},
     {"cues": ["bone.10"], "title": "Lifting lugs", "goal": "Hook both lifting lugs up and tighten the screws.", "figure": false},
     {"cues": ["bone.11"], "title": "Bracket ring", "goal": "Seat the bracket ring to the left and tighten the screws.", "figure": false},
     {"cues": ["bone.12"], "title": "Pauldron ears", "goal": "Hook the ears up and bolt each ear on.", "figure": false},

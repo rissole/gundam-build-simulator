@@ -48,13 +48,13 @@ AR-146,Rod eye,3,hand,"steel, forged",part,,133x90x36,1.1910,motor100.13*1 motor
 AR-147,Guide sleeves,3,hand,chrome faced lined plastic,part,,165x158x158,2.3058,covers.5*3
 AR-151,Neck plate,1,two-hand,steel,part,,300x300x25,7.2247,bone.1*1
 AR-152,Neck,1,crane,"steel, turned from one bar",part,,779x254x254,122.8305,bone.1*1
-AR-153,Rear plate,1,crane,steel,part,,1100x300x16,38.5070,bone.2*1
+AR-153,Rear plate,1,two-hand,steel,part,,1100x300x16,38.5070,bone.2*1
 AR-154,Rib,3,two-hand,steel,part,,300x300x16,19.6560,bone.2*3
 AR-155,Foot rib,1,two-hand,steel,part,,300x300x35,15.3153,bone.2*1
-AR-156,Inner side plate,1,crane,steel,part,,1100x284x20,44.9169,bone.3*1
-AR-157,Outer side plate,1,crane,steel,part,,1100x284x20,45.8103,bone.3*1
-AR-158,Front plate,1,crane,steel,part,,1100x300x16,39.9485,bone.4*1
-AR-159,Foot flange,1,crane,steel,part,,500x500x30,52.2600,bone.6*1
+AR-156,Inner side plate,1,two-hand,steel,part,,1100x284x20,44.9169,bone.3*1
+AR-157,Outer side plate,1,two-hand,steel,part,,1100x284x20,45.8103,bone.3*1
+AR-158,Front plate,1,two-hand,steel,part,,1100x300x16,39.9485,bone.4*1
+AR-159,Foot flange,1,two-hand,steel,part,,500x500x30,52.2600,bone.6*1
 AR-160,Corner lug,2,two-hand,"steel, forged",part,,261x245x92,11.6385,bone.7*2
 AR-161,Middle lug,1,two-hand,"steel, forged",part,,251x251x92,4.2272,bone.7*1
 AR-162,Lug bush,6,pocket,bronze,part,,51x48x44,0.5926,bone.8*6

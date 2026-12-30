@@ -149,7 +149,7 @@ func refresh() -> void:
 	guide.stand_here = null
 	var angle := str(100+80*copy)
 	guide.cue = "done" if done() else ("seat"+angle if hanging() else "motor"+angle+"."+str(page()))
-	mast.game.manual_progress.mark_dirty()
+	if mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	plug.visible = testing()
 	if hanging():
 		if not done():hang.refresh()
