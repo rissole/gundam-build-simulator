@@ -409,12 +409,7 @@ func complete(stage: String) -> String:
 
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
-		"chest_cup":
-			var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
-			if not error.is_empty():return error
-			_fill("chest_cup")
-			_equipment("cup_tools").work("chest_cup","tighten")
-			return ""
+		"chest_cup":return close_cup()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1035,10 +1030,17 @@ func _shoulder_motor() -> String:
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
 	return ""
 
+func close_cup() -> String:
+	var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
+	if not error.is_empty():return error
+	_fill("chest_cup")
+	_equipment("cup_tools").work("chest_cup","tighten")
+	return ""
+
 func _shoulder_joint() -> String:
 	var id := "chest_turn"
 	var stand := _equipment("socket_fork")
-	for page in game.runtime.definition(id).manual:
+	for page in game.runtime.definition(id).manual.slice(0,17):
 		for row in page.objectives:
 			if row.op=="seat":
 				var error := _mount_cylinder("chest_hub_motor",id,"motor")

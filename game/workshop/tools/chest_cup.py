@@ -1,6 +1,6 @@
-"""Right socket, pages 1–4. The same rim frame goes on to the saddle."""
+"""Right socket, rim and root. The same rim frame goes on to the saddle."""
 from itertools import groupby
-import chest_racks, chest_neck
+import chest_racks, chest_neck, chest_turn
 
 ID, ROOT, TITLE = "chest_cup", "CH-811__001", "Shoulder cup"
 TASK, RACK, BED = "socket_rim", "cup_rack", "cup_trestles"
@@ -76,3 +76,37 @@ def build(chest, steps, trip):
                  seat=SEAT,seat_rotation=TURN,points={"rim_front":[-.029081,.110293,-.448],"rim_back":[-.029081,.110293,.448]},
                  payload="assembly",receiver="cup_tools",receiver_support=BED)
     return definition, parent, crane
+
+
+ROOT_GOALS = {
+    "box": "Stand the lower lid and both end plates around the motor.",
+}
+
+
+def on_stand(chest, joint, steps):
+    """Continue on the joint without changing its earlier completion milestone."""
+    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:]
+    before = joint["manual"][-1]["slots"]
+    shown = ["CH-827-R__001", "CH-480__001"]
+    for page in pages:
+        name = page["page"]
+        title = page["title"]
+        pieces = page["slots"]
+        rows = []
+        for family, group in groupby(pieces, lambda uid: chest["sources"][uid]["family"]):
+            lot = list(group)
+            for uid in lot:
+                kind = family.lower()
+                slot = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid,
+                            requires=before, collision_shapes=[], fitting_only=True,
+                            requires_state=dict(machine="cup_tools", state=dict(closed=True)),
+                            state_refusal="Tighten the rim screws")
+                joint["slots"][uid] = slot
+            rows.append(dict(op="fit", slots=lot))
+            before = lot
+        diagram = dict(title=title, sources=pieces, context=shown[:], offsets={},
+                       direction=[1,.65,-.45], up=[0,1,0], context_padding=.05)
+        steps[ID][1].append([chest_turn.ID, len(joint["manual"])])
+        joint["manual"].append(dict(title=title, goal=ROOT_GOALS[name], slots=pieces, view="components",
+                                    objectives=rows, diagram_views=[diagram]))
+        shown += pieces

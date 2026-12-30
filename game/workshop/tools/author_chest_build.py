@@ -405,8 +405,9 @@ def document():
     hub = chest_hub.build(chest, steps, builds)
     used.extend(hub["slots"])
     joint, stand = chest_turn.build(chest, steps)
-    used.extend(uid for uid in joint["slots"] if uid in items)
     cup, rim, rim_trip = chest_cup.build(chest, steps, trip)
+    chest_cup.on_stand(chest, joint, steps)
+    used.extend(uid for uid in joint["slots"] if uid in items)
     used.extend(cup["slots"])
     assert len(used) == len(set(used)), "A piece goes on twice"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)

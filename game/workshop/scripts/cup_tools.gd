@@ -79,7 +79,7 @@ func work(owner: String, command: String) -> void:
 func manual_commands() -> Array:return ["tighten"]
 func command_label(_action: String, _task: String = "") -> String:return "Tighten the rim screws"
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
-func manual_state() -> Dictionary:return {"landed":_where()==BED}
+func manual_state() -> Dictionary:return {"landed":_where()==BED,"closed":game.model.milestone(ID,"ready")}
 func manual_proves(condition: Dictionary) -> bool:
 	return condition.get("turned","")=="tighten" and game.model.milestone(ID,"ready")
 
