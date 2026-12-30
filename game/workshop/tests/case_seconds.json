@@ -100,6 +100,8 @@
  "chest_cage_rear_input_test": 90.0,
  "chest_cage_bows_input_test": 90.0,
  "chest_cage_trolley_input_test": 90.0,
+ "chest_cage_rods_input_test": 90.0,
+ "chest_cage_nuts_input_test": 90.0,
  "chest_dock_branches_input_test": 90.0,
  "chest_dock_coils_input_test": 90.0,
  "chest_dock_front_input_test": 90.0,
