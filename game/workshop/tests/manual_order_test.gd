@@ -1,7 +1,7 @@
 extends "res://tests/manual_walk_test.gd"
 ## Follows the robot manual as a player does, one row of the page it has open at
-## a time, from a fresh workshop to the finished robot, in five cases cut at
-## chapter boundaries (manual_order_*_test). The open page must always be the first
+## a time, from a fresh workshop to the finished robot, in six cases, the first
+## three of a quarter each, the last three of a twelfth (manual_order_*_test). The open page must always be the first
 ## unfinished one: never past it (review 2026-12-25: the leg rig, left standing
 ## as a later page wants it, took the manual there three times) and never back to
 ## one already done.
@@ -32,17 +32,21 @@ func cut(part: int) -> int:
 	while at>0 and order[at].chapter.id==order[at-1].chapter.id:at-=1
 	return at
 
-## Everything before `until` done page by page, with nothing checked on the way.
+## Everything before `until` done, with nothing checked on the way: straight through, then what is still open.
 func prepare(until: int) -> void:
+	for open in progress._order.slice(0,until):through(open)
+	progress.refresh()
 	for turn in until*2:
 		var next:=0
 		while next<until and progress.status(progress._order[next].owner,progress._order[next].page)=="done":next+=1
 		if next>=until:break
-		var open: Dictionary=progress._order[next]
-		var page: Dictionary=open.definition
-		for row in page.objectives if page.has("objectives") else [{"op":"fit","slots":page.slots}]:work(open,row)
+		through(progress._order[next])
 		progress.refresh()
 	reached=until-1
+
+func through(open: Dictionary) -> void:
+	var page: Dictionary=open.definition
+	for row in page.objectives if page.has("objectives") else [{"op":"fit","slots":page.slots}]:work(open,row)
 
 func run() -> void:
 	var started:=Time.get_ticks_msec()

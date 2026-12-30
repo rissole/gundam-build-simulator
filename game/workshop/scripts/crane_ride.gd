@@ -334,7 +334,22 @@ func target_beam() -> Variant:
 	# Once the player has been brought to it: the pickup is the next step's
 	# target. The snap (dock) glides straight onto it, so it stays up through it.
 	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
+	var up: Variant = raised_beam()
+	if up != null:return up
 	return clear_beam() if crane._installed() and not clear() else null
+
+## While the rider is at the controls: where the empty hook goes up to from what it put down, when the
+## manual's page wants it raised there or is on to another trip; at least over the rider's head. Else null.
+const RAISED_BY := 2.2
+func raised_beam() -> Variant:
+	if not controls_ui.is_open or not _let_go():return null
+	var guide = game.get("manual_control_guidance")
+	if not crane.still_down() and not (is_instance_valid(guide) and guide.machine == crane):return null
+	var now: Transform3D = crane._beam_pose()
+	return now.translated(Vector3.UP*maxf(RAISED_BY,crane._load_beam(landing()).origin.y-now.origin.y))
+
+## The hook hangs empty where it has just put its load down.
+func _let_go() -> bool:return phase.is_empty() and crane.station == "receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count() == 0
 
 ## Where a trip's empty hook waits out of the way of the work that goes on under it (route `clear`), or null.
 func clear_beam() -> Variant:
@@ -567,7 +582,7 @@ func action_error(action: String) -> String:
 ## The magnets engage only with the empty spreader seated on the waiting load's
 ## lifting points, where the pickup glide leaves it (user, 2026-12-22).
 func engage_error() -> String:
-	if not docked():return Refusal.LOWER_CRANE
+	if not docked():return Refusal.RAISE_CRANE if _let_go() else Refusal.LOWER_CRANE
 	return _pickup_error()
 
 ## The empty spreader sits on the waiting load's lifting points, magnets off.
@@ -586,7 +601,7 @@ func release_error() -> String:
 	if crane.station!="receiver" and (crane.station!="source" or not crane._waiting(crane.task)):return Refusal.LOAD_DOWN
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
-			var error: String = crane._detach_rule_error(id)
+			var error: String = crane._detach_rule_error(id,true)
 			if not error.is_empty():return error
 	return ""
 
@@ -1114,7 +1129,7 @@ func _try_return(dt: float) -> bool:
 	if offset.length()>zone.radius:return false
 	velocity = Vector3.ZERO
 	if not load_frame.basis.is_equal_approx(source.basis):
-		blocked_reason = Refusal.RAISE_CRANE
+		blocked_reason = crane._adapter().ask("kit:over","Finish turning") if _turning() != null and crane._adapter().turn_ready() else Refusal.RAISE_CRANE
 		return true
 	blocked_reason = crane.action_error("down")
 	if not blocked_reason.is_empty():return true
@@ -1161,7 +1176,7 @@ func _try_capture() -> bool:
 ## Why the waiting load can't be taken now, checked at the snap and again as
 ## the magnets engage.
 func _pickup_error() -> String:
-	var error: String = crane._ready_error(crane.task)
+	var error: String = crane.why_not(crane.task)
 	if error.is_empty() and crane.config.spec.has("source_equipment"):
 		error = crane._source_station().source_error(crane.uid)
 		if error.is_empty():error = crane._source_station().lift_error(crane.uid)

@@ -8,18 +8,19 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves,
 ## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one,
 ## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
-## clamp half, mounting ring), and 76 of 84 at the thrust frame's three.
+## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and all 28 at its pump brackets'
+## on the east side, with no extra wrong picks.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343+64,18,364+84],"booster_engines":[714,24,784],
+	"core_shell":[343+64,18,364+84],"booster_engines":[714+28,24,812],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
 	"legs":[444,0,476],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
-## Nothing to compare with: chest_storage_test and chest_racks_test take every piece there.
-const NO_BASELINE = ["orientation","chest","cockpit","chest_racks"]
+## Nothing to compare with: chest_storage_test and chest_racks_test and frame_beams_test take every piece there.
+const NO_BASELINE = ["orientation","chest","cockpit","chest_racks","engine_hand_rack"]
 
 func run() -> void:
 	setup()
@@ -43,7 +44,7 @@ func card_aim() -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks","engine_hand_rack"] or game.model.count_at(kind,"bin")==0:continue
 		var family: String = game.model.definitions.parts[kind].family
 		var centre: Vector3 = game.storage.cards[section][family].origin
 		var feet := centre+bin.global_basis.z*1.15
@@ -58,7 +59,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":83,"legs":0,"cockpit":69,"chest":125+77+42+5+10,"fasteners":39,"booster_engines":76+13}
+		"leg_drives":83,"core_works":70,"core_shell":83,"legs":0,"cockpit":69,"chest":125+77+42+5+10,"fasteners":40,"booster_engines":76+13+8}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

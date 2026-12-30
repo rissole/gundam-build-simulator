@@ -120,10 +120,10 @@ class RunnerTests(unittest.TestCase):
         names = list(available)
         parts = [runner.shard_of(names, available, f'{index}/5') for index in range(1, 6)]
         self.assertEqual(sorted(name for part in parts for name in part), sorted(names))
-        # Dealt out by time: no part has more than one long case over another.
+        # Dealt out by time, the staged saves a part makes counted: no part has more than one long case over another.
         seconds = runner.case_seconds()
-        loads = [sum(seconds.get(name, 0.0) for name in part) for part in parts]
-        self.assertLessEqual(max(loads) - min(loads), max(seconds[name] for name in names if name in seconds) + 60.0)
+        loads = [load for _, load in runner.dealt(names, available, 5)]
+        self.assertLessEqual(max(loads) - min(loads), max(seconds[name] for name in names if name in seconds))
         for bad in ('0/5', '6/5', '5', 'a/b'):
             with self.assertRaises(ValueError):
                 runner.shard_of(names, available, bad)

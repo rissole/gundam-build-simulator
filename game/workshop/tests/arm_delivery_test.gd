@@ -54,6 +54,8 @@ func deliver_arms() -> bool:
 		if not command(crane,"resume") or not command(crane,"down"):return false
 		expect(shoulder.active and shoulder.tension==1 and game.model.assemblies[uid].parent=="chest",uid+" seats with the crane still carrying its full weight")
 		expect(not shoulder.rig_error("detach","").is_empty(),uid+" cup seating alone never permits crane release")
+		expect(crane.END_IDS.all(func(id):return not crane._detach_rule_error(id).is_empty()),uid+" blocks individual magnet removal at cup seating alone")
+		expect(crane.ride.release_error().is_empty(),uid+" seated cup can take all four ends together at cup seating alone")
 		expect(not shoulder.request("check_brakes").is_empty(),uid+" brake confirmation requires complete structural retention")
 		expect(not game.equipment.placement_error("chest",uid+"/service").is_empty(),uid+" services wait for supported weight transfer")
 		var root=uid+"/"
@@ -73,6 +75,8 @@ func deliver_arms() -> bool:
 			game.model.release_item("bin")
 		fit_shoulder(shoulder.spec.structural_slots.filter(func(sid):return sid!=uid and sid not in [root+"ring_front",root+"ring_rear"]))
 		expect(not shoulder.rig_error("detach","").is_empty(),uid+" complete pins still require brakes and deliberate load transfer")
+		expect(crane.END_IDS.all(func(id):return not crane._detach_rule_error(id).is_empty()),uid+" blocks individual magnet removal at complete pins")
+		expect(crane.ride.release_error().is_empty(),uid+" seated cup can take all four ends together at complete pins")
 		if not command(shoulder,"check_brakes"):return false
 		expect(crane.request("guide:transfer_weight").is_empty(),uid+" console starts transferring weight to retained shoulder")
 		shoulder.physics(.7);shoulder.request("stop")

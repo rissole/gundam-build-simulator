@@ -150,14 +150,51 @@ func place_builds() -> void:
 func place_player() -> void:
 	if _player.is_empty():return
 	var spawned: Transform3D = game.player.global_transform
-	game.player.global_position = Vector3(_player[0],_player[1],_player[2])
-	if _player_blocked():
+	# Walking can settle a centimetre into the workshop floor. Test the
+	# saved footprint at floor level before searching the surrounding aisle.
+	var height: float = _player[1]
+	if height < 0 and height >= -.02:height = 0
+	game.player.global_position = Vector3(_player[0],height,_player[2])
+	if _player_blocked() and not _nearby_stance():
 		game.player.global_transform = spawned
 		_player = []
 		return
 	game.player.rotation.y = _player[3]
 	game.camera.rotation.x = _player[4]
 	_player = []
+
+# Keep a blocked ground-level equipment save in the same aisle. Require
+# a floor at the saved height rather than moving onto a platform edge.
+func _nearby_stance() -> bool:
+	var origin: Vector3 = game.player.global_position
+	if origin.y>.1:return false
+	var space := (game.player as Node3D).get_world_3d().direct_space_state
+	for ring in range(1,11):
+		for j in 16:
+			var candidate := origin+Vector3.RIGHT.rotated(Vector3.UP,j*TAU/16)*ring*.1
+			game.player.global_position = candidate
+			if _player_blocked() or not _straight_exit(origin,candidate):continue
+			var ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*.1,candidate-Vector3.UP*.1,game.player.collision_mask,[game.player.get_rid()])
+			if not space.intersect_ray(ray).is_empty():return true
+	return false
+
+# Sweep out of the initial overlap. Cast motion ignores starting
+# penetrations. The centre line also catches a thin wall already touching
+# the capsule on its far side.
+func _straight_exit(origin: Vector3, candidate: Vector3) -> bool:
+	var space := (game.player as Node3D).get_world_3d().direct_space_state
+	var shape: CollisionShape3D = game.player_collision
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.transform = game.player.global_transform*shape.transform
+	query.transform.origin += origin-game.player.global_position
+	query.motion = candidate-origin
+	query.collision_mask = game.player.collision_mask
+	query.exclude = [game.player.get_rid()]+game.player.get_collision_exceptions().map(func(body):return body.get_rid())
+	if space.cast_motion(query)[0]<1:return false
+	var a := query.transform.origin
+	var ray := PhysicsRayQueryParameters3D.create(a,a+query.motion,query.collision_mask,query.exclude)
+	return space.intersect_ray(ray).is_empty()
 
 func _player_blocked() -> bool:
 	var shape: CollisionShape3D = game.get("player_collision")

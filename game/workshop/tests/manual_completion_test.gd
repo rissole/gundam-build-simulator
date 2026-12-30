@@ -215,6 +215,12 @@ func run() -> void:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	# Every nut and post wound home in its thread.
+	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			if not game.model.slot_definition(owner,sid).has("wind"):continue
+			threads.places[owner+"."+sid]={"owner":owner,"sid":sid};threads.home[owner+"."+sid]=1.0
 	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	for owner in game.model.assemblies:
 		for step in game.runtime.definition(owner).get("manual",[]):
@@ -228,7 +234,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
-	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,["clear"])
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,preload("res://scripts/engine_head.gd").LABELS.keys())
 	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
@@ -238,6 +244,13 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
+	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("engine"):
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{}}
+			for command in frame.engines[owner].moves:
+				frame.engines[owner].made[command]=true
+				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}

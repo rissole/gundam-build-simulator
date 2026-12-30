@@ -99,10 +99,14 @@ class ChestParts(unittest.TestCase):
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
         self.assertCountEqual(joint["slots"], ["motor"]+[s for p in design for s in p["slots"]])
         apart.extend(s for s in joint["slots"] if s!="motor")
+        # The neck's own builds, beside the chest.
+        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
         for item in data["items"]:
             sid = item["instance_id"]
-            self.assertEqual(data["sources"][sid], self.data["sources"][sid])
+            # The workshop's own trestles aren't the chest's.
+            if "kit" not in data["sources"][sid]:
+                self.assertEqual(data["sources"][sid], self.data["sources"][sid])
             if sid not in fitted:
                 continue
             self.assertEqual(base["slots"][sid]["accepts"], item["kind"])
@@ -181,6 +185,21 @@ class ChestParts(unittest.TestCase):
                     self.assertEqual((rows[n + 2]["machine"], rows[n + 2]["command"]), ("floor_hoist", "unhook"))
         fitted = {slot.get("accepts") for build in data["assemblies"].values() for slot in build["slots"].values()}
         self.assertEqual(kept, {kind: part["held"] for kind, part in self.data["parts"].items() if part.get("held") and part["carry"] == "hoist" and kind in fitted})
+
+    def test_the_neck_goes_together_as_the_design_has_it(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        design = {page["page"]: page["slots"] for page in self.data["order"] if page["sub"] == "neck"}
+        made = lambda ident: [slot for page in data["assemblies"][ident]["manual"] for slot in page["slots"]]
+        self.assertEqual(made("chest_nest"), [slot for page in ("nest", "flange", "flangebolts", "spoke", "ring") for slot in design[page]])
+        self.assertCountEqual(made("chest_neck"), design["plates"] + ["chest_nest"])
+        for ident in ("chest_gear", "chest_nest", "chest_neck"):
+            before = []
+            for slot in made(ident):
+                spec = data["assemblies"][ident]["slots"][slot]
+                self.assertLessEqual(set(spec["requires"]), set(before), slot)
+                self.assertTrue(spec["requires"] or spec["requires_state"], slot)
+                before.append(slot)
+            self.assertCountEqual(before, data["assemblies"][ident]["milestones"]["ready"])
 
     def test_what_is_built_on_the_stands_is_flown_whole(self):
         data = json.loads((GAME / "assets/chest/chest-build.json").read_text())

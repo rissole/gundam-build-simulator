@@ -1,4 +1,4 @@
-"""Where the chest's largest pieces and its build trestles stand on the open floor.
+"""Where the chest's largest pieces and its build trestles wait on the open floor.
 
 Four low racks, bolted into one L in the assembly stores' west half, hold what the plan leaves out of aisle 6 (`floor` in
 chest-parts.json: 29 numbers, 45 pieces; W8-handoff.md has the reasons, CP6-handoff.md those of the band floors and lifting posts). A crane or hoist piece lies
@@ -68,17 +68,18 @@ TOE = .06          # the front one's face behind the rack's edge
 TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
          "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
-         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"]}
+         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"],
+         "CH-354": ["top_plate"], "CH-355": ["neck_flange"], "CH-356": ["neck_spoke"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
 # B1's slots from the hoist bay on; the first two are the hoist's.
 SLOTS = ["CH-367-L", "CH-367-R", "CH-105", "CH-105", "CH-137", "CH-137", "CH-134", "CH-364"]
 
-TRESTLES = [[-12.04, 24.30], [-12.04, 25.00]]  # middles, against B1's back; beams along x
-TIMBERS_X = [-12.29, -11.79]
-SHOES_X = [-.17, .17]   # on the lower beams, at .45
-# x0, x1, y0, y1, z0, z1 in a trestle's frame (models/rigs/chest-trestles/spec.json): beams, legs and feet.
+# The neck's trestles wait behind B1, in the racks' turned axes, their shoes on the floor beside them.
+GEAR = dict(id="chest_gear", bounds=[24.0, 26.80, 11.54, 12.54], turn=-90)
+TRESTLES, SHOES = [[24.30, 12.04], [24.94, 12.04], [25.58, 12.04], [26.22, 12.04]], [[26.59, 11.76], [26.59, 11.94], [26.59, 12.12], [26.59, 12.30]]
+# x0, x1, y0, y1, z0, z1 in a trestle's frame (design/game/rig-redesign/chest_machines.py): beams, legs and feet.
 TRESTLE_SOLIDS = [[-.5, .5, .88, 1.0, -.05, .05], [-.29, .29, .33, .45, -.05, .05], [.29, .37, .02, .88, -.04, .04],
                   [-.37, -.29, .02, .88, -.04, .04], [.28, .38, 0, .11, -.3, .3], [-.38, -.28, 0, .11, -.3, .3]]
 
@@ -282,17 +283,16 @@ def rows():
     return dict(racks=racks, hoist_bay=list(HOIST_BAY), hoops=[r(HOIST_BAY[1]+.02+SLOT*k) for k in range(len(SLOTS)+1)], places=places)
 
 
-def trestles():
-    """The pair of build trestles where they wait, their timbers across them and their shoes on the lower beams."""
-    z = [t[1] for t in TRESTLES]
-    return dict(trestles=TRESTLES, solids=TRESTLE_SOLIDS, timbers=[[x, 1.0, r(sum(z) / 2)] for x in TIMBERS_X],
-                shoes=[[r(x + dx), .45, tz, 0 if dx < 0 else 180] for x, tz in TRESTLES for dx in SHOES_X])
+def gear():
+    """Where they lie until the neck: a rack without a frame."""
+    return dict(GEAR, places=[dict(kind="wg-11", facing="back", bed="floor", turn=[0, 90, 0], size=[.6, 1.0, 1.0], stock=[[x, 0, z] for x, z in TRESTLES]),
+                              dict(kind="wg-10", facing="back", bed="floor", turn=[0, 0, 0], size=[.10, .20, .16], stock=[[x, .08, z] for x, z in SHOES])])
 
 
 def footprints():
     """{unit: [x0, x1, z0, z1]} for the zone check."""
-    x, z = TRESTLES[0]
-    return {**{key: hall(key, box) for key, box in RACKS.items()}, "chest_trestles": [x - .5, x + .5, z - .3, TRESTLES[1][1] + .3]}
+    x0, x1, z0, z1 = GEAR["bounds"]
+    return {**{key: hall(key, box) for key, box in RACKS.items()}, "chest_trestles": [-z1, -z0, x0, x1]}
 
 
 if __name__ == "__main__":

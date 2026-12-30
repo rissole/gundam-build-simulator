@@ -5,6 +5,9 @@ extends "res://tests/chest_base_hoist_input_test.gd"
 var first:=true
 var part:="leg post"
 var off:=.6
+## How far over its place it hangs there, and the middle of what the player walks round.
+var held_over:=.1
+var about:=Vector3(-7.4,0,10.4)
 ## What the hoist says when it rolls in as it first hangs there, "" where that depends on the way in.
 var too_low:="Raise the %s"
 
@@ -29,13 +32,14 @@ func bring(sid: String, last: bool) -> bool:
 	first=false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid)
 	# In front of its place and too low; then over it.
-	await stood(home.origin+out*off,out,home.origin.y+hoist._reach(uid)+.1)
+	await stood(home.origin+out*off,out,home.origin.y+hoist._reach(uid)+held_over)
 	expect(hoist._depth(hoist.global_transform)==0.0,"the hoist has room beside the lift at %s: %s"%[hoist.global_position,hoist._met])
 	lit=await cue()
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid),"%s: its place glows with the post on the hook: %s"%[sid,str(lit).left(300)])
 	for turn in 3:
 		if absf(hoist._askew(hoist._hang()))<=.3:break
-		expect((await asks(sid,round)).contains("Turn the %s"%part),"hanging across, the place says to turn it: "+shown())
+		# What hangs before its place offers the turn itself.
+		expect((await asks(sid,round)).contains("Turn the %s"%part) or str(game.target.get("action","")).begins_with("turn:"),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
 	if not too_low.is_empty():
@@ -50,7 +54,7 @@ func bring(sid: String, last: bool) -> bool:
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
 	expect((await asks(sid,round)).contains("Lower the %s"%part),"and says to lower it: "+shown())
 	await stood_behind();expect(asked()==["lower"],"behind the hoist its knob glows: "+str(asked()))
-	await driver.stage_aim("across the pit from it",Vector3(-7.4,.5,10.4),Vector3(-14.8-round.x,round.y,20.8-round.z));await frames(3)
+	await driver.stage_aim("across the work from it",about+Vector3.UP*.5,about*2-round+Vector3.UP*round.y*2);await frames(3)
 	var arrow: Variant=game.manual_cue_marker.pointed
 	expect(arrow is Vector3 and arrow.distance_to(game.components.slot_point(BASE,sid))<.8,"from the far side too the arrow is on that place, not on a nearer one: "+str(arrow))
 	if last:await saved("the post over its blade")

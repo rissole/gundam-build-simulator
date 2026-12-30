@@ -10,6 +10,8 @@ extends Node3D
 ## while its hand chain hung 2.5 m aside).
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+const FloorWay = preload("res://scripts/floor_way.gd")
+const Controller = preload("res://scripts/player_controller.gd")
 const MAX_CONTROLS = 8
 ## Metres of a kit handle a hand covers.
 const HAND = 0.1
@@ -37,6 +39,16 @@ var lit_left := 0.0
 var _reading := ""
 var _read_for := 0.0
 var _read_frame := -1
+## How they come to a control on the work: "" they see it, "under" they do crouched, "round" from elsewhere on the floor,
+## "down" from the floor only, for a rider of the crane. It changes once another has held for a moment (_come_to()).
+const SETTLE_SECONDS := .4
+## No further off than this are they led round.
+const AROUND := 3.5
+var floor_way: RefCounted
+var _comes := ""
+var _comes_next := ["",0.0]
+## The floor a rider of the crane is sent down to: the control's key and point, and the spot, or null for none.
+var _down := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -69,6 +81,7 @@ func setup(workshop: Node) -> void:
 	cue_marker = game.get("manual_cue_marker")
 	if not is_instance_valid(cue_marker):
 		cue_marker = Marker.new();add_child(cue_marker);cue_marker.setup(game);owns_marker = true
+	floor_way = FloorWay.new(game)
 	game.manual_progress.updated.connect(refresh)
 	refresh()
 
@@ -246,7 +259,7 @@ func update() -> void:
 		if _same(entry,held):in_hand = true
 		# What is only offered glows; the marker leads to what is asked for.
 		var offered: bool = entry in offers
-		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
+		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false),"entry":entry})
 		if _same(entry,game.target) and not offered:aimed = places[-1]
 		# Keep the grip in asked_entries for the stand's turn search. Until
 		# the hand can take it, point at the work and leave the grip dark.
@@ -289,8 +302,12 @@ func update() -> void:
 		var aim := "place"
 		if stands != null:
 			aim = "work" if place.get("blocked",false) else stands.arrow_on(place.on_build,place.action,place.point)
+		var step: Variant = _come_to(place) if aim == "place" else null
+		# What they can't work from the crane's platform doesn't glow up there.
+		if step != null and _comes == "down":eligible.erase(place.node)
 		match aim:
-			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+			"place" when step != null:cue_marker.step_to(step)
+			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()),false,_comes == "under")
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
 		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
 			stroke_step = stands.control_step(stroke)
@@ -308,6 +325,58 @@ func update() -> void:
 				for copy in outline.copies.values():
 					copy.outline.material_override = grip_materials[eligible[i]]
 		else:outlines[i].clear()
+
+## Where on the floor to step for a control on the work that is hidden from here, or null (`_comes`).
+func _come_to(place: Dictionary) -> Variant:
+	var entry: Dictionary = place.entry;var targeting = game.get("targeting")
+	if targeting == null or not entry.get("on_work",false):return _seen("")
+	var eye: Vector3 = game.camera.global_position
+	var sees: Callable = entry.get("seen_from",func(from):return targeting.can_see(place.point,entry.get("allowed",[]),entry.get("allow_body_hit",false),.065,from))
+	var now := ""
+	if not targeting.on_foot():
+		var crane = game.equipment.get_equipment("service_crane")
+		if crane == null or crane.ride == null or crane.ride.rider() == null:return _seen("")
+		if eye.distance_to(place.point) > game.REACH or not sees.call(eye):now = "down"
+	elif eye.distance_to(place.point) <= AROUND:
+		var feet: Vector3 = eye-Vector3.UP*game.camera.position.y
+		if not sees.call(feet+Vector3.UP*Controller.EYE):now = "under" if sees.call(feet+Vector3.UP*Controller.CROUCHED_EYE) else "round"
+	if now != _comes_next[0]:_comes_next = [now,0.0]
+	_comes_next[1] += get_process_delta_time()
+	if _comes_next[1] >= SETTLE_SECONDS:_comes = now
+	if _comes != "round":floor_way.forget()
+	match _comes:
+		"round":return floor_way.to(str(place.key),place.point,sees)
+		"down":return _floor_for(place,sees)
+	return null
+
+## The control the arrow is on, if the player's own feet can bring them to it.
+func on_foot_mark() -> Node3D:return marked if is_instance_valid(marked) and _comes != "down" else null
+
+func _seen(how: String) -> Variant:
+	_comes = how;_comes_next = [how,0.0]
+	floor_way.forget()
+	return null
+
+## The nearest free floor to the rider that shows the control within reach; looked for once, and once a second while there
+## is none.
+func _floor_for(place: Dictionary, sees: Callable) -> Variant:
+	var now := Time.get_ticks_msec()
+	if _down.get("key") == place.key and _down.point.distance_to(place.point) < AROUND/4.0 and (_down.spot != null or now-_down.at < 1000):return _down.spot
+	_down = {"key":place.key,"point":place.point,"spot":null,"at":now}
+	var stands = game.equipment.get_equipment("work_stands");var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var spots: Array[Vector3] = []
+	for out in [.7,.95,1.2,1.5]:
+		for turn in 16:
+			var over: Vector3 = place.point*Vector3(1,0,1)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*out
+			var floor := space.intersect_ray(PhysicsRayQueryParameters3D.create(over+Vector3.UP*.3,over+Vector3.DOWN*.2,PhysicsLayers.WORLD))
+			if not floor.is_empty() and floor.normal.y > .9:spots.append(floor.position)
+	var eye: Vector3 = game.camera.global_position
+	spots.sort_custom(func(a,b):return a.distance_squared_to(eye) < b.distance_squared_to(eye))
+	for spot in spots:
+		if [Controller.EYE,Controller.CROUCHED_EYE].any(func(up):return (spot+Vector3.UP*up).distance_to(place.point) <= game.REACH-FloorWay.SPARE and sees.call(spot+Vector3.UP*up)) and stands.stands_free(spot):
+			_down.spot = spot
+			break
+	return _down.spot
 
 ## What the arrow stands clear of at a cued control: its meshes, in their own axes.
 ## A kit handle is taken at one point (its knob, its rim, the middle of its bar),
