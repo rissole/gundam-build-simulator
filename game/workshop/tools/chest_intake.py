@@ -24,6 +24,7 @@ PAGES = {
     "motor-shut": ("Fit the second bearing and screw down the motor cap.", "Tighten", "wrench"),
     "hub": ("Fit the ring and key, then slide the hub onto the shaft.", "Slide", "slide"),
     "blades": ("Drop all seven blade roots into the hub slots.", "Press", "press"),
+    "nose": ("Lock the blades under the nose plate with the big screw.", "Tighten", "long"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
