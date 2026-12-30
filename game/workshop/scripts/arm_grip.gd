@@ -113,6 +113,8 @@ func setup(owner_mast: Node) -> void:
 	action("clearHand",127,"Pull")
 	assert(ops.size()==END)
 
+func transferring() -> bool:return step==transfer
+
 func on_bar() -> bool:return step in [close-1,return_bench,release]
 
 func at_view() -> bool:
@@ -124,9 +126,9 @@ func on_glove() -> bool:return step in [close,close+1]
 func seated(r: Dictionary) -> Transform3D:
 	if r.has("side"):return links(r.side,Vector3.ZERO)[r.link]
 	if r.index>=93:return dock
-	if step<transfer or (step==transfer and not held):
-		var b := Basis(Vector3.BACK,Vector3.LEFT,Vector3.DOWN)
-		return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*Vector3(-.04,-6.44,-.62))
+	if step<transfer:
+		var b := RIGHT_ANGLE*dock.basis
+		return Transform3D(b,pickup().origin-b*Vector3(-.015,-6.425,-.5725))
 	return dock.translated(Vector3(0,lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3),RUN*(1-progress(transfer+2))))
 
 func landing(r: Dictionary) -> Transform3D:
@@ -179,7 +181,7 @@ func entry() -> Dictionary:
 			e.node = h.node
 			e.input = "pickup"
 	if verb()=="Wind":e.point = wheel.global_position
-	if step==transfer and not held:e.verb = "Take"
+	if transferring() and not held and rigging==FREE:e.verb = "Grip"
 	if on_glove():
 		e.point = glove.global_position
 		e.allowed.append(mast.rig.fixed)
@@ -292,6 +294,8 @@ func jack_pose() -> void:
 	bench.state.open = progress(transfer+6)-progress(transfer+9)
 	bench.state.bridge = RUN*(progress(transfer+2)-progress(transfer+8))
 	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*progress(transfer+7)
+	if transferring() and rigging in [WAITING,SLUNG]:
+		bench.state.head = lerpf(.45,-.626,smoothstep(.45,1,seat))
 	bench._pose()
 	wheel.visible = verb()=="Wind"
 	if wheel.visible:

@@ -446,6 +446,12 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 		mast.install(game)
 		if stage in ["arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_palm","arm_fingers","arm_grip","arm_lines","arm_shells"]:
 			var unit = _equipment("arm_mast")
+			if stage in ["arm_fingers","arm_grip"]:
+				var hoist = _equipment("floor_hoist")
+				var ready: Dictionary = hoist.capture()
+				ready.at = [23.32,2.04,PI/2]
+				ready.height = 1.65 if stage=="arm_grip" else 1.85
+				hoist.apply(ready)
 			if stage in ["arm_lines","arm_shells"]:unit.start_lines(stage=="arm_shells")
 			elif unit.BENCHES.has(stage):unit.start_joint(true,stage)
 			elif stage in ["arm_joint","arm_rams"]:unit.start_joint(stage=="arm_rams")

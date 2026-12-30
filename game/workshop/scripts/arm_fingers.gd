@@ -55,6 +55,8 @@ func setup(owner_mast: Node) -> void:
 	post = bench.model.parts.Carriage
 	assert(ops.size()==END)
 
+func transferring() -> bool:return step in pushes
+
 func offer() -> bool:return not held and step in starts and step>0
 func swap() -> void:
 	if offer():
@@ -83,7 +85,7 @@ func refresh() -> void:
 
 func seated(r: Dictionary) -> Transform3D:
 	var side: int = r.side
-	if side>0 and (step<pushes[side] or (step==pushes[side] and not held)):return work(side)
+	if side>0 and step<pushes[side]:return work(side)
 	var local := 0.0 if step>pushes[side] else .706*(1-progress(pushes[side]))
 	return links(side,Vector3.ZERO)[0].translated(Vector3.BACK*local)
 
@@ -93,7 +95,7 @@ func landing(r: Dictionary) -> Transform3D:
 
 func entry() -> Dictionary:
 	var e := super.entry()
-	if verb()=="Push" and not held and step>0:e.verb = "Take"
+	if transferring() and not held and rigging==FREE:e.verb = "Grip"
 	return e
 
 func label() -> String:
@@ -115,7 +117,7 @@ func jack_pose() -> void:
 		var frames := links(side,Vector3(90*curl,0,0))
 		var offset := Vector3.BACK*.706*(1-progress(n))
 		for i in 4:frames[i] = frames[i].translated(offset)
-		if step<n or (side>0 and step==n and not held):
+		if step<n:
 			var placement: Transform3D = work(side)*links(side,Vector3.ZERO)[0].affine_inverse()
 			for i in 4:frames[i] = placement*frames[i].translated(-offset)
 		finger_pose(side,frames)
@@ -130,8 +132,10 @@ func jack_pose() -> void:
 	bench._pose()
 
 func work(side: int) -> Transform3D:
-	var b := Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP)
+	var b := pickup().basis*dock.basis
 	var middle := Vector3(.06,-7.10,-.14)
 	var angle := progress(pushes[side]-1)+progress(bends[side-1])-progress(bends[side-1]+1)
 	var pivot := hinge(Vector3(.06,-6.6,-.14),Vector3.FORWARD,90*angle)*middle
-	return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*pivot)
+	var centre: Vector3 = mast.game.stations.bench_4_span.global_position
+	var to := pickup().origin+b*Vector3(.005, .026,0)
+	return Transform3D(b,centre.lerp(to,progress(pushes[side]-1))-b*pivot)

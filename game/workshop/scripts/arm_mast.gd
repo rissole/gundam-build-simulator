@@ -197,6 +197,9 @@ func action_error(action: String) -> String:
 	if action=="fit":
 		if job==null:return "At stop"
 		if job.book()=="arm_grip" and job.on_glove() and not job.at_view():return "Stand on marker"
+		if job.book() in ["arm_fingers","arm_grip"] and job.transferring():
+			var reason: String = job.transfer_error()
+			if reason!="":return reason
 		if job is Oil and job.path_blocked():return "Path blocked"
 		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
@@ -431,7 +434,7 @@ static func valid(state: Variant) -> bool:
 				var prior: Dictionary = state.duplicate()
 				prior.travel = Cart.END
 				if state.job.oil=="arm_palm":return BENCHES.arm_palm.valid_palm(prior)
-				return Oil.oil_valid(prior,BENCHES[state.job.oil].END)
+				return BENCHES[state.job.oil].valid_transfer(prior,BENCHES[state.job.oil].END)
 			return BENCHES.has(state.job.oil) and Oil.oil_valid(state,BENCHES[state.job.oil].END)
 		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
 		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)

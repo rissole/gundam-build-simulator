@@ -384,7 +384,7 @@
     {"cues": ["palm.11"], "title": "Copper strips", "goal": "Drop the strips into the grooves and snap on the cap.", "figure": false},
     {"cues": ["palm.12"], "title": "Wrist wire", "goal": "Press in the sockets and connect the wrist wire.", "figure": false}
   ]}, "arm_fingers": {"title": "Fingers", "pages": [
-    {"cues": ["finger+140.12"], "title": "On the palm", "goal": "Seat the finished finger, plug the lead and tighten the foot screws.", "figure": false},
+    {"cues": ["finger+140.12"], "title": "On the palm", "goal": "Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.", "figure": false},
     {"cues": ["finger-140.1"], "title": "Drive plates", "goal": "Swap at the post or press bushes and sensors into the plates.", "figure": false},
     {"cues": ["finger-140.2"], "title": "Motors", "goal": "Turn the motors a quarter turn.", "figure": false},
     {"cues": ["finger-140.3"], "title": "Worms and gears", "goal": "Fit the worms, lower plates and gears and spin the brass gear.", "figure": false},
@@ -396,7 +396,7 @@
     {"cues": ["finger-140.9"], "title": "Lead", "goal": "Pull the lead through the three clips.", "figure": false},
     {"cues": ["finger-140.10"], "title": "Shoes and grip pads", "goal": "Bolt on the shoes and press in the pads.", "figure": false},
     {"cues": ["finger-140.11"], "title": "Back plates", "goal": "Snap on the shields, bolt the plates down and curl the finger.", "figure": false},
-    {"cues": ["finger-140.12"], "title": "On the palm", "goal": "Push the finger home, plug the lead and tighten the foot screws.", "figure": false},
+    {"cues": ["finger-140.12"], "title": "On the palm", "goal": "Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.", "figure": false},
     {"cues": ["finger+420.1"], "title": "Drive plates", "goal": "Swap at the post or press bushes and sensors into the plates.", "figure": false},
     {"cues": ["finger+420.2"], "title": "Motors", "goal": "Turn the motors a quarter turn.", "figure": false},
     {"cues": ["finger+420.3"], "title": "Worms and gears", "goal": "Fit the worms, lower plates and gears and spin the brass gear.", "figure": false},
@@ -408,7 +408,7 @@
     {"cues": ["finger+420.9"], "title": "Lead", "goal": "Pull the lead through the three clips.", "figure": false},
     {"cues": ["finger+420.10"], "title": "Shoes and grip pads", "goal": "Bolt on the shoes and press in the pads.", "figure": false},
     {"cues": ["finger+420.11"], "title": "Back plates", "goal": "Snap on the shields, bolt the plates down and curl the finger.", "figure": false},
-    {"cues": ["finger+420.12"], "title": "On the palm", "goal": "Push the finger home, plug the lead and tighten the foot screws.", "figure": false},
+    {"cues": ["finger+420.12"], "title": "On the palm", "goal": "Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.", "figure": false},
     {"cues": ["finger-420.1"], "title": "Drive plates", "goal": "Swap at the post or press bushes and sensors into the plates.", "figure": false},
     {"cues": ["finger-420.2"], "title": "Motors", "goal": "Turn the motors a quarter turn.", "figure": false},
     {"cues": ["finger-420.3"], "title": "Worms and gears", "goal": "Fit the worms, lower plates and gears and spin the brass gear.", "figure": false},
@@ -420,7 +420,7 @@
     {"cues": ["finger-420.9"], "title": "Lead", "goal": "Pull the lead through the three clips.", "figure": false},
     {"cues": ["finger-420.10"], "title": "Shoes and grip pads", "goal": "Bolt on the shoes and press in the pads.", "figure": false},
     {"cues": ["finger-420.11"], "title": "Back plates", "goal": "Snap on the shields, bolt the plates down and curl the finger.", "figure": false},
-    {"cues": ["finger-420.12"], "title": "On the palm", "goal": "Push the finger home, plug the lead and tighten the foot screws.", "figure": false}
+    {"cues": ["finger-420.12"], "title": "On the palm", "goal": "Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.", "figure": false}
   ]}, "arm_grip": {"title": "Thumb and first grip", "pages": [
     {"cues": ["thumb.1"], "title": "Three drives", "goal": "Press the bushes and sensors into the plates and turn the motors.", "figure": false},
     {"cues": ["thumb.2"], "title": "Worms and gears", "goal": "Fit the worms and gears and spin each brass gear.", "figure": false},
@@ -431,7 +431,7 @@
     {"cues": ["thumb.7"], "title": "Hinge pins and lead", "goal": "Pin both hinges and pull the lead through the rings.", "figure": false},
     {"cues": ["thumb.8"], "title": "First sweep", "goal": "Wind the sweep drive and return the thumb to straight.", "figure": false},
     {"cues": ["thumb.9"], "title": "Shoes and plates", "goal": "Fit the pads and plates and bolt on the yoke cap.", "figure": false},
-    {"cues": ["thumb.10"], "title": "On the palm", "goal": "Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.", "figure": false},
+    {"cues": ["thumb.10"], "title": "On the palm", "goal": "Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.", "figure": false},
     {"cues": ["palm.13"], "title": "Fingers and thumb", "goal": "Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.", "figure": false},
     {"cues": ["palm.14"], "title": "Finger wires", "goal": "Connect the leads from heel to thumb.", "figure": false},
     {"cues": ["palm.15"], "title": "First grip", "goal": "Pull the bench out. Pull down to close the fingers. Sweep the thumb across and back, then lift to open.", "figure": false},
