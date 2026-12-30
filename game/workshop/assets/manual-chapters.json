@@ -324,7 +324,7 @@
     {"cues": ["palm.7"], "title": "Rail screws", "goal": "Tighten the recessed rail screws.", "figure": false},
     {"cues": ["palm.8"], "title": "Knuckle blocks", "goal": "Turn each handle and push the block home.", "figure": false},
     {"cues": ["palm.9"], "title": "Block screws", "goal": "Wind in the block screws in opposite pairs.", "figure": false},
-    {"cues": ["palm.10"], "title": "Socket bar", "goal": "Slide the socket bar in from the open back.", "figure": false},
+    {"cues": ["palm.10"], "title": "Socket bar", "goal": "Push the front post aside. Slide the socket bar in from the open back.", "figure": false},
     {"cues": ["palm.11"], "title": "Copper strips", "goal": "Drop the strips into the grooves and snap on the cap.", "figure": false},
     {"cues": ["palm.12"], "title": "Wrist wire", "goal": "Press in the sockets and connect the wrist wire.", "figure": false}
   ]}, "arm_fingers": {"title": "Fingers", "pages": [

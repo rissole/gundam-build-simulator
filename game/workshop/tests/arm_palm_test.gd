@@ -23,4 +23,4 @@ func position_for_fit() -> void:
 	await frames(4)
 
 func run() -> void:
-	await exercise("arm_palm",0,27,[2,16,26])
+	await exercise("arm_palm",0,28,[2,16,21,27])

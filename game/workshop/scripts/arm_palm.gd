@@ -1,8 +1,8 @@
 extends "res://scripts/arm_hand_bench.gd"
 
-const END = 27
+const END = 28
 const SHOES = [0,9,14,19,22,32,33,42,43,44,45,62]
-var holders := {}
+const PARK = 21
 
 func book() -> String:return "arm_palm"
 
@@ -24,6 +24,7 @@ func setup(owner_mast: Node) -> void:
 	screws(34,8)
 	for i in range(42,46):run_of(i,"Turn")
 	screws(46,16)
+	action("palm.10",45,"Push")
 	run_of(62,"Slide")
 	screws(63,2)
 	run_of(65,"Lower",5)
@@ -32,23 +33,6 @@ func setup(owner_mast: Node) -> void:
 	run_of(77,"Plug")
 	assert(ops.size()==END)
 	rows[77].offset = Vector3.RIGHT*.12
-	for i in SHOES:
-		var jaw := Shape.new()
-		var box: AABB = dock*rows[i].box
-		var p := box.get_center()
-		if i in range(42,46):
-			p.x = 23.23
-			p.z = box.end.z
-			jaw.box(Transform3D(Basis.IDENTITY,Vector3.FORWARD*.025),Vector3(.122,.122,.05),"ochre")
-			jaw.rod(Vector3.ZERO,Vector3.BACK*.22,.013,"steel")
-			jaw.rod(Vector3.BACK*.22+Vector3.LEFT*.08,Vector3.BACK*.22+Vector3.RIGHT*.08,.013,"rubber")
-		else:
-			p.y = box.position.y
-			for side in [-1,1]:
-				var x: float = side*box.size.x*.25
-				jaw.box(Transform3D(Basis.IDENTITY,Vector3(x,-.009,0)),Vector3(minf(.045,box.size.x*.48),.018,minf(.04,box.size.z)),"ochre")
-				jaw.rod(Vector3(x,-.018,0),Vector3(x,-.085,0),.008,"steel")
-		holders[i] = [jaw.commit(self,"HandShoe"),p]
 
 func supported(r: Dictionary) -> bool:return r.index in SHOES
 
@@ -58,6 +42,7 @@ func stock(r: Dictionary) -> Transform3D:
 	return super.stock(r)
 
 func direction() -> Vector2:
+	if step==PARK:return Vector2.LEFT
 	if verb()=="Turn" and stroke>=.35:return Vector2.UP
 	return super.direction()
 
@@ -70,18 +55,71 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 	return super.motion(r,u)
 
 func jack_pose() -> void:
-	bench.state.front = lerpf(.06,.68,progress(22))
+	# Imported stems are nested, each travel is relative to the preceding tube.
+	var m: Node = bench.model
+	var plate := step<=1
+	for side in ["L","R"]:
+		m.shift("Slide_621_"+side,Vector3.BACK*.25*(1-progress(0)))
+		m.shift("Shoe_621_"+side,Vector3.UP*.245*float(plate))
+	var heel := step in [2,3]
+	for end in ["FL","FR","BL","BR"]:
+		m.shift("Pin_622_"+end,Vector3.UP*float(heel)*(.045+.2*progress(2)))
+	for key in ["IL","IR","OL","OR"]:
+		var up := .045+.2*progress(2)-(.028 if key=="OL" else 0.0)
+		m.shift("Block_622_"+key,Vector3.UP*up*float(heel))
+	bench.state.lift = 1.17-.24*progress(4) if step in [4,5] else 0.0
+	m.shift("Peg_623_R",Vector3.DOWN*.028*float(step in [4,5]))
+	var rails := step in [13,14,15]
+	for key in ["626","627_R"]:
+		m.shift("Slide_"+key,Vector3.BACK*.2*(1-progress(13 if key=="626" else 14))*float(rails))
+		m.shift("Shoe_"+key,Vector3.UP*.245*float(rails))
+	for key in ["TubeA","TubeB","Clamp"]:
+		m.shift(key+"_626_L",Vector3.FORWARD*.17482*float(step in [14,15]))
+	m.shift("Jaw_626_L",Vector3.RIGHT*.004*float(step in [14,15]))
+
+	bench.state.L = 2.255
+	bench.state.R = 2.255
+	side_head("621_R",1.4864,-.131,float(step==1))
+	side_head("640_L",1.3004,.156,float(step in [6,7])*(1-.18*(1-progress(6))/.468))
+	side_head("624_L",1.1764,.14767,float(step in [8,9])*(1-.15*(1-progress(8))/.44301))
+	side_head("627_R",1.0364,-.131,float(step==15))
+	side_head("629_R",1.0364,-.179,float(step in [22,23])*(1-.36*(1-progress(22))/.537))
+	m.shift("Jaw_621_R",Vector3.FORWARD*.004*float(step==1))
+	for key in ["627_R","629_R"]:
+		var active := step==15 if key=="627_R" else step in [22,23]
+		m.shift("Boss_"+key,Vector3.FORWARD*.08*float(active))
+		m.shift("Jaw_"+key,Vector3.RIGHT*.004*float(active))
+	for end in ["F","B"]:
+		m.shift("Jaw_624_"+end+"_L",Vector3.BACK*(.035 if end=="F" else -.035)*float(step in [8,9]))
+
+	# All four pockets keep their own plug until the last screw is tight.
+	var park := progress(PARK)
+	bench.state.front = .06+.62*smoothstep(.45,1,park)
+	for i in range(42,46):
+		var tag := "_628_"+str(i-41)
+		var u := progress(rows[i].order)
+		var extend := (1-.19*(1-smoothstep(.35,1,u))/.43444)*float(step>=16)*(1-smoothstep(.16,.45,park))
+		for tube in ["TubeA","TubeB","TubeC","TubeD","Plug"]:
+			m.shift(tube+tag,Vector3.FORWARD*extend*(.045 if tube=="TubeA" else .09736))
+		m.shift("Nose"+tag+"L",Vector3.BACK*.052*float(extend>0))
+		m.parts["Nose"+tag+"R"].rotation.z = PI*minf(1,u/.35)*(1-smoothstep(0,.16,park))
 	bench._pose()
-	for i in holders:
-		var r: Dictionary = rows[i]
-		var handle: MeshInstance3D = holders[i][0]
-		var block: bool = i in range(42,46)
-		var last: int = 22 if block else 16 if i in [32,33] else r.order+1
-		handle.visible = (step>=r.order or available(r)) and step<=last
-		if not handle.visible:continue
-		var u := progress(r.order)
-		handle.position = holders[i][1]+dock.basis*r.offset*(1-(smoothstep(.35,1,u) if block else u))
-		if block:handle.rotation.z = PI*.5*minf(1,u/.35)
+
+func side_head(tag: String, height: float, travel: float, fraction: float) -> void:
+	if fraction>0:bench.state[tag.right(1)] = height
+	for tube in ["TubeA","TubeB","Head"]:
+		bench.model.shift(tube+"_"+tag,Vector3.RIGHT*travel*fraction)
+
+func entry() -> Dictionary:
+	var e := super.entry()
+	if step==PARK:
+		e.point = bench.entry_for("front").point
+		if not held:
+			e.node = bench.model.parts.Front_Grip
+			e.input = "pickup"
+			e.verb = "Grip"
+		e.label = "Front post"
+	return e
 
 # Pocket order is free. Keep the selected seat across an interrupted turn.
 func capture() -> Dictionary:
@@ -112,6 +150,13 @@ func available(r: Dictionary) -> bool:
 
 func refresh() -> void:
 	super.refresh()
+	if step==PARK:
+		for node in guide.lit:node.material_overlay = null
+		guide.lit.clear()
+		guide.active = bench.model.parts.Front_Grip
+		guide._colour(guide.active)
+		var post: Node3D = bench.model.parts.Front_Post
+		guide.goal.show_node(post,"park",post.global_transform.translated(Vector3.LEFT*(.68-bench.state.front)))
 	if step in range(16,20) and not held:
 		for i in range(step+1,20):guide._colour(rows[ops[i].members[0]].mesh)
 

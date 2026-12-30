@@ -6778,3 +6778,4 @@ Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). New text i
 
 Thumb and first grip, First grip and Palm covers add “Pull the bench out.” and “Push the bench in.” New refusal “Stand on marker”. Outward bar “Push” → “Pull”. The east glove now faces the palm with the bench parked. The west view hid the fingertips.
 Fingers and thumb changes “Raise the head and return the bridge.” → “Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.” New bridge prompt uses Pull and the grip uses Turn.
+Socket bar adds “Push the front post aside.” New Front post prompt uses Grip and Push.
