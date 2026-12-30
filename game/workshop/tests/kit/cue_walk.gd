@@ -18,7 +18,6 @@ extends RefCounted
 ## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
-const CROUCH:=.7
 const RADII:=[1.2,1.7,.8,2.1]
 const BEARINGS:=12
 var game: Node
@@ -655,7 +654,9 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 	_t("stands",t)
 	var low: int=eyes.size()
 	# Crouched on the same floors, then on the mobile platform's deck.
-	eyes.append_array(eyes.map(func(eye):return eye-Vector3.UP*CROUCH))
+	eyes.append_array(eyes.map(func(eye):
+		var feet: Vector3=eye-Vector3.UP*EYE
+		return feet+Vector3.UP*guide.Controller.crouch_eye(game,feet)))
 	var lifted: int=eyes.size()
 	eyes.append_array(_decks(point))
 	var n:=-1

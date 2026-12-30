@@ -7,8 +7,9 @@ func run() -> void:
 	driver=PlayerDriver.new(game)
 	task="socket_crown"
 	expect(stages.cup_saddle().is_empty(),"closed bowl and bolted saddle")
-	game.manual_progress.pin(JOINT,23)
+	game.manual_progress.refresh()
 	await frames(8)
+	expect(game.manual_progress.tracked().get("page")==23,"chapter reaches page 11")
 	var fork=game.equipment.get_equipment("socket_fork")
 	expect(not crane._ready_error(task).is_empty(),"no lift before turning")
 	var controls=fork.controls()

@@ -13,8 +13,9 @@ func run() -> void:
 	var pages = game.runtime.definition(JOINT).manual
 	for i in range(17,22):Staging.fill(game,JOINT,pages[i].slots)
 	fasteners=pages[22].slots.slice(1)
-	game.manual_progress.pin(JOINT,22)
+	game.manual_progress.refresh()
 	await frames(8)
+	expect(game.manual_progress.tracked().get("page")==22,"chapter reaches page 10")
 	await flight()
 	finish_as("CUP_SADDLE")
 
@@ -44,6 +45,8 @@ func on_magnets() -> void:
 		if not await fasten(sid):return
 		if sid!=fasteners.back():expect(ride.request("magnets")==refusal and not crane.secured(),"still held after "+sid)
 	expect(crane.secured(),"four screws hold")
+	if task=="socket_saddle":
+		expect(game.equipment.get_equipment("socket_fork").controls().is_empty(),"no turning under the hook")
 	expect((await teleport_to_crane()).is_empty() and ride.rider()!=null,"back aboard")
 	ride.controls_ui.open()
 	await frames(3)

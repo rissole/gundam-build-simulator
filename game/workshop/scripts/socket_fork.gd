@@ -75,7 +75,12 @@ func _next() -> String:return LABELS.keys()[made] if made<LABELS.size() else ""
 func _done(command: String) -> bool:return LABELS.has(command) and LABELS.keys().find(command)<made
 func _on(slots: Array, model: AssemblyModel) -> bool:
 	return slots.all(func(sid):return not str(model.assemblies[ID].slots[sid]).is_empty())
-func _can_work() -> bool:return not recipe.is_empty() and visible and not _next().is_empty() and _on(recipe.trials[_next()],game.model)
+func _can_work() -> bool:
+	if recipe.is_empty() or not visible or _next().is_empty():return false
+	if _next()=="cup_up":
+		var crane = game.equipment.get_equipment("service_crane")
+		if crane!=null and crane.task=="socket_saddle" and crane.attached_count()>0:return false
+	return _on(recipe.trials[_next()],game.model)
 
 func _angle() -> float:
 	match _next():
@@ -206,7 +211,7 @@ func _sweep_blocked(action: String) -> bool:
 	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
 	if action in WHEEL:
 		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
-		if action=="cup_up":bounds = [[Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)]]
+		if action=="cup_up":bounds.append([Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)])
 		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
 	for box in bounds:
 		shape.size = box[1]

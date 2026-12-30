@@ -94,7 +94,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
-    "inside": "Drive the four screws inside the cup and release the crane.",
+    "inside": "Crouch beside the cup and drive the four screws inside. Release the crane.",
     "marry": "Turn the wheel and lower the cup by the crown eye.",
     "saddle": "Lower the saddle and tighten all four screws before releasing the crane.",
     "lid": "Fit the fourth wall and tighten all four screws.",
@@ -209,7 +209,7 @@ def on_stand(chest, joint, steps, trip):
         if name == "saddle":
             joint["slots"][SADDLE].update(support_required=True, source_supports=["crane_rigging"])
             joint["milestones"]["saddle_set"] = pieces
-            actions = trip(LIFT)
+            actions = trip(LIFT, SADDLE)
             for action in actions[:-1]:
                 action["completed_by"] = dict(machine="service_crane", task=LIFT, phase="delivered")
             rows = actions[:-1] + rows[1:] + actions[-1:]
