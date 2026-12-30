@@ -98,13 +98,19 @@ func seated(r: Dictionary) -> Transform3D:
 
 func supported(r: Dictionary) -> bool:return r.uid.get_slice("__",0) in ["AR-331","AR-332","AR-333-I","AR-333-O","AR-337","AR-345"]
 
+func available(r: Dictionary) -> bool:
+	# The eye and heel share one delivery. The rail tray comes after the bushes.
+	return (r.order in [2,3] and step<=3) or (r.order in [6,7] and step in [6,7])
+
 func stock(r: Dictionary) -> Transform3D:
 	if r.has("fixture"):return guide.rests[r.fixture]
 	var box: AABB = r.mesh.get_aabb()
 	var b := Basis(Vector3.RIGHT,PI/2)
 	var bounds := Transform3D(b,Vector3.ZERO)*box
 	var p := Vector3(19.35,1.33+bounds.size.y*.5,-1.51)
-	if bounds.size.x<.13:p += Vector3(-.19+.11*(r.slot%4),0,.12-.19*floori(r.slot/4.0))
+	if r.order in [2,3]:p.x += -.175 if r.order==2 else .175
+	elif r.order in [6,7]:p.x += -.14 if r.order==6 else .14
+	elif bounds.size.x<.13:p += Vector3(-.19+.12*(r.slot%4),0,.12-.19*floori(r.slot/4.0))
 	return Transform3D(b,p-bounds.get_center())
 
 # Guide the castings by hand for the last span beyond the end of the
@@ -132,8 +138,11 @@ func jack_pose() -> void:
 	jack.visible = step in [37,38]
 	jack.global_transform = end_jack(progress(37))
 	for i in 2:
-		clamps[i].visible = step>39+i and step<42
-		clamps[i].global_position = seated(rows[82+i])*rows[82+i].at
+		var rail := step>6+i and step<=8+i
+		clamps[i].visible = rail or (step>39+i and step<42)
+		var part: Dictionary = rows[(6 if rail else 82)+i]
+		clamps[i].rotation.y = PI if part.at.x>0 else 0.0
+		clamps[i].global_position = seated(part)*part.at
 	if step!=15 and (step==ops.size() or not supported(current())):
 		guide_hoist(Vector3(19.35,2.19,-2.75))
 	if step==15:guide_hoist(seated(rows[30])*rows[30].at)
@@ -145,6 +154,23 @@ func jack_pose() -> void:
 func end_jack(u: float) -> Transform3D:
 	var centre: Vector3 = seated(rows[73])*rows[73].at
 	return Transform3D(Basis.IDENTITY,centre+Vector3(.71*(1-smoothstep(.5,.8,u)),0,.08*(1-smoothstep(.8,1,u))))
+
+func landing(r: Dictionary) -> Transform3D:
+	var t := seated(r)
+	if step!=37:return t
+	var u := 0.0 if stroke<.5 else .8 if stroke<.8 else 1.0
+	return t.translated(end_jack(u).origin-t*r.at)
+
+func drag(action: String, mouse: Vector2, reset := false) -> void:
+	var old := stroke
+	super(action,mouse,reset)
+	if step==37 and stroke!=old and held:
+		guide.goal.show_parts([{"node":current().mesh,"pose":landing(current())}],book()+str(step))
+
+# Interpolate about the pickup rather than the shoulder ball, four metres away.
+func crossing(a: Transform3D, b: Transform3D, at: Vector3, u: float) -> Transform3D:
+	var basis := a.basis.slerp(b.basis,u)
+	return Transform3D(basis,(a*at).lerp(b*at,u)-basis*at)
 
 func motion(r: Dictionary, u: float) -> Transform3D:
 	if ops[step].verb=="Tap" and u>0:
@@ -166,7 +192,9 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 			return landing
 		var top := start.translated(Vector3.UP*(1.93-(start*r.at).y))
 		var over := landing.translated(Vector3.UP*(1.93-(landing*r.at).y))
-		var pose := start.interpolate_with(top,smoothstep(0,.1,u)).interpolate_with(over,smoothstep(.1,.3,u)).interpolate_with(landing,smoothstep(.3,.5,u))
+		var pose := crossing(top,over,r.at,smoothstep(.1,.3,u))
+		if u<.1:pose = start.interpolate_with(top,smoothstep(0,.1,u))
+		if u>.3:pose = over.interpolate_with(landing,smoothstep(.3,.5,u))
 		guide_hoist(pose*r.at)
 		return pose
 	if not supported(r):
@@ -180,7 +208,7 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 	var across := b.translated(Vector3.UP*(2.02-(b*r.at).y))
 	var pose: Transform3D
 	if u<.2:pose = a.interpolate_with(high,u*5)
-	elif u<.6:pose = high.interpolate_with(across,(u-.2)*2.5)
+	elif u<.6:pose = crossing(high,across,r.at,(u-.2)*2.5)
 	elif u<.8:pose = across.interpolate_with(b,(u-.6)*5)
 	else:pose = b.interpolate_with(t,(u-.8)*5)
 	guide_hoist(pose*r.at)

@@ -98,7 +98,7 @@
     {"cues": ["elbow.2"], "title": "Lower bone", "goal": "Raise the lower bone with the jack until the screw heads disappear.", "figure": false},
     {"cues": ["elbow.3"], "title": "Tie screws", "goal": "Tighten the long screws on each side to release the jack.", "figure": false},
     {"cues": ["lines.3"], "title": "Valve branch block", "goal": "Plug the roll lead into the branch block from behind.", "figure": false},
-    {"cues": ["lines.4"], "title": "Isolation contacts", "goal": "Use the crimper to seat each contact pair.", "figure": false},
+    {"cues": ["lines.4"], "title": "Isolation contacts", "goal": "Crimp each pair of valve leads.", "figure": false},
     {"cues": ["elbow.4"], "title": "Oil changeover", "goal": "Thread both sockets into the manifold. Press in the valves and tighten the screws.", "figure": false},
     {"cues": ["elbow.5"], "title": "Fixed gears", "goal": "Slide each gear onto its pilot with the teeth down. Torque both sets of screws and pull the cart back.", "figure": false}
   ]}, "arm_frame": {"title": "Forearm frame", "pages": [

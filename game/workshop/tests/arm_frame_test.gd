@@ -6,7 +6,8 @@ func stand() -> void:
 		await super.stand()
 		return
 	var feet := Vector3(18.48,.04,-1.66)
-	if p.z< -3:feet = Vector3(18.31,.04,-3.37)
+	if mast.job.held and mast.job.supported(mast.job.current()):feet = Vector3(16.68,.04,-1.66)
+	elif p.z< -3:feet = Vector3(18.31,.04,-3.37)
 	elif p.x<17.74:feet = Vector3(16.73,.04,p.z)
 	driver.stage_pose("frame",feet)
 	await frames(3)
@@ -15,6 +16,8 @@ func check_lift() -> void:
 	var j = mast.job
 	var r: Dictionary = j.current()
 	if not j.supported(r):return
+	var why := Stock.transfer(j,Vector3(16.68,.04,-1.66))
+	expect(why=="",r.uid+" crossing "+why)
 	var limits: AABB = mast.build.jib.get_node("Jib").get_aabb()
 	var on_beam := true
 	var attached := true
@@ -36,6 +39,7 @@ func run() -> void:
 	expect(mast.height==4.5 and mast.guide.cue=="inserts","loaded mast and bare cart")
 	while mast.job.step<47:
 		check_lift()
+		if mast.job.step==8:expect(mast.job.clamps.all(func(c):return c.visible),"both rails clamped")
 		if not await fit(mast.job.step in [0,2,9,14,23,30,35,37,45]):break
 		expect(mast.cart.locked and mast.cart.parked(),"brake holds")
 	expect(mast.job.step==47 and mast.guide.cue=="done","both cooler lips seated")

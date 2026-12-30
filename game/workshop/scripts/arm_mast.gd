@@ -179,7 +179,7 @@ func request(action: String) -> String:
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:
-	if job!=null and job.held:return job.current().name
+	if job!=null and job.held:return job.label()
 	if ring!=null and ring.held:return ring.current().name
 	if motor!=null and motor.held:return "Shoulder motor" if motor.hanging() else motor.current().name
 	if build!=null and build.held:return build.current().name
@@ -383,6 +383,7 @@ static func valid(state: Variant) -> bool:
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
 	if job!=null and (not state.has("job") or (job.book()=="arm_frame")!=state.job.has("frame")):
+		guide.lit.clear()
 		job.free()
 		job = null
 	if ring!=null and not state.has("ring"):
