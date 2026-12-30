@@ -16,7 +16,7 @@ func pushed(sid: String, _last: bool) -> bool:
 	await from(home,45.0,1.9);var ahead: Array=[]
 	await push(KEY_W,func():ahead.append(game.manual_cue_marker.pointed);return ahead.size()>40,60)
 	expect(ahead.back().y>.5,"from there it is on the place again: %s"%(ahead.back()-home.origin))
-	for degrees in [52.0,38.0]:
+	for degrees in [49.0,41.0]:
 		hoist._yaw_from=hung;await from(home,degrees,1.7)
 		var asked_for: Array=await followed(sid)
 		expect(hoist.lets_in(BASE,sid),"%d degrees round from the south it goes in as the place asks: %s"%[int(degrees),asked_for])

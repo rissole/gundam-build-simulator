@@ -105,7 +105,7 @@ const OVER_IT := .6
 ## within the second. Narrower where something stands beside the way (`stood`). The spot is so far out, the part's middle that
 ## much before its place.
 const ROUND_SIDE := [35.0,20.0]
-const NARROW_SIDE := [12.0,6.0]
+const NARROW_SIDE := [8.0,4.0]
 const COME_OUT := [1.0,.7,1.3]
 const GOT_AWAY := .03
 ## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
