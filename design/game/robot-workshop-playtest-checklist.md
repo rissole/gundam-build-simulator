@@ -710,6 +710,26 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Neck box — 2026-12-30
+
+The box the head will stand on: 40 pieces on 11 pages, 32 of the robot's and 8 of the workshop's own. You carry four trestles and four shoes from behind
+the chest racks to the open floor behind the floor stands. On one pair you build a nest of webs with top plate, flange, spoke and ring nut; the crane sets
+it on the bottom plate on the other pair, and the front and rear plate close it. Not played.
+
+All items: **Load** "Neck box" (`./play.command -- --stage=chest_neck`).
+
+- [ ] **Go to** NECK BOX · STEP 1 OF 11, "Trestles": it shows as soon as the stage loads. **Judge:** do you find the trestles, on the floor behind chest rack B?
+- [ ] **Go to** the same step. **Judge:** four trestles and four shoes, one at a time: worth the walk, or too much carrying?
+- [ ] **Go to** STEP 3 OF 11, "Cross webs". **Judge:** do you see which slots a cross web goes down into?
+- [ ] **Go to** STEP 7 OF 11, "Spoke". **Judge:** is it a good moment when the spoke slides down through three plates?
+- [ ] **Go to** STEP 8 OF 11, "Ring nut". **Judge:** do you find out by yourself that you crouch beside the trestles and look up between the webs?
+- [ ] **Go to** STEP 10 OF 11, "Nest on", on the crane. **Judge:** do you see the bottom plate the nest comes down on?
+
+New text, to object to in play: stage and chapter "Neck box"; every title and goal of its pages in `game/workshop/tools/chest_neck.py`, such as "Ring nut",
+"Screw the ring nut onto the spoke from below and secure it."; parts "Trestle" and "Web shoe"; crane loads "Top plate", "Flange", "Spoke", "Neck nest"; the
+refusals "Finish the legs first" and "Shoes first" (a trestle or a web too early), "Trestles first" (the bottom plate), "Screw on the ring nut" (its lock
+screw), "Finish the neck nest" (the crane, too early).
+
 ## Covers and posts — 2026-12-30
 
 The skeleton is closed: 72 pieces on 11 pages. Covers over the leaning ribs and the backpack rails, blocks and pads for the backpack, four lifting posts

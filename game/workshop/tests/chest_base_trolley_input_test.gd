@@ -2,7 +2,7 @@ extends "res://tests/kit/bed_input.gd"
 ## What the parts trolley brings to the chest's base, by real input: the heavy part slides
 ## from its shelf onto the top deck, the trolley is pushed to the lift, and the part slides
 ## into its place. What the crane and the hands bring is supplied here.
-const BASE := "chest_base"
+var BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Page title -> how many pieces one trip brings.
 const PAGES := {"Keel":1,"Flange floors":2,"Front feet":2}

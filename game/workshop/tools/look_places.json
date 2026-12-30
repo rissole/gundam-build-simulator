@@ -3023,6 +3023,44 @@
    "lift": -1.1
   },
   {
+   "id": "neck-gear",
+   "title": "The neck's trestles and shoes on the floor behind chest rack B",
+   "stage": "chest_neck",
+   "page": "Trestles",
+   "row": 0,
+   "feet": [-13.6, 0, 23.4],
+   "look": [-12.0, 0.6, 25.4]
+  },
+  {
+   "id": "neck-webs",
+   "title": "The nest of webs in its shoes on the west trestles, a cross web still missing",
+   "stage": "chest_neck",
+   "page": "Cross webs",
+   "row": 0,
+   "feet": [-8.8, 0, 21.3],
+   "look": [-6.8, 1.1, 19.6]
+  },
+  {
+   "id": "neck-ring",
+   "title": "Crouched beside the trestles: the ring nut on the spoke's thread, up between the webs",
+   "stage": "chest_neck",
+   "page": "Ring nut",
+   "row": 1,
+   "feet": [-7.72, 0, 19.68],
+   "look": [-6.85, 1.09, 19.6],
+   "crouch": true,
+   "hud": "play"
+  },
+  {
+   "id": "neck-box",
+   "title": "The finished neck box on the east trestles, the west pair empty beside it",
+   "stage": "chest_neck",
+   "page": "End plates",
+   "row": 3,
+   "feet": [-3.1, 0, 21.9],
+   "look": [-4.9, 1.1, 19.4]
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

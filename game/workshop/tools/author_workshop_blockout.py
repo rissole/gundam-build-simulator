@@ -19,6 +19,7 @@ import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import finger_storage as fingers
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
+import chest_neck  # noqa: E402  the neck's trestles and what is built on them
 import leg_engine_storage  # noqa: E402  the calf engines, in aisles 1 and 5
 import core_storage  # noqa: E402  the power core's shelves and waiting rack
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
@@ -847,6 +848,10 @@ def floor_hoist():
              "ch-236": dict(normal=[0, 1, 0], eyes=[[0, .225, .03]]),
              "ch-251": rail(1) | dict(copies={"CH-251__002": rail(-1)}),
              "ch-231": dict(normal=[0, 1, 0], eyes=[[-.108, .975, -.0045], [.108, .975, -.0045]]),
+             # The neck's webs and what holds its spoke.
+             "ch-351": dict(normal=[0, 1, 0], eyes=[[0, .22, -.192], [0, .22, .192]]),
+             "ch-352": dict(normal=[0, 1, 0], eyes=[[0, .22, 0]]),
+             "ch-353": dict(normal=[0, 1, 0], eyes=[[-.192, .02, 0], [.192, .02, 0]]),
              "ch-363": dict(normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
              "ch-367-l": dict(normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
              "ch-367-r": dict(normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])}
@@ -980,7 +985,7 @@ def contract():
         core_rack=core_rack(),
         engine_stand=json.loads((ASSETS / "leg-engine" / "engine-fit.json").read_text())["stand"],
         chest_racks=chest_racks.rows(),
-        chest_trestles=chest_racks.trestles(),
+        chest_trestles=chest_neck.floor(),
         orientation=orientation(),
         chest_lift=chest_lift(),
         chest_stands=chest_stands(),
@@ -2317,7 +2322,9 @@ def chest_base_tasks(layout, data, park):
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
         beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
-                  "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6)}.get(key)
+                  "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
+                  # South of both the timbers and the trestles; the spoke's before chest rack A.
+                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(1.9,-1.9)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
@@ -2335,6 +2342,7 @@ def chest_base_tasks(layout, data, park):
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside
     layout["crane"]["places"]["chest_beam_rack"] = dict(title="Chest rack",supports=[spec["support"] for spec in build["cranes"]])
     layout["crane"]["places"]["chest_lift"] = dict(title="Chest lift",supports=["chest_lift_bed",build["parents"][0]["id"]])
+    layout["crane"]["places"]["chest_trestles"] = dict(title="Trestles",supports=[parent["location"].removeprefix("support:") for parent in build["parents"] if parent["id"] in chest_neck.PAGES])
 
 
 def _plate_stand_frame(tasks):

@@ -1071,6 +1071,8 @@ func _into() -> Array[RID]:
 	if lift != null and build == lift.BASE and lift.start_error("").is_empty():result.append(lift.head.get_rid())
 	var stands: Node = game.equipment.get_equipment("chest_stands")
 	if stands != null and stands.data.builds.has(build):result.append(stands.stands.get_rid())
+	var trestles: Node = game.equipment.get_equipment("chest_trestles")
+	if trestles != null and trestles.data.builds.has(build):result.append_array(trestles.hardware)
 	return result
 
 ## The turn a hand gives the hanging part, from the hoist's own: straight to the one with which the hoist stands

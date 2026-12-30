@@ -8,7 +8,7 @@ const Names=preload("res://scripts/player_names.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -229,6 +229,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+		"chest_neck":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the chest's skeleton.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -335,6 +340,7 @@ func complete(stage: String) -> String:
 		"chest_beam":return _shoulder_beam()
 		"chest_frame":return _top_frame()
 		"chest_covers":return _covers_and_posts()
+		"chest_neck":return _neck_box()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -788,8 +794,33 @@ func _top_frame() -> String:
 func _covers_and_posts() -> String:
 	var threads:=_equipment("thread_wind")
 	var error:=_chest_grown("closed")
-	for key in threads.places:threads.supplied(threads.places[key].owner,threads.places[key].sid)
-	return _pass_base_over() if error.is_empty() else error
+	for key in threads.places:
+		if threads.places[key].owner=="chest_base":threads.supplied("chest_base",threads.places[key].sid)
+	return error
+
+## The neck's box on its trestles, beside the chest.
+func _neck_box() -> String:
+	var model=game.model
+	for id in ["chest_gear","chest_nest"]:
+		for page in game.runtime.definition(id).manual:
+			_fill(id,page.slots)
+			for sid in page.slots:_equipment("thread_wind").supplied(id,sid)
+		if not model.milestone(id,"ready"):return id+": the supplied pieces are not complete."
+	for page in game.runtime.definition("chest_neck").manual:
+		if "chest_nest" not in page.slots:_fill("chest_neck",page.slots);continue
+		var error: String=nest_over()
+		if not error.is_empty():return error
+	return _pass_base_over() if model.milestone("chest_neck","ready") else "chest_neck: the supplied pieces are not complete."
+
+## The finished nest off its shoes and onto the bottom plate.
+func nest_over() -> String:
+	if not game.model.assemblies.chest_nest.parent.is_empty():return ""
+	var error: String=game.model.transfer_supported_assembly("chest_nest",str(game.model.assemblies.chest_nest.location).trim_prefix("support:"),"crane_rigging")
+	if error.is_empty():error=str(game.model.install_supported("chest_neck","chest_nest","chest_nest","crane_rigging").get("error",""))
+	if not error.is_empty():return "chest_nest: "+error
+	game.runtime.mount("chest_neck","chest_nest","chest_nest")
+	game.refresh_assembly_collision("chest_neck")
+	return ""
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves
 ## the lift, which goes up again empty, and the manual and the crane pass it over.

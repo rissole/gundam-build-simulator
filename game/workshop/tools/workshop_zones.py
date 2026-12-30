@@ -108,6 +108,8 @@ KEEP_CLEAR = {
     "chest_lift": (-11.6, -3.2, 5.3, 13.0),
     # The floor stands behind it, the beam on them (3.4 long) and the way round it.
     "chest_stands": (-9.5, -4.7, 14.1, 17.0),
+    # Behind them the neck's two pairs of trestles, once the leg members' stands have sunk.
+    "neck_bench": (-7.6, -3.8, 18.9, 20.6),
     # The parts trolley (1.30 x 0.70): its home in front of the hall, where no end bay may stand,
     # its way past the parked arm rig, and its parking by the benches and by the core's rig.
     "trolley_home": (7.35, 8.95, -1.05, -.05), "trolley_way": (12.6, 16.3, -.45, .2),

@@ -1,7 +1,8 @@
 extends "res://scripts/equipment.gd"
 ## What the crane or the hands only stand in its thread, and the hands then wind home like a union nut (nut_wind.gd):
-## the chest's lifting posts. Its connection says so: `wind` {rise, turns, at}, how far over its place it stands
-## before, in how many turns it goes down, and `at`, from where to where along it a hand gets hold of it. What goes on after it
+## the chest's lifting posts, the neck's ring nut. Its connection says so: `wind` {rise, turns, at}, how far over its place
+## it stands before (under it, for a nut wound up from below), in how many turns it goes home, and `at`, from where to where
+## along it a hand gets hold of it. What goes on after it
 ## waits (`requires_state` on `wound:OWNER.SLOT`). It is drawn by itself (`render`: "separate").
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -11,6 +12,8 @@ const HEADS := [-75.0,-45.0,-15.0,15.0]
 const OFF := .03
 ## Heights a hold is looked for at, along `at`.
 const HOLDS := 4
+## From below, where round it, in degrees from the side towards the player: what stands over it may hide that side.
+const ROUND := [0.0,45.0,-45.0,90.0,-90.0,135.0,-135.0,180.0]
 var grip: RefCounted
 var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
@@ -39,7 +42,10 @@ func _emptied() -> void:
 func _pose(key: String) -> Transform3D:
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
 	var seat: Transform3D = game.runtime.local_slot_pose(place.owner,place.sid,false)
-	return Transform3D(seat.basis*Basis(Vector3.UP,left*float(place.spec.turns)*TAU),seat.origin+seat.basis.y*float(place.spec.rise)*left)
+	return Transform3D(seat.basis*Basis(Vector3.UP,left*float(place.spec.turns)*TAU*_up(key)),seat.origin+seat.basis.y*float(place.spec.rise)*left)
+
+## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
+func _up(key: String) -> float:return signf(float(places[key].spec.rise))
 
 func _piece(key: String) -> MeshInstance3D:
 	for child in game.runtime.node(places[key].owner).get_children():
@@ -59,17 +65,18 @@ func _open(key: String) -> bool:
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	return crane == null or crane.attached_count() == 0 or crane.tasks[crane.task].load_uid != game.model.assemblies[places[key].owner].slots[places[key].sid]
 
-## Where it is taken hold of: on the side towards the player, as low as they see it.
+## Where it is taken hold of: on the side towards the player, as low as they see it; from below, as near as they see it.
 func _spot(key: String) -> Vector3:
 	var allowed: Array = [game.assembly_node(game.model.top_level(places[key].owner))]
-	for n in HOLDS:
-		if game.targeting.can_see(_on(key,float(n)/(HOLDS-1)),allowed):return _on(key,float(n)/(HOLDS-1))
-	return _on(key,0.0)
+	var spots: Array = range(HOLDS).map(func(n):return _on(key,float(n)/(HOLDS-1))) if _up(key) > 0.0 else ROUND.map(func(turned):return _on(key,0.0,turned))
+	for spot in spots:
+		if game.targeting.can_see(spot,allowed):return spot
+	return spots[0]
 
-func _on(key: String, along: float) -> Vector3:
+func _on(key: String, along: float, turned := 0.0) -> Vector3:
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	var middle: Vector3 = at*Vector3(0,lerpf(places[key].spec.at[0],places[key].spec.at[1],along),0)
-	return middle+(game.camera.global_position-middle).slide(at.basis.y.normalized()).normalized()*float(places[key].spec.radius)
+	return middle+(game.camera.global_position-middle).slide(at.basis.y.normalized()).normalized().rotated(at.basis.y.normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -77,9 +84,10 @@ func controls() -> Array[Dictionary]:
 		if not _open(key):continue
 		var piece := _piece(key)
 		if piece == null:continue
+		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
-			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":_spot(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)]]}))
+			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 	return result
 
 func action_error(action: String) -> String:
@@ -106,14 +114,14 @@ func _wind(on: bool, delta: float, key: String) -> void:
 
 func drag(_action: String, motion: Vector2, _reset := false) -> void:grip.move(motion)
 
-## Which way it goes down, from when E is offered at it until it turns.
+## Which way it goes home, from when E is offered at it until it turns.
 func physics(_delta: float) -> void:
 	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
 	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	var up: Vector3 = at.basis.y.normalized();var middle: Vector3 = at.origin+up*up.dot(_spot(key)-at.origin)
-	var out: Vector3 = (game.camera.global_position-middle).slide(up).normalized()*(float(places[key].spec.radius)+OFF)
-	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned))),game.camera.global_position,.8)
+	var out: Vector3 = (_spot(key)-middle).normalized()*(float(places[key].spec.radius)+OFF)
+	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned)*_up(key))),game.camera.global_position,.8)
 
 func supplied(owner: String, sid: String) -> void:
 	# Whatever waits for it is in, or the stage gives it finished.

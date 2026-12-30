@@ -167,6 +167,12 @@ ROUTINE = (
     'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
     'chest_covers_trolley_input_test',  # The rail covers and the column's plates off the parts trolley into place.
     'chest_covers_hand_input_test',  # Rib covers, rail blocks, rail covers and lower pads, every piece by hand.
+    'chest_neck_hand_input_test',  # The neck's trestles and shoes carried to their places, every screw, dowel and key of its box by hand; saved.
+    'chest_neck_hoist_input_test',  # Both long webs into their shoes and both cross webs into their slots, off the trolley by the floor hoist.
+    'chest_neck_carrier_input_test',  # The spoke carrier held between the webs by the floor hoist, the bottom plate from its rack onto the trestles.
+    'chest_neck_crane_input_test',  # Top plate, flange and spoke from the chest racks onto the nest, the nest onto the bottom plate.
+    'chest_neck_trolley_input_test',  # Both end plates off the parts trolley against the webs.
+    'chest_ring_nut_input_test',  # The ring nut wound up onto the spoke from below, crouched beside the trestles.
     'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
     'chest_beam_fixings_input_test',  # Every wedge, cap, pin and screw round the shoulder beam on the chest by hand; saved.
@@ -532,6 +538,12 @@ STAGED = {
     'chest_covers_trolley_input_test': 'chest_covers',
     'chest_covers_hand_input_test': 'chest_covers',
     'chest_lids_hand_input_test': 'chest_covers',
+    'chest_neck_hand_input_test': 'chest_neck',
+    'chest_neck_hoist_input_test': 'chest_neck',
+    'chest_neck_carrier_input_test': 'chest_neck',
+    'chest_neck_crane_input_test': 'chest_neck',
+    'chest_neck_trolley_input_test': 'chest_neck',
+    'chest_ring_nut_input_test': 'chest_neck',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
@@ -796,6 +808,8 @@ CUE_WALKS = {
     'cue_chest_frame_2': 'chest_frame:5:9999',
     'cue_chest_covers_1': 'chest_covers:1:6',
     'cue_chest_covers_2': 'chest_covers:7:9999',
+    'cue_chest_neck_1': 'chest_neck:1:6',
+    'cue_chest_neck_2': 'chest_neck:7:9999',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

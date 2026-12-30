@@ -277,6 +277,12 @@ for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/e
                 collect(child,lambda p,turn=turn,move=move:place(tuple(a+b for a,b in zip(fs.rotate(turn,p),move))))
         collect(next(n for n in gltf['nodes'] if n['name']==first[kind]['node']),lambda p:tuple(p))
         bake(kind,gltf,binary,found)
+# What the workshop lends a build: the rig kit's own models, whole.
+lent=json.loads((ASSETS/'chest/chest-build.json').read_text())
+if not selected:
+    for kind,name in sorted({(item['kind'],lent['sources'][item['source_id']]['kit']) for item in lent['items'] if 'kit' in lent['sources'].get(item['source_id'],{})}):
+        gltf,binary=read(ASSETS/f'rig-kit/{name}.glb');count+=1
+        bake(kind,gltf,binary,[(node['mesh'],lambda p,move=node.get('translation',(0,0,0)):tuple(a+b for a,b in zip(p,move))) for node in gltf['nodes'] if 'mesh' in node])
 print('Baked',count,'source-mesh catalogue images')
 
 finish()
