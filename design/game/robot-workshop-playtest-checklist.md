@@ -7052,7 +7052,7 @@ New drawer cards
 - HD-562 · Mask catch seat, HD-568 · Long click spring, HD-569 · Pivot pin
 - L-08040 · M8×40 low screw
 
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 11, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 20, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
 
 Drag prompts now use the action in the manual.
 
@@ -7258,13 +7258,13 @@ remains for the high collar and collet. No stool change.
 - Stage description “Build the hinges, try the hook and fit the lugs and seats.” → “Build and test the hinges and catches. Fit the releases.”
 - New goals “Set the jaw on the sleeve. Turn the jaw open.”, “Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.”, “Build the second catch.” and “Slide each catch into its seat and drive the taper pin. Fit the releases.”
 - New drags “Turn the jaw”, “Push the faceplate pin”, “Turn the catch hook”, “Return the faceplate pin”, “Slide the faceplate catch” and “Slide the mask catch”. New grip name “Faceplate pin”.
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 5 OF 11, Catch hook and spring. Can you see the hook drop when the pin goes home?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 5 OF 20, Catch hook and spring. Can you see the hook drop when the pin goes home?
 
 ## Head arms, pages 46–49
 
 - “Build and test the hinges and catches. Fit the releases.” → “Test the catches and hang the hoop arms on both sides.”
 - New manual goals cover pinching the seats in the right and left hoop arms and hanging and tightening the arms on each side. New “Hang” drags name each front, double front, rear and double rear arm.
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 9 OF 11, Right arms. Is the rear flange easy to find for the third Hang?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 9 OF 20, Right arms. Is the rear flange easy to find for the third Hang?
 
 ### Head stand repairs
 
@@ -7587,3 +7587,42 @@ Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page i
 - **STEP 10 OF 12**, **Saddle**. Can you see where to reach the last screw while the crane holds the saddle?
 - **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
 - **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?
+
+
+## Head arms, pages 50–58
+
+Load Head arms (`./play.command -- --stage=head_arms`). These questions are open for player feedback. The software projections and input checks cover separate evidence.
+
+| Go to | Judge |
+| --- | --- |
+| Head arms, STEP 12 OF 20, Two lifting beams | Can you spot the trial stud in its bronze seat? |
+| Head arms, STEP 13 OF 20, Arches | Can you tell which end of the taper pin to drive? |
+| Head arms, STEP 14 OF 20, Crest beam | Is the second spring pin easy to reach? |
+| Head arms, STEP 15 OF 20, Side beams | Can you see the beam slide under both arch feet? |
+| Head arms, STEP 16 OF 20, Front ribs and roof seats | Can you find the nut under each seat? |
+| Head arms, STEP 17 OF 20, Roof ledge | Can you follow the screw sweep from the front foot to the rear? |
+| Head arms, STEP 18 OF 20, Set the top down | Can you see the top settle on the pins from where you make the last drag? |
+| Head arms, STEP 19 OF 20, Ring posts | Can you tell when each socket faces out? |
+| Head arms, STEP 20 OF 20, Brow arms | Is the first screw a clear place to grab each arm? |
+
+Player text changes
+
+- Head arms picker — “Try the catches and hang the hoop arms on both sides.” → “Try the catches, hang the arms and lower the top onto the posts.”
+- Range finder prerequisite — “Hang the hoop arms” → “Fit the brow arms”.
+- New page titles and goals in step order
+  - Two lifting beams — Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.
+  - Arches — Drive the pins through ribs and beams.
+  - Crest beam — Pin the crest arms to the block.
+  - Side beams — “Shut the crest beam and the rear tie between the side beams.” → “Push both side beams in.”
+  - Front ribs and roof seats — Screw on the front ribs and nut the roof seats down.
+  - Roof ledge — Hang the roof ledges between the beams and screw them on.
+  - Set the top down — Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.
+  - Ring posts — “Wind in the ring posts and turn the seats outwards.” → “Wind in the ring posts and fit the seats.”
+  - Brow arms — Start one screw in each brow arm on the bench. Hang the arm and fit the second screw.
+- New grips — Lid stud, Brow arm. New actions — Turn the lid stud, Return the lid stud, Drive the taper pin, Drive the spring pin, Push the right beam, Push the left beam, Tighten the roof nut, Lift the top, Move the top, Lower the top, Wind in the ring post, Hang the brow arm.
+
+RVH4 follow-up
+
+- Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
+- Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
+- The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.

@@ -4820,6 +4820,7 @@
   {"id": "head-box-seated", "title": "Box on the shelf", "stage": "head_signals", "page": "Box on the shelf", "row": 2, "feet": [-5.708, 0, 5.348], "look": [-5.728, 1.62, 4.208]},
   {"id": "head-first-clip", "title": "First baseplate clip before the cable drops", "stage": "head_signals", "page": "Cable run", "row": 2, "feet": [-6.928, 0, 3.958], "look": [-6.208, 0.812, 3.948], "fov": 32},
   {"id": "head-post-clips", "title": "Cable clips", "stage": "head_signals", "page": "Keepers", "row": 1, "feet": [-6.898, 0, 4.448], "look": [-6.208, 1.2, 4.308]},
+  {"id": "head-top-down", "title": "Top above the pins", "stage": "head_arms", "page": "Set the top down", "row": 3, "feet": [-4.45, 0, 1.50], "look": [-5.728, 2.45, 3.858], "fov": 43},
   {"id": "head-hinge-bushes", "title": "Bushes and click pins", "stage": "head_arms", "page": "Hinge lugs", "row": 7, "feet": [-4.288, 0, 2.778], "look": [-4.308, 0.85, 3.818], "fov": 36},
   {"id": "head-hinge-pivot", "title": "Hook pivot", "stage": "head_arms", "page": "Hold-open hook", "row": 3, "feet": [-3.768, 0, 2.818], "look": [-3.868, 0.83, 3.818], "fov": 31},
   {"id": "head-hinge-tab", "title": "Yellow tab", "stage": "head_arms", "page": "Hold-open hook", "row": 7, "feet": [-4.118, 0, 2.758], "look": [-3.878, 0.88, 3.838], "fov": 30},

@@ -134,13 +134,16 @@ const TRAVERSE := Rect2(-.82,-.62,3.33,1.34)
 const AT_BENCH := Rect2(.82,-.62,1.69,1.34)
 
 static func blocked(cmd: String, feet: Vector3) -> bool:
+	if cmd.begins_with("brow_"):
+		return feet.y<1.65 and Rect2(-1.16,-1.82,3.24,2.35).has_point(Vector2(feet.x,feet.z))
 	if cmd.begins_with("hang_right_") or cmd.begins_with("hang_left_"):
 		var rear := int(cmd.right(1))>=2
 		var route := Rect2(-1.23,-.12,3.56,1.82) if rear else Rect2(-1.22,-1,3.55,.85)
 		return feet.y<2.2 and route.grow(.27).has_point(Vector2(feet.x,feet.z))
 	var area := TRAVERSE
 	match cmd:
-		"take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
+		"push_left","push_right","take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
+		"raise_top","cross_top","lower_top":area = Rect2(-.80,-.65,3.39,1.31)
 		"turn_base","lower_left","lower_right":pass
 		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
 		"seat_upper","seat_lower":area = Rect2(-.82,-1.02,2.82,1.23)
@@ -257,3 +260,21 @@ static func hoop(index: int, side: float, t: float) -> Transform3D:
 	at = at.lerp(entry,clampf((t-.65)/.20,0,1))
 	at = at.lerp(home,clampf((t-.85)/.15,0,1))
 	return Transform3D(Basis.IDENTITY,at-home)
+
+# The undersides of the sills are 1.46 m above the stand datum.
+static func top(rise: float, across := 0.0, down := 0.0) -> Transform3D:
+	# Step away from the stand after clearing the trestles, before
+	# the left sill reaches the three projecting hoop seats.
+	var offset := .14*smoothstep(.265,.365,rise)
+	return Transform3D(Basis.IDENTITY,(BENCH+Vector3.RIGHT*offset)*(1-across)+Vector3.UP*lerpf(-1.44,.074,rise)-Vector3.UP*.074*down)
+
+
+# Clear the front of the longest arm before crossing to the next post.
+static func brow(arm: Vector3, height: float, t: float) -> Transform3D:
+	var start := BENCH+Vector3(0,.10+height,-.22)
+	var outside := Vector3(1.64,arm.y,-1.26)
+	var approach := Vector3(arm.x,arm.y,-1.26)
+	var centre := start.lerp(outside,minf(1,t/.4))
+	centre = centre.lerp(approach,clampf((t-.4)/.4,0,1))
+	centre = centre.lerp(arm,maxf(0,(t-.8)/.2))
+	return Transform3D(Basis.IDENTITY,centre-arm)

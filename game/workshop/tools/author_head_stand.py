@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "sills": "Push both side beams in.",
+    "ring": "Wind in the ring posts and fit the seats.",
+    "brow": "Start one screw in each brow arm on the bench. Hang the arm and fit the second screw.",
+    "down": "Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.",
+    "beams": "Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.",
     "jaw": "Set the jaw on the sleeve. Turn the jaw open.",
     "pawl": "Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.",
     "catches": "Slide each catch into its seat and drive the taper pin. Fit the releases.",
@@ -43,10 +48,13 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 49)]
+    stand = [*range(22), *range(38, 58)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
+    for side in "rl":
+        kind = "hd-578-"+side
+        supports["head_578_"+side] = dict(parts=[kind], item_ids=[uid for uid in kinds if kinds[uid]==kind])
     for index in stand:
         row, page = rows[index], stock["order"][index]
         assert (row["file"], row["page"]) == (page["sub"], page["page"])
@@ -125,6 +133,34 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "brow":
+            for i, arm in enumerate(ids[:6]):
+                first = 6 + (i//2)*4 + i%2
+                cmd = "brow_"+str(i)
+                for uid in (arm,ids[first]):
+                    seat(uid)
+                    slots[uid].update(brow=cmd, arm=arm)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                action(cmd, "Hang the brow arm", stock["sources"][arm]["family"], [0,1,0])
+                commands[cmd]["contact"] = ids[first]
+                seat(ids[first+2])
+                objectives.append(dict(op="fit", slots=[ids[first+2]]))
+            ids = [sid for sid in slots if sid not in context]
+        if key == "ring":
+            ids = [uid for station in zip(ids[:6],ids[6:12],ids[12:18],ids[18:],strict=True)
+                   for uid in station]
+        if key == "down":
+            pins = [uid for uid in ids if kinds[uid]=="d-1040"]
+            ids = pins + [uid for uid in ids if uid not in pins]
+        if key == "ledge":
+            ids = ids[::2] + ids[1::2]
+        if key == "arches":
+            # Secure each rib before fetching its neighbour.
+            ids = [ids[i] for i in (0,4,6,1,5,7,2,8,10,3,9,11)] + ids[12:]
+        if key == "beams":
+            # Assemble one sandwich at a time, fastening both shoulders
+            # before starting the next beam.
+            ids = [ids[i] for i in (0,4,1,6,7,10,11,14,15,2,5,3,8,9,12,13,16,17)]
         if key == "catches":
             action("slide_upper", "Slide the faceplate catch", "HD-560", [-1, 0, 0])
         if key == "posts":
@@ -158,8 +194,51 @@ def build(stock):
         if key == "run":
             # Snap into the first baseplate clip before letting go of the formed cable.
             ids = ids[2:4] + ids[:2] + ids[4:]
-        for kind, group in groupby(ids, kinds.get):
+        for kind, group in groupby([] if key=="brow" else ids, kinds.get):
             pieces = list(group)
+            if kind=="hd-588":
+                uid = pieces[0]
+                seat(uid)
+                objectives.append(dict(op="fit", slots=[uid]))
+                cmd = "post_"+uid[-3:]
+                slots[uid]["wind_post"] = cmd
+                action(cmd, "Wind in the ring post", "HD-588")
+                commands[cmd]["contact"] = uid
+                continue
+            if key=="down" and kind=="c-12030":
+                action("raise_top", "Lift the top", "HD-576", [0,1,0])
+                action("cross_top", "Move the top", "HD-576", [-1,0,0])
+                action("lower_top", "Lower the top", "HD-578-R", [0,-1,0])
+            if key=="roof" and kind=="n-16":
+                for uid in pieces:
+                    seat(uid)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                    cmd = "nut_"+uid[-3:]
+                    slots[uid]["nut"] = cmd
+                    action(cmd, "Tighten the roof nut", "N-16")
+                    commands[cmd]["contact"] = uid
+                continue
+            if kind in ("hd-580","hd-583"):
+                for uid in pieces:
+                    seat(uid)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                    cmd = ("crest_" if kind=="hd-583" else "drive_")+uid[-3:]
+                    slots[uid]["drive_pin"] = cmd
+                    rear = stock["sources"][uid]["position"][2] > .2
+                    if kind == "hd-583":
+                        action(cmd, "Drive the spring pin", "HD-583", [0,-1,0])
+                    else:
+                        action(cmd, "Drive the taper pin", "HD-580", [0,0,-1 if rear else 1])
+                    commands[cmd]["contact"] = uid
+                continue
+            if kind in ("hd-578-r", "hd-578-l"):
+                uid = pieces[0]
+                right = kind.endswith("-r")
+                side = "right" if right else "left"
+                action("push_"+side, "Push the "+side+" beam", stock["sources"][uid]["family"],
+                       [-1 if right else 1,0,0], uid)
+                seat(uid,"head_578_"+kind[-1])
+                continue
             if kind in ("hd-501","hd-502","hd-747"):
                 uid = pieces[0]
                 label = {"hd-501":"Lower the hub","hd-502":"Lower the baseplate","hd-747":"Draw the cable"}[kind]
@@ -195,10 +274,13 @@ def build(stock):
                         action("wind_"+side, "Turn the "+side+" turnbuckle", "HD-519")
                 for uid in run:
                     seat(uid)
-                if len(run) >= 4 and kind!="hd-570":
+                if len(run) >= 4 and kind!="hd-570" and stock["sources"][run[0]]["carry"]=="pocket":
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))
+        if key=="beams":
+            action("try_stud", "Turn the lid stud", "HD-208")
+            action("return_stud", "Return the lid stud", "HD-208", [0,1,0])
         if key=="jaw":
             action("open_jaw", "Turn the jaw", "HD-554")
         if key=="pawl":

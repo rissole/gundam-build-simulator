@@ -260,12 +260,12 @@ func stock() -> void:
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")
-	for number in ["501","502","747"]:
+	for number in ["501","502","747","578-r","578-l"]:
 		var kind: String = "hd-"+number
 		var copies := []
 		for item in game.model.items.values():
 			if item.kind==kind:copies.append(item.location)
-		expect(copies==["support:head_"+number] and not game.bins.has(kind),kind+" starts on its head bench support")
+		expect(copies==["support:head_"+number.replace("-","_")] and not game.bins.has(kind),kind+" starts on its head bench support")
 		hall_kinds.erase(kind)
 	expect(game.model.items["BP-212__001"].location=="support:plate_rack_2" and not game.bins.has("bp-212"),"and the base plate under it")
 	hall_kinds.erase("bp-212")
