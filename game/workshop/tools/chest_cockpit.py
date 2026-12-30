@@ -124,4 +124,10 @@ def build(chest, chapters, builds, used):
     rim(2)
     page("drive_2", "Second drive", "Rock the wheel onto the gears. Lock the axle and turn the wheel before fitting the motor.", *axle(2), side(2, "w8"))
     page("drive_2", "Second brake", "Fit the brake, try the wheel and pull the ring before snapping on the covers.", *brake(2))
+    def plain_wheel(n, stand):
+        wheel, tyre = side(n, "w3")[2::2]
+        page(f"plain_{n}", "Plain wheel" if n == 1 else "Second plain wheel",
+             f"Fit the tyre on {stand}. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.",
+             [wheel, tyre], side(n, "w11", "w12"), (f"flick{n}", "CH-413", "Flick the wheel"))
+    plain_wheel(1, "G")
     return definitions
