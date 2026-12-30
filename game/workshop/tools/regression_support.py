@@ -85,8 +85,10 @@ def discovered_cases() -> dict[str, Case]:
                              json.dumps(TRIP_GROUPS), json.dumps(CHAPTER_STAGES)])
     for name, route in ARM_LIFTS.items():
         result[name] = Case(["--script", "tests/kit/arm_lift_sweep.gd", "--", route])
-    for name, walk in CUE_WALKS.items():
-        result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", "--walk=" + walk])
+    from test_inventory import CUE_CASES
+    for name, (base, first, stop) in CUE_CASES.items():
+        rows = [] if (first, stop) == (0, 9999) else [f"--rows={first}:{stop}"]
+        result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", *rows, "--walk=" + CUE_WALKS[base]])
     python_names = {"test_source_assets": "source_assets", "test_runner": "runner_contracts"}
     for path in sorted((PROJECT / "tests").glob("test_*.py")):
         name = python_names.get(path.stem, path.stem)

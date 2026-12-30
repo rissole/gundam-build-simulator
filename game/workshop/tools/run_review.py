@@ -312,7 +312,7 @@ def touched_names(changed: list[str], base: str, head: str | None) -> set[str]:
 def page_walks(content: review_rules.Content) -> dict[tuple[str, int], list[str]]:
     """(definition, page index) -> the cue walks (CUE_WALKS) that look at the
     page. A walk's from:to counts its stage's pages in the manual's order."""
-    from test_inventory import CUE_WALKS
+    from test_inventory import CUE_WALKS, CUE_CASES
     steps: dict[str, list[tuple[str, int]]] = {}
     for chapter in content.chapters:
         order = steps.setdefault(review_rules.chapter_stage(chapter["id"]), [])
@@ -320,7 +320,8 @@ def page_walks(content: review_rules.Content) -> dict[tuple[str, int], list[str]
             if isinstance(step, list) and len(step) == 2 and tuple(step) not in order:
                 order.append(tuple(step))
     result: dict[tuple[str, int], list[str]] = {}
-    for name, walk in CUE_WALKS.items():
+    for name, (base, _, _) in CUE_CASES.items():
+        walk = CUE_WALKS[base]
         stage, first, last = (walk.split(":") + ["1", "9999"])[:3] if ":" in walk else (walk, "1", "9999")
         for owner, index in steps.get(stage, [])[int(first) - 1:int(last)]:
             found = result.setdefault((content.instances.get(owner, owner), int(index)), [])

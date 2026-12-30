@@ -993,14 +993,17 @@ func nest_over() -> String:
 	game.refresh_assembly_collision("chest_neck")
 	return ""
 
-func supply_cockpit(stage: String, count := 14) -> String:
+func supply_cockpit(stage: String, count := 14, prefix := 0) -> String:
 	var machine := _equipment("cockpit_work")
 	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
-	for step in chapter.steps.slice(0,count):
+	for index in mini(chapter.steps.size(),count+int(prefix>0)):
+		var step: Dictionary = chapter.steps[index]
 		var id: String = step.owner
 		var start := _on_stand(id)
 		if not start.is_empty():return start
-		for obj in step.definition.objectives:
+		var rows: Array = step.definition.objectives
+		if index==count:rows = rows.slice(0,prefix)
+		for obj in rows:
 			match obj.op:
 				"seat":
 					var error := _mount_cylinder(obj.slot,id,obj.slot)
@@ -1009,6 +1012,9 @@ func supply_cockpit(stage: String, count := 14) -> String:
 				"operate":
 					_observe(machine,obj.command)
 					machine.work(id,obj.command)
+		if index==count:
+			game.refresh_assembly_collision(id)
+			return ""
 		for sid in step.definition.slots:
 			if game.model.assemblies[id].slots[sid].is_empty():return "Fit "+game.model.slot_definition(id,sid).label
 		game.refresh_assembly_collision(id)

@@ -21,6 +21,7 @@ var loaded: Node
 var _there: RefCounted
 var _loads: Dictionary={}
 var saves:=0
+var first_row := 0
 
 static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
 
@@ -30,7 +31,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 	# For a split cockpit walk, supply only the pages before the first one under
 	# test. Picture runs (from=9999) continue from their previous page.
 	if stage in ["cockpit_seat","cockpit_wheels","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
-		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1)
+		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
 		sync()
@@ -62,6 +63,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 		var step: Dictionary=steps[i]
 		var objectives: Array=step.definition.get("objectives",[])
 		for index in maxi(1,objectives.size()):
+			if i==from-1 and index<first_row or i==to-1 and index>=row:continue
 			if not rows.has("%s %d %d"%[step.owner,step.page,index if not objectives.is_empty() else -1]):faults.append("%s p%d.%d %s: never reached"%[step.owner,step.page,index+1,step.definition.get("step",step.title)])
 
 ## What a machine does by itself before its objective can be worked (the knee ram coming in)

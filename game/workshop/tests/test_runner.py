@@ -72,6 +72,16 @@ class RunnerTests(unittest.TestCase):
             self.assertGreaterEqual(row['depth_m'], 0)
             keys.add(key)
 
+    def test_cue_sections_cover_every_objective(self):
+        from test_inventory import CUE_CASES
+        for name, (base, first, stop) in CUE_CASES.items():
+            self.assertIn(base, CUE_WALKS)
+            self.assertLess(first, stop)
+            if name != base:
+                self.assertTrue(any(b == base and previous == first for b, _, previous in CUE_CASES.values()))
+            if stop != 9999:
+                self.assertTrue(any(b == base and following == stop for b, following, _ in CUE_CASES.values()))
+
     def test_every_stage_has_its_pages_walked(self):
         """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}

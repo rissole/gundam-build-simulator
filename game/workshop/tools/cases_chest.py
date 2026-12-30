@@ -257,6 +257,14 @@ STAGED_FRAME = {
     'chest_lift_input_test': 'foot',
 }
 
+# A page with several save checks gets a separate case on each side of these objective indices.
+CUE_BREAKS = {
+    "cue_cockpit_wheels_6": [5, 9],
+    "cue_cockpit_wheels_7": [5],
+    "cue_cockpit_wheels_9": [7],
+    "cue_cockpit_wheels_10": [5, 9],
+    "cue_cockpit_floor_13": [13],
+}
 CUE_WALKS = {
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',

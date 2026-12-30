@@ -385,8 +385,17 @@ CUE_WALKS = {
     **head.CUE_WALKS_DELIVERY,
     **legs.CUE_WALKS_ENGINE,
 }
-ROUTINE += tuple(CUE_WALKS)
+# Keep the full page map for the coverage audit. Split only the runnable cases.
+CUE_CASES = {}
+for walk_name, walk_spec in CUE_WALKS.items():
+    breaks = chest.CUE_BREAKS.get(walk_name, [])
+    for i, first in enumerate([0, *breaks]):
+        name = walk_name if not i else f"{walk_name}_from_{first}"
+        stop = breaks[i] if i < len(breaks) else 9999
+        CUE_CASES[name] = (walk_name, first, stop)
+ROUTINE += tuple(CUE_CASES)
 STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}
+STAGED.update({name: STAGED[base] for name, (base, _, _) in CUE_CASES.items()})
 
 # Both barrel insertion and the slung transfer, split by ram.
 ARM_LIFTS = {
