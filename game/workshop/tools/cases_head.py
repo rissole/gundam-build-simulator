@@ -255,6 +255,7 @@ CUE_WALKS_DELIVERY = {
 }
 
 PARTS = {
+    "head_skull_77_input_test": ("first", "last"),
     "head_skull_78_input_test": ("first", "last"),
     "head_skull_73_input_test": ("first", "last"),
     "head_skull_72_input_test": ("first", "last"),
