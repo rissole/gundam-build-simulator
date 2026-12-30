@@ -85,6 +85,10 @@ func _rack(rack: Dictionary, places: Array) -> void:
 					if hoops.is_empty():hoops.append(at[0]-.165)
 					hoops.append(at[0]+.165)
 		_dividers(hoops,z0,z1)
+	if rack.id=="chest_rack_c1":
+		# The 680 mm test ball rests across the two rubber bearers.
+		for side in [-1,1]:
+			_member("ball_pad_"+str(side),Vector3(24.06+.19*side,.225,4.67),Vector3(.05,.09,.5),"pad","rail_1")
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
 

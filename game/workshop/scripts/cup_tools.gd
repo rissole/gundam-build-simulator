@@ -36,6 +36,8 @@ func _sync() -> void:
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,at)
 
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	if _uid=="socket_ball":
+		return "" if game.equipment.get_equipment("socket_fork")._done("bleed") else "Turn the bleed screw"
 	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
 	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"
 

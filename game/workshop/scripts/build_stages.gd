@@ -1082,7 +1082,12 @@ func _bearing() -> String:
 				_observe(stand,row.command)
 				stand.work("chest_turn",row.command)
 			else:_fill("chest_turn",row.slots)
-	return "" if stand._done("bleed") else "Turn the bleed screw"
+	if not stand._done("bleed"):return "Turn the bleed screw"
+	var error: String = game.model.transfer_supported_assembly("socket_ball","ball_cradle","ball_bowl")
+	if not error.is_empty():return error
+	_observe(stand,"glide")
+	stand.work("chest_turn","glide")
+	return "" if stand._done("glide") else "Push the ball handle"
 
 func _shoulder_joint() -> String:
 	var id := "chest_turn"

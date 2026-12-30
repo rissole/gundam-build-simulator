@@ -11,7 +11,7 @@
  ],
  "places": [
   {"id": "bearing-liners", "title": "Shoulder bearing · Bronze liners", "stage": "chest_bearing", "page": "Bronze liners", "row": 2, "feet": [0.45,0,6.4], "look": [-0.24,1.12,6.03], "fov": 59},
-  {"id": "bearing-clip", "title": "Shoulder bearing · Spring ring", "stage": "chest_bearing", "page": "Spring ring", "row": 0, "feet": [0.48,0,6.75], "look": [-0.24,1.24,6.03], "fov": 58},
+  {"id": "bearing-ball", "title": "Shoulder bearing · Drop in the test ball", "stage": "chest_bearing", "page": "Drop in the test ball", "row": 6, "feet": [0.85,0,6.3], "look": [-0.24,1.46,6.03], "fov": 60},
   {"id": "bearing-pump", "title": "Shoulder bearing · First grease", "stage": "chest_bearing", "page": "First grease", "row": 0, "feet": [-0.15,0,7.3], "look": [-0.24,1.12,6.43], "fov": 47},
   {"id": "bearing-port", "title": "Shoulder bearing · Bleed screw", "stage": "chest_bearing", "page": "Bleed screw", "row": 0, "feet": [0.85,0,6.03], "look": [0.16,1.12,6.03], "fov": 47},
   {"id": "tracks-rear", "title": "Loaded tracks", "stage": "arm_lines", "job": {"step": 28}, "eye": [23.9, 1.62, -6.32], "look": [23.29, 0.82, -5.23], "fov": 65},

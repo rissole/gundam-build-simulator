@@ -97,10 +97,13 @@ class ChestParts(unittest.TestCase):
         apart.extend(hub["slots"])
         joint = data["assemblies"]["chest_turn"]
         design = [p for p in self.data["order"] if p.get("unit")==[1] and (p["sub"]=="turn" or (p["sub"],p["page"])==("hubmotor","m11"))]
-        design.extend([p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][4:17])
+        design.extend([p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][4:18])
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
         self.assertCountEqual(joint["slots"], ["motor","chest_cup"]+[s for p in design for s in p["slots"]])
         apart.extend(s for s in joint["slots"] if s not in ("motor","chest_cup"))
+        ball = data["assemblies"]["socket_ball"]
+        self.assertEqual(list(ball["slots"]), ["WG-12__001"])
+        apart.append(ball["root_slot"])
         cup = data["assemblies"]["chest_cup"]
         pages = [p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][:4]
         self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])

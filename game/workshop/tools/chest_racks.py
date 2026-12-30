@@ -34,7 +34,7 @@ RACKS = {
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
     "chest_rack_c2": [23.62, 33.17, 5.18, 6.18],
-    "chest_rack_c1": [24.55, 33.17, 4.18, 5.16],
+    "chest_rack_c1": [23.62, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
 TURN = {"chest_rack_c2": -90, "chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}

@@ -85,6 +85,7 @@
       "socket_rim",
       "socket_saddle",
       "socket_crown",
+      "socket_ball",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2795,6 +2796,29 @@
           },
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "socket_ball": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.051,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.8
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3047,7 +3071,8 @@
           "chest_neck_bed",
           "cup_rack",
           "socket_saddle_rack",
-          "cup_trestles"
+          "cup_trestles",
+          "ball_cradle"
         ]
       },
       "chest_lift": {
@@ -16622,6 +16647,104 @@
           ]
         ],
         "source_equipment": "cup_tools"
+      },
+      "socket_ball": {
+        "title": "Test ball",
+        "payload": "assembly",
+        "load_uid": "socket_ball",
+        "owner": "socket_ball",
+        "slot": "",
+        "source_support": "ball_cradle",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "ball_bowl",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "ball_eye": [
+            0,
+            0.723,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.238482,
+            1.29535,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.45
+        },
+        "route_positions": [
+          [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          [
+            -4.67,
+            5.0,
+            24.06
+          ],
+          [
+            -0.238482,
+            5.0,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.74535,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.29535,
+            6.03
+          ]
+        ]
       }
     },
     "aside": [
@@ -16664,7 +16787,8 @@
       "neck_on",
       "socket_rim",
       "socket_saddle",
-      "socket_crown"
+      "socket_crown",
+      "socket_ball"
     ]
   },
   "foot_carrier": {
@@ -29351,7 +29475,7 @@
         {
           "id": "chest_rack_c1",
           "bounds": [
-            24.55,
+            23.62,
             33.17,
             4.18,
             5.16

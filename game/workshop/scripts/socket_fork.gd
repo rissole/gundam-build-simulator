@@ -14,10 +14,10 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
 	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side",
-	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut","prime":"Pump grease","bleed":"Turn the bleed screw"}
+	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut","prime":"Pump grease","bleed":"Turn the bleed screw","glide":"Push the ball handle"}
 const PART = {"bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
@@ -83,6 +83,10 @@ func _can_work() -> bool:
 	if _next() in ["cup_up","mouth_up"]:
 		var crane = game.equipment.get_equipment("service_crane")
 		if crane!=null and crane.task in ["socket_saddle","socket_crown"] and crane.attached_count()>0:return false
+	if _next()=="glide":
+		var crane = game.equipment.get_equipment("service_crane")
+		if not game.model.assemblies.has("socket_ball") or game.model.assemblies.socket_ball.location!="support:ball_bowl":return false
+		if crane!=null and crane.task=="socket_ball" and crane.attached_count()>0:return false
 	return _on(recipe.trials[_next()],game.model)
 
 func _angle() -> float:
@@ -136,6 +140,7 @@ func _show() -> void:
 	for part in moving_solids:
 		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
 	body.global_transform = Transform3D(pivot*UP,CENTER)
+	_ball()
 	_grease(1.0 if _done("prime") else (stroke if _next()=="prime" else 0.0))
 	for mesh in body.get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
@@ -144,6 +149,21 @@ func _show() -> void:
 		var motor: Node3D = game.runtime.node(MOTOR)
 		motor.transform = _pose("motor")
 		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),(_next()=="swing" and pressing) or pulse>0)
+
+func _ball() -> void:
+	if not game.model.assemblies.has("socket_ball"):return
+	var where: String = game.model.assemblies.socket_ball.location
+	if where not in ["support:ball_bowl","support:ball_cradle"]:return
+	var globe: Node3D = game.runtime.node("socket_ball")
+	var route: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks.socket_ball
+	var seated := where=="support:ball_bowl"
+	var pose := Transform3D.IDENTITY
+	pose.origin = AssemblyRuntime.vec((route.receiver_pose if seated else route.source_pose).position)
+	# Push through a shallow arc while the ball centre stays on the grease.
+	if seated:
+		var fraction := 1.0 if _done("glide") else (stroke if _next()=="glide" else 0.0)
+		pose.basis = Basis(Vector3.BACK,-.17*fraction)
+	globe.global_transform = pose
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
@@ -179,7 +199,14 @@ func controls() -> Array[Dictionary]:
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
-	if key in WHEEL:
+	if key=="glide":
+		var globe: Node3D = game.runtime.node("socket_ball")
+		for piece in globe.get_children():
+			if piece is MeshInstance3D and piece.has_meta("slot_id"):node = piece
+		if node==null:return result
+		title = "Test ball"
+		point = globe.global_transform*Vector3(0,.48,0)
+	elif key in WHEEL:
 		node = wheel
 		point = wheel.global_position+Vector3.UP*.235
 	elif key=="clamp":
@@ -203,7 +230,7 @@ func controls() -> Array[Dictionary]:
 		point = node.global_transform*node.mesh.get_aabb().get_center()
 		if key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
-		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
+		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR),game.runtime.node("socket_ball")]}))
 	return result
 
 # Reserve the complete sweep before moving, including when regripping
@@ -247,6 +274,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if action in WHEEL:
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
+	elif action=="glide":
+		stroke = clampf(stroke+motion.x/120,0,1)
 	elif action=="prime":
 		stroke = minf(1.0,stroke+absf(motion.y)/240.0)
 	elif action in ["lock_sensor","bleed"]:
@@ -300,6 +329,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if recipe.is_empty():return [] if data.made==0 and data.stroke==0 else bad
 	var model: AssemblyModel = game.model if candidate==null else candidate
 	if data.stroke>0 and data.made==LABELS.size():return bad
+	if (data.made>LABELS.keys().find("glide") or data.made==LABELS.keys().find("glide") and data.stroke>0) and model.assemblies.socket_ball.location!="support:ball_bowl":return bad
 	for i in int(data.made)+int(data.stroke>0):
 		var key: String = LABELS.keys()[i]
 		if not _on(recipe.trials[key],model):return bad
