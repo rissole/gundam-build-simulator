@@ -17,6 +17,7 @@ func run() -> void:
 	evidence_scope="mechanical: the crane teleporter's teleport at every phase of the hip's trip, live and reloaded; staged player, placed hook"
 	if not await start("pelvis"):finish();return
 	bind();driver=PlayerDriver.new(game)
+	guided_saves()
 	await in_the_way()
 	await parked()
 	await what_the_player_holds()
@@ -211,3 +212,37 @@ func what_the_player_holds() -> void:
 	expect(not rope.attached() and not rope.hanging and ride.rider()!=null,"off a rope, the player stands on the platform unclipped")
 	expect(rope.validate(rope.capture(),null,{"player":[]}).is_empty(),"the rope is left as an unclip leaves it")
 	ride.controls_ui.shut();ride.end_flight();await frames(3)
+
+## Stage each authored turning load on its magnets without advancing the
+## manual. Round-trip the crane while the model still owns the same load.
+func guided_saves() -> void:
+	var parked_state: Dictionary = crane.capture()
+	var trips := 0
+	for key in ride.spec.routes:
+		if ride.spec.routes[key].get("lift_through",1) <= 1:continue
+		trips += 1
+		crane._select_route(key)
+		var record: Dictionary = crane._record()
+		var location: String = record.location
+		record.location = "support:"+crane.support
+		crane.station = "source"
+		for i in crane.required_ends:
+			var point: String = crane.POINT_IDS[i]
+			var end: String = crane.config.spec.get("point_ends",{}).get(point,crane.END_IDS[i])
+			crane.endpoints[end] = {"state":"attached","point":point}
+		for moment in [0.0,.23,.5,.78,.999]:
+			ride.phase = "lift"
+			ride.weight = moment
+			var pose: Transform3D = ride.load_pose()
+			var saved: Dictionary = JSON.parse_string(JSON.stringify(crane.capture()))
+			var label := "%s at %s" % [key,moment]
+			for stale in [false,true]:
+				if stale:saved.ride.lift = 1.5
+				var errors: Array = crane.validate(saved)
+				expect(errors.is_empty(),label+" saves "+str(errors))
+				ride.phase = ""
+				crane.apply(saved)
+				expect(ride.phase=="lift" and is_equal_approx(ride.weight,moment) and ride.load_pose().is_equal_approx(pose),label+" resumes in place, stale "+str(stale))
+		record.location = location
+	expect(trips>0,"tested guided trips")
+	crane.apply(parked_state)
