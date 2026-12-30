@@ -251,7 +251,7 @@ func run() -> void:
 						frame.engines[owner].clips[sid].put(1.0)
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
