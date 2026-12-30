@@ -2330,6 +2330,17 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if "fork" in spec:
+            # The last two legs enter under the cockpit floor and lower the
+            # cradle into the shoes. The ring travels level onto its rods.
+            drop = spec["drop"]
+            behind = r(12.10-seat[2])
+            approach = [[0,drop,behind],[0,drop,0] if drop else [0,0,.18],[0,0,0]]
+            task = layout["crane"]["tasks"][key]
+            task.update(plan(source,seat,lift=lift,approach=approach))
+            task.update(dock_fork=spec["fork"], rig_adapter="chest_lift",
+                        rig_center_offset=[0,0,spec["fork"]], spreader_points=[[x,0,0] for x,_,z in spec["points"].values()])
+            task["approach"] = dict(axis=[0,-1,0] if drop else [0,0,-1],distance=drop or .18)
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
         # The beam comes down between the plates of both forks: it touches them all along its straight way.
@@ -2349,6 +2360,7 @@ def chest_base_tasks(layout, data, park):
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
+        if "fork" in spec:beside = (1.95,1.45)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.

@@ -344,6 +344,10 @@ class ChestParts(unittest.TestCase):
                 if owner not in build["assemblies"]: continue
                 task = build["assemblies"][owner]["manual"][page].get("machine_scope", {}).get("service_crane", {}).get("task", "")
                 if task in trips: asked.append(task)
+                # A single manual page can send the crane out twice.
+                for objective in build["assemblies"][owner]["manual"][page]["objectives"]:
+                    if objective.get("command") == "ride_call" and objective["task"] in trips:
+                        asked.append(objective["task"])
         self.assertEqual(trips, list(dict.fromkeys(asked)))
 
     def test_the_neck_cables_way_stays_open(self):

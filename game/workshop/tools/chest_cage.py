@@ -2,8 +2,12 @@
 STAGE = "chest_dock_cage"
 TITLE = "Core dock cage"
 BASE = "chest_base"
+CRANES = {"cradle_front": ("CH-152__001", "Front cradle", "chest_cradle_1"),
+          "cradle_rear": ("CH-152__002", "Rear cradle", "chest_cradle_2")}
+POINTS = {"CH-152": {"left": [-.46, .11, .032], "right": [.46, .11, .032]}}
 PAGES = {
     "shoes": ("Raise the chest lift. Set the four shoes on the flange and screw them down.", [4, 4]),
+    "cradles": ("Crane each cradle in from behind. Lower the feet between the ears and drive the pins through.", [2, 4]),
 }
 
 
@@ -40,6 +44,15 @@ def build(chest, slots, manual, steps, built, gate, trip):
                 if name == "shoes" and kind == "h-20060":
                     hand(slot, "wind", "Tighten", [0,1,0], .032, .75, .016)
                     slot["target_offset"] = [0,.04,0]
+                if kind == "d-20110":
+                    hand(slot, "drive", "Drive", [0,-1,0], .075, 0, .01)
+                if kind == "ch-152":
+                    slot.update(support_required=True, source_supports=["crane_rigging"])
+                    if uid.endswith("002"):
+                        slot["requires"].append("CH-152__001")
+                    task = next(t for t, record in CRANES.items() if record[0]==uid)
+                    objectives.extend(trip(task, uid))
+                    continue
                 if "wind" in slot:
                     objectives.append(dict(op="fit", slots=[uid]))
                     objectives.append(dict(op="operate", machine="thread_wind", command=slot["wind"]["command"],
@@ -56,6 +69,9 @@ def build(chest, slots, manual, steps, built, gate, trip):
                                          [o["completed_by"] for o in objectives if o.get("machine")=="thread_wind"]},
                            diagram_views=[dict(title=title,sources=row["slots"],context=list(shown),offsets={},
                                                direction=[.6,.6,1],up=[0,1,0],context_padding=.08)]))
+        if name == "cradles":
+            manual[-1]["machine_scope"] = {"service_crane":{"task":"cradle_front"}}
+            manual[-1]["completed_by"]["all"].extend(dict(machine="service_crane",task=t,phase="released") for t in CRANES)
         shown += row["slots"]
     steps[STAGE] = [TITLE,chapter]
     built["caged"] = shown[len(built["cabled"]):]

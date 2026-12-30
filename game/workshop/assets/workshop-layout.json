@@ -82,6 +82,8 @@
       "neck_nest",
       "neck_foot",
       "neck_on",
+      "cradle_front",
+      "cradle_rear",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2721,6 +2723,52 @@
           },
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "cradle_front": {
+          "side": [
+            0.802462,
+            0,
+            0.596703
+          ],
+          "offset": 2.430021,
+          "deck_y": -2.0185,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "cradle_rear": {
+          "side": [
+            0.802462,
+            0,
+            0.596703
+          ],
+          "offset": 2.430021,
+          "deck_y": -2.0185,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2970,7 +3018,9 @@
           "chest_spoke_rack",
           "chest_nest_bed",
           "chest_foot_bed",
-          "chest_neck_bed"
+          "chest_neck_bed",
+          "chest_cradle_1",
+          "chest_cradle_2"
         ]
       },
       "chest_lift": {
@@ -16240,6 +16290,260 @@
           ]
         ],
         "source_equipment": "chest_trestles"
+      },
+      "cradle_front": {
+        "title": "Front cradle",
+        "payload": "part",
+        "load_uid": "CH-152__001",
+        "owner": "chest_base",
+        "slot": "CH-152__001",
+        "source_support": "chest_cradle_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cradle_front_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.46,
+            0.11,
+            0.032
+          ],
+          "right": [
+            0.46,
+            0.11,
+            0.032
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.065,
+            0.5385,
+            27.61
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.3935,
+            9.92
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "route_positions": [
+          [
+            -5.065,
+            0.5385,
+            27.61
+          ],
+          [
+            -5.065,
+            5.0,
+            27.61
+          ],
+          [
+            -7.4,
+            5.0,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            9.92
+          ],
+          [
+            -7.4,
+            1.3935,
+            9.92
+          ]
+        ],
+        "dock_fork": 2.1,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          2.1
+        ],
+        "spreader_points": [
+          [
+            -0.46,
+            0,
+            0
+          ],
+          [
+            0.46,
+            0,
+            0
+          ]
+        ]
+      },
+      "cradle_rear": {
+        "title": "Rear cradle",
+        "payload": "part",
+        "load_uid": "CH-152__002",
+        "owner": "chest_base",
+        "slot": "CH-152__002",
+        "source_support": "chest_cradle_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cradle_rear_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.46,
+            0.11,
+            0.032
+          ],
+          "right": [
+            0.46,
+            0.11,
+            0.032
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.065,
+            0.5385,
+            28.87
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.3935,
+            10.92
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "route_positions": [
+          [
+            -5.065,
+            0.5385,
+            28.87
+          ],
+          [
+            -5.065,
+            5.0,
+            28.87
+          ],
+          [
+            -7.4,
+            5.0,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            10.92
+          ],
+          [
+            -7.4,
+            1.3935,
+            10.92
+          ]
+        ],
+        "dock_fork": 2.1,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          2.1
+        ],
+        "spreader_points": [
+          [
+            -0.46,
+            0,
+            0
+          ],
+          [
+            0.46,
+            0,
+            0
+          ]
+        ]
       }
     },
     "aside": [
@@ -16279,7 +16583,9 @@
       "neck_spoke",
       "neck_nest",
       "neck_foot",
-      "neck_on"
+      "neck_on",
+      "cradle_front",
+      "cradle_rear"
     ]
   },
   "foot_carrier": {
@@ -22417,7 +22723,7 @@
             "D-40120",
             "D-40210",
             "D-201",
-            null,
+            "D-20110",
             "D-20170",
             "D-20240",
             "D-20260",
@@ -29946,6 +30252,43 @@
             ]
           ],
           "bed": "slot"
+        },
+        {
+          "number": "CH-152",
+          "kind": "ch-152",
+          "rack": "chest_rack_c1",
+          "facing": "back",
+          "size": [
+            1.1,
+            0.515,
+            0.06
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              27.61,
+              0.28,
+              5.065
+            ],
+            [
+              28.87,
+              0.28,
+              5.065
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.4,
+            0.4
+          ],
+          "trips": [
+            "cradle_front",
+            "cradle_rear"
+          ]
         }
       ]
     },
