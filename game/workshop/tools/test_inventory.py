@@ -151,7 +151,8 @@ ROUTINE = (
     'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
     'chest_stands_input_test',  # The floor stands by their pedal: up and down, everybody and every machine off the pads first, held while the beam lies on them; saved.
     'chest_beam_crane_input_test',  # The beam channel onto the raised stands, the finished beam off them in its two straps onto the chest, both front ribs.
-    'chest_beam_hoist_input_test',  # Shoulder blocks and neck pad into the beam on its stands, by the floor hoist.
+    'chest_beam_hoist_input_test',  # Both shoulder blocks into the beam on its stands, by the floor hoist.
+    'chest_beam_pad_input_test',  # The neck pad down into it, by the floor hoist.
     'chest_beam_back_input_test',  # Both back plates against the beam on the chest, by the floor hoist.
     'chest_beam_rails_input_test',  # Both backpack rails over the beam on the chest, by the floor hoist.
     'chest_frame_crane_input_test',  # Both band floors from rack A onto the ribs' ledges.
@@ -167,7 +168,8 @@ ROUTINE = (
     'chest_covers_trolley_input_test',  # The rail covers and the column's plates off the parts trolley into place.
     'chest_covers_hand_input_test',  # Rib covers, rail blocks, rail covers and lower pads, every piece by hand.
     'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
-    'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
+    'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
+    'chest_beam_fixings_input_test',  # Every wedge, cap, pin and screw round the shoulder beam on the chest by hand; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -512,9 +514,11 @@ STAGED = {
     'chest_stands_input_test': 'chest_beam',
     'chest_beam_crane_input_test': 'chest_beam',
     'chest_beam_hoist_input_test': 'chest_beam',
+    'chest_beam_pad_input_test': 'chest_beam',
     'chest_beam_back_input_test': 'chest_beam',
     'chest_beam_rails_input_test': 'chest_beam',
     'chest_beam_hand_input_test': 'chest_beam',
+    'chest_beam_fixings_input_test': 'chest_beam',
     'chest_frame_crane_input_test': 'chest_frame',
     'chest_bands_crane_input_test': 'chest_frame',
     'chest_rail_crane_input_test': 'chest_frame',
@@ -771,7 +775,8 @@ CUE_WALKS = {
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
-    'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_chest_mounts_3': 'chest_mounts:17:24',
+    'cue_chest_mounts_4': 'chest_mounts:25:9999',
     "cue_finger_1": "arm_finger:1:4",
     "cue_finger_2": "arm_finger:5:8",
     "cue_finger_3": "arm_finger:9:9999",
@@ -783,10 +788,14 @@ CUE_WALKS = {
     "cue_head_range_4": "head_range:9:10",
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
-    'cue_chest_ribs': 'chest_ribs',
-    'cue_chest_beam': 'chest_beam',
-    'cue_chest_frame': 'chest_frame',
-    'cue_chest_covers': 'chest_covers',
+    'cue_chest_ribs_1': 'chest_ribs:1:5',
+    'cue_chest_ribs_2': 'chest_ribs:6:9999',
+    'cue_chest_beam_1': 'chest_beam:1:7',
+    'cue_chest_beam_2': 'chest_beam:8:9999',
+    'cue_chest_frame_1': 'chest_frame:1:4',
+    'cue_chest_frame_2': 'chest_frame:5:9999',
+    'cue_chest_covers_1': 'chest_covers:1:6',
+    'cue_chest_covers_2': 'chest_covers:7:9999',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

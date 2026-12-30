@@ -413,7 +413,9 @@ lift=rect(-7.4,10.4,3.3,2.6)
 track=rect(-7.4,7.3,1.2,3.6)
 work=(-11.6,-3.2,5.3,13.)
 new={'lift':(lift,1.),'sockets':(rect(-.975,5.65,2.20,2.8),2.4),       # the width it needs while it turns
-     'trestles':((-4.62,-3.62,1.5,4.1),1.1),           # and the neck's foot on its timbers behind them
+     # Q, on the leg members' ground once their frame has sunk: the pair at the east end, the timbers at the west end.
+     # The player carries them here for the neck and they stay; never in the head stand's room (head-stand-floor.md).
+     'trestles':((-7.6,-3.8,18.9,20.6),1.9),
      'armour':((-10.65,-5.35,13.80,15.40),2.9),
      'lead':((-8.65,-3.35,16.4,17.50),2.1),
      'door':(rect(8.38,7.9,.65,3.44),2.05),
@@ -455,7 +457,7 @@ for k,t in layout['crane']['tasks'].items():
     width,length={'shin':(1.4,4.7),'fork':(1.18,2.),'spar':(.92,3.)}[k.replace('right_','')]
     legstock[k]=rect(x,z-.4+length/2,width,length)
 test('leg ground places',len(legstock)==6 and all(clearance(q,r)>=.10-1e-6
-     for q in legstock.values() for r in [*wreck,*(v[0] for v in new.values())]),len(legstock))
+     for q in legstock.values() for r in [*wreck,*(v[0] for k,v in new.items() if k!='trestles')]),len(legstock))   # they come after it
 for parked in [True,False]:
     a,b,*_=census(True,parked)
     test('groups and gaps '+('parked' if parked else 'working'),a<=85 and b<=25,(a,b))
@@ -737,7 +739,7 @@ def path_to(n,d):
         u=21.9 if d in ('1','4') else 19.3
         return path+[(x,.75)]+([(17.4,.75),(17.4,3.05),(u,3.05)] if d in ('1','2') else [(u,.75),(u,.85)])
     if d=='S':return path+[(-2.65,.25),(-2.65,5.65)]
-    if d=='trestles':return path+[(-4.12,.25),(-4.12,1.10)]
+    if d=='trestles':return path+[(-2.65,.25),(-2.65,19.75)]
     if d=='track':
         if n==6:return path+[(-9.025,.25),(-9.025,6.60),(-8.45,6.60)]
         return path+[(-6.025,.25),(-6.025,6.60)]
@@ -889,7 +891,7 @@ def floor(after):
                     (13,25.8,'Robot'),(-6.9,23.65,'Leg stock')]:
         map_label(x,z,txt,12)
     if after:
-        for k,t in [('sockets','S'),('trestles','N'),('lift','C'),('armour','Clamps'),('lead','Leads'),
+        for k,t in [('sockets','S'),('trestles','Q'),('lift','C'),('armour','Clamps'),('lead','Leads'),
                     ('service','Service'),('C0','C0'),('C1','C1'),('P0','P0'),('P1','P1')]:
             map_label(*centre(new[k][0]),t,11)
         for i,z in enumerate([32.4,35.2]):map_label(2.8,z,'B'+str(i),11)
@@ -912,7 +914,7 @@ def floor(after):
         rows+=[('C','Chest lift','Keep 8.4 × 7.7 m clear around the pit and flush track.',gold),
                ('S','Socket stand','A folding bench faces the hall, clear of spawn.',gold),
                ('E','Booster stand','Turntable and nose stand take turns here.',violet),
-               ('N','Trestles','The neck, sockets, hatch and booster tops, under the crane.',gold),
+               ('Q','Trestles','The neck, sockets, hatch and booster tops, under the crane.',gold),
                ('D','Core waiting rack','Every finished piece of the core has its place here.',aqua),
                ('CH','Chest beams','C1 takes the large hand pieces, CH the crane-lifted ones.',gold),
                ('BP','Booster pieces','Crane-lifted. The rest are on C0, the six long ones beside it.',violet),

@@ -1,7 +1,7 @@
 extends "res://tests/chest_base_down_input_test.gd"
-## The shoulder beam by hand, by real input: on the raised stands the blocks' pins, the webs and the neck pad's screws, on
-## the chest the wedges, the rib caps, the front ribs' pins and heads and every screw of plates and rails. What the crane
-## and the hoist bring is supplied; their own tests bring it.
+## The shoulder beam by hand on the raised stands, by real input: the blocks' pins, the webs and the neck pad's screws.
+## What goes in by hand on the chest: chest_beam_fixings_input_test. What the crane and the hoist bring is supplied;
+## their own tests bring it.
 const BEAM := "chest_beam"
 const STANDS := Vector3(-7.1,0,15.4)
 var stands: Node3D
@@ -14,18 +14,14 @@ func run() -> void:
 	stands.apply({"version":1,"height":float(stands.data.rise)})
 	expect(game.model.transfer_supported_assembly(BEAM,at(BEAM).trim_prefix("support:"),"chest_stands_bed").is_empty(),"the channel lies on the stands")
 	await frames(6)
-	# `-- --chest` starts with the beam on the chest, for one short run.
-	if not "--chest" in OS.get_cmdline_user_args():
-		await quiet_ahead()
-		for page in range(1,game.runtime.definition(BEAM).manual.size()):
-			if not await by_hand(page):finish(named());return
-		await saves("the finished beam on its stands")
-	on = BASE;stand = Vector3.ZERO;await flown()
-	var manual: Array = game.runtime.definition(BASE).manual
-	for page in range(manual.find_custom(func(row):return row.title == "Beam wedges"),manual.find_custom(func(row):return row.title == "Second backpack rail")+1):
-		if not await by_hand(page):finish(named());return
-	await saves("the chest with its shoulder beam")
+	await hand_pages()
 	finish(named())
+
+func hand_pages() -> void:
+	await quiet_ahead()
+	for page in range(1,game.runtime.definition(BEAM).manual.size()):
+		if not await by_hand(page):return
+	await saves("the finished beam on its stands")
 
 func named() -> String:return "CHEST_BEAM_HAND_INPUT"
 

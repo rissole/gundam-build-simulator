@@ -95,7 +95,9 @@ AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0], "ch-207-r": [-.10, .075, 
         # Its inner end, flush in the band.
         "d-20260": [0, -.012, 0], "d-20240": [0, -.012, 0],
         # Sunk below the pad's face, and in the covers.
-        "h-16120": [0, .042, 0], "h-10040": [0, .012, 0]}
+        "h-16120": [0, .042, 0], "h-10040": [0, .012, 0],
+        # Its plate; the middle of the whole lies in the rail.
+        "ch-233": [0, 0, .13]}
 
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame. A rib leans 0.339 outwards for 1 up: in steps, without the
 # spigots, which stand inside the next piece.

@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is on the local branch `swarm/CP6-s4`; it goes up as `swarm/CP6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (81de13e65), green and accepted; it goes into main after the core and the arm. Slice 5 is on the local branch `swarm/CP6-s5` and goes up with it. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.

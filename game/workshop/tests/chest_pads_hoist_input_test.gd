@@ -3,6 +3,8 @@ extends "res://tests/chest_beam_hoist_input_test.gd"
 ## rest is supplied.
 
 func named() -> String:return "CHEST_PADS_HOIST_INPUT"
+## Behind the chest, beside the rails' own way in.
+func parking() -> Vector3:return Vector3(-4.2,0,13.6)
 
 func run() -> void:
 	if not await begin("chest_covers"):finish(named());return
