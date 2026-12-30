@@ -126,8 +126,8 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 		var first := a*pivot
 		var last := b*pivot
 		var rot := a.basis.slerp(b.basis,smoothstep(.25,.75,u))
-		var p := first.lerp(Vector3(first.x,1.98,first.z),smoothstep(0,.25,u))
-		p = p.lerp(Vector3(last.x,1.98,last.z),smoothstep(.25,.75,u)).lerp(last,smoothstep(.75,1,u))
+		var p := first.lerp(Vector3(first.x,2.20,first.z),smoothstep(0,.25,u))
+		p = p.lerp(Vector3(last.x,2.20,last.z),smoothstep(.25,.75,u)).lerp(last,smoothstep(.75,1,u))
 		jog(p)
 		return Transform3D(rot,p-rot*pivot)
 	var rot := Basis.IDENTITY
@@ -153,3 +153,22 @@ func direction() -> Vector2:
 func stop() -> float:
 	if verb()=="Tap" and stroke<.5:return .5
 	return 1.0
+
+# Check both landing and departure before accepting the drag. Only the
+# elevated section crosses the aisle. The floor cart needs the whole lane.
+func path_blocked() -> bool:
+	if not held:return false
+	var feet: Vector3 = mast.game.player.global_position
+	if verb()=="Push":
+		return feet.x>20.23 and feet.x<22.95 and absf(feet.z+3.286)<.82
+	if verb()=="Pull":
+		return absf(feet.z+3.476)<.50 and absf(feet.x-23.29)<.74
+	if not supported(current()):return false
+	var r := current()
+	for t in [stock(r),seated(r)]:
+		var box: AABB = t*r.box
+		if box.grow(.28).has_point(Vector3(feet.x,box.get_center().y,feet.z)):return true
+	return false
+
+func drag(action_id: String, mouse: Vector2, reset := false) -> void:
+	if not path_blocked():super(action_id,mouse,reset)

@@ -95,7 +95,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
-	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_mast"]:
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_cooler","arm_mast"]:
 		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
 		return errors
 	if stage in FOOT_STAGES:
@@ -293,6 +293,7 @@ func complete(stage: String) -> String:
 	match stage:
 		"orientation":return _orientation()
 		"arm_tray":return _arm_ready(stage,"tray.1")
+		"arm_cooler":return _arm_ready(stage,"cooler.1")
 		"arm_rams":return _arm_ready(stage,"ramIn.1")
 		"arm_joint":return _arm_ready(stage,"elbow.6")
 		"arm_frame":return _arm_ready("arm_frame","inserts")
@@ -374,19 +375,19 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
-	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_mast"]:
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_cooler","arm_mast"]:
 		if progress.is_valid():progress.call(TITLES.orientation)
 		var error := complete("orientation")
 		if not error.is_empty():return error
 		var mast = preload("res://scripts/arm_mast.gd")
 		if progress.is_valid():progress.call(TITLES[stage])
 		mast.install(game)
-		if stage in ["arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray"]:
+		if stage in ["arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_tray","arm_cooler"]:
 			var unit = _equipment("arm_mast")
-			if stage in ["arm_joint","arm_rams","arm_tray"]:unit.start_joint(stage!="arm_joint",stage if mast.BENCHES.has(stage) else "")
+			if stage in ["arm_joint","arm_rams","arm_tray","arm_cooler"]:unit.start_joint(stage!="arm_joint",stage if mast.BENCHES.has(stage) else "")
 			elif stage!="arm_ring":unit.start_elbow(stage=="arm_frame")
 			else:unit.start_ring()
-			if stage in ["arm_joint","arm_rams","arm_tray"]:game.player_controller.arrive(Vector3(18.48,.04,-1.66),unit.job.entry().point)
+			if stage in ["arm_joint","arm_rams","arm_tray","arm_cooler"]:game.player_controller.arrive(Vector3(18.48,.04,-1.66),unit.job.entry().point)
 			elif stage=="arm_frame":game.player_controller.arrive(Vector3(18.31,.04,-3.37),unit.job.entry().point)
 			else:game.player_controller.arrive(Vector3(17.74,.04,.43),unit.cart.entry_for("bar").point)
 			return complete(stage)

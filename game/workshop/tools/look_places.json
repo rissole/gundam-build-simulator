@@ -111,6 +111,11 @@
   {"id": "valve-flags", "title": "First winding under test", "stage": "arm_tray", "job": {"step": 21, "held": true, "stroke": 0.5}, "eye": [18.52, 1.63, -1.24], "look": [19.35, 1.73, -1.51], "fov": 42},
   {"id": "valve-sling", "title": "Four eyes on the jib", "stage": "arm_tray", "job": {"step": 30, "held": true, "stroke": 0.75}, "eye": [22.22, 1.63, -2.86], "look": [23.29, 2.2, -3.48], "fov": 49},
   {"id": "valve-pilots", "title": "Bed on the bridge", "stage": "arm_tray", "job": {"step": 32}, "eye": [22.22, 1.63, -2.86], "look": [23.29, 1.55, -3.48], "fov": 42},
+  {"id": "cooler-drive", "title": "Pump tooth mesh", "stage": "arm_cooler", "job": {"step": 8, "held": true, "stroke": 0.5}, "eye": [20.04, 1.63, -3.38], "look": [20.96, 1.36, -3.47], "fov": 32},
+  {"id": "cooler-matrix", "title": "Tied headers", "stage": "arm_cooler", "job": {"step": 22}, "eye": [20.04, 1.63, -3.38], "look": [21.02, 1.2, -3.03], "fov": 54},
+  {"id": "cooler-fan", "title": "Fan turning", "stage": "arm_cooler", "job": {"step": 42, "held": true, "stroke": 0.34}, "eye": [20.04, 1.63, -3.38], "look": [20.85, 1.22, -3.04], "fov": 54},
+  {"id": "cooler-leads", "title": "Both branches clipped", "stage": "arm_cooler", "job": {"step": 46}, "eye": [20.04, 1.63, -3.38], "look": [20.93, 1.19, -3.24], "fov": 54},
+  {"id": "cooler-feet", "title": "Cooler bolted to the ribs", "stage": "arm_cooler", "job": {"step": 48}, "eye": [21.66, 1.63, -3.14], "look": [22.53, 1.22, -3.24], "fov": 56},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

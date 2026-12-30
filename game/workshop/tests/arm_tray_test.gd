@@ -17,7 +17,10 @@ func position_for_fit() -> void:
 	var p: Vector3 = mast.job.entry().point
 	var feet := Vector3(18.45,.04,p.z+.14)
 	if p.x>22.5:feet = Vector3(22.32,.04,-2.86)
-	elif p.x>20:feet = Vector3(20.35,.04,p.z+.14)
+	elif p.x>20:feet = Vector3(20.07,.04,p.z+.14)
+	if mast.job.book()=="arm_cooler" and mast.job.step==25 and mast.job.held:feet = Vector3(20.07,.04,-2.48)
+	if mast.job.book()=="arm_cooler" and p.x>22:feet = Vector3(21.55,.04,-3.14)
+	if mast.job.verb()=="Push":feet = Vector3(21.1 if not mast.job.held else 22.05,.04,-2.34)
 	driver.stage_pose("work",feet)
 	await frames(4)
 
@@ -35,3 +38,34 @@ func exercise(stage: String, first: int, end: int, saves: Array) -> void:
 
 func run() -> void:
 	await exercise("arm_tray",0,15,[4])
+
+# Sample the moving meshes at the same interrupted stroke used by fit().
+# The input and save assertions in the parent do not inspect the load.
+func let_go() -> void:
+	var j = mast.job
+	if j.held and j.stroke>0:
+		match j.verb():
+			"Pulse":
+				var k: int = j.current().index-67
+				var spool: Node3D = j.rows[40+floori(k*.5)].mesh
+				var shift: Vector3 = j.bench().affine_inverse()*spool.global_position
+				expect(shift.x*(1-2*(k%2))>0,"selected spool moves towards coil")
+				if j.stroke==.5:
+					expect(is_equal_approx(absf(shift.x),.011),"11 mm stop")
+					expect(j.flags[0].position.z>j.flags[1].position.z,"flags exchange sides")
+			"Turn":
+				var turn: Basis = j.table().basis.inverse()*j.rows[7].mesh.global_basis
+				var back: Basis = j.table().basis.inverse()*j.rows[8].mesh.global_basis
+				expect(turn.is_equal_approx(Basis(Vector3.RIGHT,TAU*j.stroke/16)) and back.is_equal_approx(turn.inverse()),"reverse idler at tooth pitch")
+			"Spin":
+				var rotor: Transform3D = j.rows[58].mesh.global_transform
+				expect(not rotor.basis.is_equal_approx(j.table().basis),"spindle turns")
+				for i in range(66,72):expect(j.rows[i].mesh.global_transform.is_equal_approx(rotor),"blade on spindle")
+			"Lift":
+				for i in range(28,39):expect(j.rows[i].mesh.global_transform.is_equal_approx(j.rows[27].mesh.global_transform),"matrix stays tied")
+			"Push":
+				expect(j.rows[0].mesh.global_transform.is_equal_approx(j.rows[87].mesh.global_transform),"loom travels with casting")
+			"Pull":
+				var tip: Vector3 = j.fall.to_global(Vector3.DOWN)
+				expect(tip.distance_to(j.harness.to_global(j.CENTRE+Vector3.FORWARD*.49))<.001,"fall follows the four eyes")
+	await super.let_go()

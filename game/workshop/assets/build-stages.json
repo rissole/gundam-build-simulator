@@ -311,6 +311,14 @@
       "you_do": "Build and test the valves, then lower the tray onto the bridge."
     },
     {
+      "id": "arm_cooler",
+      "title": "Oil cooler",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the pump, spin the fan and dock the cooler."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

@@ -17,7 +17,7 @@ const Rams = preload("res://scripts/arm_rams.gd")
 
 const Oil = preload("res://scripts/arm_oil.gd")
 const Tray = preload("res://scripts/arm_tray.gd")
-const BENCHES = {"arm_tray":Tray}
+const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()
@@ -166,7 +166,10 @@ func action_error(action: String) -> String:
 	if action=="swap:ram":return game.hands.error() if job!=null and job.book()=="arm_rams" and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
-	if action=="fit":return game.hands.error(equipment_id) if job!=null else "At stop"
+	if action=="fit":
+		if job==null:return "At stop"
+		if job is Oil and job.path_blocked():return "Path blocked"
+		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
