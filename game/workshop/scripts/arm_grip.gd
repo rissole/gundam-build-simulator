@@ -165,6 +165,9 @@ func refresh() -> void:
 		guide.goal.clear()
 		guide._colour(guide.active)
 		goal_phase = -1
+		if on_bar():
+			var target: Transform3D = bench._at(0.0 if step==return_bench else 2.3)
+			guide.goal.show_node(bench.model,"bench"+str(step),target*bench.model.transform)
 
 func entry() -> Dictionary:
 	if on_bar():return bench.entry_for("bar")
