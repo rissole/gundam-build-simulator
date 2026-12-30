@@ -4222,10 +4222,10 @@
           "R-75__HD_wiring_1_003",
           "HD-734__HD_wiring_1_003",
           "HD-734__HD_wiring_1_004",
-          "H-10025__HD_wiring_1_001",
-          "H-10025__HD_wiring_1_002",
           "HD-750__HD_wiring_1_001",
           "H-06012__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_002",
           "HD-750__HD_wiring_1_002",
           "H-06012__HD_wiring_1_002",
           "HD-750__HD_wiring_1_003",
@@ -4515,10 +4515,10 @@
           "R-75__HD_wiring_1_003",
           "HD-734__HD_wiring_1_003",
           "HD-734__HD_wiring_1_004",
-          "H-10025__HD_wiring_1_001",
-          "H-10025__HD_wiring_1_002",
           "HD-750__HD_wiring_1_001",
           "H-06012__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_002",
           "HD-750__HD_wiring_1_002",
           "H-06012__HD_wiring_1_002",
           "HD-750__HD_wiring_1_003",
@@ -4867,8 +4867,8 @@
           "grip": "HD-747",
           "after": "L-08016__HD_wiring_1_002",
           "axis": [
-            0,
             1,
+            0,
             0
           ],
           "load": "HD-747__HD_wiring_1_001"
@@ -4876,7 +4876,7 @@
         "draw": {
           "label": "Draw the head cable",
           "grip": "HD-747",
-          "after": "HD-734__HD_wiring_1_004",
+          "after": "H-06012__HD_wiring_1_001",
           "axis": [
             0,
             1,
@@ -8751,29 +8751,11 @@
           "label": "HD-734 · Clamp half",
           "collision_shapes": []
         },
-        "H-10025__HD_wiring_1_001": {
-          "accepts": "h-10025",
-          "pose_source": "H-10025__HD_wiring_1_001",
-          "requires": [
-            "HD-734__HD_wiring_1_004"
-          ],
-          "page": "run",
-          "collision_shapes": []
-        },
-        "H-10025__HD_wiring_1_002": {
-          "accepts": "h-10025",
-          "pose_source": "H-10025__HD_wiring_1_002",
-          "requires": [
-            "H-10025__HD_wiring_1_001"
-          ],
-          "page": "run",
-          "collision_shapes": []
-        },
         "HD-750__HD_wiring_1_001": {
           "accepts": "hd-750",
           "pose_source": "HD-750__HD_wiring_1_001",
           "requires": [
-            "H-10025__HD_wiring_1_002"
+            "HD-734__HD_wiring_1_004"
           ],
           "page": "run",
           "label": "HD-750 · Head cable clip",
@@ -8789,11 +8771,29 @@
           "label": "H-06012 · M6×12 screw",
           "collision_shapes": []
         },
+        "H-10025__HD_wiring_1_001": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_wiring_1_001",
+          "requires": [
+            "H-06012__HD_wiring_1_001"
+          ],
+          "page": "run",
+          "collision_shapes": []
+        },
+        "H-10025__HD_wiring_1_002": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_wiring_1_002",
+          "requires": [
+            "H-10025__HD_wiring_1_001"
+          ],
+          "page": "run",
+          "collision_shapes": []
+        },
         "HD-750__HD_wiring_1_002": {
           "accepts": "hd-750",
           "pose_source": "HD-750__HD_wiring_1_002",
           "requires": [
-            "H-06012__HD_wiring_1_001"
+            "H-10025__HD_wiring_1_002"
           ],
           "page": "run",
           "label": "HD-750 · Head cable clip",
@@ -15818,12 +15818,12 @@
         },
         {
           "title": "Cable run",
-          "goal": "Draw the cable up the left post and fit the clips.",
+          "goal": "Fit the first clip to the baseplate. Draw the cable into the clip, then secure the bracket and remaining clips.",
           "slots": [
-            "H-10025__HD_wiring_1_001",
-            "H-10025__HD_wiring_1_002",
             "HD-750__HD_wiring_1_001",
             "H-06012__HD_wiring_1_001",
+            "H-10025__HD_wiring_1_001",
+            "H-10025__HD_wiring_1_002",
             "HD-750__HD_wiring_1_002",
             "H-06012__HD_wiring_1_002",
             "HD-750__HD_wiring_1_003",
@@ -15837,6 +15837,18 @@
           ],
           "view": "components",
           "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-750__HD_wiring_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06012__HD_wiring_1_001"
+              ]
+            },
             {
               "op": "operate",
               "machine": "head_hoist",
@@ -15852,18 +15864,6 @@
               "slots": [
                 "H-10025__HD_wiring_1_001",
                 "H-10025__HD_wiring_1_002"
-              ]
-            },
-            {
-              "op": "fit",
-              "slots": [
-                "HD-750__HD_wiring_1_001"
-              ]
-            },
-            {
-              "op": "fit",
-              "slots": [
-                "H-06012__HD_wiring_1_001"
               ]
             },
             {
@@ -15931,10 +15931,10 @@
             {
               "title": "Cable run",
               "sources": [
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -16564,10 +16564,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -16961,10 +16961,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -17357,10 +17357,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -17783,10 +17783,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -18180,10 +18180,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -18637,10 +18637,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -19118,10 +19118,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -19591,10 +19591,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -20076,10 +20076,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -20559,10 +20559,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -21076,10 +21076,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",
@@ -21589,10 +21589,10 @@
                 "R-75__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_003",
                 "HD-734__HD_wiring_1_004",
-                "H-10025__HD_wiring_1_001",
-                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_001",
                 "H-06012__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_002",
                 "H-06012__HD_wiring_1_002",
                 "HD-750__HD_wiring_1_003",

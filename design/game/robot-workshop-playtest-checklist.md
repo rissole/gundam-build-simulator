@@ -7072,3 +7072,4 @@ remains for the high collar and collet. No stool change.
 - Two front posts — “Clamp the collars round the front posts.” → “Stand the front posts on the knees. Fit the strips, seats and collars.”
 - Upper rails — “Screw the upper rails to the posts.” → “Cap both rails on the bench. Lift each rail onto the posts and tighten the screws.”
 - New grips — “Lift the left rail” and “Lift the right rail”.
+- Cable run — “Draw the cable up the left post and fit the clips.” → “Fit the first clip to the baseplate. Draw the cable into the clip, then secure the bracket and remaining clips.”

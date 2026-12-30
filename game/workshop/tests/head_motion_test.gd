@@ -68,6 +68,14 @@ func _initialize() -> void:
 	expect(guarded,"Keep the player out of both lug approaches")
 	expect((M.hold_hook(1)*M.HOOK_PIVOT).is_equal_approx(M.HOOK_PIVOT) and (M.hold_hook(1)*M.TAB).y<M.TAB.y,"The tab presses down around its pin")
 	expect(M.cable(.94).is_zero_approx() and M.slack(.94)>.059,"Seat the bracket before pushing the plug into the inlet")
+	var snap_clear := true
+	for tick in 101:
+		var t := .86+.06*tick/100.0
+		var jacket := Vector3(-.48,.048,.09)+M.cable(t)
+		for side in [-1,1]:
+			var lip := M.clip_lip(Vector3(-.48+side*.0088,.0615,.09),t)
+			snap_clear = snap_clear and lip.distance_to(jacket)>=.012
+	expect(snap_clear,"First clip opens round the jacket during the last drop")
 	var clear_lead := true
 	var corner := Vector3(-.028,.7626,.438)
 	for i in 101:

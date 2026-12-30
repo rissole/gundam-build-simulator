@@ -74,7 +74,13 @@ static func box(t: float) -> Transform3D:
 static func cable(t: float) -> Vector3:
 	var rear := clampf(minf(t/.24,(.86-t)/.26),0,1)
 	var across := clampf((t-.24)/.36,0,1)
-	return Vector3((BENCH.x+.42)*(1-across),.009*clampf(minf(t/.08,(.92-t)/.06),0,1),1.1*rear)
+	return Vector3((BENCH.x+.42)*(1-across),.041*clampf(minf(t/.08,(.92-t)/.06),0,1),1.1*rear)
+
+# The first pair of spring lips spreads as the 24 mm jacket passes.
+static func clip_lip(p: Vector3, t: float) -> Vector3:
+	var opening := smoothstep(.872,.892,t)*(1-smoothstep(.91,.92,t))
+	var bend := clampf((p.y-.0345)/.026,0,1)
+	return p+Vector3.RIGHT*signf(p.x+.48)*.005*opening*bend
 
 static func slack(t: float) -> float:
 	return .060*clampf(minf(t,1-t)/.06,0,1)

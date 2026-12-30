@@ -66,3 +66,9 @@ Page 49 puts the lower rear arm beyond the foot. Its original rectangular
 envelope required a shift of 72 mm east and 392 mm forward from the WS7 seat.
 Use that position through all stages. The actual open ribs leave more room
 for a driver than the envelope. The player start stays at (−7.6, 2.4).
+
+### Support during the hand movements
+
+The two rail tubes lie across 92 mm packing strips. Each cap spigot lands on a 30 mm pad. With the four tongue screws fitted, the existing spreader picks each rail over its mass centre and clears the post tops by 108 mm before lowering.
+
+Two 15 mm strips take the fan flange all the way to the signal box. Slide the formed jacket into position against a fence on the deck saddles and thread both ends there. The bracket rests on a 30 mm pad. On Cable run fit the first baseplate clip and its screw before drawing the cable off the bench. The bracket drops beside the clip as the jacket snaps through its lips. The hand lets go after the plug seats. The remaining five clips follow.

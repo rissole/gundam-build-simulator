@@ -23,6 +23,8 @@ var wheel: MeshInstance3D
 var pickup: Node3D
 var rests: Node3D
 var packing: Node3D
+var fan_rest: Node3D
+var cable_rest: Node3D
 var rig_shapes := {}
 var pin_tray: Node3D
 var loan: MeshInstance3D
@@ -75,6 +77,16 @@ func _unpack() -> void:
 				solids[uid].transform = pose(uid)
 
 	_fan_lead()
+	var clip: String = seats["HD-750"][0]
+	var spring := _mesh(clip)
+	var t := _stroke("draw")
+	if spring and (t>.872 and t<.92 or spring.has_meta("snap")):
+		if t<=.872 or t>=.92:
+			spring.mesh = Core.mesh(clip)
+			spring.remove_meta("snap")
+		else:
+			spring.set_meta("snap",true)
+			_deform(spring,clip,M.clip_lip,t)
 	_loan()
 	_rig()
 
@@ -134,6 +146,23 @@ func _build_bench() -> void:
 	for side in [-1,1]:
 		for cap in [Vector3(.285,.015,-.36),Vector3(.15,.015,.58)]:
 			game.primitives.box(packing,M.BENCH+cap*Vector3(side,1,1),Vector3(.09,.03,.09),Core.Finish.material("K.Steel"))
+	# The flange runs on two strips up to the rear wall. The formed lead
+	# slides across two saddles while the bracket bears on a separate pad.
+	fan_rest = Node3D.new()
+	cable_rest = Node3D.new()
+	for support in [fan_rest,cable_rest]:
+		bench.add_child(support)
+		support.position = M.BENCH
+	var steel := Core.Finish.material("K.Steel")
+	for side in [-1,1]:
+		game.primitives.box(fan_rest,Vector3(.083*side,.0075,.555),Vector3(.052,.015,.108),steel)
+	for z in [.04,.14]:
+		game.primitives.box(cable_rest,Vector3(-.12,.018,z),Vector3(.20,.036,.034),steel)
+	# A backrest under the long bend and a fence against the upright.
+	game.primitives.box(cable_rest,Vector3(-.17,.018,.435),Vector3(.20,.036,.034),steel)
+	game.primitives.box(cable_rest,Vector3(-.31,.27,.554),Vector3(.032,.54,.028),steel)
+	game.primitives.box(cable_rest,Vector3(-.204,.521,.554),Vector3(.18,.038,.028),steel)
+	game.primitives.box(cable_rest,Vector3(-.06,.015,-.21),Vector3(.116,.03,.164),steel)
 	var wire := CylinderMesh.new()
 	wire.top_radius = .008
 	wire.bottom_radius = .008
@@ -163,6 +192,8 @@ func _rig() -> void:
 	rests.visible = made.has("turn_base") and not made.has("lower_right")
 	pickup.visible = clamp.visible
 	wheel.visible = clamp.visible
+	fan_rest.visible = made.has("lower_right") and not made.has("shelf")
+	cable_rest.visible = made.has("shelf") and not made.has("draw")
 	packing.visible = rests.visible and not made.has("lift_right")
 	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right"]
 	if clamp.visible:
@@ -247,7 +278,7 @@ func _moving_pose(sid: String) -> Transform3D:
 				seat.basis = Basis(Vector3.UP,TAU*wind)*seat.basis
 		"ends","socket":
 			var t := _stroke("draw")
-			at.origin = M.cable(t)+Vector3.UP*.12*(1-_stroke("take_747"))
+			at.origin = M.cable(t)+Vector3.LEFT*.12*(1-_stroke("take_747"))
 			if seat.origin.y>.70:at.origin.x -= M.slack(t)
 	return at*seat
 
@@ -263,12 +294,16 @@ func _fan_lead() -> void:
 	if t>=1:
 		node.mesh = source
 		return
+	_deform(node,sid,M.fan_lead,t)
+
+func _deform(node: MeshInstance3D, sid: String, bend: Callable, t: float) -> void:
+	var source := Core.mesh(sid)
 	var shaped := ArrayMesh.new()
 	var origin := Core.seat(sid).origin
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i in points.size():points[i] = M.fan_lead(origin+points[i],t)-origin
+		for i in points.size():points[i] = bend.call(origin+points[i],t)-origin
 		arrays[Mesh.ARRAY_VERTEX] = points
 		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		shaped.surface_set_material(surface,source.surface_get_material(surface))

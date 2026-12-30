@@ -22,7 +22,7 @@ GOALS = {
     "brace": "Swing both braces into the collars. Turn each turnbuckle four times.",
     "stand": "Lower both sides onto the pins. Hold the mouse button and aim along each row of screws.",
     "rotor": "Fit the rotor and spin the fan.",
-    "run": "Draw the cable up the left post and fit the clips.",
+    "run": "Fit the first clip to the baseplate. Draw the cable into the clip, then secure the bracket and remaining clips.",
 }
 
 
@@ -140,15 +140,18 @@ def build(stock):
         if key == "mount":
             action("shelf", "Lift the signal box", "HD-755", [0,1,0])
         if key == "run":
-            action("draw", "Draw the head cable", "HD-747", [0,1,0])
+            # Snap into the first baseplate clip before letting go of the formed cable.
+            ids = ids[2:4] + ids[:2] + ids[4:]
         for kind, group in groupby(ids, kinds.get):
             pieces = list(group)
             if kind in ("hd-501","hd-502","hd-747"):
                 uid = pieces[0]
                 label = {"hd-501":"Lower the hub","hd-502":"Lower the baseplate","hd-747":"Draw the cable"}[kind]
-                action("take_"+kind[-3:], label, stock["sources"][uid]["family"], [0,-1,0] if kind!="hd-747" else [0,1,0], uid)
+                action("take_"+kind[-3:], label, stock["sources"][uid]["family"], [0,-1,0] if kind!="hd-747" else [1,0,0], uid)
                 seat(uid,"head_"+kind[-3:])
                 continue
+            if key=="run" and kind=="h-10025":
+                action("draw", "Draw the head cable", "HD-747", [0,1,0])
             if key=="lintel" and kind=="c-12030":
                 for side in ("left","right"):
                     action("lift_"+side, "Lift the "+side+" rail", "HD-514", [0,1,0])
