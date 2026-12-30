@@ -751,7 +751,8 @@ All items: **Load** "Neck box" (`./play.command -- --stage=chest_neck`).
 New text, to object to in play: stage and chapter "Neck box"; every title and goal of its pages in `game/workshop/tools/chest_neck.py`, such as "Ring nut",
 "Screw the ring nut onto the spoke from below and secure it."; parts "Trestle" and "Web shoe"; crane loads "Top plate", "Flange", "Spoke", "Neck nest"; the
 refusals "Finish the legs first" and "Shoes first" (a trestle or a web too early), "Trestles first" (the bottom plate), "Screw on the ring nut" (its lock
-screw), "Finish the neck nest" (the crane, too early).
+screw), "Finish the neck nest" (the crane, too early). Reworded: a control on the work that glows but is hidden from where the player stands now says so
+(nothing → "Crouch", "Stand up" or "Can't see from here"); a crane sent too early names what can be done now ("Socket screw first" → "Shoes first").
 
 ## Covers and posts — 2026-12-30
 

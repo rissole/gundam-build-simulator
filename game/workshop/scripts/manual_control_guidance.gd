@@ -300,15 +300,20 @@ func _come_to(place: Dictionary) -> Variant:
 		"down":return _floor_for(place,sees)
 	return null
 
+## The control the arrow is on, if the player's own feet can bring them to it.
+func on_foot_mark() -> Node3D:return marked if is_instance_valid(marked) and _comes != "down" else null
+
 func _seen(how: String) -> Variant:
 	_comes = how;_comes_next = [how,0.0]
 	floor_way.forget()
 	return null
 
-## The nearest free floor to the rider that shows the control within reach; looked for once.
+## The nearest free floor to the rider that shows the control within reach; looked for once, and once a second while there
+## is none.
 func _floor_for(place: Dictionary, sees: Callable) -> Variant:
-	if _down.get("key") == place.key and _down.point.distance_to(place.point) < AROUND/4.0:return _down.spot
-	_down = {"key":place.key,"point":place.point,"spot":null}
+	var now := Time.get_ticks_msec()
+	if _down.get("key") == place.key and _down.point.distance_to(place.point) < AROUND/4.0 and (_down.spot != null or now-_down.at < 1000):return _down.spot
+	_down = {"key":place.key,"point":place.point,"spot":null,"at":now}
 	var stands = game.equipment.get_equipment("work_stands");var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var spots: Array[Vector3] = []
 	for out in [.7,.95,1.2,1.5]:

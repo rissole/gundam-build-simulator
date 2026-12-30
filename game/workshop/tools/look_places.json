@@ -3153,8 +3153,8 @@
    "stage": "chest_neck",
    "page": "End plates",
    "row": 3,
-   "feet": [-3.1, 0, 21.9],
-   "look": [-4.9, 1.1, 19.4]
+   "feet": [-5.7, 0, 22.3],
+   "look": [-5.0, 1.1, 19.4]
   },
   {
    "id": "core-shell-bench",
