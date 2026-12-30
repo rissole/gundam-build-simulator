@@ -275,10 +275,13 @@ def socket_row():
     for number, turn, size, spacing, pad in [
             ("CH-811", [0, -90, -15], [.930, .141, .930], .96, .30),
             ("CH-812", [0, 0, -15], [.364, .370, .604], .395, .113),
-            ("CH-813", [0, 90, -15], [.364, .370, .604], .395, .113)]:
+            ("CH-813", [0, 90, -15], [.364, .370, .604], .395, .113),
+            ("CH-805", [0, -90, 90], [.55, .14, .57], .60, .18)]:
         count = parts()[number]["count"]
         stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
         row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
+        if number == "CH-805":
+            row["trips"] = ["socket_saddle"]
         if number == "CH-811":
             # Clear the 120 mm magnet on the first rim, leaving 6 mm to the back petal.
             row["stock"][1][0] += .024

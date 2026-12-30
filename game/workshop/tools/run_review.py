@@ -679,6 +679,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         if index == 6:return ROUTINE + "chest_cup_cable_input_test"
         if index == 7:return ROUTINE + "chest_cup_lead_input_test"
         if index == 8:return ROUTINE + "chest_cup_lid_input_test"
+        if index == 9:return ROUTINE + "chest_cup_saddle_input_test"
         if index >= 4:
             return ROUTINE + "chest_cup_box_input_test"
         return ROUTINE + ("chest_cup_rim_input_test" if index == 0 else

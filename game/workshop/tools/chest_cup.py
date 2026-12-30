@@ -79,6 +79,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "saddle": "Lower the saddle and tighten all four screws before releasing the crane.",
     "lid": "Fit the fourth wall and tighten all four screws.",
     "hublead": "Plug the hub motor lead into the junction box and motor.",
     "cable": "Thread the arm cable through the shaft and screw the junction box to the plate.",
@@ -87,7 +88,20 @@ ROOT_GOALS = {
 }
 
 
-def on_stand(chest, joint, steps):
+SADDLE = "CH-805__001"
+SUPPORT = "socket_saddle_rack"
+LIFT = "socket_saddle"
+
+
+def saddle_trip():
+    x, y, z = chest_racks.socket_row()[-1]["stock"][0]
+    return dict(task=LIFT, title="Saddle", load_uid=SADDLE, owner=chest_turn.ID, slot=SADDLE,
+                secured="saddle_set", support=SUPPORT, position=[-z, y+.07, x], rotation=[0,180,90],
+                seat=[-.965,1.4425,6.03], seat_rotation=[0,180,90], receiver="cup_tools", held=True,
+                points={"front":[.115,0,-.21],"back":[.115,0,.21]})
+
+
+def on_stand(chest, joint, steps, trip):
     """Continue on the joint without changing its earlier completion milestone."""
     pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:]
     before = joint["manual"][-1]["slots"]
@@ -120,7 +134,18 @@ def on_stand(chest, joint, steps):
             before = lot
         diagram = dict(title=title, sources=pieces, context=shown[:], offsets={},
                        direction=[1,.65,-.45], up=[0,1,0], context_padding=.05)
+        flight = {}
+        if name == "saddle":
+            joint["slots"][SADDLE].update(support_required=True, source_supports=["crane_rigging"])
+            joint["milestones"]["saddle_set"] = pieces
+            actions = trip(LIFT)
+            for action in actions[:-1]:
+                action["completed_by"] = dict(machine="service_crane", task=LIFT, phase="delivered")
+            rows = actions[:-1] + rows[1:] + actions[-1:]
+            flight = dict(machine_scope={"service_crane":{"task":LIFT}},
+                          completed_by={"all":[dict(machine="service_crane",task=LIFT,phase="released"),
+                                               *[dict(owner=chest_turn.ID,slot=uid) for uid in pieces]]})
         steps[ID][1].append([chest_turn.ID, len(joint["manual"])])
         joint["manual"].append(dict(title=title, goal=ROOT_GOALS[name], slots=pieces, view="components",
-                                    objectives=rows, diagram_views=[diagram]))
+                                    objectives=rows, diagram_views=[diagram], **flight))
         shown += pieces
