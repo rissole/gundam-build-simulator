@@ -18,3 +18,12 @@ func root_page(number: int) -> void:
 		if not filled(ID,sid):break
 	expect(page_done(ID,index),"complete "+pages[index].title)
 	finish("CUP_ROOT")
+
+func aim(label: String, point: Vector3, feet: Vector3) -> void:
+	await super(label,point,feet)
+	if label.ends_with("CH098") or label.ends_with("CH099"):
+		if not game.crouched:
+			driver.tap(KEY_C)
+			await frames(20)
+		driver.look(point)
+		await frames(3)

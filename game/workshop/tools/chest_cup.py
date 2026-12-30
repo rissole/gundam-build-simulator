@@ -79,6 +79,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "boxbolts": "Drive two screws from below the turning plate and two through the lid.",
     "box": "Stand the lower lid and both end plates around the motor.",
 }
 
