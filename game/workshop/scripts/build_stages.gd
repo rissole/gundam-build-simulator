@@ -4,6 +4,7 @@ extends RefCounted
 ## this is never playtest evidence and never a save.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const Names=preload("res://scripts/player_names.gd")
+const PitStand=preload("res://scripts/pit_stand.gd")
 ## Stage ids, titles and player-facing descriptions live in assets/build-stages.json,
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
@@ -569,6 +570,10 @@ func _transfer(task: String) -> String:
 	if error.is_empty() and crane.tasks[task].get("leg_clamps","")=="open":error=hold_by_ends(_equipment("leg_rail"))
 	if error.is_empty() and crane.tasks[task].get("leg_pose","")=="rear_up":error=turn_rear_up(_equipment("leg_rail"))
 	if not error.is_empty():return error
+	# A stand in the floor is up before the crane comes, without the wait it has in play.
+	for end in ["source_equipment","receiver_equipment"]:
+		var stand: Node=_equipment(crane.tasks[task].get(end,""))
+		if stand is PitStand:stand.settle()
 	# Every supplied cradle trip starts just after H08, including the input fixtures.
 	if task=="engine_cradle":_fill("left_leg",_slots("left_leg",["rear_lug"]))
 	for front in crane.tasks[task].get("needs_front",[]):

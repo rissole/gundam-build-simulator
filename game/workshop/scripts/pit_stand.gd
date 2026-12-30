@@ -73,12 +73,6 @@ func settle() -> void:
 	blocked_reason = ""
 	_move(1.0 if needed() else 0.0)
 
-## Whether it is up. A stage being supplied doesn't wait for it, and what it follows may have finished
-## after the last change of the model.
-func up() -> bool:
-	if game.staging:settle()
-	return way == 1.0
-
 func physics(delta: float) -> void:
 	if game.paused:return
 	var goal := 1.0 if needed() else 0.0
