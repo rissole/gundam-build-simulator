@@ -21,9 +21,13 @@ func run() -> void:
 	expect(chest_lift.action_error("down") == "Finish the chest base","without its last screws it stays up: "+chest_lift.action_error("down"))
 	Staging.fill(game,BASE,manual[down-1].slots);await frames(6)
 	expect(game.equipment.slot_state_error(BASE,manual[down+1].slots[0])=="Lower the chest lift","the dowels need the lowered floor")
-	await sent_down(down)
+	if test_part("descent"):
+		await sent_down(down)
+	else:
+		chest_lift.height=float(chest_lift.data.head[0]);chest_lift._pose();await frames(6)
 	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
-	await walked_on()
+	if test_part("descent"):await walked_on()
+	if not test_part("hardware"):finish("CHEST_BASE_DOWN_INPUT");return
 	for page in range(down+1,manual.find_custom(func(row):return "mount_1" in row.slots)):
 		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
 		if not heavy.is_empty():await bring(heavy,heavy.size())

@@ -1,6 +1,6 @@
 extends "res://tests/crane_controls_test.gd"
 ## The view from the crane's platform over its controls to what is built on the neck's trestles, as crane_controls_test has it
-## for every other load.
+## for every other load: the nest, the finished neck and its foot, each once it lies there.
 
 func run() -> void:
 	summary_label="CRANE_NECK_CONTROLS"
@@ -9,8 +9,13 @@ func run() -> void:
 	if not await start("chest_neck"):finish();return
 	bind();driver=PlayerDriver.new(game)
 	in_front()
-	for id in ["chest_gear"]+TRESTLED:Staging.fill(game,id)
-	await frames(6)
-	for key in crane.tasks.keys():
-		if ride.ridden(key) and crane.tasks[key].load_uid in TRESTLED:clear_view(key)
+	for id in ["chest_gear"]+TRESTLED:
+		for page in game.runtime.definition(id).manual:
+			for sid in page.slots:
+				if sid=="chest_nest":expect(Stages.new(game).nest_over().is_empty(),"the nest lies on the bottom plate")
+				else:Staging.fill(game,id,[sid])
+				game.equipment.get_equipment("thread_wind").supplied(id,sid)
+		await frames(6)
+		for key in crane.tasks.keys():
+			if ride.ridden(key) and crane.tasks[key].load_uid==id:clear_view(key)
 	finish()

@@ -77,7 +77,8 @@ class ChestParts(unittest.TestCase):
                 # A mount's own page shows the whole mount by its base.
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
-                whole = {base["slots"][ident]["pose_source"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
+                inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -96,11 +97,17 @@ class ChestParts(unittest.TestCase):
         apart.extend(hub["slots"])
         joint = data["assemblies"]["chest_turn"]
         design = [p for p in self.data["order"] if p.get("unit")==[1] and (p["sub"]=="turn" or (p["sub"],p["page"])==("hubmotor","m11"))]
+        design.extend([p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][4:])
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
-        self.assertCountEqual(joint["slots"], ["motor"]+[s for p in design for s in p["slots"]])
-        apart.extend(s for s in joint["slots"] if s!="motor")
+        self.assertCountEqual(joint["slots"], ["motor","chest_cup"]+[s for p in design for s in p["slots"]])
+        apart.extend(s for s in joint["slots"] if s not in ("motor","chest_cup"))
+        cup = data["assemblies"]["chest_cup"]
+        pages = [p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][:4]
+        self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])
+        self.assertEqual([p["title"] for p in cup["manual"]], [p["title"] for p in pages])
+        apart.extend(cup["slots"])
         # The neck's own builds, beside the chest.
-        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
+        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
         for item in data["items"]:
             sid = item["instance_id"]
@@ -191,7 +198,9 @@ class ChestParts(unittest.TestCase):
         design = {page["page"]: page["slots"] for page in self.data["order"] if page["sub"] == "neck"}
         made = lambda ident: [slot for page in data["assemblies"][ident]["manual"] for slot in page["slots"]]
         self.assertEqual(made("chest_nest"), [slot for page in ("nest", "flange", "flangebolts", "spoke", "ring") for slot in design[page]])
-        self.assertCountEqual(made("chest_neck"), design["plates"] + ["chest_nest"])
+        # Side by side, its walls first; the foot goes on later.
+        self.assertCountEqual(made("chest_neck"), ["chest_nest"] + [slot for page in ("plates", "tray", "sides", "cover", "frontkey", "window") for slot in design[page]])
+        self.assertCountEqual(data["assemblies"]["chest_neck"]["milestones"]["boxed"], design["plates"] + ["chest_nest"])
         for ident in ("chest_gear", "chest_nest", "chest_neck"):
             before = []
             for slot in made(ident):

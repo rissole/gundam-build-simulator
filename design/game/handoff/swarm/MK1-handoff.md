@@ -1,0 +1,12 @@
+# MK1 · Neck cover
+- c82f84145 paints two flush 8 × 40 mm K.Ochre marks at 38° from robot X toward Y, across the seal gap on the east side.
+- 62c6ddddf imports the two builds and refreshes image fingerprints. The player sees one line at the recorded shut pose.
+- $SWARM_SCRATCH/MK1/marks.jpg shows the game meshes from 0.93 m, east of the trestles, open, halfway and shut from top down.
+- The mark sweeps clockwise through 90° and rises 1 mm. The low view hides some paint inside the recess. The approved neck sheet shows no underside close-up.
+- Both parts passed their model checks. Changed triangles sampled both ways differed by under 0.005 µm at vertices, edge centres and centroids.
+- Of 49 other instances, 46 matched as isolated GLBs, both CH-282s matched triangle coordinates and CH-361 matched to the nearest µm.
+- Headless import, 19 chest part tests, 16 content checks, data and text passed. Catalogue pixels and cards stayed identical from above.
+- The neck build stays red. Original CH-361 also hits CH-362 at 84 mm from home. Both builds warned on texture packing but saved the working kit link.
+- The picture stages the turn with no hand or seal. Grip clearance and real input remain unproved. No new playable page.
+- Next in neck.md after End plates is page 7 Cable tray, then 8 Side plates, 9 Underside cover, seal and bush, then 10 Front key.
+- Questions — The recorded shut lugs line up with the entry slots. Which mating feature should move before page 9? Resolve the foot path separately.

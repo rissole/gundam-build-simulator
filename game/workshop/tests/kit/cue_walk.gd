@@ -18,7 +18,6 @@ extends RefCounted
 ## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
-const CROUCH:=.7
 const RADII:=[1.2,1.7,.8,2.1]
 const BEARINGS:=12
 var game: Node
@@ -508,11 +507,50 @@ func hold(owner: String, sid: String, state: String) -> void:
 	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
 	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
+	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
+
+## A high slot can still take a pocket fastener from the hall floor. Require
+## the exact target and normal access, without a stand turn or simulated lift.
+func _fits_from_floor(owner: String, sid: String, point: Vector3) -> bool:
+	if game.model.hands_occupied() or point.y > EYE + game.REACH:return false
+	var was: Transform3D = game.camera.global_transform
+	for eye in _stands(point):
+		if absf(eye.y-EYE) > .05:continue
+		_eye(eye,point)
+		SolidHandling.clear_approach_cache()
+		game._update_target()
+		if game.target.get("type") != "component" or game.target.owner != owner or game.target.sid != sid:continue
+		if game.components.access().is_empty():
+			_camera(was)
+			game.target = {}
+			return true
+	_camera(was)
+	game.target = {}
+	return false
+
+## Otherwise the player must be able to find the way back from stock.
+func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> void:
+	var crane: Node=game.equipment.get_equipment("service_crane")
+	if crane==null or crane.ride==null or crane.attached_count()==0 or crane.load_owner!=owner or not crane._installed():return
+	var point: Vector3=game.components.slot_point(owner,sid)
+	if point.y<=EYE or crane.ride._deck_world().y<=.3 or game.model.slot_definition(owner,sid).get("target_offset",[0,0,0])[1]<=0:return
+	if _fits_from_floor(owner,sid,point):return
+	var feet: Vector3=game.player.global_position
+	var was: Transform3D=game.camera.global_transform
+	game.player.global_position=preload("res://tests/kit/player_driver.gd").on_pad(crane)
+	_eye(game.player.global_position+Vector3.UP*EYE,crane.console_hand.global_position)
+	# The simulated pickup and the look happen in one tick. Flush the deferred
+	# manual update just as the end of the pickup frame would.
+	if progress._queued:sync()
+	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
+	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node) or not _pointed(crane.console_hand.global_position):
+		fault(at,state,sid+": no lit way back to the crane deck from the floor (lead %s, mark %s, glow %s, arrow %s, asked %s)"%[guide.leading,guide.marked,_glows(crane.console_node),game.manual_cue_marker.pointed,guide.asked_entries().map(func(entry):return entry.action)])
+	game.player.global_position=feet;_camera(was)
 
 ## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
 ## stand takes it.
@@ -571,14 +609,15 @@ func _across(at: Dictionary, owner: String, sid: String, uid: String, state: Str
 	game.camera.global_transform=eye
 
 ## Stands the floor hoist where the part on its hook hangs in line with a connection. False when it can't.
-static func hang_beside(workshop: Node, owner: String, sid: String, uid: String) -> bool:
+static func hang_beside(workshop: Node, owner: String, sid: String, uid: String, direction := Vector3.ZERO) -> bool:
 	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist")
 	var home: Transform3D=hoist._home_in(owner,sid,uid);var way: Vector3=hoist._out_of(owner,sid)
 	var at: Vector3=home.origin+way.normalized()*minf(.15,way.length()/2);var level:=absf(way.normalized().y)<.5
 	# From where the hoist stands for it, which for some isn't the end of their way in.
 	var stood: Vector3=hoist._placed(owner,sid,home).stood*Vector3(1,0,1)
-	for turn in 16:
+	for turn in (16 if direction==Vector3.ZERO else 1):
 		var back:=stood.normalized() if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+		if direction!=Vector3.ZERO:back=direction
 		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
 		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
 			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}],"holds":[]})
@@ -635,7 +674,9 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 	_t("stands",t)
 	var low: int=eyes.size()
 	# Crouched on the same floors, then on the mobile platform's deck.
-	eyes.append_array(eyes.map(func(eye):return eye-Vector3.UP*CROUCH))
+	eyes.append_array(eyes.map(func(eye):
+		var feet: Vector3=eye-Vector3.UP*EYE
+		return feet+Vector3.UP*guide.Controller.crouch_eye(game,feet)))
 	var lifted: int=eyes.size()
 	eyes.append_array(_decks(point))
 	var n:=-1

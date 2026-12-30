@@ -414,6 +414,8 @@ def aisle_furniture(hall):
     # their card and the centre of the opening on the original pitch.
     hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
     # Keep the shoulder rings inside the lip, visible between the dividers.
+    # Bring the thin plates to the lip, out from below the upper races.
+    hall["furniture"]["forward"].update({"CH-804": .160, "CH-806": .149})
     hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
@@ -843,7 +845,16 @@ def floor_hoist():
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
     # The two eyes on the drum stand on opposite sides of the annulus. The
     # long plates hang by the solid bridge behind the window.
-    loads = {"ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
+    # CH-812 and CH-813 lie mouth down, so their lifting eyes share
+    # the 15 degree inclination of the cup axis in chest coordinates.
+    c, s = math.cos(math.pi/12), math.sin(math.pi/12)
+    def petal(x, y, z):
+        return [round(c*x-s*y,6), round(s*x+c*y,6), z]
+    # Halfway between the eyes is the projected volume centroid. The
+    # roots sit on the cast skin at the two 120 mm offsets.
+    loads = {"ch-812": dict(normal=[-s,c,0], eyes=[petal(-.043164,.070517,z) for z in (-.12,.12)]),
+             "ch-813": dict(normal=[-s,c,0], eyes=[petal(x,.114502,-.033458) for x in (-.154663,.085337)]),
+             "ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
              "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,-.18,0],[-.0125,.18,0]]),
              "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,-.18,0],[.0125,.18,0]]),
              "ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
@@ -2321,12 +2332,19 @@ def chest_base_tasks(layout, data, park):
         if "sling" in spec:  # It rolls upright in its straps, clear of the stands it left.
             lift.insert(0, up(.9))
             turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
+        if "rolled" in spec:  # Over about its own length first, on the way up; the crane turns it level later.
+            lift.insert(1, up(1.8))
+            turned["rotations"]["lift"] = [spec["rotation"], spec["rolled"], spec["rolled"]]
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment=spec.get("receiver","chest_lift"),**(dict(receiver_support=spec.get("receiver_support","chest_lift_bed")) if assembly else {}),
             secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if spec.get("side_entry"):
+            task = layout["crane"]["tasks"][key]
+            task.update(approach=dict(axis=[1,0,0], distance=straight),
+                        **plan(source, seat, lift=lift, approach=[[-straight,r(5.0-seat[1]),0],[-straight,0,0],[0,0,0]]))
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
         # The beam comes down between the plates of both forks: it touches them all along its straight way.
@@ -2342,10 +2360,10 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
-                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
+                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
@@ -2356,8 +2374,13 @@ def chest_base_tasks(layout, data, park):
         lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
         low = lowest-.05 if lowest < 0 else min(.05,lowest+.03)
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
+        # Keep the original drop for the raised rack pickups. The foot turns
+        # in straps over fixed trestles, so shorten its drop by 50 mm instead.
+        rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
+        if "rolled" in spec:layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
+        if spec.get("held"):layout["crane"]["ride"]["routes"][key]["seat_holds"] = False  # the crane holds it until it is fastened
         if "clear" in spec:  # Its deck on the floor there: the rider steps off.
             route = layout["crane"]["ride"]["routes"][key]
             route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]

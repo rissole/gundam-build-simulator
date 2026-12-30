@@ -19,10 +19,18 @@ func wire() -> void:
 	var plug: String="FA-605__001"
 	var refusal: String=game.model.placement_error(LEG,"main_input",plug)
 	expect(refusal.to_lower().contains("shin socket"),"the foot's plug asks for the socket: "+refusal)
-	if not await carry("lg-513","socket"):return
-	if not await hardware("socket",4):return
-	if not await carry("lg-main-input","main_input"):return
+	if test_part("socket"):
+		if not await carry("lg-513","socket"):return
+		if not await hardware("socket",4):return
+		if not await carry("lg-main-input","main_input"):return
 
+	else:
+		stages._fill(LEG,stages._slots(LEG,["socket","main_input"]))
+		# The socket leaves both kinds in the pockets. Without the washers,
+		# the prompt sends the player to their drawer before judging the screw.
+		for kind in ["w-12","h-12030"]:game.model.stock_pocket(kind)
+		await frames(2)
+	if not test_part("harness"):return
 	for task in ["fork","spar"]:
 		if not bring(task):return
 	if not await carry("lg-512","harness"):return

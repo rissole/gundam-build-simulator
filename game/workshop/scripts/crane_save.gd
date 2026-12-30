@@ -134,12 +134,15 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 			return ["Suspended assembly pose disagrees with its crane route."]
 	return []
 
+## During a guided lift the load also carries its progress along the route.
 ## A ridden hook saves `{}`, `{"hook": point}` (empty) or `{"load": pose}`.
 static func ride_shape_error(data: Variant) -> String:
 	if not data is Dictionary:return "Invalid crane ride."
 	if data.is_empty():return ""
 	if data.size()==1 and data.has("hook") and Codec.valid_vector(data.hook):return ""
-	if data.size()==1 and data.has("load") and Codec.valid_pose(data.load):return ""
+	if data.has("load") and Codec.valid_pose(data.load):
+		if data.size()==1:return ""
+		if data.size()==2 and data.has("lift"):return ""
 	return "Invalid crane ride."
 
 ## Every crane load besides the active one must sit on a declared support or

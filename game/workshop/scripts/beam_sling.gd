@@ -26,10 +26,10 @@ var straps: Straps
 var wrapped := 0.0
 
 func setup(participant: Node) -> void:
-	stands = participant;top_level = true;name = "BeamSling"
+	stands = participant;top_level = true;name = "LoadSling"
 	bar = Node3D.new();bar.name = "LiftingBar";add_child(bar)
 	RigKit.add(bar,MODEL,["Bar","Chain_L","Chain_R"],RigKit.at(MODEL,"Bar"))
-	straps = Straps.new();straps.setup(stands.game,2);add_child(straps)
+	straps = Straps.new();straps.setup(stands.game,strands());add_child(straps)
 	visible = false
 	_watch_crane.call_deferred()
 
@@ -38,24 +38,34 @@ func _watch_crane() -> void:
 
 # Over a load at `frame` -----------------------------------------------------
 func _bar_at(frame: Transform3D) -> Vector3:return frame.origin+Vector3.UP*BAR
-func beam_for_load(frame: Transform3D) -> Transform3D:return Transform3D(Basis.IDENTITY,_bar_at(frame)+Vector3.UP*SPREADER)
-func end_transform(frame: Transform3D, index: int) -> Transform3D:return _magnet(_bar_at(frame),index)
+## How the bar lies over it.
+func _heading(_frame: Transform3D) -> Basis:return Basis.IDENTITY
+func beam_for_load(frame: Transform3D) -> Transform3D:return Transform3D(_heading(frame),_bar_at(frame)+Vector3.UP*SPREADER)
+func end_transform(frame: Transform3D, index: int) -> Transform3D:return _magnet(Transform3D(_heading(frame),_bar_at(frame)),index)
 
-func _magnet(top: Vector3, index: int) -> Transform3D:
-	return Transform3D(Basis.IDENTITY,top+Vector3(stands._crane().points[index].x,MAGNET,0))
+func _magnet(top: Transform3D, index: int) -> Transform3D:
+	return top*Transform3D(Basis.IDENTITY,Vector3(stands._crane().points[index].x,MAGNET,0))
 
-static func _strap_end(top: Vector3, side: int) -> Vector3:return top+STRAP_AT*Vector3(side,1,1)
+static func _strap_end(top: Transform3D, side: int) -> Vector3:return top*(STRAP_AT*Vector3(side,1,1))
+
+## How many straps, and the way of each from under the bar's top round the load at `frame`.
+func strands() -> int:return 2
+func ways(top: Transform3D, frame: Transform3D) -> Array[PackedVector3Array]:
+	var result: Array[PackedVector3Array] = []
+	for side in [-1,1]:result.append(_round(_strap_end(top,side),frame))
+	return result
+func _end_of(top: Transform3D, strand: int) -> Vector3:return _strap_end(top,strand*2-1)
 
 ## The crane's own rig with the bar, its chains and the straps.
 func solids(frame: Transform3D) -> Array[Dictionary]:
-	var top := _bar_at(frame)
+	var top := Transform3D(_heading(frame),_bar_at(frame))
 	var result: Array[Dictionary] = stands._crane().rig_solids(frame)
 	var box := BoxShape3D.new();box.size = Vector3(1.2,.18,.14)
-	result.append({"shape":box,"world":Transform3D(Basis.IDENTITY,top+Vector3.DOWN*.09),"rig_kind":"bar"})
+	result.append({"shape":box,"world":top.translated_local(Vector3.DOWN*.09),"rig_kind":"bar"})
 	for side in [-1,1]:
 		var end := _strap_end(top,side)
 		result.append(Line.line_solid(end+Vector3.UP,end,.07))
-		var way := _round(end,frame)
+	for way in ways(top,frame):
 		for i in range(1,way.size()):result.append(Line.line_solid(way[i-1],way[i],Straps.THICK*2))
 	return result
 
@@ -73,22 +83,26 @@ func _taken() -> bool:
 func pose() -> void:
 	var crane: Node = stands._crane()
 	visible = true
-	var spreader: Vector3 = crane.beam.global_position
-	var top := spreader+Vector3.DOWN*SPREADER
-	bar.global_position = top
+	var spreader: Transform3D = crane.beam.global_transform.orthonormalized()
+	var top := spreader.translated_local(Vector3.DOWN*SPREADER)
+	bar.global_transform = top
 	for index in crane.required_ends:
 		var id: String = crane.END_IDS[index]
 		var magnet := _magnet(top,index)
 		crane.end_nodes[id].global_transform = magnet
-		crane._line(crane.cables[id],Vector3(magnet.origin.x,spreader.y,magnet.origin.z),magnet.origin+Vector3.UP*MAGNET,1)
+		crane._line(crane.cables[id],Vector3(magnet.origin.x,spreader.origin.y,magnet.origin.z),magnet.origin+Vector3.UP*MAGNET,1)
 	_draw(top)
 
-func _draw(top: Vector3) -> void:
-	var frame: Transform3D = stands._crane().current_load_pose()
-	for side in 2:
-		var end := _strap_end(top,side*2-1)
-		var way := _round(end,frame) if wrapped > 0 else PackedVector3Array([end,end+Vector3.DOWN*FOLDED])
-		straps.lay(side,way,Vector3.RIGHT,Straps.length(way)*(wrapped if wrapped > 0 else 1.0))
+func _draw(top: Transform3D) -> void:
+	var round_it: Array[PackedVector3Array] = []
+	if wrapped > 0:round_it = ways(top,stands._crane().current_load_pose())
+	for strand in strands():
+		var end := _end_of(top,strand)
+		var way := round_it[strand] if wrapped > 0 else PackedVector3Array([end,end+Vector3.DOWN*FOLDED])
+		straps.lay(strand,way,across(top),Straps.length(way)*(wrapped if wrapped > 0 else 1.0))
+
+## The straps' width.
+func across(_top: Transform3D) -> Vector3:return Vector3.RIGHT
 
 ## The straps go round when the crane takes the beam, and fall away when it lets go.
 func step(delta: float) -> void:
@@ -96,8 +110,8 @@ func step(delta: float) -> void:
 	var goal := 1.0 if _taken() else 0.0
 	if wrapped == goal:return
 	wrapped = move_toward(wrapped,goal,delta/WRAP_SECONDS)
-	_draw(bar.global_position)
+	_draw(bar.global_transform)
 
 func settle() -> void:
 	wrapped = 1.0 if visible and _taken() else 0.0
-	if visible:_draw(bar.global_position)
+	if visible:_draw(bar.global_transform)

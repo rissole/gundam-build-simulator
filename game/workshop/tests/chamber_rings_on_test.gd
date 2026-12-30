@@ -16,7 +16,13 @@ func run() -> void:
 	machine = game.equipment.get_equipment("chamber_build")
 	latch = game.equipment.get_equipment("ring_catch")
 	build = FIRST
-	if await levelled() and await crane_off() and await screwed():
+	var ready:=true
+	if test_part("level"):
+		ready=await levelled()
+	else:
+		work.set_pose(game.runtime.definition(RINGS).only_station,Basis.IDENTITY)
+		latch.physics(.02);await frames(4)
+	if ready and await crane_off() and test_part("screws") and await screwed():
 		expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is finished: "+str(tracked()))
 		await kept("the first chamber with its rings")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))

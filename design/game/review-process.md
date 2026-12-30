@@ -137,3 +137,37 @@ no longer hit). A false positive goes in with the lead's yes; a true hit is
 reworded (rule-following rewording needs no approval sheet; record old → new
 in the playtest checklist). `python3 game/workshop/tools/review_rules.py`
 runs the rules alone; `--all-hits` lists every hit.
+
+## Joining a reviewed branch
+
+From a clean branch at the repository root, with Pillow and the project's Godot available, run
+`python3 game/workshop/tools/join_branch.py BRANCH`. Use only with a trusted branch. The join runs the merged generators.
+If files need judgment, resolve and stage them, then run `python3 game/workshop/tools/join_branch.py --continue`.
+Git retains the merge state. Use `git merge --abort` to abandon the merge.
+
+The tool checks which whole assets the generators compare, combines compatible additions to the registries and checklist,
+rebuilds the assets, imports them headlessly and checks the result before committing. A manual chapter conflict needs
+review because several generators patch sections of the same authored document. The reported overlap is the intersection
+of directly selected routine cases for each side since the merge base, excluding the common startup smoke.
+Run the affected tests separately.
+
+## Trip clearance
+
+The routine `trips_<first stage>` cases each load one picker save and complete their stages in order.
+For example, run `python3 game/workshop/tools/run_regressions.py --only trips_chest_ribs`.
+Put each stage with new trips in one group in `TRIP_GROUPS` in `tools/test_inventory.py`.
+Keep groups in picker order and disjoint. The runner checks coverage against the manual and supplies intervening work.
+
+For a single report in picker order after importing the project, run
+`./play.command --headless --fixed-fps 60 --script tests/kit/trip_clearance.gd`.
+The crane checks the waiting footprint, pickup glide, first loaded lift up to the handoff to free flight or
+the first guided waypoint, landing and seat glides, and both loaded segments into the seat.
+The teleporter pad keeps its headroom throughout. The load may touch its own supports during pickup and its
+receiver during the final seat stroke. The earlier approach still checks open jaws. The ride's existing mating
+allowance applies to the receiving part where the approach ends close to the seat.
+
+The hoist tests both the loaded approach and the empty exit. Each FREE line lists clear headings in degrees
+from straight out, rotating around the front axle in one-degree steps up to ten degrees either way.
+The probe checks the pivot and 1.5 m roll. An empty list fails, as does a blocked common insertion or return stroke.
+Depth is the largest sampled contact distance per obstacle. A swept hit may have no sampled penetration.
+Free flight, driving across the hall and following a detour by input still need their own checks.

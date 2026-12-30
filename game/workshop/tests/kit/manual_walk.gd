@@ -293,6 +293,8 @@ func placed(owner: String, sid: String) -> void:
 				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
 		for lock in winder.locked.get(owner,[]):
 			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var threads=stages._equipment("thread_wind")
+	if threads!=null and threads.home.get(owner+"."+sid,0.0)>0.0:threads.home[owner+"."+sid]=0.0;threads._draw(owner+"."+sid)
 	var crank=stages._equipment("engine_crank")
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec
@@ -353,7 +355,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"hub_drive","socket_fork","mount_latch","seat_work","pedal_bench","head_hoist","eye_drive","range_drive","finger_drive":
+		"hub_drive","cup_tools","socket_fork","mount_latch","seat_work","pedal_bench","head_hoist","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

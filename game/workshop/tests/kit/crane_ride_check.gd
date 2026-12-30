@@ -80,7 +80,11 @@ func way_down() -> String:
 ## Within this of its seat a load mates with its receiver, as in the crane's own sweep.
 const MATING := .30
 func _part_sweep(part: String, from: Transform3D, to: Transform3D) -> String:
+	return _part_hit(part,from,to).get("error","")
+
+func _part_hit(part: String, from: Transform3D, to: Transform3D, past: Array[RID] = []) -> Dictionary:
 	var ignored: Array[RID]=[ride.body.get_rid(),game.player.get_rid()]
+	ignored.append_array(past)
 	ignored.append_array(crane.load_geometry().rids)
 	ignored.append_array(game.leg_layout.blockout.rids_for_groups(["crane_bridge"]))
 	if crane._adapter()!=null:ignored.append_array(crane._adapter().sweep_exclusions(from,to))
@@ -88,12 +92,17 @@ func _part_sweep(part: String, from: Transform3D, to: Transform3D) -> String:
 	if crane.receiver_support.is_empty():seated.append(crane.receiver_mating_body().get_rid())
 	else:seated.append_array(crane._receiver_station().hardware)
 	var group: Dictionary={"shapes":crane.load_geometry().shapes,"margin":.001} if part=="load" else {"shapes_at":func(frame: Transform3D,_p: float) -> Array:return _hung(part,frame),"margin":.001}
-	return EquipmentRegistry.Motion.sweep(crane,[group],MotionSweep.steps(from,to,4.0,.04),func(p: float) -> Transform3D:return from.interpolate_with(to,p),ignored,PhysicsLayers.ALL,
-		func(frame: Transform3D) -> Array[RID]:
-			if crane.config.spec.get("flange_shoes",false):
-				# The load (only) mates throughout the final stroke in the bore.
-				return seated if part=="load" and frame.origin.distance_to(crane.receiver_pose.origin)<=crane.approach_offset.length()+.001 else ignored
-			return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored).get("error","")
+	var contacts:=_mating_exclusions(part,ignored,seated)
+	var hit:=EquipmentRegistry.Motion.sweep(crane,[group],MotionSweep.steps(from,to,4.0,.04),func(p: float) -> Transform3D:return from.interpolate_with(to,p),ignored,PhysicsLayers.ALL,contacts)
+	if not hit.is_empty():hit["exclusions"]=contacts
+	return hit
+
+func _mating_exclusions(part: String, ignored: Array[RID], seated: Array[RID]) -> Callable:
+	return func(frame: Transform3D) -> Array[RID]:
+		if crane.config.spec.get("flange_shoes",false):
+			# The load (only) mates throughout the final stroke in the bore.
+			return seated if part=="load" and frame.origin.distance_to(crane.receiver_pose.origin)<=crane.approach_offset.length()+.001 else ignored
+		return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored
 
 ## One part of what hangs from the hook with the load at `frame`, as world shapes.
 func _hung(part: String, frame: Transform3D) -> Array[Dictionary]:

@@ -80,6 +80,11 @@
       "neck_flange",
       "neck_spoke",
       "neck_nest",
+      "neck_foot",
+      "neck_on",
+      "socket_rim",
+      "socket_saddle",
+      "socket_crown",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2531,54 +2536,6 @@
           },
           "lamp_offsets": []
         },
-        "service_1": {
-          "side": [
-            0,
-            0,
-            1
-          ],
-          "offset": 2.35,
-          "deck_y": -1.7,
-          "boarding_offset": [
-            1.0,
-            0.035,
-            2.72
-          ],
-          "seat_holds": false,
-          "pickup_capture": {
-            "radius": 0.55,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.4,
-            "height": 0.85
-          },
-          "lamp_offsets": []
-        },
-        "joined_1": {
-          "side": [
-            0,
-            0,
-            1
-          ],
-          "offset": 2.35,
-          "deck_y": -1.7,
-          "boarding_offset": [
-            1.0,
-            0.035,
-            2.72
-          ],
-          "seat_holds": false,
-          "pickup_capture": {
-            "radius": 0.55,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.4,
-            "height": 0.85
-          },
-          "lamp_offsets": []
-        },
         "top_plate": {
           "side": [
             0.636881,
@@ -2669,6 +2626,174 @@
             "radius": 0.4,
             "height": 0.85
           },
+          "lamp_offsets": []
+        },
+        "service_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "joined_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "neck_foot": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.3,
+          "deck_y": -3.4725,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.65
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "neck_on": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -2.48,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.95
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "socket_rim": {
+          "side": [
+            -0.544988,
+            0,
+            -0.838444
+          ],
+          "offset": 2.385372,
+          "deck_y": -1.621646,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "socket_saddle": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.81,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "socket_crown": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.968939,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 1.0
+          },
+          "seat_holds": false,
           "lamp_offsets": []
         }
       }
@@ -2917,7 +3042,12 @@
           "chest_top_plate_rack",
           "chest_flange_rack",
           "chest_spoke_rack",
-          "chest_nest_bed"
+          "chest_nest_bed",
+          "chest_foot_bed",
+          "chest_neck_bed",
+          "cup_rack",
+          "socket_saddle_rack",
+          "cup_trestles"
         ]
       },
       "chest_lift": {
@@ -2994,18 +3124,19 @@
           "axle_2"
         ]
       },
-      "service_bed": {
-        "title": "Service bed",
-        "supports": [
-          "service_bed"
-        ]
-      },
       "chest_trestles": {
         "title": "Trestles",
         "supports": [
           "chest_gear_floor",
           "chest_nest_bed",
-          "chest_neck_bed"
+          "chest_neck_bed",
+          "chest_foot_bed"
+        ]
+      },
+      "service_bed": {
+        "title": "Service bed",
+        "supports": [
+          "service_bed"
         ]
       }
     },
@@ -15117,6 +15248,419 @@
           ]
         ]
       },
+      "top_plate": {
+        "title": "Top plate",
+        "payload": "part",
+        "load_uid": "CH-354__001",
+        "owner": "chest_nest",
+        "slot": "CH-354__001",
+        "source_support": "chest_top_plate_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "top_plate_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_front": [
+            0,
+            0.0125,
+            0.505
+          ],
+          "plate_rear": [
+            0,
+            0.0125,
+            -0.585
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.505,
+            0.3725,
+            27.53
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.4525,
+            19.835
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.505,
+            0.3725,
+            27.53
+          ],
+          [
+            -10.505,
+            5.0,
+            27.53
+          ],
+          [
+            -8.2,
+            5.0,
+            19.835
+          ],
+          [
+            -8.2,
+            1.9525,
+            19.835
+          ],
+          [
+            -8.2,
+            1.4525,
+            19.835
+          ]
+        ]
+      },
+      "neck_flange": {
+        "title": "Flange",
+        "payload": "part",
+        "load_uid": "CH-355__001",
+        "owner": "chest_nest",
+        "slot": "CH-355__001",
+        "source_support": "chest_flange_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_flange_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "flange_front": [
+            0,
+            0.03,
+            -0.33
+          ],
+          "flange_rear": [
+            0,
+            0.03,
+            0.33
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.4885,
+            0.38,
+            29.305
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.495,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.4885,
+            0.38,
+            29.305
+          ],
+          [
+            -10.4885,
+            5.0,
+            29.305
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -8.2,
+            1.995,
+            19.6
+          ],
+          [
+            -8.2,
+            1.495,
+            19.6
+          ]
+        ]
+      },
+      "neck_spoke": {
+        "title": "Spoke",
+        "payload": "part",
+        "load_uid": "CH-356__001",
+        "owner": "chest_nest",
+        "slot": "CH-356__001",
+        "source_support": "chest_spoke_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_spoke_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "spoke_right": [
+            0.11,
+            0.3325,
+            0
+          ],
+          "spoke_left": [
+            -0.11,
+            0.3325,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.75,
+            0.6125,
+            33.955
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.3725,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.8
+        },
+        "route_positions": [
+          [
+            -7.75,
+            0.6125,
+            33.955
+          ],
+          [
+            -7.75,
+            5.0,
+            33.955
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -8.2,
+            2.1725,
+            19.6
+          ],
+          [
+            -8.2,
+            1.3725,
+            19.6
+          ]
+        ]
+      },
+      "neck_nest": {
+        "title": "Neck nest",
+        "payload": "assembly",
+        "load_uid": "chest_nest",
+        "owner": "chest_neck",
+        "slot": "chest_nest",
+        "source_support": "chest_nest_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_nest_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "nest_right": [
+            0.355,
+            0.465,
+            -0.395
+          ],
+          "nest_left": [
+            -0.335,
+            0.458,
+            0.53
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -8.2,
+            1.0,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.5,
+            1.0255,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -8.2,
+            1.0,
+            19.6
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            1.5255,
+            19.6
+          ],
+          [
+            -5.5,
+            1.0255,
+            19.6
+          ]
+        ],
+        "source_equipment": "chest_trestles"
+      },
       "service_1": {
         "payload": "assembly",
         "title": "Booster chamber",
@@ -15489,341 +16033,32 @@
           ]
         ]
       },
-      "top_plate": {
-        "title": "Top plate",
-        "payload": "part",
-        "load_uid": "CH-354__001",
-        "owner": "chest_nest",
-        "slot": "CH-354__001",
-        "source_support": "chest_top_plate_rack",
-        "support": "crane_rigging",
-        "receiver_equipment": "chest_trestles",
-        "secured": {
-          "milestone": "top_plate_set"
-        },
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b"
-        ],
-        "magnetic_points": {
-          "plate_front": [
-            0,
-            0.0125,
-            0.505
-          ],
-          "plate_rear": [
-            0,
-            0.0125,
-            -0.585
-          ]
-        },
-        "rack_contacts": [],
-        "sign": false,
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "overhead_y": 23.0,
-        "rig_clearance": 1.5,
-        "up_y": 6.9,
-        "source_pose": {
-          "position": [
-            -10.505,
-            0.2925,
-            27.53
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            -8.2,
-            1.4525,
-            19.835
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.5
-        },
-        "route_positions": [
-          [
-            -10.505,
-            0.2925,
-            27.53
-          ],
-          [
-            -10.505,
-            5.0,
-            27.53
-          ],
-          [
-            -8.2,
-            5.0,
-            19.835
-          ],
-          [
-            -8.2,
-            1.9525,
-            19.835
-          ],
-          [
-            -8.2,
-            1.4525,
-            19.835
-          ]
-        ]
-      },
-      "neck_flange": {
-        "title": "Flange",
-        "payload": "part",
-        "load_uid": "CH-355__001",
-        "owner": "chest_nest",
-        "slot": "CH-355__001",
-        "source_support": "chest_flange_rack",
-        "support": "crane_rigging",
-        "receiver_equipment": "chest_trestles",
-        "secured": {
-          "milestone": "neck_flange_set"
-        },
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b"
-        ],
-        "magnetic_points": {
-          "flange_front": [
-            0,
-            0.03,
-            -0.33
-          ],
-          "flange_rear": [
-            0,
-            0.03,
-            0.33
-          ]
-        },
-        "rack_contacts": [],
-        "sign": false,
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "overhead_y": 23.0,
-        "rig_clearance": 1.5,
-        "up_y": 6.9,
-        "source_pose": {
-          "position": [
-            -10.4885,
-            0.31,
-            29.305
-          ],
-          "rotation_degrees": [
-            0,
-            -90,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            -8.2,
-            1.495,
-            19.6
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.5
-        },
-        "route_positions": [
-          [
-            -10.4885,
-            0.31,
-            29.305
-          ],
-          [
-            -10.4885,
-            5.0,
-            29.305
-          ],
-          [
-            -8.2,
-            5.0,
-            19.6
-          ],
-          [
-            -8.2,
-            1.995,
-            19.6
-          ],
-          [
-            -8.2,
-            1.495,
-            19.6
-          ]
-        ]
-      },
-      "neck_spoke": {
-        "title": "Spoke",
-        "payload": "part",
-        "load_uid": "CH-356__001",
-        "owner": "chest_nest",
-        "slot": "CH-356__001",
-        "source_support": "chest_spoke_rack",
-        "support": "crane_rigging",
-        "receiver_equipment": "chest_trestles",
-        "secured": {
-          "milestone": "neck_spoke_set"
-        },
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b"
-        ],
-        "magnetic_points": {
-          "spoke_right": [
-            0.11,
-            0.3325,
-            0
-          ],
-          "spoke_left": [
-            -0.11,
-            0.3325,
-            0
-          ]
-        },
-        "rack_contacts": [],
-        "sign": false,
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "overhead_y": 23.0,
-        "rig_clearance": 1.5,
-        "up_y": 6.9,
-        "source_pose": {
-          "position": [
-            -7.75,
-            0.6125,
-            33.955
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            -8.2,
-            1.3725,
-            19.6
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.8
-        },
-        "route_positions": [
-          [
-            -7.75,
-            0.6125,
-            33.955
-          ],
-          [
-            -7.75,
-            5.0,
-            33.955
-          ],
-          [
-            -8.2,
-            5.0,
-            19.6
-          ],
-          [
-            -8.2,
-            2.1725,
-            19.6
-          ],
-          [
-            -8.2,
-            1.3725,
-            19.6
-          ]
-        ]
-      },
-      "neck_nest": {
-        "title": "Neck nest",
+      "neck_foot": {
+        "title": "Neck foot",
         "payload": "assembly",
-        "load_uid": "chest_nest",
-        "owner": "chest_neck",
-        "slot": "chest_nest",
-        "source_support": "chest_nest_bed",
+        "load_uid": "chest_foot",
+        "owner": "chest_base",
+        "slot": "chest_foot",
+        "source_support": "chest_foot_bed",
         "support": "crane_rigging",
-        "receiver_equipment": "chest_trestles",
+        "receiver_equipment": "chest_lift",
         "secured": {
-          "milestone": "neck_nest_set"
+          "milestone": "neck_foot_set"
         },
         "endpoint_ids": [
           "magnet_a",
           "magnet_b"
         ],
         "magnetic_points": {
-          "nest_right": [
-            0.355,
-            0.465,
-            -0.395
+          "strap_left": [
+            -0.25,
+            0,
+            0
           ],
-          "nest_left": [
-            -0.335,
-            0.458,
-            0.53
+          "strap_right": [
+            0.25,
+            0,
+            0
           ]
         },
         "rack_contacts": [],
@@ -15844,20 +16079,20 @@
         "source_pose": {
           "position": [
             -8.2,
-            1.0,
-            19.6
+            1.0925,
+            19.685
           ],
           "rotation_degrees": [
-            0,
-            0,
+            180,
+            90,
             0
           ]
         },
         "receiver_pose": {
           "position": [
-            -5.5,
-            1.0255,
-            19.6
+            -7.4,
+            2.3125,
+            11.2
           ],
           "rotation_degrees": [
             0,
@@ -15871,17 +16106,193 @@
             -1,
             0
           ],
-          "distance": 0.5
+          "distance": 0.3
         },
         "route_positions": [
           [
             -8.2,
-            1.0,
-            19.6
+            1.0925,
+            19.685
+          ],
+          [
+            -8.2,
+            1.9925,
+            19.685
+          ],
+          [
+            -8.2,
+            2.8925,
+            19.685
           ],
           [
             -8.2,
             5.0,
+            19.685
+          ],
+          [
+            -7.4,
+            5.0,
+            11.2
+          ],
+          [
+            -7.4,
+            2.6125,
+            11.2
+          ],
+          [
+            -7.4,
+            2.3125,
+            11.2
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_trestles",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.3,
+          "rests": []
+        },
+        "rig_adapter": "chest_trestles",
+        "handle_points": {
+          "strap_left": [
+            -0.48,
+            0.03,
+            0
+          ],
+          "strap_right": [
+            0.48,
+            0.03,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
+      },
+      "neck_on": {
+        "title": "Neck",
+        "payload": "assembly",
+        "load_uid": "chest_neck",
+        "owner": "chest_base",
+        "slot": "chest_neck",
+        "source_support": "chest_neck_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "neck_on_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "neck_rear": [
+            0,
+            0.4835,
+            0.555
+          ],
+          "neck_front": [
+            0,
+            0.5345,
+            -0.33
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.4495,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.0,
             19.6
           ],
           [
@@ -15890,17 +16301,327 @@
             19.6
           ],
           [
-            -5.5,
-            1.5255,
-            19.6
+            -7.4,
+            5.0,
+            10.4
           ],
           [
-            -5.5,
-            1.0255,
-            19.6
+            -7.4,
+            3.0495,
+            10.4
+          ],
+          [
+            -7.4,
+            2.4495,
+            10.4
           ]
         ],
         "source_equipment": "chest_trestles"
+      },
+      "socket_rim": {
+        "title": "Rim",
+        "payload": "assembly",
+        "load_uid": "chest_cup",
+        "owner": "chest_cup",
+        "slot": "",
+        "source_support": "cup_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "cup_trestles",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "rim_front": [
+            -0.029081,
+            0.110293,
+            -0.448
+          ],
+          "rim_back": [
+            -0.029081,
+            0.110293,
+            0.448
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.684545,
+            0.351939,
+            24.12
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.499545,
+            1.071939,
+            19.685000000000002
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.684545,
+            0.351939,
+            24.12
+          ],
+          [
+            -5.684545,
+            5.0,
+            24.12
+          ],
+          [
+            -5.499545,
+            5.0,
+            19.685
+          ],
+          [
+            -5.499545,
+            1.571939,
+            19.685
+          ],
+          [
+            -5.499545,
+            1.071939,
+            19.685
+          ]
+        ]
+      },
+      "socket_saddle": {
+        "title": "Saddle",
+        "payload": "part",
+        "load_uid": "CH-805__001",
+        "owner": "chest_turn",
+        "slot": "CH-805__001",
+        "source_support": "socket_saddle_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "secured": {
+          "milestone": "saddle_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "front": [
+            0.115,
+            0,
+            -0.21
+          ],
+          "back": [
+            0.115,
+            0,
+            0.21
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.865,
+            0.35000000000000003,
+            29.02
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            90
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.965,
+            1.4425,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            90
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.865,
+            0.35,
+            29.02
+          ],
+          [
+            -5.865,
+            5.0,
+            29.02
+          ],
+          [
+            -0.965,
+            5.0,
+            6.03
+          ],
+          [
+            -0.965,
+            1.9425,
+            6.03
+          ],
+          [
+            -0.965,
+            1.4425,
+            6.03
+          ]
+        ]
+      },
+      "socket_crown": {
+        "title": "Shoulder cup",
+        "payload": "assembly",
+        "load_uid": "chest_cup",
+        "owner": "chest_turn",
+        "slot": "chest_cup",
+        "source_support": "cup_trestles",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "secured": {
+          "milestone": "cup_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "crown_eye": [
+            -0.129,
+            0.483,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.499545,
+            1.071939,
+            19.685000000000002
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -1.711064,
+            0.888589,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "distance": 0.65
+        },
+        "route_positions": [
+          [
+            -5.499545,
+            1.071939,
+            19.685
+          ],
+          [
+            -5.499545,
+            5.0,
+            19.685
+          ],
+          [
+            -2.361064,
+            5.0,
+            6.03
+          ],
+          [
+            -2.361064,
+            0.888589,
+            6.03
+          ],
+          [
+            -1.711064,
+            0.888589,
+            6.03
+          ]
+        ],
+        "source_equipment": "cup_tools"
       }
     },
     "aside": [
@@ -15938,7 +16659,12 @@
       "top_plate",
       "neck_flange",
       "neck_spoke",
-      "neck_nest"
+      "neck_nest",
+      "neck_foot",
+      "neck_on",
+      "socket_rim",
+      "socket_saddle",
+      "socket_crown"
     ]
   },
   "foot_carrier": {
@@ -21408,7 +22134,7 @@
             null,
             null,
             null,
-            null,
+            "CH-829",
             null,
             null,
             null,
@@ -21602,8 +22328,8 @@
             null,
             null,
             null,
-            null,
-            null,
+            "CH-847",
+            "CH-830",
             null,
             null,
             null,
@@ -21675,7 +22401,7 @@
             "CH-480",
             "CH-489",
             "CH-489-A",
-            null
+            "CH-814"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -21689,7 +22415,7 @@
           "type": "w",
           "label": null,
           "families": [
-            null,
+            "CH-804",
             null,
             null,
             null,
@@ -21713,7 +22439,7 @@
           "label": null,
           "families": [
             null,
-            null,
+            "CH-806",
             null,
             null,
             null,
@@ -22112,7 +22838,7 @@
             "L-12016",
             "HD-796",
             "H-16160",
-            "HD-787",
+            "H-20100",
             "H-20120",
             "H-20160",
             "HD-786",
@@ -22784,7 +23510,7 @@
           "type": "h",
           "label": null,
           "families": [
-            null,
+            "HD-787",
             null,
             null,
             null,
@@ -24244,7 +24970,7 @@
           -90
         ],
         "CH-371": [
-          -90,
+          0,
           0,
           -90
         ],
@@ -24533,9 +25259,19 @@
           -90,
           0
         ],
+        "CH-804": [
+          -90,
+          0,
+          -90
+        ],
         "CH-807": [
           0,
           0,
+          0
+        ],
+        "CH-806": [
+          0,
+          -90,
           0
         ],
         "CH-809": [
@@ -26316,6 +27052,8 @@
           "PV-205": 0.135,
           "PV-502": 0.06,
           "BP-151": -0.095,
+          "CH-804": 0.16,
+          "CH-806": 0.149,
           "CH-807": 0.04,
           "CH-817": 0.06,
           "CH-809": 0.028
@@ -28526,6 +29264,17 @@
           ]
         },
         {
+          "id": "chest_rack_c2",
+          "bounds": [
+            23.62,
+            29.97,
+            5.18,
+            6.18
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
           "id": "chest_rack_c1",
           "bounds": [
             26.95,
@@ -29277,7 +30026,7 @@
           "stock": [
             [
               27.53,
-              0.28,
+              0.36,
               10.505
             ]
           ],
@@ -29339,7 +30088,7 @@
           "stock": [
             [
               29.305,
-              0.28,
+              0.35,
               10.4885
             ]
           ],
@@ -29720,6 +30469,168 @@
             ]
           ],
           "bed": "slot"
+        },
+        {
+          "number": "CH-811",
+          "kind": "ch-811",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.93,
+            0.141,
+            0.93
+          ],
+          "turn": [
+            0,
+            -90,
+            -15
+          ],
+          "stock": [
+            [
+              24.12,
+              0.28,
+              5.685
+            ],
+            [
+              25.104,
+              0.28,
+              5.685
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "trips": [
+            "socket_rim"
+          ],
+          "mesh_bounds": true
+        },
+        {
+          "number": "CH-812",
+          "kind": "ch-812",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.364,
+            0.37,
+            0.604
+          ],
+          "turn": [
+            0,
+            0,
+            -15
+          ],
+          "stock": [
+            [
+              25.7575,
+              0.28,
+              5.848
+            ],
+            [
+              26.1525,
+              0.28,
+              5.848
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.113,
+            0.113
+          ],
+          "mesh_bounds": true
+        },
+        {
+          "number": "CH-813",
+          "kind": "ch-813",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.364,
+            0.37,
+            0.604
+          ],
+          "turn": [
+            0,
+            90,
+            -15
+          ],
+          "stock": [
+            [
+              26.5475,
+              0.28,
+              5.848
+            ],
+            [
+              26.9425,
+              0.28,
+              5.848
+            ],
+            [
+              27.3375,
+              0.28,
+              5.848
+            ],
+            [
+              27.7325,
+              0.28,
+              5.848
+            ],
+            [
+              28.1275,
+              0.28,
+              5.848
+            ],
+            [
+              28.5225,
+              0.28,
+              5.848
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.113,
+            0.113
+          ],
+          "mesh_bounds": true
+        },
+        {
+          "number": "CH-805",
+          "kind": "ch-805",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.55,
+            0.14,
+            0.57
+          ],
+          "turn": [
+            0,
+            -90,
+            90
+          ],
+          "stock": [
+            [
+              29.02,
+              0.28,
+              5.865
+            ],
+            [
+              29.62,
+              0.28,
+              5.865
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.18,
+            0.18
+          ],
+          "trips": [
+            "socket_saddle"
+          ],
+          "mesh_bounds": true
         }
       ]
     },
@@ -29732,6 +30643,11 @@
             0,
             19.6
           ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
           "name": "trestles"
         },
         "chest_nest": {
@@ -29740,6 +30656,11 @@
             -8.2,
             1.0,
             19.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
           ],
           "name": "neck nest"
         },
@@ -29750,7 +30671,26 @@
             1.0,
             19.6
           ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
           "name": "neck box"
+        },
+        "chest_foot": {
+          "bed": "chest_foot_bed",
+          "at": [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          "turn": [
+            180,
+            90,
+            0
+          ],
+          "name": "neck foot"
         }
       },
       "stock": {
@@ -30923,6 +31863,46 @@
         ]
       },
       "loads": {
+        "ch-812": {
+          "normal": [
+            -0.25881904510252074,
+            0.9659258262890683,
+            0
+          ],
+          "eyes": [
+            [
+              -0.059944,
+              0.056943,
+              -0.12
+            ],
+            [
+              -0.059944,
+              0.056943,
+              0.12
+            ]
+          ],
+          "kg": 100.0
+        },
+        "ch-813": {
+          "normal": [
+            -0.25881904510252074,
+            0.9659258262890683,
+            0
+          ],
+          "eyes": [
+            [
+              -0.179028,
+              0.070571,
+              -0.033458
+            ],
+            [
+              0.052794,
+              0.132687,
+              -0.033458
+            ]
+          ],
+          "kg": 95.0
+        },
         "ch-816": {
           "normal": [
             -1,

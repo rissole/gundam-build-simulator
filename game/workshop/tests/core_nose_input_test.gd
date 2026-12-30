@@ -39,10 +39,16 @@ func section(first: int, last: int) -> void:
 			if at(id)!="held":return
 			await hang(id,station)
 			if at(id)!="station:"+station:return
-			for step in game.runtime.definition(id).manual:
+			var manual: Array=game.runtime.definition(id).manual
+			for step in manual:
+				if manual.find(step)<2 and not test_part("bench"):
+					Staging.fill(game,id,step.slots)
+					continue
+				if manual.find(step)>=2 and not test_part("rig"):return
 				for part in step.slots:
 					await fit(id,part)
 					if not filled(id,part):return
+			if not test_part("rig"):return
 			expect(game.model.milestone(id,"ready"),id+" is complete on the stand")
 		for sid in page_slots(SHELL,page):
 			stand = Vector3.ZERO

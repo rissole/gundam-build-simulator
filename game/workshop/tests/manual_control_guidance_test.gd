@@ -240,6 +240,16 @@ func run() -> void:
 	var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();blocker.add_child(shape)
 	await frames(2)
 	cue.update();expect(cue.visible_controls==[node],"A control behind a real physics obstruction keeps its cue")
+	var other:=mesh();other.position=Vector3(1.8,0,-1.45)
+	var near:=entry(machine,"push:1",node);near.grip_group="push"
+	var far:=entry(machine,"push:-1",other);far.grip_group="push"
+	machine.entries.assign([near,far])
+	Refusal.show("Move the parts trolley",{"machine":"fixture","way":[near.action,far.action]})
+	cue.heed("Move the parts trolley");cue.update()
+	expect(cue.marked==other and cue.visible_controls.has(node),"The reachable grip takes the arrow while the nearer hidden grip still glows")
+	game.camera.position.z=1;cue.update()
+	expect(cue.marked==node,"With neither grip in reach the nearer one takes the arrow")
+	game.camera.position.z=0;cue.lit_left=0;machine.entries.assign([control]);other.free()
 	control.guide_grip=true
 	node.scale=Vector3.ONE*.2
 	cue.update()

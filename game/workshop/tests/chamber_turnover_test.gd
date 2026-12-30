@@ -9,10 +9,10 @@ const RINGS := "booster_ring_1"
 var frames_: Node
 
 func run() -> void:
-	if await begin("booster_turnover"):
+	if await begin("booster_turnover" if test_part("chamber") else "booster_over"):
 		bind()
 		frames_ = game.equipment.get_equipment("chamber_frames")
-		if await chamber_over() and await rings_over():
+		if (not test_part("chamber") or await chamber_over()) and test_part("rings") and await rings_over():
 			expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish_as("CHAMBER_TURNOVER")
 

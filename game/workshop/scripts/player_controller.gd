@@ -131,12 +131,27 @@ static func room_to_stand(workshop: Node) -> bool:
 	var at = Transform3D(workshop.player.global_basis,workshop.player.global_position+Vector3.UP*0.87)
 	return Sweep.overlap(workshop.get_world_3d().direct_space_state,shape,at,workshop.WORLD_MASK,excluded,0.001).is_empty()
 
+## A page may lower the eye near a mounted opening while its slots
+## still need work. Only the view moves, never the collision capsule.
+static func crouch_eye(workshop: Node, feet: Vector3) -> float:
+	if feet.y>.15 or workshop.get("manual_progress")==null:return CROUCHED_EYE
+	var tracked: Dictionary = workshop.manual_progress.tracked()
+	var page: Dictionary = tracked.get("definition",{})
+	var view: Dictionary = page.get("look_under",{})
+	if view.is_empty():return CROUCHED_EYE
+	var slots: Dictionary = workshop.model.assemblies[tracked.owner].slots
+	var anchor: String = slots[view.point]
+	if anchor.is_empty() or not page.slots.any(func(sid):return slots[sid].is_empty()):return CROUCHED_EYE
+	var point: Vector3 = workshop.runtime.node(anchor).global_position
+	var distance := Vector2(point.x-feet.x,point.z-feet.z).length()
+	return lerpf(view.eye,CROUCHED_EYE,smoothstep(view.full,view.reach,distance))
+
 func update_crouch(wants_crouch: bool, delta: float) -> void:
 	if game.crouched and not wants_crouch:wants_crouch = not room_to_stand(game)
 	game.crouched = wants_crouch
 	game.player_collision.shape.height = 1.0 if game.crouched else 1.7
 	game.player_collision.position.y = 0.51 if game.crouched else 0.86
-	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else EYE,delta*4.5)
+	game.camera.position.y = move_toward(game.camera.position.y,crouch_eye(game,game.player.global_position) if game.crouched else EYE,delta*4.5)
 
 ## Rope movement uses the same capsule and collision mask as walking. No pose
 ## assignment, platform carrying or hand-load exception is involved.

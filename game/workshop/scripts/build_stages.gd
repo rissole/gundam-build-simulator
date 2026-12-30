@@ -9,7 +9,7 @@ const PitStand=preload("res://scripts/pit_stand.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -240,11 +240,18 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"chest_cup":
+			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
+			_location(errors,"chest_turn","support:turn_stand")
+			_need(errors,model.milestone("chest_turn","ready"),"Lock the shoulder joint")
+			_location(errors,"chest_cup","support:cup_rack")
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
-		"chest_neck":
+		"chest_neck","chest_neck_walls","chest_neck_on":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
+			if stage=="chest_neck_on":_need(errors,model.milestone("chest_neck","ready"),"Close the neck box.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the chest's skeleton.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
@@ -403,12 +410,15 @@ func complete(stage: String) -> String:
 		"chest_beam":return _shoulder_beam()
 		"chest_frame":return _top_frame()
 		"chest_covers":return _covers_and_posts()
-		"chest_neck":return _neck_box()
+		"chest_neck":return _neck_up_to("boxed")
+		"chest_neck_walls":return _neck_up_to("ready")
+		"chest_neck_on":return _neck_on()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
+		"chest_cup":return _finish_cup()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -927,8 +937,8 @@ func _covers_and_posts() -> String:
 		if threads.places[key].owner=="chest_base":threads.supplied("chest_base",threads.places[key].sid)
 	return error
 
-## The neck's box on its trestles, beside the chest.
-func _neck_box() -> String:
+## The neck on its trestles, beside the chest, until a milestone of its own.
+func _neck_up_to(milestone: String) -> String:
 	var model=game.model
 	for id in ["chest_gear","chest_nest"]:
 		for page in game.runtime.definition(id).manual:
@@ -936,10 +946,36 @@ func _neck_box() -> String:
 			for sid in page.slots:_equipment("thread_wind").supplied(id,sid)
 		if not model.milestone(id,"ready"):return id+": the supplied pieces are not complete."
 	for page in game.runtime.definition("chest_neck").manual:
-		if "chest_nest" not in page.slots:_fill("chest_neck",page.slots);continue
-		var error: String=nest_over()
-		if not error.is_empty():return error
-	return _pass_base_over() if model.milestone("chest_neck","ready") else "chest_neck: the supplied pieces are not complete."
+		if model.milestone("chest_neck",milestone):break
+		if "chest_nest" in page.slots:
+			var error: String=nest_over()
+			if not error.is_empty():return error
+			continue
+		_fill("chest_neck",page.slots)
+		for sid in page.slots:_equipment("thread_wind").supplied("chest_neck",sid)
+	return "" if model.milestone("chest_neck",milestone) else "chest_neck: the supplied pieces are not complete."
+
+## The foot with its key onto the shoulder beam, the neck over it.
+func _neck_on() -> String:
+	_fill("chest_foot")
+	for page in game.runtime.definition("chest_base").manual:
+		for sid in page.slots:
+			if sid in ["chest_foot","chest_neck"]:
+				var error:=_seated(sid)
+				if not error.is_empty():return error
+			elif game.model.assemblies.chest_base.slots[sid].is_empty():_fill("chest_base",[sid])
+	return _chest_grown("necked",true)
+
+func _seated(id: String) -> String:
+	var model=game.model
+	if not model.assemblies[id].parent.is_empty():return ""
+	if not model.milestone(id,"ready"):return id+": the supplied pieces are not complete."
+	var error: String=model.transfer_supported_assembly(id,str(model.assemblies[id].location).trim_prefix("support:"),"crane_rigging")
+	if error.is_empty():error=str(model.install_supported("chest_base",id,id,"crane_rigging").get("error",""))
+	if not error.is_empty():return id+": "+error
+	game.runtime.mount("chest_base",id,id)
+	game.refresh_assembly_collision("chest_base")
+	return ""
 
 ## The finished nest off its shoes and onto the bottom plate.
 func nest_over() -> String:
@@ -1007,10 +1043,39 @@ func _shoulder_motor() -> String:
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
 	return ""
 
+func close_cup() -> String:
+	var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
+	if not error.is_empty():return error
+	_fill("chest_cup")
+	_equipment("cup_tools").work("chest_cup","tighten")
+	return ""
+
+func cup_saddle() -> String:
+	var error := close_cup()
+	if not error.is_empty():return error
+	for page in game.runtime.definition("chest_turn").manual.slice(17,23):
+		_fill("chest_turn",page.slots)
+	return "" if game.model.milestone("chest_turn","saddle_set") else "Fasten the saddle"
+
+func _finish_cup() -> String:
+	var error := cup_saddle()
+	if not error.is_empty():return error
+	var stand := _equipment("socket_fork")
+	_observe(stand,"cup_up")
+	stand.work("chest_turn","cup_up")
+	error = game.model.transfer_supported_assembly("chest_cup","cup_trestles","crane_rigging")
+	if not error.is_empty():return error
+	var result: Dictionary = game.model.install_supported("chest_turn","chest_cup","chest_cup","crane_rigging")
+	if not result.ok:return result.error
+	game.runtime.mount("chest_turn","chest_cup","chest_cup")
+	game.refresh_assembly_collision("chest_turn")
+	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
+	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
 func _shoulder_joint() -> String:
 	var id := "chest_turn"
 	var stand := _equipment("socket_fork")
-	for page in game.runtime.definition(id).manual:
+	for page in game.runtime.definition(id).manual.slice(0,17):
 		for row in page.objectives:
 			if row.op=="seat":
 				var error := _mount_cylinder("chest_hub_motor",id,"motor")

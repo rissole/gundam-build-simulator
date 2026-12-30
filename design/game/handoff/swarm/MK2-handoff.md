@@ -1,0 +1,12 @@
+# MK2 · Neck cover lugs
+- 5ea948463 turned both CH-371 lugs and feet 90° and rebuilt plates_02. CH-363 and the shut pose stayed fixed.
+- 00e4f999d refreshed the game mesh, collision box, catalogue and card. 0176e0c6e records fit. 84dd93ad2 updates rack orientation.
+- $SWARM_SCRATCH/MK2/lugs.jpg shows entry left and shut right, above then below. The slots empty and the ochre marks align.
+- Review lighting separates the dark cover from the plate. The seam is hard to see above. The picture omits the seal and hands.
+- Both lugs clear the full lift by 1 mm at sides and tips. A preinstalled OR-400 blocks entry, so press the seal in after turning.
+- Lugs and feet cleared all 91 other neck meshes at 91 angles with 1 mm rise. Each spans ≥11.5 × 40 mm of solid plate shut.
+- Full fit fails. The unchanged disc fouls CH-363 up to 0.366 mm at 89 intermediate poses. The lugs sit 1.5 mm above bearing.
+- Model, headless import, catalogue pixels, 19 parts tests, 16 content checks and data/text passed. No chest_wall_cover cases here.
+- Blender reported a missing texture path and retained the packed image. No new playable step or real-input proof.
+- Next after End plates is neck page 7 Cable tray, then 8 Side plates. Resolve fit before 9 Underside cover, then 10 Front key.
+- Questions — May the disc shrink for running clearance? Should the lugs seat after 1.5 mm of drop or bear at the recorded pose?

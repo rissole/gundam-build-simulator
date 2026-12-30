@@ -8,16 +8,20 @@ const ID = "chest_turn"
 const MOTOR = "chest_hub_motor"
 const CENTER = Vector3(-.975,1.10,6.03)
 const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
-const WHEEL = ["teeth_up","race_up","carrier_up","hub_up"]
+const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up"]
 const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
 	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
-	"push":"Push the turning plate","swing":"Hold the release and swing"}
+	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side"}
 const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
+# A momentary brake test when the motor receives power. The pin stays in.
+const LEAD := "CH-829__001"
+var connected := false
+var pulse := 0.0
 var recipe := {}
 var made := 0
 var stroke := 0.0
@@ -71,7 +75,12 @@ func _next() -> String:return LABELS.keys()[made] if made<LABELS.size() else ""
 func _done(command: String) -> bool:return LABELS.has(command) and LABELS.keys().find(command)<made
 func _on(slots: Array, model: AssemblyModel) -> bool:
 	return slots.all(func(sid):return not str(model.assemblies[ID].slots[sid]).is_empty())
-func _can_work() -> bool:return not recipe.is_empty() and visible and not _next().is_empty() and _on(recipe.trials[_next()],game.model)
+func _can_work() -> bool:
+	if recipe.is_empty() or not visible or _next().is_empty():return false
+	if _next()=="cup_up":
+		var crane = game.equipment.get_equipment("service_crane")
+		if crane!=null and crane.task=="socket_saddle" and crane.attached_count()>0:return false
+	return _on(recipe.trials[_next()],game.model)
 
 func _angle() -> float:
 	match _next():
@@ -92,9 +101,11 @@ func _pose(sid: String) -> Transform3D:
 func _show() -> void:
 	if recipe.is_empty():return
 	var count := 0
-	for command in WHEEL:count += int(_done(command))
+	for command in WHEEL:count += int(command!="cup_up" and _done(command))
 	var roll := float(count)
-	if _next() in WHEEL:roll += stroke
+	if _done("cup_up"):roll += 105.0/180
+	elif _next()=="cup_up":roll += stroke*105.0/180
+	elif _next() in WHEEL:roll += stroke
 	wheel.rotation.z = TAU*3*roll
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
@@ -120,10 +131,18 @@ func _show() -> void:
 	if not game.model.assemblies[MOTOR].parent.is_empty():
 		var motor: Node3D = game.runtime.node(MOTOR)
 		motor.transform = _pose("motor")
-		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),_next()=="swing" and pressing)
+		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),(_next()=="swing" and pressing) or pulse>0)
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	var powered := _on([LEAD],game.model)
+	if powered != connected:
+		connected = powered
+		pulse = .36 if powered else 0.0
+		_show()
+	if pulse>0:
+		pulse = maxf(0.0,pulse-_delta)
+		if pulse==0:_show()
 	var grip: Dictionary = game.desktop_input.dragged()
 	var held: bool = grip.get("controller")==self and grip.get("action")==_next()
 	if not held:gesture.clear()
@@ -192,6 +211,7 @@ func _sweep_blocked(action: String) -> bool:
 	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
 	if action in WHEEL:
 		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
+		if action=="cup_up":bounds.append([Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)])
 		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
 	for box in bounds:
 		shape.size = box[1]
@@ -208,7 +228,7 @@ func action_error(action: String) -> String:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	if action in WHEEL:
-		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*3),0,1)
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
 	elif action in ["swing","stops"]:
 		# Push to the far stop, then pull back. Backtracking before
@@ -266,6 +286,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
+	pulse = 0.0
+	connected = not recipe.is_empty() and _on([LEAD],game.model)
 	gesture.clear()
 	pressing = false
 	made = int(data.made)

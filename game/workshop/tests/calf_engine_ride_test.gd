@@ -38,6 +38,16 @@ func exercise() -> void:
 	for sid in ["outer_front_stay","inner_front_stay","outer_cover","inner_cover"]:
 		expect(not filled(sid),"Left calf starts before "+sid)
 	for key in ["upper_engine","lower_engine"]:
+		if key=="lower_engine" and not test_part("lower"):return
+		if key=="upper_engine" and not test_part("upper"):
+			var error: String=stages._transfer(key)
+			expect(error.is_empty(),"supply upper engine: "+error)
+			if not error.is_empty():return
+			stages.supply_rig(crane,false)
+			stages._fill(LEG,stages.hand_slots(LEG).filter(func(sid):return sid.begins_with(key+"/")))
+			stages._fill(LEG,["upper_feeds"])
+			expect(stages._join_couplings(LEG).is_empty() and stages._park().is_empty(),"join feeds and park")
+			continue
 		var uid: String = crane.tasks[key].load_uid
 		var source: Transform3D = crane.layout.crane_contract(key).source_pose
 		var seat: Transform3D = game.runtime.mount_pose(LEG,key,uid)

@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": "inside"}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -268,6 +268,8 @@ def kind(number, piece, mesh):
 def held_by_screws(piece):
     """How many of its screws have to be in before the hoist or crane that brings a piece may let it go, from the design's words; 0 where it holds by itself."""
     until = re.search(r"\bthe (?:floor hoist|crane)\b.*\buntil (?:its )?(two|three|four)(?: of its)? screws are in", piece.holds or "")
+    if "until the first screws are in the bottom plate and the walls" in (piece.holds or ""):
+        return 4  # two in either
     return {"two": 2, "three": 3, "four": 4}[until[1]] if until else 0
 
 
@@ -292,7 +294,7 @@ def write(found, files, gear, game, places):
     where = {**{n: f"res://assets/chest/{n.removeprefix('chest_')}.glb" for n in files}, **{f"rest_{n}": f"res://assets/chest/rest/{n.removeprefix('chest_')}.glb" for n in files}}
     where["engine_hardware"] = ENGINE_FILE
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
-    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L"})
+    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805"})
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())

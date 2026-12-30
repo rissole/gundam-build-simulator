@@ -788,6 +788,38 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Neck on — 2026-12-30
+
+The neck goes onto the chest: its foot is keyed upside down on the empty trestles, turns over in its straps on the way up and is screwed to the
+shoulder beam; then the finished neck comes down over it, four yellow pins hold it, and the earth strap closes the joint. 19 pieces on 4 pages. Not played.
+
+All items: **Load** "Neck on" (`./play.command -- --stage=chest_neck_on`).
+
+- [ ] **Go to** NECK ON · STEP 1 OF 4, "Foot and key": it shows as soon as the stage loads. **Judge:** is it clear why the foot lies upside down?
+- [ ] **Go to** STEP 2 OF 4, "Foot on", on the crane. **Judge:** does the turn in the straps look heavy and believable, and do you see where it comes down?
+- [ ] **Go to** the same step, the foot seated. **Judge:** the crane keeps hold until the four big screws are in: do you find them from the platform you stand on?
+- [ ] **Go to** STEP 3 OF 4, "Neck on". **Judge:** is the box going down over its foot the payoff it should be?
+
+New text, to object to in play: stage "Neck on"; the titles and goals of its four pages in `game/workshop/tools/chest_neck.py`; crane loads "Neck foot" and
+"Neck" (receiving label "Neck box" → "Neck"); the refusals "Fasten the neck foot" and "Fasten the neck box" → "Fasten the neck" (letting go too early) and "Crane the neck nest off" (the foot, too early).
+The chest lift uses the same fastening refusals and then "Release the magnets".
+New while turning in the straps, on a sideways or downward input: "Finish lifting".
+
+## Neck walls — 2026-12-30
+
+The rest of the head's stand: cable tray, both side plates, underside cover, spoke's key and bush, and the window that closes the box. 37 pieces on
+6 pages, all where the box stands behind the floor stands. Not played.
+
+All items: **Load** "Neck walls" (`./play.command -- --stage=chest_neck_walls`).
+
+- [ ] **Go to** NECK WALLS · STEP 2 OF 6, "First side plate". **Judge:** do you see from which side the hoist brings it, and that it stays on the hook until four screws are in?
+- [ ] **Go to** STEP 3 OF 6, "Second side plate". **Judge:** it goes in aslant, past the empty trestles. Do you follow the arrow on the floor round to that side?
+- [ ] **Go to** STEP 4 OF 6, "Underside cover". **Judge:** do you find out by yourself that you crouch and turn it shut from below?
+- [ ] **Go to** STEP 6 OF 6, "Window", its last screw in. **Judge:** does the finished box look like the thing a head stands on?
+
+New text, to object to in play: stage "Neck walls"; the titles and goals of its six pages in `game/workshop/tools/chest_neck.py`; the refusal
+"Turn the cover" (its seal, too early); the cover's prompt "Turn" and its row "Turn the cover" (before "Screw in", "Screw it in").
+
 ## Neck box — 2026-12-30
 
 The box the head will stand on: 40 pieces on 11 pages, 32 of the robot's and 8 of the workshop's own. You carry four trestles and four shoes from behind
@@ -7521,6 +7553,40 @@ New refusals “Pull the bench” and “Back the hoist away”. “Seat” → 
 
 - The four fingers struck the distribution board at east station 3.0. The westward drive trial stopped against the engine stand. A straight line past the lamp needs the 695 mm half-load centred west of 24.745 m, with room still needed for steering. At the stand the 900 mm base and 520 mm player need a centre east of 25.03 m to walk past on the bench side. The opposite passage narrows again between the uprights and the board. Keep the receiving mark. Board and lamp moved one bay to station 12.0. The fire point stays at 4.6. All hoist trips now test the wall services.
 - Fixed controls on the front post, thumb shoes, lifting head and bridge change Carry → Grip. Palm stock already held in bench shoes changes Hook → Grip. The floor hoist strap keeps Hook on.
+
+### Shoulder cup, pages 1–12
+
+New wording in build order. Player feedback is still open.
+
+- Picker and chapter “Shoulder cup”. “Build the shoulder cup on the trestles.” → “Build the cup on the trestles and bolt it to the shoulder joint.”
+- “Rim” — “Lower the rim onto the trestles with the crane.”
+- “Four petals” — “Lower the back petal and three side petals into the rim with the floor hoist.”
+- “Crown” — “Fit the crown and tighten the four screws.”
+- “Rim screws” — “Fit one screw from below and tighten the remaining rim screws.”
+- New equipment and action words “trestles”, “Rim screws”, “Tighten” and “Tighten the rim screws”.
+- New refusals “Fit the neck”, “Lock the shoulder joint”, “Lower the rim”, “Fit a rim screw” and save error “Invalid rim screw travel.”
+- New Shoulder cup step 5 goal “Stand the lower lid and both end plates around the motor.”
+- New Shoulder cup step 6 goal “Drive two screws from below the turning plate and two through the lid.”
+- Shoulder cup step 2, “Step back” → “Blocked by the shelf” when the shelf blocks the step. The cue leads east of the trestles.
+- New Shoulder cup step 7 goal “Thread the arm cable through the shaft and screw the junction box to the plate.”
+- New Shoulder cup step 8 goal “Plug the hub motor lead into the junction box and motor.”
+- New Shoulder cup step 9 goal “Fit the fourth wall and tighten all four screws.”
+- New Shoulder cup step 10 goal “Lower the saddle and tighten all four screws before releasing the crane.”
+- New Shoulder cup step 11 goal “Turn the wheel and lower the cup by the crown eye.”
+- New wheel instruction “Turn the saddle to the side” and refusal “Turn the saddle”. New crane refusals “Fasten the saddle” and “Fasten the cup”.
+- Shoulder cup steps 10 and 12, “Fasten the saddle” and “Fasten the cup” → “One more screw” after the third screw.
+- New Shoulder cup step 12 goal “Crouch beside the cup and drive the four screws inside. Release the crane.”
+
+Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page in **Shoulder cup**.
+
+- **STEP 2 OF 12**, **Four petals**. Can you find the turn from C2 to the trestles while pushing the loaded hoist?
+- **STEP 4 OF 12**, **Rim screws**. Is the first screw easy to find from below? The screw heads are hard to pick out in projection.
+- **STEP 6 OF 12**, **Box screws**. Can you find the two underside holes from beside the stand?
+- **STEP 7 OF 12**, **Arm cable**. Does the glow lead you to the far junction screw first?
+- **STEP 8 OF 12**, **Hub motor lead**. Can you see the brake move when the lead goes in?
+- **STEP 10 OF 12**, **Saddle**. Can you see where to reach the last screw while the crane holds the saddle?
+- **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
+- **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?
 
 
 ## Head arms, pages 50–58

@@ -7,17 +7,22 @@ func run() -> void:
 	started = Time.get_ticks_msec();struck = true;tried_up = true;waited = true
 	adopt(await boot_workshop("chest_covers"))
 	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")
-	var manual: Array = game.runtime.definition(BASE).manual
-	for page in range(manual.find_custom(func(row):return row.title == "Rib covers"),manual.size()):
-		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
+	var chapter := trolley_chapter("chest_covers")
+	var delivered := 0
+	for step in chapter.steps:
+		var slots: Array = step.definition.slots
+		var heavy: Array = slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
 		if not heavy.is_empty() and not await load_up(heavy,heavy.size()):finish("CHEST_COVERS_TROLLEY_INPUT");return
 		for sid in heavy:
+			delivered += 1
 			at_lift = places(sid)
 			await put_in([sid])
 			if not filled(BASE,sid):finish("CHEST_COVERS_TROLLEY_INPUT");return
-		Staging.fill(game,BASE,manual[page].slots.filter(func(sid):return not filled(BASE,sid)));await frames(6)
-		for sid in manual[page].slots:game.equipment.get_equipment("thread_wind").supplied(BASE,sid)
-		expect(page_done(BASE,page),manual[page].title+" is done")
+		Staging.fill(game,BASE,slots.filter(func(sid):return not filled(BASE,sid)));await frames(6)
+		for sid in slots:game.equipment.get_equipment("thread_wind").supplied(BASE,sid)
+		expect(page_done(BASE,step.page),step.title+" is done")
+	expect(delivered == 2,"both rail covers arrived by trolley")
+	check_parked(chapter)
 	finish("CHEST_COVERS_TROLLEY_INPUT")
 
 ## Behind the rails, where it has the room.
@@ -35,3 +40,12 @@ func floors(point: Vector3) -> Array:
 			var at := point*Vector3(1,0,1)+Vector3(out,0,0).rotated(Vector3.UP,deg_to_rad(turn))
 			found.append(at+Vector3.UP*.05)
 	return found
+
+## Later chapters reuse the same assembly manual.
+func trolley_chapter(id: String) -> Dictionary:
+	return game.manual_progress.chapters().filter(func(row):return row.id == id).front()
+
+func check_parked(chapter: Dictionary) -> void:
+	var count: Vector2i = game.manual_progress.chapter_progress(chapter)
+	expect(count.x == chapter.steps.size() and count.x == count.y and count.x > 0,
+		"%s stays complete with the trolley parked (%s)"%[chapter.title,count])

@@ -2,6 +2,7 @@
 import sys
 sys.path.insert(0, 'models/chest/src')
 from chest import *
+from neck_index import index_mark
 from curved import broken
 from math import acos, atan2, cos, hypot, pi, sin
 
@@ -316,6 +317,7 @@ def bottom(o):
     for a, b in pair(64, 222):
         bay(o, 'z', 14875, -7, rect(a, b, -615, -262), n)
     plate(o)
+    index_mark(r, o, .203)
 
 
 def pin(o):
