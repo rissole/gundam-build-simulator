@@ -192,6 +192,7 @@ func action_error(action: String) -> String:
 	if action=="operate":return game.hands.error() if job is Lines and job.direct() else "At stop"
 	if action=="fit":
 		if job==null:return "At stop"
+		if job is Joint and job.in_way():return "Step back"
 		if job is Oil and job.path_blocked():return "Path blocked"
 		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"

@@ -35,7 +35,19 @@ func run() -> void:
 		state.job.step=i
 		state.job.held=true
 		state.job.stroke=0.0
+		if stage=="arm_joint":
+			state.travel=mast.Cart.END
+			var stop := i
+			while not j.STOPS.has(stop):stop+=1
+			state.trip.step=j.STOPS[stop]
 		mast.apply(state)
+		if stage=="arm_joint":
+			var spot: Vector3 = j.lift_stand()
+			game.player.global_position = spot-Vector3.RIGHT*signf(spot.x-23.29)*.46
+			j.point(game.manual_cue_marker)
+			expect(mast.action_error("fit")=="Step back" and game.manual_cue_marker.pointed.is_equal_approx(spot),"direct operator out of load path")
+			game.player.global_position = spot
+			expect(mast.action_error("fit")=="","lift available from marked stance")
 		sweep(i)
 	expect(strokes==selected.size() and strokes>0,"all requested routes sampled")
 	print("LIFT ",stage," ",strokes," routes ", "PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")
@@ -96,6 +108,7 @@ func tag(n: Node) -> String:
 func operator() -> Vector3:
 	var p: Vector3 = j.entry().point
 	match stage:
+		"arm_joint":return j.lift_stand()-Vector3.UP*.04
 		"arm_wrist_rams":return Vector3(22.23,0,-2.22) if j.verb()=="Hoist" else Vector3(23.78,0,p.z+.22)
 	if p.x<18.3:return Vector3(16.68,0,p.z)
 	if p.x<21:return Vector3(18.48,0,-1.66)
@@ -108,6 +121,9 @@ func identify_gear() -> void:
 			for node in j.supports:label[node]="RodSupport"
 			for node in j.falls:label[node]="WristFall"
 			for node in j.hoists:label[node]="WristHoist"
+		"arm_joint":
+			for node in j.pilots:label[node]="Pilot"
+			for node in j.slings:label[node]="AxleSling"
 		"arm_rams":
 			for node in j.rear_pads:label[node]="RearPad"
 			for node in j.straps:label[node]="RamSling"
@@ -122,6 +138,8 @@ func connected(a: Node,b: Node,k: int) -> bool:
 
 func mates(x: String,y: String,k: int) -> bool:
 	match x:
+		"AR-255-L","AR-255-R":return y=="AR-256" and k>=94
+		"AR-259":return y=="AR-257" and k>=80
 		# Packing seats in the barrel and the sling saddle joins its crossbar.
 		"AR-305":return y in ["AR-303","AR-304"] and k>=97
 		# The rubber loop bears against the tie rods (0.6 mm compression).
