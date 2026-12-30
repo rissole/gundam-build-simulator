@@ -1,13 +1,11 @@
 extends WorkshopEquipment
 ## Ready-made equipment. The seat is the common datum of all Head A exports.
 const Core = preload("res://scripts/core_parts.gd")
-const SEAT := Vector3(-5.8,.75,4.25)
 var base: StaticBody3D
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "head_stand"
-	position = SEAT
 	game.model.changed.connect(_sync)
 	_sync()
 
@@ -16,6 +14,7 @@ func _sync() -> void:
 	var ready: bool = game.model.milestone("chest","head_crown_retained")
 	if base == null:
 		if not ready:return
+		position = game.runtime.node("head_frame").global_position
 		base = StaticBody3D.new()
 		base.name = "HeadStand"
 		add_child(base)
