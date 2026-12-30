@@ -364,12 +364,13 @@ def turnover():
         q = Part()
         turn(q,'steel',(.017,0,0),X,.128,.023,24)
         # The registered BP-203 relief is a 44-sided cut. Span six facets.
-        for mat,inner,outer in [('rubber',.1455,.153),('yellow',.152,.169)]:
+        # The pad stands back from the shell's rims, or the two paints fight there.
+        for mat,inner,outer,h in [('rubber',.1455,.153,.021),('yellow',.152,.169,.023)]:
             rings = []
             for j in range(-3,4):
                 a = j*radians(360/44)
                 rings.append([(r*cos(a)-.1455,y,r*sin(a)) for r,y in
-                              ((inner,-.023),(outer,-.023),(outer,.023),(inner,.023))])
+                              ((inner,-h),(outer,-h),(outer,h),(inner,h))])
             q.loft(rings,mat)
         q.box('yellow',(.014,0,0),(.014,.048,.060),.004)
         for z in (-.048,.048):

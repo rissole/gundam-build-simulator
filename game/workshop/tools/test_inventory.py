@@ -88,6 +88,30 @@ ROUTINE = (
     'arm_ring_cap_test',
     'arm_elbow_test',
     'arm_frame_test',
+    'arm_joint_test',
+    'arm_press_test',
+    'arm_bend_test',
+    'arm_ram_test',
+    'arm_tray_test',
+    'arm_tray_lift_test',
+    'arm_cooler_test',
+    'arm_matrix_test',
+    'arm_fan_test',
+    'arm_wrist_rams_test',
+    'arm_wrist_swap_test',
+    'arm_wrist_pivots_test',
+    'arm_wrist_sling_test',
+    'arm_wrist_outer_test',
+    'arm_wrist_rear_test',
+    'arm_ball_test',
+    'arm_wrist_power_test',
+    'arm_wrist_supply_test', 'arm_wrist_drive_test',
+    'arm_wrist_boot_test',
+    'arm_wrist_test',
+    'arm_ram_repeat_test',
+    'arm_ram_guard_test',
+    'arm_pin_test',
+    'arm_lines_test', 'arm_tail_test', 'arm_thread_test', 'arm_loop_test', 'arm_power_test', 'arm_shells_test',
     'shoulder_run_test',
     'shoulder_hang_test',
     'shoulder_repeat_test',
@@ -384,7 +408,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     'chamber_ride_test',
     'chamber_wedge_test',
@@ -410,6 +434,11 @@ ROUTINE = (
     'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
     'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
     'flange_ride_test',  # The thrust frame's joint flange by crane from the plate rack onto the engine cart; two pins hold it there.
+    'axle_ride_test',  # Both finished axles by crane from their block onto the joint flange, laid down in the air on the way.
+    'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
+    'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
+    'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
+    'base_ride_test',  # The base plate by crane from under the first flange's empty rests, over the air way's end onto the frame.
     'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
@@ -469,6 +498,7 @@ ROUTINE = (
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
     'coupling_return_input_test',  # A hose nut half wound saved and reloaded; one loosened and tightened again.
     'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
+    'arm_preflight_test',  # Both arms' whole paths to the shoulder with all their tackle, from the staged save.
 )
 
 DIAGNOSTIC = (
@@ -481,7 +511,6 @@ DIAGNOSTIC = (
     'crane_ride_journey_test',  # Expensive: the whole build with every crane trip ridden.
     'arm_cassette_test',
     'arm_delivery_test',
-    'arm_preflight_test',
     'backpack_delivery_test',
     'backpack_fixture_test',
     'backpack_preflight_test',
@@ -536,6 +565,11 @@ STAGED = {
     'fuel_plug_test': 'booster_axles',
     'flange_ride_test': 'booster_frame',
     'frame_build_test': 'booster_flange',
+    'axle_ride_test': 'booster_piped',
+    'frame_beams_test': 'booster_beams',
+    'frame_pipe_test': 'booster_beamed',
+    'base_ride_test': 'booster_sealed',
+    'frame_brackets_test': 'booster_based',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -697,6 +731,7 @@ STAGED = {
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
     'crane_ride_arm_rig_test': 'left_arm',
+    'arm_preflight_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
     'crane_ride_pauldrons_test': 'pauldrons',
     'crane_ride_head_test': 'head',
@@ -821,6 +856,8 @@ STAGED = {
     'manual_order_2_test': 'foot',
     'manual_order_3_test': 'foot',
     'manual_order_4_test': 'foot',
+    'manual_order_5_test': 'foot',
+    'manual_order_6_test': 'foot',
     'empty_stands_test': 'complete',
 }
 
@@ -830,6 +867,7 @@ STAGED = {
 # render-only work (assembly_render_group.gd `lean`); the merged surfaces they
 # see are the same. Diagnostics and direct launches always build in full.
 FULL_MESHES = (
+    'arm_preflight_test',
     'parts_hall_test',
     'visual_models_test',
 )
@@ -967,6 +1005,8 @@ CUE_WALKS = {
     'cue_booster_chamber_second_3': 'booster_chamber_second:18:9999:booster_valved',
     'cue_booster_axles': 'booster_axles',
     'cue_booster_frame': 'booster_frame',
+    'cue_booster_beams': 'booster_beams',
+    'cue_booster_base': 'booster_base',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
@@ -985,3 +1025,14 @@ CUE_WALKS = {
 }
 ROUTINE += tuple(CUE_WALKS)
 STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}
+
+# Both barrel insertion and the slung transfer, split by ram.
+ARM_LIFTS = {
+    "lift_cooler": "arm_cooler:0,25",
+    "lift_joint": "arm_joint:10,11,25,26,27,28",
+    "lift_ram_inner": "arm_rams:5,26",
+    "lift_ram_outer": "arm_rams:32,53",
+    "lift_wrist_rear": "arm_wrist_rams:5,26",
+    "lift_wrist_outer": "arm_wrist_rams:35,56",
+}
+ROUTINE += tuple(ARM_LIFTS)

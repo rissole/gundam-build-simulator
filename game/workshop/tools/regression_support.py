@@ -71,7 +71,9 @@ def discovered_cases() -> dict[str, Case]:
     }
     for name, arguments in launches.items():
         result[name] = Case(["--quit-after", "5", "--", *arguments], "launch")
-    from test_inventory import CUE_WALKS
+    from test_inventory import ARM_LIFTS, CUE_WALKS
+    for name, route in ARM_LIFTS.items():
+        result[name] = Case(["--script", "tests/kit/arm_lift_sweep.gd", "--", route])
     for name, walk in CUE_WALKS.items():
         result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", "--walk=" + walk])
     python_names = {"test_source_assets": "source_assets", "test_runner": "runner_contracts"}
@@ -448,6 +450,11 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
+    return dealt(chosen, available, count, seconds)[index - 1][0]
+
+
+def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: dict[str, float] | None = None) -> list[tuple[list[str], float]]:
+    """Every part's cases, and the seconds of those and of the staged saves it makes for them."""
     seconds = case_seconds() if seconds is None else seconds
     order, bases = stage_order(), recipe_bases()
     weigh = lambda name: seconds.get(name, 40.0 if name not in available or available[name].stage else 5.0)
@@ -466,7 +473,7 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
         names, jobs = min(parts, key=lambda part: load(part[0] + [name], part[1] | needs))
         names.append(name)
         jobs |= needs
-    return parts[index - 1][0]
+    return [(names, load(names, jobs)) for names, jobs in parts]
 
 
 def main(diagnostic: bool = False) -> int:

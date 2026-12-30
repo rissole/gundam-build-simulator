@@ -42,7 +42,7 @@ Pages 24–26, forearm straight, both pins on the fitting jig's marks. Stand at 
 | | Lay it over the rear saddle and round both pressure shoes | Rear saddle, then each pressure shoe | Three S shapes stand one behind the other |
 | | Push it onto the outer tail at the heel | Outer heel tail | Nothing hangs loose from the comb to the heel |
 
-Cut each blank at its own mark first, the lengths under [Elbow travel](#elbow-travel). A line cut short stops before its last hole: "Too short", and a fresh blank glows. A line held to another's saddle or shoe is "Wrong groove". Through the first bend on page 28 the loops shrink towards the middle as the elbow closes, and the three lines slide round their saddles without lifting off.
+Cut each blank at its own mark first, the lengths under [Elbow travel](#elbow-travel). The cutter refuses an early cut with “Too short”. Keep the same blank and draw to the mark. A line held to another's saddle or shoe is "Wrong groove". Through the first bend on page 28 the loops shrink towards the middle as the elbow closes, and the three lines slide round their saddles without lifting off.
 
 ## Elbow travel
 
