@@ -137,6 +137,10 @@ def shoulder_bays():
     # Spread them across the same two top shelves with empty slots between.
     first, second = rows[-2][1], rows[-1][1]
     assert first[7:] == ["CH-807", "CH-817", "CH-809"] and not any(second)
+    # Keep the lid and end plates on separate lower shelves so an
+    # oblique look at one edge cannot pick the neighbouring plate.
+    assert first[:2] == ["CH-804", "CH-806"]
+    second[1], first[1] = first[1], None
     second[8], second[5] = first[8:]
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
