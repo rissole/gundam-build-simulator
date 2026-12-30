@@ -52,7 +52,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 58), *range(69, 74)]
+    stand = [*range(22), *range(38, 58), *range(69, 75)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}

@@ -59,5 +59,11 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
     elif page == "front":
         offer(ids[0], "Press the front plate", [0, .10, -.022])
         fasten(ids[1:])
+    elif page == "stud":
+        fasten(ids)
+        uid = ids[0]
+        action("crest_stud", "Wind in the crest stud", "HD-231")
+        commands["crest_stud"]["contact"] = uid
+        slots[uid].update(stroke="crest_stud", travel=[0, .008088, -.028887], turns=2)
     assert sorted(order) == sorted(ids)
     return order
