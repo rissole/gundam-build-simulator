@@ -64,7 +64,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
   the hoist and both tests: `floor_hoist.gd` `rests`.
 - Judge a test on this Mac with `run_regressions.py --only NAME`, not by its own last line: that runner also fails a case for an `ERROR:` in its log. And
   look first who inherits a test you change (`grep -rn 'extends "res://tests/NAME' tests`).
-- Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
+- Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 
 ## Slice 3, Shoulder beam: how it is made
@@ -89,7 +89,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
   stands at the finished beam's trip while the beam is only begun. Holds for every trip with a load that is built first.
 - **Empty hands hear only of the current step** on the build it works on (`targeting.gd` `_later_step`); a part tried early is still told what comes first.
 - **One weight for each part:** `kg` in `chest-parts.json`; the hoist's loads take it from there.
-- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_input_test`, `cue_chest_beam`.
+- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` and `_pad_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_` (stands) and `_fixings_input_test` (chest), `cue_chest_beam_1` and `_2`.
 
 ## Slice 4, Top frame: how it is made
 - **Three builds of their own on the floor stands:** `tools/chest_bands.py` (`chest_band_r`, `_l`, two alike, side by side) and `tools/chest_rail.py`
@@ -115,7 +115,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
 - **Aim points of sunk heads** lie in the mouth of the bore (`AIMS`): buried ones say "Can't see from here" from nearly everywhere.
 - The neck cable's way stays open: `test_chest_parts.py` runs it past every fitted piece's own model.
 - Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_`, `chest_rear_hoist_` (brackets), `chest_rail_hoist_`,
-  `chest_frame_hand_input_test`, `cue_chest_frame`.
+  `chest_frame_hand_input_test`, `cue_chest_frame_1` and `_2`.
 
 ## From here to the chest on the robot
 **The user's rule (30 Dec):** a section's last step puts the built section onto the robot in place of the block, and not before the section is complete.
@@ -159,3 +159,7 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
   (equipment `thread_wind`, the union nuts' shared motion). What goes on after it waits on `wound:OWNER.SLOT`. `chest_frame.WOUND` lists the kinds; the ring
   nut of the neck (slice 6) can use it.
 - **The posts lie on chest rack A** behind the band floors (`POSTS_AT` in `chest_racks.py`), each hanging by its shoulder between two bearers.
+- **The upper pads** (CH-236) lie in the bay at the far end of aisle 6 where the posts were: too heavy for a drawer, and the trolley needs the room before it.
+- **A part on the floor hoist's hook goes to its place first**; pocket parts of the same row stay dark until then (`manual_placement_guidance.gd`).
+- Tests: `chest_posts_`, `chest_rear_posts_`, `chest_pads_hoist_`, `chest_covers_trolley_`, `chest_covers_hand_`, `chest_lids_hand_input_test`, `cue_chest_covers_1` and `_2`.
+- Every case of the chest stays under 120 s here and under 180 s on GitHub: a stage's hand test and its cue walk are split by pages (`--walk=stage:first:last`).
