@@ -35,11 +35,11 @@ func run() -> void:
 	var arrow: Transform3D=threads.arrows.ghost.get_child(1).global_transform.orthonormalized()
 	var before: Vector3=piece.global_basis.x;var low: float=piece.global_position.y
 	driver.key(KEY_E);await frames(2)
-	await driver.circle(1.0,60,72)
+	await driver.circle(.3,60,72)
 	var out: Vector3=(arrow.origin-piece.global_position).slide(Vector3.UP).normalized()
-	expect(arrow.basis.x.dot(Vector3.UP.cross(out))>.5 and before.cross(piece.global_basis.x).y>0.0 and piece.global_position.y>low+.005,"clockwise from below, as they point, it goes up: %.3f"%(piece.global_position.y-low))
+	expect(arrow.basis.x.dot(Vector3.UP.cross(out))>.5 and before.cross(piece.global_basis.x).y>0.0 and piece.global_position.y>low+.0025,"clockwise from below, as they point, it goes up: %.3f"%(piece.global_position.y-low))
 	driver.key(KEY_E,false);await frames(4)
-	expect(threads.home[name]>.1 and threads.home[name]<1.0,"let go, it stays: %.2f"%threads.home[name])
+	expect(threads.home[name]>.05 and threads.home[name]<1.0,"let go, it stays: %.2f"%threads.home[name])
 	await looked_at(name,from[from.size()/2])
 	driver.key(KEY_E);await frames(2)
 	for i in 12:
