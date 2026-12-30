@@ -79,6 +79,14 @@ def plan_with_eye():
     assert spare["kind"] == "L" and not set(spare["families"]) & {p["part_id"] for p in data()["items"]}
     east[9:10] = [dict(kind=k, z=round(spare["z"] - .8*i, 2), first=0,
                        families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "w"))]
+    # Dock hardware beside the neck. Keep the head drawers in the middle clear.
+    drawers = east[9]["families"]
+    for start, numbers in DOCK_DRAWERS.items():
+        for index, family in enumerate(numbers.split(), start):
+            assert drawers[index] is None
+            drawers[index] = family
+    rods = plan["bays"]["west"][15]["families"]
+    rods[rods.index(None)] = "CH-154"
     return plan
 
 
@@ -108,14 +116,6 @@ def bays():
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
         row[index] = family
         live.add(family)
-    # Dock hardware beside the neck. Keep the head drawers in the middle clear.
-    drawers = out["east"][9][1]
-    for start, numbers in DOCK_DRAWERS.items():
-        for index, family in enumerate(numbers.split(), start):
-            assert drawers[index] is None
-            drawers[index] = family
-    rods = out["west"][15][1]
-    rods[rods.index(None)] = "CH-154"
     return out
 
 
@@ -184,8 +184,10 @@ def shoulder_bays():
     rows[7][1][-1] = "OR-240"
     # Rolled lengths in the deep drawers with the shoulder stock. Keep
     # the two ring sections on separate levels of the last wide bay.
+    dock_stock = {piece["part_id"] for piece in data()["items"]}
     for column, numbers in DOCK_SHOULDER.items():
         for index, family in enumerate(numbers.split()):
             assert rows[column][1][index] is None
-            rows[column][1][index] = family
+            if family in dock_stock:
+                rows[column][1][index] = family
     return rows

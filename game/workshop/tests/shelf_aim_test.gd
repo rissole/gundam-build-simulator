@@ -66,7 +66,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":83,"legs":0,"cockpit":69,"chest":125+77+42+5+10-1,"head_stand":135,"fasteners":45,"booster_engines":76+13+26}
+		"leg_drives":83,"core_works":70,"core_shell":83+7,"legs":0,"cockpit":69,"chest":125+77+42+5+10-1+15,"head_stand":135,"fasteners":45,"booster_engines":76+13+26}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue
