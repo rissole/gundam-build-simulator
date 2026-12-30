@@ -117,6 +117,12 @@ def build(chest, slots, manual, steps, built, gate, builds):
         done=dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
         arms["objectives"].append(dict(op="operate",machine="thread_wind",command="wind",completed_by=done))
         arms["completed_by"]["all"].append(done)
+    page(BASE,"Nose socket","Set the socket between the arms. Start all four screws by hand.",
+         [[NOSE],rows["hub"]],rows["arms"],(.3,.4,-1))
+    for uid in rows["hub"]:slots[uid]["render"]="separate"
+    slots[NOSE]["requires_state"]={"all":[dict(gate[0],refusal=gate[1]),*[
+        dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True},refusal="Tighten the arm screws")
+        for uid in rows["arms"][4:]]]}
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
