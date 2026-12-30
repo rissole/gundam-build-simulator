@@ -7677,3 +7677,4 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 
 - [ ] Sensor bridge · STEP 1 OF 13 · Ribs (at load). Can you reach all twelve rivets from the bench edge? New goal “Rivet the ribs to the plate.”
 - [ ] Sensor bridge · STEP 2 OF 13 · Camera pads and handles. Can you find the handle screws below the plate? New goal “Fit the camera pads and handles.”
+- [ ] Sensor bridge · STEP 3 OF 13 · Runners. Can you see the shoes press into the runners? New goal “Press the shoes into the runners.”
