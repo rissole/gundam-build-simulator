@@ -202,7 +202,13 @@ class ChestParts(unittest.TestCase):
     def test_the_game_loads_only_what_stands_in_it(self):
         self.assertFalse([p for p in self.data["models"].values() if "/rest/" in p])
         paths = {p for data in (self.data, self.rest) for p in data["models"].values()}
-        self.assertEqual({"res://" + str(p.relative_to(GAME)) for p in (GAME / "assets/chest").rglob("*.glb")}, paths)
+        engine = "res://assets/leg-engine/hardware.glb"
+        self.assertEqual({"res://" + str(p.relative_to(GAME)) for p in (GAME / "assets/chest").rglob("*.glb")} | {engine}, paths)
+        for data in (self.data, self.rest):
+            for source in data["sources"].values():
+                if source["family"] == "H-08025":
+                    self.assertEqual(data["models"][source["model"]], engine)
+        self.assertNotIn("H-08025", {n["name"] for n in read(GAME / "assets/chest/hardware.glb")[0]["nodes"]})
         self.assertIn("assets/chest/rest/*", re.search('exclude_filter="(.*)"', (GAME / "export_presets.cfg").read_text())[1])
 
     def test_kinds_agree_with_the_parts_list(self):
