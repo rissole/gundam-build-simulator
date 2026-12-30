@@ -241,7 +241,7 @@ func run() -> void:
 	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
-			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{},"clips":{}}
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"on":str(game.runtime.definition(owner).engine.get("on","")),"joined":true,"waits":{},"made":{},"home":{},"drawn":{},"clips":{}}
 			for command in frame.engines[owner].moves:
 				frame.engines[owner].made[command]=true
 				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
@@ -270,9 +270,9 @@ func run() -> void:
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
-	game.model.assemblies.booster_chamber_1.location="support:service_bed"
+	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
 	var bed=machine(preload("res://scripts/engine_bed.gd"),"engine_bed")
-	bed.pushed=1.0;bed.pressed=1.0
+	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"

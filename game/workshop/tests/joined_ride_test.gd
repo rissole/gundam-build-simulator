@@ -3,7 +3,6 @@ extends "res://tests/service_ride_test.gd"
 ## the magnets have it, and on the pump the magnets keep it until the last of the barrel's twelve big
 ## screws is in. The hand work is supplied (flange_screws_test, barrel_test); a save on the way loads with
 ## the chamber where it hung.
-const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
 const JOIN := 14
 var frame: Node
 
@@ -41,15 +40,15 @@ func engage(label: String) -> bool:
 	expect(not ride.carrying() and crane.action_error("up") == "Pull the shoes out",label+"it doesn't lift off its shoes: "+crane.action_error("up"))
 	await frames(4)
 	expect(cued_bar() and bed.arrows.ghost.visible,label+"the bar is lit and arrowheads show its way back")
-	await pull(.4)
+	await pull_bar(.4)
 	expect(bed.pushed > .1 and bed.pushed < .9 and bed.pressed == 0.0,label+"let go half way they stay: %.2f"%bed.pushed)
 	await kept("the shoes half out")
-	await pull(-.4)
+	await pull_bar(-.4)
 	expect(bed.pushed == 0.0,label+"pulled on, they are out: %.2f"%bed.pushed)
 	return bed.pushed == 0.0
 
 ## The bar pulled back to `share` of its way in.
-func pull(share: float) -> void:
+func pull_bar(share: float) -> void:
 	if not await take(bed,"shoes","the shoes' bar","Pull"):return
 	await look_to(handle_frame(bed,"shoes")*(Vector3.LEFT*bed.PUSH*(share-bed.pushed)),20)
 	await frames(30)
