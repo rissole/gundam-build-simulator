@@ -143,4 +143,7 @@ def build(chest, chapters, builds, used):
     page(TRACK, "Ears on", "Carry each ear to the matching rail and bolt the ear down.", "ear_1", side(1, "f5"), "ear_2", side(2, "f5"))
     page(TRACK, "Front wheels", "Slide the brackets into the front corners and drop in both pairs of pins.", "plain_1", side(1, "f6"), "plain_2", side(2, "f6"))
     page(TRACK, "Drives", "Lower each drive into a rear corner and tighten the four screws.", "drive_1", side(1, "f7"), "drive_2", side(2, "f7"))
+    page(TRACK, "Onto its wheels", "Knock out the wedges and pull both stands forward.",
+         *((f"wedge{i}", f"wedge{i}", "Knock out the wedge") for i in range(4)),
+         *((f"stand{i}", f"stand{i}", "Pull the stand") for i in range(2)))
     return definitions
