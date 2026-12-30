@@ -34,6 +34,7 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 			event.relative = machine._direction(cmd)*16
 			game.automation.send(event)
 			await frames(1)
+			if cmd=="roll" and tick in [2,5,8]:check_fixed(game)
 			if tick==(1 if cmd=="lock1" else 4):
 				expect(machine.stroke>0 and machine.stroke<1,"partial stroke")
 				expect(tyre.global_basis.is_equal_approx(start)==(cmd=="lock1"),"only the brake holds the tyre")
@@ -61,6 +62,14 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 			await frames(3)
 			expect(machine.made.has("pull1"),"the cover is released")
 	if cmd=="roll":
+		check_fixed(game)
+		game.save.path = path
+		expect(game.save.save_now().is_empty(),"save parked floor")
+		var loaded := await Roundtrip.boot_isolated(self,path)
+		expect(loaded.restored_save,"restore parked floor")
+		check_fixed(loaded)
+		loaded.get_parent().free()
+		preload("res://scripts/workshop_save.gd").delete(path)
 		var lift: Node = game.equipment.get_equipment("chest_lift")
 		var floor_body: Node3D = game.runtime.node(step.owner)
 		expect(floor_body.global_position.is_equal_approx(Vector3(-7.4,.254,7.35)),"floor stands 15 cm down the track")
@@ -68,3 +77,14 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 		expect(preload("res://tests/kit/lift_ground.gd").standing(game).is_empty(),"only lift equipment in the reserved ground")
 		expect(lift._in_the_way(-1).is_empty(),"the loaded track leaves the lift free")
 	finish("COCKPIT_"+cmd.to_upper())
+
+func check_fixed(workshop: Node) -> void:
+	for owner in ["ear_1","ear_2","cockpit_frame","drive_1","drive_2","plain_1","plain_2"]:
+		var checked := 0
+		for mesh in workshop.runtime.node(owner).get_children():
+			var sid := str(mesh.get_meta("slot_id",""))
+			if sid.is_empty():continue
+			if not owner.begins_with("ear") and sid.get_slice("__",0) not in ["CH-401","CH-435","CH-434","CH-453"]:continue
+			expect(mesh.transform.is_equal_approx(workshop.runtime.local_slot_pose(owner,sid,false)),sid+" stays on its seat")
+			checked += 1
+		expect(checked>0,owner+" has fixed parts")

@@ -229,6 +229,8 @@ func _pose(owner: String, sid: String) -> Transform3D:
 		if family=="CH-468" and grip=="roll":pose.origin.y += .026*minf(1,stroke*5)
 		if family=="D-20100":pose.origin.y += .025*(1-_progress("pin"))
 		return pose
+	# Only the running gear shares wheel motion. Rail attachments stay rigid.
+	if owner not in ["plain_1","plain_2","drive_1","drive_2","rim_1","rim_2"]:return pose
 	var n := owner.right(1)
 	var drive := owner.begins_with("drive")
 	var rolling := _roll()/.09 if game.model.top_level(owner)==FRAME else 0.0
