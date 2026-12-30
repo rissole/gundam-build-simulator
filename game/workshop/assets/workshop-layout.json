@@ -2586,9 +2586,9 @@
           "offset": 2.745906,
           "deck_y": -2.0925,
           "boarding_offset": [
-            0.45,
+            0.27,
             0.035,
-            2.0
+            2.14
           ],
           "pickup_capture": {
             "radius": 0.6,
