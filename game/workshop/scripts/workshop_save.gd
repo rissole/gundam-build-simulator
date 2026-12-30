@@ -180,7 +180,7 @@ func _straight_exit(origin: Vector3, candidate: Vector3) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape.shape
 	query.transform = game.player.global_transform*shape.transform
-	query.transform.origin += origin-candidate
+	query.transform.origin += origin-game.player.global_position
 	query.motion = candidate-origin
 	query.collision_mask = game.player.collision_mask
 	query.exclude = [game.player.get_rid()]+game.player.get_collision_exceptions().map(func(body):return body.get_rid())
