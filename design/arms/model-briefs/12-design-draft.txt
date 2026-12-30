@@ -1,0 +1,31 @@
+# Proposed for models/arms/src/design.py. Paste after the line "LOOSE = {'AR-151', 'AR-154', 'AR-155'}".
+
+copies.FORGED.update({
+    'AR-723': 3000,   # raised fields, bays and end slots on an 800 shield
+    'AR-724': 4000,   # fields, bays and a cored standoff
+    'AR-748': 4000,   # five fields, many bays, 17 holes
+    'AR-750': 3600,   # 14 holes and slots plus sunk fields and bays
+    'AR-752': 3600,   # as 750, with raised fields
+    'AR-746': 3400,   # a half ring of 100 corners, 13 holes, pockets
+    'AR-747': 5000,   # as drawn it needs about 3,900: the default 1500 cannot hold twelve folds
+    'AR-721': 3400,   # 16 holes and pockets on every face
+    'AR-722': 2200,   # pockets on four faces
+    'AR-728': 2200,   # long bores, counterbores and head-block pockets
+    'AR-734': 1600,   # two round lugs, six holes: 840 is too few
+    'AR-743': 1600,   # long bore, slot and five small holes: 840 is too few
+})
+TIGHT.update({
+    'AR-746': .0005,  # slides with the skirt inside the leaves, over the wrist
+    'AR-747': .0005,  # a moulded part, exactly as drawn
+    'AR-750': .0005,  # 0 to the skirt behind, 10 to the apron in front
+    'AR-734': .0005,  # a door knuckle turns 3 mm from its lugs
+    'AR-743': .0005,  # the crosshead and keeper move beside it
+    **{pn: .0095 for pn in ('AR-748', 'AR-748-R', 'AR-748-L', 'AR-752')},   # slides too, but has 22 mm or more in front of its 9 mm fields
+})
+SQUARE_LEFT['AR-747'] = 1                                   # 1.5 mm folds take no broken edge
+SQUARE.update({pn: [_box(y=0)] for pn in ('AR-746', 'AR-748', 'AR-748-R', 'AR-748-L')})   # the two halves butt on Y 0
+SQUARE.update({pn: [_box((.179, .305), (-.216, .111), (-3.7556, -3.7494))] for pn in ('AR-725', 'AR-725-R', 'AR-725-L')})   # the 5 mm stop plate
+LOOSE |= {'AR-746',                                          # built up in the split wrist fixture before the skirt covers it
+          'AR-721', 'AR-721-R', 'AR-721-L', 'AR-722',        # carried and clamped alone, then covered by the shields
+          'AR-725', 'AR-725-R', 'AR-725-L', 'AR-726', 'AR-727',   # hooks and tie plates, picked up alone
+          'AR-728', 'AR-728-R', 'AR-728-L', 'AR-734', 'AR-743'}   # small carriers, handled alone

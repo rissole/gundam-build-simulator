@@ -1,0 +1,12 @@
+page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
+foot,Foot,crane,floor,HD-901,Floor plate,1,1300x1300x12,"steel tread plate 12 mm, corners cut",Spreads the load and marks the place,The anchors go through it,The floor,hand,crane,
+foot,Foot,crane,floor,HD-902,Column,1,900x900x698,"steel, welded: box, foot, cap and four webs; the hole's edge rounded",Carries the head; the neck cable comes in through the round hole behind and goes up inside,Eight anchors through its foot,"The floor plate, over the anchors",hand,crane,
+anchors,Anchors,drop in,floor,HD-903,Anchor,8,262x24x24,stud M24 x 262,Ties the stand to the floor,Set in the floor,The floor,hand,hand,
+anchors,Anchors,drop in,floor,W-24,Washer M24,8,44x44x4,steel,Spreads the nut's load,Under the nut,The stud,hand,pocket,
+nuts,Nuts,torque,floor,N-24,Nut M24,8,42x36x21,steel,Holds the foot down,Thread,Its thread,torque wrench,pocket,
+seat,Seat,"crane, then bolts",floor,HD-904,Seat flange,1,880x880x40,"steel 40 mm, turned","What the head stands on: the neck's flange again, with its four threads",Eight screws up through the cap plate,It lies on the cap plate,hand,crane,
+seat,Seat,"crane, then bolts",floor,H-12050,Cap screw M12 x 50,8,62x18x18,steel,Holds the flange,"Thread, from below",Its thread,torque wrench,pocket,
+pilot,Pilot,crane,floor,HD-905,Pilot,1,320x320x260,"steel, turned and bored",The neck's spoke again: the head slides down over it,"A tight fit in the flange, and its own weight",It stands in the flange,hand,crane,
+key,Front key,mallet,floor,HD-907,Stand key,1,150x80x60,"steel; as wide as the neck's, 10 mm shorter",The head goes on facing forward only,Two screws into the pilot,A snug slot,mallet,hand,
+key,Front key,mallet,floor,H-08060,Cap screw M8 x 60,2,68x13x13,steel,Holds the key,Thread,Its thread,torque wrench,pocket,
+key,Front key,mallet,floor,HD-906,Front edge,1,600x60x40,"steel bar, bevelled",One ochre edge: this side is the front,"Two locating pins, pressed in",The floor plate,hand,hand,

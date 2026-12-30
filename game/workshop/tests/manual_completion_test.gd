@@ -235,6 +235,12 @@ func run() -> void:
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
+	for cmd in eye.LABELS:eye.made[cmd]=true
+	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	var finger=machine(preload("res://scripts/finger_drive.gd"),"finger_drive")
+	for cmd in finder.LABELS:finder.made[cmd]=true
+	for cmd in finger.LABELS:finger.made[cmd]=true
 	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}
@@ -273,6 +279,9 @@ func run() -> void:
 	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"
 	game.model.assemblies.lean.parent="yaw"
 	game.model.assemblies.chest_base.location="support:chest_lift_bed"
+	# The floor hoist empty: what its hook held until its screws were in is let go.
+	var hoist=machine(preload("res://scripts/floor_hoist.gd"),"floor_hoist")
+	hoist._hold.places=hoist._slots().filter(func(place):return game.model.slot_definition(place[0],place[1]).has("hold"))
 	progress=Progress.new(game)
 	var unfinished: Array[String]=[]
 	for chapter in progress.chapters():

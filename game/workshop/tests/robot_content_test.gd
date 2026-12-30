@@ -136,7 +136,7 @@ func prepared_foot(t: Dictionary) -> void:
 	# The orientation room's hub and the hip's frame-up roots (crossbeam,
 	# sockets, keel, yoke, cradle, six barrels) are their builds' roots, owned from the start.
 	var installed = owned(model)
-	expect(installed == 871+199+core_builds().builds.size()+core_builds().parents.size()+chest_build().parents.size()+chest_build().builds.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps and chambers: "+str(installed))
+	expect(installed == 871+199+core_builds().builds.size()+core_builds().parents.size()+chest_build().parents.size()+chest_build().builds.size(), "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger: "+str(installed))
 	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
@@ -257,7 +257,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+core_builds().parents.size()+chest_build().parents.size()+chest_build().builds.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps and chambers; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+core_builds().parents.size()+chest_build().parents.size()+chest_build().builds.size(), "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	expect(not model.undo_supported("pelvis","leg_holder","left_leg").ok,"The retained leg stays seated")
 
@@ -278,7 +278,7 @@ func knee() -> Dictionary:
 func knee_slots() -> Array:
 	return knee().assembly_patches.left_leg.add_slots.keys()
 
-## The power core's, the chest's and the calf engine's and booster bands, pumps and chambers' loose parts, on the hall's shelves.
+## The power core's, the chest's and the calf engine's and booster bands, pumps, chambers, head builds and finger' loose parts, on the hall's shelves.
 func core_stock() -> Array:
 	const Core = preload("res://scripts/core_parts.gd")
 	var items: Array = []
@@ -289,10 +289,10 @@ func core_stock() -> Array:
 func chest_build() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
 
-## The core's coils, leads and earth cap, and the calf engines and booster bands, pumps and chambers: their own stock, and a first piece in each build.
+## The core's coils, leads and earth cap, and the calf engines and booster bands, pumps, chambers, head builds and finger: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:
 	var made := {"items":[],"builds":[],"parents":[]}
-	for path in ["power-core/core-build.json","leg-engine/engine-build.json","boosters/band.json","boosters/pump.json","boosters/chamber.json","boosters/thrust.json"]:
+	for path in ["power-core/core-build.json","leg-engine/engine-build.json","boosters/band.json","boosters/pump.json","boosters/chamber.json","boosters/thrust.json","head/eye-build.json","arms/finger-build.json"]:
 		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+path))
 		made.items.append_array(file.items);made.builds.append_array(file.builds)
 		made.parents.append_array(Array(file.get("parents",[])))

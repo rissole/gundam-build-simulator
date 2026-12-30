@@ -49,10 +49,10 @@ ORDER = [
                             "testSupply wrist.30 lines.32 ventTest cooler.42 wrist.31 form shells.12"),
     ("drums pinned level", "clearHeel"),
     ("both drums and hand fixture", "palm.1-12 finger+140.1-12 finger-140.1-12 "
-                                    "finger+420.1-12 finger-420.1-12 thumb.1-10 palm.13-18"),
+                                    "finger+420.1-12 finger-420.1-12 thumb.1-10 palm.13-19"),
     ("both drums and split form", "clearHand shells.13 shells.14a hoistPair shells.14b shells.15-40"),
     ("both drums and door stands", "shells.41 unloadLinks shells.42-52 resling shells.53-54"),
-    ("both drums and cuff runner", "freeDoors shells.55-58"),
+    ("both drums and cuff runner", "freeDoors shells.55-62"),
     ("drums pinned level", "thumbSet holders tie glove"),
     ("mast oil", "loadRams haul straighten"),
     ("mast and travel pin", "ventMast disconnect armSupply socket rack ride"),
@@ -88,23 +88,23 @@ MOVES = {
     "proveRear": ("pull back", "Both collets retain each rear line"),
     "form": ("close split form", "Support ring takes the folds before the palm goes on"),
     "charge": ("mate and charge", "Both isolators shut, mast pressurised, both rams bearing"),
-    "clearShoes": ("retract supports", "Pins free and both booms parked"),
-    "recapture": ("screw and pin", "Both shoes loaded and pinned at 90 degrees before unloading drive"),
+    "clearShoes": ("retract supports", "Retract both tongues 134 mm, run aft and nest both rails"),
+    "recapture": ("screw and pin", "Advance both carriers, extend both tongues 134 mm, prove both rims loaded and pinned at 90 degrees before unloading drive"),
     "redock": ("dock screw", "Empty deck locked, heel pinned and bearing, grip folded"),
     "splice": ("crimp", "Second half of AR-359-E closed on AR-478"),
     "testSupply": ("lock and bleed", "Shaft blocked, cooler unplugged, both test sockets live"),
     "ventTest": ("vent and uncouple", "Both sockets shut, shaft lock removed, wrist centred and locked"),
-    "clearHeel": ("dock screw", "Pinned shoes take heel load, pad down, folded cart withdrawn"),
+    "clearHeel": ("dock screw", "Check both rim switches and pins before lowering the heel, prove deck unloaded and withdraw folded cart"),
     "clearHand": ("release fixtures", "Back tight, digit tools clear, form still supporting gaiter"),
     "hoistPair": ("lift together", "Both outriggers on hooks with all four tips through"),
     "unloadLinks": ("withdraw stirrups", "Both stops loaded at 16 degrees and four hinges secure"),
     "resling": ("take slings", "Both leaves supported with tongues back"),
     "freeDoors": ("clear stands", "All four locks seated and both slings clear"),
-    "thumbSet": ("glove", "Tip at 30 degrees and sweep at 41"),
+    "thumbSet": ("glove", "Keep both rim supports pinned, tip at 30 degrees and sweep at 41"),
     "holders": ("pin holders", "Two cuff pins seated with all four transport locks in"),
     "tie": ("slide bar", "Both end seats keyed and bar held"),
     "glove": ("close glove", "All pads on the bar, hand restrained"),
-    "loadRams": ("transfer pressure", "Rams bearing again, shoes parked and tools clear"),
+    "loadRams": ("transfer pressure", "Prove ram load, unpin and retract both tongues 134 mm, run aft and nest both rails before hauling"),
     "haul": ("haul chain", "Ball at 7.80 m"),
     "straighten": ("hold Down", "Elbow straight and travel pin home"),
     "ventMast": ("stop and vent", "Both galleries depressurised with head mated"),
@@ -176,8 +176,8 @@ def validate(order):
         "wramRear.19 swivel wramOuter.19",
         "wramRear.20 proveRear wramOuter.20",
         "lines.31 wrist.29 testSupply wrist.30 lines.32 ventTest cooler.42 wrist.31 form shells.12 clearHeel palm.1",
-        "palm.12 thumb.10 palm.13 palm.15 palm.18 clearHand shells.13 shells.14a hoistPair shells.14b shells.15",
-        "shells.41 unloadLinks shells.42 shells.52 resling shells.53 shells.54 freeDoors shells.55 shells.58 thumbSet holders tie glove",
+        "palm.12 thumb.10 palm.13 palm.15 palm.16 palm.17 palm.18 palm.19 clearHand shells.13 shells.14a hoistPair shells.14b shells.15",
+        "shells.41 unloadLinks shells.42 shells.52 resling shells.53 shells.54 freeDoors shells.55 shells.58 shells.62 thumbSet holders tie glove",
         "glove loadRams haul straighten ventMast disconnect armSupply socket rack ride grip release leave station turn tilt approach dock",
         "dock shoes raiseRack rear front lowerRack keys rise bolts clearBeam connect clamp strip pins struts open draw returnBar tongs backAway rest pauldron.1",
         *(f"parkCart {m}.13 seat{m[5:]} pad" for m in MOTORS),
@@ -213,7 +213,7 @@ def verify_source(name, s):
             rows.append(head + [""] * 11)
         for p in s.on(page):
             for pn, count in numbers(p):
-                rows.append(head + [pn, p.name, str(count), size(p), p.made, p.job, p.joint,
+                rows.append(head + [pn, kit.called(p, pn), str(count), size(p), p.made, p.job, p.joint,
                                     p.holds, p.tool, p.carry, p.ready])
     with (HERE / f"{name}.csv").open(encoding="utf-8", newline="") as stream:
         reader = csv.reader(stream)
@@ -282,8 +282,9 @@ def page_step(key, s, i, split):
 
 @lru_cache(None)
 def weight(p):
-    # The default sample misses the narrow thumb lead in its large bounding box.
-    return kit.weight(p, 60000) if p.pn == "AR-597" else kit.weight(p)
+    # The default sample misses the narrow thumb lead, dished cap and wrist boot,
+    # in their large bounding boxes.
+    return kit.weight(p, 60000) if p.pn in ("AR-597", "AR-184", "AR-480") else kit.weight(p)
 
 
 def ledgers(units):
@@ -316,7 +317,7 @@ def ledgers(units):
             consumed[unit, p] += 1
             for pn, count in numbers(p):
                 kind = "hardware" if not pn.startswith("AR-") else "sealed" if p.ready else "part"
-                meta = p.name, p.carry, p.made, kind, p.ready
+                meta = kit.called(p, pn), p.carry, p.made, kind, p.ready
                 if definition.setdefault(pn, meta) != meta:
                     raise ValueError(f"Conflicting stock descriptions for {pn}")
                 if p.ready and max(p.size) > kit.FIST:
@@ -346,7 +347,7 @@ def ledgers(units):
     expected_time = round(sum(kit.minutes(s) * 60 for s in units.values()))
     totals = (sum(row[8] for row in pages[1:]), len(definition), sum(progress.values()),
               sum(row[9] or 0 for row in pages[1:]))
-    if totals != (2406, 506, 491, 23710) or totals[-1] != expected_time:
+    if totals != (2431, 520, 496, 24016) or totals[-1] != expected_time:
         raise ValueError(f"Review count, timing and whole.md {totals}")
     return {"whole.csv": pages, "whole-stock.csv": stock}
 
@@ -375,7 +376,7 @@ def main():
         selected = [row for row in stock if row[5] == k]
         print(k, len(selected), "numbers,", sum(row[2] for row in selected), "pieces")
     print({k: sum(row[2] for row in stock if row[3] == k) for k in ("pocket", "hand", "two-hand", "crane")})
-    print("Left arm: 2406 pieces, 506 numbers, 491 pages, 23710 kit seconds,",
+    print("Left arm: 2431 pieces, 520 numbers, 496 pages, 24016 kit seconds,",
           len(MOVES), "additional moves,", round(sum(float(row[8]) for row in stock)), "kg estimated")
 
 

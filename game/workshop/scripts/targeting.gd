@@ -155,6 +155,11 @@ func update_target() -> void:
 		else:
 			if game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
 			score = aim_score(candidate.point,candidate.radius)
+			if candidate.has("grip_segments"):
+				var ray_end: Vector3 = eye-game.camera.global_basis.z*game.REACH
+				for segment in candidate.grip_segments:
+					var points := Geometry3D.get_closest_points_between_segments(eye,ray_end,segment[0],segment[1])
+					score = minf(score,aim_score(points[1],candidate.radius))
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
 			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
 		# A landing rail can mask the centre while leaving the rim of
@@ -219,6 +224,7 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		if candidate.type == "component" and held.is_empty() and not fitting_part and _later_step(candidate):continue
 		# While the manual lights a control on a build, a connection there that takes something else
 		# only answers a part that still has a place on that build.
 		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
@@ -246,6 +252,15 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Whether a place isn't what the manual is at on that build now. Empty hands get no word from it: only a part
+## tried there is told what comes first.
+func _later_step(place: Dictionary) -> bool:
+	var guidance = game.get("manual_placement_guidance")
+	var open: Dictionary = guidance.open_connections() if is_instance_valid(guidance) else {}
+	if open.has(str(place.owner)+"/"+str(place.sid)):return false
+	var build: String = game.model.top_level(place.owner)
+	return open.keys().any(func(one):return game.model.top_level(one.get_slice("/",0)) == build)
 
 ## Whether the part chosen for the hands has an open place left on `build`.
 func _still_goes_on(build: String) -> bool:
@@ -384,6 +399,10 @@ func _off_box(pose: Transform3D, box: AABB) -> float:
 	var at := box.get_center()
 	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
 	return way.angle_to(at-eye)
+
+## Match the reach and receiver rules of _access without changing the aim.
+func control_accessible(control: Dictionary) -> bool:
+	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false))
 
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
@@ -723,7 +742,7 @@ func present_target(access_error: String) -> void:
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
 				action_key = "Drag"
-				action_label = game.target.action.get_slice(":",0).capitalize()
+				action_label = game.target.get("drag_verb",game.target.action.get_slice(":",0).capitalize())
 			elif usable:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.
