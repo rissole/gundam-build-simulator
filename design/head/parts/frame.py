@@ -87,7 +87,7 @@ colf = add("HD-508", "Collar half", "dress", [box(.676, .814, .4105, .424, *CZ),
 screw("H-10100", "dress", [(x, .424, B[2]) for x in (.688, .802)], BACK, [colf, colr], "Clamps the collar, a gap of 4 mm between the halves")
 # ==== 4 feet =========================================================================================================
 G = (.560, .660, -.620, -.540); KD, RD = (.660, .360), (.625, -.505)      # locating pins of knee and rear foot
-knee = add("HD-509", "Knee", "feet", [box(.600, .720, .300, .420, 15.430, 15.450), prism([(.606, 15.449), (.718, 15.449), (.718, 15.661), (.6755, 15.661)], "y", .348, .372), prism([(.675, 15.659), (.718, 15.659), (.790, 15.742), (.702, 15.742)], "y", .348, .372), box(.704, .718, .304, .404, 15.449, 15.660),
+knee = add("HD-509", "Knee", "dress", [box(.600, .720, .300, .420, 15.430, 15.450), prism([(.606, 15.449), (.718, 15.449), (.718, 15.661), (.6755, 15.661)], "y", .348, .372), prism([(.675, 15.659), (.718, 15.659), (.790, 15.742), (.702, 15.742)], "y", .348, .372), box(.704, .718, .304, .404, 15.449, 15.660),
     prism([(.704, 15.656), (.718, 15.656), (.790, 15.742), (.772, 15.742)], "y", .304, .404), prism([(.606, 15.449), (.620, 15.449), (.716, 15.742), (.702, 15.742)], "y", .334, .386), box(.700, .790, .310, .410, 15.741, 15.760), box(.7105, .7795, .3205, .3995, 15.759, 15.820)],
     "Leads the front post's load inboard, through the collar's opening", "Tenon in the post, a taper pin through both; four screws in the baseplate", "Its tenon in the post", mirror="x", cut=near(1)+[rod((.674, .34, 15.535), Y, .04, .021), rod((.725, .34, 15.705), Y, .04, .0125)], way=[(0, 0, -.14)], carry="two-hand", tool="mallet", mat="frame", made="cast steel, web and flanges")
 wall = lambda y0, y1: [rod((.610, y0, z), Y, y1-y0, .024) for z in (15.600, 15.680, 15.760, 15.840, 15.920, 16.230, 16.310, 16.390, 16.575, 16.650)]
@@ -143,6 +143,9 @@ sheet = add("HD-524", "Shelf plate", "shelf", [box(*SHELF_X, BEAMS[1]-.040, BEAM
 screw("L-08020@shelf", "shelf", [(x, y, RT) for x in (.195, .285) for y in BEAMS], DOWN, [sheet], "Holds the plate", sink=True)
 beam.cut += [rod((s*x, BEAMS[0], 16.13), DOWN, .018, .0041, m=12) for x in (.195, .285) for s in (1, -1)]
 # ==== pages ==========================================================================================================
+# The posts stand on the knees and rear feet while their hardware goes in.
+P.insert(P.index(fpost[0]), P.pop(P.index(knee)))
+P.insert(P.index(rpost[0]), P.pop(P.index(foot)))
 pages = [Page("hub", "Hub and baseplate", "hoist, bolts, press", "bench", "Bolt the baseplate to the hub and press in the cable ring.", "A heavy ring stands on its plate, one slot at the front", extra=18),
     Page("set", "Baseplate on the stand", "hoist and turn over", "stand", "Set the baseplate on the stand.", "The hub drops over the pilot, its slot over the yellow key", waits=["hub"], kind="carry", extra=90),
     Page("dress", "Two front posts", "slide in, then clamp", "bench", "Clamp the collars round the front posts.", "A bare tube gets a ledge, a collar with two ears, and threads in its front", waits=[], extra=20),

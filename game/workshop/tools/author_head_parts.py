@@ -26,6 +26,10 @@ MODELS = ROOT / "models/head"
 DATUM = 15.40
 STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris irismotor barrel sensor rods focus housing lamps signal cap".split()}
 STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
+with (ROOT/"design/head/parts/build.csv").open() as stream:
+    for row in csv.DictReader(stream):
+        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 49:
+            STOCK.add((row["file"], row["page"]))
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
 from parts_models import CARRY, Mesh, POCKET_KG, box_miss, flat, publish
@@ -218,13 +222,14 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
+    stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
     # The chest and boosters reserve these numbers but have no live drawer yet.
-    for number in ("L-06020", "L-06016", "L-06012", "N-08", "R-10"):
+    for number in ("L-06020", "L-06016", "L-06012",
+                   "R-16", "H-10100", "C-12030", "W-08", "L-08020", "H-06012", "L-08040"):
         existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():
-        doc = stock if (sub, g.id) in STOCK else rest
+        doc = stock if sub == 'stand' or (sub, g.id) in STOCK else rest
         unit = 2 if g.id.startswith("again") else 1
         dx = -2*D.camera.AX if unit == 2 else 0
         slots = []
@@ -242,7 +247,7 @@ def author():
                 if number in existing or number in LOCAL:
                     doc["shared_kinds"][number] = key
                 if number not in existing:
-                    doc["parts"][key] = made[number]
+                    (rest if sub == 'stand' else doc)["parts"][key] = made[number]
                 rec = dict(family=number, sub=sub, kg=made[number]["kg"], carry=made[number]["carry"])
                 if number == "HD-693" and mesh:
                     # Three installed routes cut from one reel, each with its own envelope.
@@ -258,8 +263,11 @@ def author():
                     rec.update(low=local([q.lo[0]+dx, q.lo[2], -q.hi[1]]),
                                high=local([q.hi[0]+dx, q.hi[2], -q.lo[1]]))
                     doc["missing"][uid] = rec
-                if doc is stock:
-                    stock["items"].append(dict(instance_id=uid, source_id=uid, part_id=number, kind=key))
+                if doc is stock and sub != 'stand':
+                    item = dict(instance_id=uid, source_id=uid, part_id=number, kind=key)
+                    if number in ("HD-501", "HD-502", "HD-747"):
+                        item["location"] = "support:head_" + number[-3:]
+                    stock["items"].append(item)
                 way = [flat(godot(q.turn(w))) for w in p.way[:-1]]
                 if way:
                     doc["ways"][uid] = way
@@ -284,10 +292,28 @@ def author():
         if sub == "camera":
             page["unit"] = [unit]
         doc[section].append(page)
+    # Page 43 uses the left faceplate pin before the faceplate is built.
+    # Export that exact mesh once. Its inventory slot still belongs to hangf.
+    loan = "HD-303__HD_face_1_002"
+    if ("latch", "pawl") in STOCK and loan in rest["sources"]:
+        pin = stock["sources"][loan] = rest["sources"].pop(loan)
+        nodes[id(rest), pin["model"]].remove(pin["node"])
+        nodes[id(stock), pin["model"]].add(pin["node"])
     if STOCK != {(g["sub"], g["page"]) for g in stock["order"]}:
         raise ValueError("STOCK must name build pages")
     if stock["missing"]:
         raise ValueError(("No model for stock", list(stock["missing"])))
+    # Open shelves must not load the camera or finder drawer hardware.
+    for model, path in list(files.items()):
+        records = [r for r in stock["sources"].values() if r["model"] == model]
+        drawer = [r for r in records if r["sub"] in ("camera", "range")]
+        if drawer and len(drawer) < len(records):
+            key = model + "_optics"
+            files[key] = path
+            for r in drawer:
+                r["model"] = key
+                nodes[id(stock), key].add(r["node"])
+            nodes[id(stock), model] = {r["node"] for r in records if r["model"] == model}
     out = {}
     for doc, folder in ((stock, OUT), (rest, REST)):
         for model, path in files.items():

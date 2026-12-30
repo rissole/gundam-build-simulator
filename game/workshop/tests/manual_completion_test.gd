@@ -260,6 +260,9 @@ func run() -> void:
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}
+	var head=machine(preload("res://scripts/head_hoist.gd"),"head_hoist")
+	head.build_id="head_frame"
+	for cmd in game.runtime.definition("head_frame").strokes:head.made[cmd]=true
 	var seat=machine(preload("res://scripts/seat_work.gd"),"seat_work")
 	for owner in game.model.assemblies:
 		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true

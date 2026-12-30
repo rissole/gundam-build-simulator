@@ -136,7 +136,7 @@ func prepared_foot(t: Dictionary) -> void:
 	# The orientation room's hub and the hip's frame-up roots (crossbeam,
 	# sockets, keel, yoke, cradle, six barrels) are their builds' roots, owned from the start.
 	var installed = owned(model)
-	expect(installed == 871+199+core_builds().builds.size()+core_builds().parents.size()+chest_build().begun, "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger: "+str(installed))
+	expect(installed == 871+199+core_builds().builds.size()+core_builds().parents.filter(func(parent):return parent.has("base")).size()+chest_build().begun, "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger: "+str(installed))
 	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
 	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
@@ -257,7 +257,7 @@ func complete_retention(t: Dictionary) -> void:
 	expect(fill(model,"pelvis",t.data.assemblies.pelvis.milestones.left_leg_secured), "Remaining left hip cage and pinned cylinders fit")
 	expect(model.milestone("pelvis", "left_leg_secured"), "Complete left hip retention establishes structural security")
 	# The three hip cylinders are now cartridges built on the workbenches: 27 parts in place of three PV-200s.
-	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+core_builds().parents.size()+chest_build().begun, "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger; wider stock remains available: "+str(owned(model)))
+	expect(owned(model)==954+added().size()-2+398+core_builds().builds.size()+core_builds().parents.filter(func(parent):return parent.has("base")).size()+chest_build().begun, "Both prepared feet (871) and completed left leg/hip own 954 physical identities and the left leg's armour, wiring, both engines (four roots apiece counted separately), knee cylinders (their rods aside) and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger; wider stock remains available: "+str(owned(model)))
 	expect(model.integrity_errors().is_empty(), "Complete mounted child graph preserves physical ownership")
 	expect(not model.undo_supported("pelvis","leg_holder","left_leg").ok,"The retained leg stays seated")
 
