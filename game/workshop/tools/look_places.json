@@ -4056,7 +4056,7 @@
   {"id": "head-stand-pilot", "title": "Pilot and front key", "stage": "head_frame", "feet": [-5.45, 0, 3.21], "look": [-5.8, 0.78, 4.18], "fov": 42},
   {"id": "head-hub-bolts", "title": "Seven recessed screws", "stage": "head_frame", "page": "Hub and baseplate", "row": 4, "feet": [-4.16, 0, 3.24], "look": [-4.16, 0.95, 4.28]},
   {"id": "head-gate-braces", "title": "Turnbuckle and eye", "stage": "head_frame", "page": "Braces", "row": 6, "feet": [-2.94, 0, 4.06], "look": [-3.46, 1.21, 4.42]},
-  {"id": "head-gates-home", "title": "Locating pins and feet", "stage": "head_frame", "page": "Sides on the baseplate", "row": 3, "feet": [-6.25, 0, 2.56], "look": [-5.8, 1.37, 4.25]},
+  {"id": "head-gates-home", "title": "Locating pins and feet", "stage": "head_frame", "page": "Sides on the baseplate", "row": 2, "feet": [-6.25, 0, 2.56], "look": [-5.8, 1.37, 4.25]},
   {"id": "head-box-guides", "title": "Backplane and guides", "stage": "head_signals", "page": "Floating socket", "row": 1, "feet": [-4.16, 0, 3.23], "look": [-4.16, 0.91, 4.55]},
   {"id": "head-box-boards", "title": "Boards before the lid", "stage": "head_signals", "page": "Fan coils", "row": 1, "feet": [-4.16, 0, 5.42], "look": [-4.16, 1.01, 4.55]},
   {"id": "head-fan-spin", "title": "First fan spin", "stage": "head_signals", "page": "Fan rotor", "row": 6, "feet": [-4.16, 0, 5.46], "look": [-4.16, 0.889, 4.9]},

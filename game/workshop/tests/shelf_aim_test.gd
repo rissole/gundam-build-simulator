@@ -39,6 +39,12 @@ func finish_as(title: String) -> void:
 func card_aim() -> void:
 	var missed := []
 	var totals := {}
+	# Keep the previous aisle counts exact. The frame and signal box
+	# occupy additional cards in the chest banks of aisle six.
+	var stand := {}
+	var plan: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/stand-bays.json"))
+	for bay in plan:stand[bay[3]] = true
+	expect(stand.size()==99,"99 distinct frame and signal box cards")
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
@@ -51,13 +57,14 @@ func card_aim() -> void:
 		game.camera.position.y = 1.63
 		game.automation.look_at_point(centre)
 		game._update_target()
+		if section=="chest" and stand.erase(family):section = "head_stand"
 		totals[section] = totals.get(section,0)+1
 		# What only a machine lifts offers no key.
 		var key := "" if game.model.definitions.parts[kind].carry_class=="equipment" else "E"
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":127+77+42,"fasteners":33,"booster_engines":76}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":127+77+42,"head_stand":99,"fasteners":33,"booster_engines":76}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue
