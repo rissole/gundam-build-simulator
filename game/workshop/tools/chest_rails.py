@@ -1,0 +1,65 @@
+"""The two handed grooves are built separately on the long stands."""
+from chest_cage import BASE, hand
+from chest_mounts import fit, bare
+
+STAGE = "chest_dock_rails"
+TITLE = "Core dock rails"
+NARROW, WIDE, NOSE = "dock_narrow", "dock_wide", "dock_nose"
+
+
+def build(chest, slots, manual, steps, built, gate, builds):
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "dock"}
+    kinds = {i["instance_id"]:i["kind"] for i in chest["items"]}
+    definitions = {BASE:dict(slots=slots, manual=manual)}
+    chapter, used = [], []
+    context = {BASE:list(built["caged"])}
+    def bench(owner, label, root, station, rotation):
+        definitions[owner] = dict(title=label, carry_class="two_hand", interaction="components",
+            root_slot=root, frame_source=root, work_locations=["station"], only_station=station,
+            bench_span=station.endswith("_span"), render_groups=True,
+            station_hold=dict(rotation_degrees=rotation, position=[0,0,0]), handling=dict(distance=1.1),
+            slots={}, manual=[], milestones={"ready":[]})
+        builds.append(dict(id=owner,definition=owner,label=label,base=root,home=[0]*3,
+                           home_rotation_degrees=[0]*3,home_shelf=True,home_forward=0))
+        context[owner]=[]
+
+    def page(owner,title,goal,groups,requires=(),direction=(.6,.6,1)):
+        dest=definitions[owner]
+        targets=dest["slots"]
+        objectives, pieces, sources, done = [],[],[],[]
+        for group in groups:
+            for uid in group:
+                if uid in definitions:
+                    child=definitions[uid]
+                    spec=dict(assembly=uid, milestone="ready",label=child["title"],
+                              pose_source=child["root_slot"],requires=list(requires))
+                    objectives.append(dict(op="seat",slot=uid))
+                    sources.extend(child["slots"])
+                else:
+                    kind=kinds[uid]
+                    sources.append(uid)
+                    spec=dict(accepts=kind,pose_source=uid,requires=list(requires),label=chest["parts"].get(kind,{}).get("title",kind))
+                    if owner != BASE:used.append(uid)
+                    targets[uid]=spec
+                    if uid==dest.get("root_slot"):continue
+                    fit(objectives,uid,kind)
+                targets[uid]=spec
+                if owner==BASE:
+                    spec.update(requires_state=gate[0],state_refusal=gate[1],fitting_only=True)
+                pieces.append(uid)
+                done.append(dict(owner=owner,slot=uid))
+            requires=group
+        diagram=dict(title=title,sources=sources,context=list(context[owner]),offsets={},
+                     direction=list(direction),up=[0,1,0],context_padding=.06)
+        chapter.append([owner,len(dest["manual"])])
+        dest["manual"].append(dict(title=title,goal=goal,slots=pieces,view="components",
+            objectives=bare(objectives),completed_by={"all":done},diagram_views=[diagram]))
+        context[owner].extend(sources)
+        if owner!=BASE:dest["milestones"]["ready"].extend(pieces)
+        return dest["manual"][-1]
+
+    page(BASE,"Rail chairs","Drop three chairs into the peg holes on each side.",[rows["chairs"]],built["caged"][-4:])
+    steps[STAGE]=[TITLE,chapter]
+    built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
+    del definitions[BASE]
+    return definitions, used

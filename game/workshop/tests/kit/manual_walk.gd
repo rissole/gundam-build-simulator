@@ -29,6 +29,11 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
 	# For a split seat walk, supply only the pages before the first one under
 	# test. Picture runs (from=9999) continue from their previous page.
+	if stage=="chest_dock_rails" and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_rails(from-1)
+		if not error.is_empty():faults.append(error);return
+		await _ticks(3)
+		sync()
 	if stage=="chest_dock_cage" and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_cage(from-1)
 		if not error.is_empty():faults.append(error);return
@@ -411,6 +416,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
+			return ""
+		"dock_gauge":
+			m.supplied_command(command)
 			return ""
 		"thread_wind":
 			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):

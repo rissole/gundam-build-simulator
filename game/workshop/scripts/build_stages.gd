@@ -9,14 +9,14 @@ const PitStand=preload("res://scripts/pit_stand.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked","chest_dock_cage":"cabled"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked","chest_dock_cage":"cabled","chest_dock_rails":"caged"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 ## Keep the unfinished top addressable by name until page 58 lands.
-static var PICKER: Array = ALL.filter(func(id):return id!="head_arms")
+static var PICKER: Array = ALL.filter(func(id):return id not in ["head_arms","chest_dock_rails"])
 ## The orientation room comes first; it leaves through the hangar's west wall.
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
@@ -245,6 +245,10 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
+		"chest_dock_rails":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base","caged"),"Hang the ring")
+			_need(errors,_equipment("chest_lift").manual_state().get("raised",false),"Raise the chest lift")
 		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables","chest_dock_cage":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
@@ -411,6 +415,9 @@ func complete(stage: String) -> String:
 		"chest_neck_on":return _neck_on()
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
+		"chest_dock_rails":
+			var error:=supply_rails(9999)
+			return _chest_grown("railed",true) if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -991,7 +998,32 @@ func _dock_cage() -> String:
 	var error:=supply_cage(9)
 	if not error.is_empty():return error
 	_equipment("chest_stands").apply({"height":0.0})
-	return _chest_grown("caged",true)
+	return _chest_grown("caged")
+
+func supply_rails(count: int) -> String:
+	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id=="chest_dock_rails")[0]
+	for step in chapter.steps.slice(0,count):
+		var owner: String=step.owner
+		if game.model.assemblies[owner].location=="loose":
+			var error: String=game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
+			if not error.is_empty():return error
+		for action in step.definition.objectives:
+			match action.op:
+				"fit":_fill(owner,action.slots)
+				"seat":
+					var error:=_mount_cylinder(action.slot,owner,action.slot)
+					if not error.is_empty():return error
+				"operate":
+					var machine:=_equipment(action.machine)
+					if action.machine=="thread_wind":
+						for key in machine.manual_effect(action):
+							machine.supplied(owner,key.get_slice(".",1))
+					elif action.machine=="seat_work":machine.work(owner,action.command)
+					else:machine.supplied_command(action.command)
+		for sid in step.definition.slots:
+			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
+		game.refresh_assembly_collision(owner)
+	return ""
 
 func _dock_cables() -> String:
 	supply_cables(8)

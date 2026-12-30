@@ -22129,16 +22129,38 @@
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "f",
           "label": null,
           "families": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "k",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
             null,
             null
           ],
           "x0": 3.5,
           "x1": 4.1,
           "z0": -11.45,
-          "z1": -9.85,
+          "z1": -10.65,
           "facing": "west"
         },
         {
@@ -23617,7 +23639,7 @@
             "CH-160",
             "CH-161",
             null,
-            null,
+            "CH-162",
             null,
             null,
             null,
@@ -23645,14 +23667,9 @@
         {
           "section": "chest",
           "face": "east",
-          "type": "w",
+          "type": "f",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
             null,
             "HD-505-R",
             null,
