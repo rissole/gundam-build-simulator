@@ -1,0 +1,216 @@
+extends WorkshopEquipment
+## The gauging disc is supported under its rim at the open rear of the dock.
+## A dry pass locates the rails laterally before the screws can be torqued.
+const Button=preload("res://scripts/equipment_button.gd")
+const Shutter=preload("res://scripts/dock_shutter.gd")
+const Nut=preload("res://scripts/nut_wind.gd")
+const BASE="chest_base"
+const NOSE="dock_nose"
+# Positions of the front face of the disc. The three stops leave the
+# corresponding pair of chair screws clear on both sides.
+const STOPS=[1.28,-.53,-.34,.66,1.12,1.28]
+var order: Array[String]=["push"]
+var screws: Dictionary={}
+var index:=0
+var progress:=0.0
+var caught:=false
+var aligned:=false
+var carriage:=Node3D.new()
+var handle: MeshInstance3D
+var nut: RefCounted
+var stroke:=0.0
+var dirty:=true
+var current: String:
+	get:return order[index] if index<order.size() else ""
+
+func setup(workshop: Node) -> void:
+	game=workshop
+	equipment_id="dock_gauge"
+	nut=Nut.new(game)
+	visible=false
+	if not game.model.assemblies.has(NOSE):return
+	for i in 4:
+		for j in 4:order.append("tighten_"+str(order.size()-1))
+		order.append("back_"+str(i))
+	for sid in game.runtime.definition(BASE).slots:
+		var spec: Dictionary=game.model.slot_definition(BASE,sid)
+		if spec.has("gauge_order"):screws[order[int(spec.gauge_order)+1]]=sid
+	add_child(carriage)
+	# Ground steel disc, keys, short pilot nose and a hollow pull handle.
+	cylinder(carriage,.42,.06,.03,"667178")
+	cylinder(carriage,.085,.12,-.06,"aab4b6")
+	cylinder(carriage,.021,1.34,.73,"9aa3a4")
+	handle=cylinder(carriage,.037,.22,1.50,"be8732")
+	cylinder(carriage,.017,.004,1.611,"23282b")
+	for side in [-1,1]:
+		var angle: float=side*PI/4
+		var centre:=Vector3(0,-.43,.03).rotated(Vector3.BACK,angle)
+		box(carriage,Vector3(.020,.04,.056),centre,angle)
+		box(carriage,Vector3(.036 if side<0 else .056,.014,.056),centre+Vector3(0,-.011,0).rotated(Vector3.BACK,angle),angle)
+	# The rest clips onto the ring beyond the wear strip stops.
+	box(self,Vector3(.05,.08,.32),Vector3(0,-.46,1.2),0)
+	box(self,Vector3(.08,.04,.18),Vector3(0,-.52,1.11),0)
+	game.model.changed.connect(invalidate)
+
+func invalidate() -> void:dirty=true
+
+func cylinder(parent: Node3D,r: float,h: float,z: float,paint: String) -> MeshInstance3D:
+	var mesh:=CylinderMesh.new()
+	mesh.height=h
+	mesh.top_radius=r
+	mesh.bottom_radius=r
+	var part:=piece(parent,mesh,paint)
+	part.rotation.x=PI/2
+	part.position.z=z
+	return part
+
+func box(parent: Node3D,size: Vector3,centre: Vector3,angle: float) -> void:
+	var mesh:=BoxMesh.new()
+	mesh.size=size
+	var part:=piece(parent,mesh,"78858a")
+	part.position=centre
+	part.rotation.z=angle
+
+func piece(parent: Node3D,mesh: Mesh,paint: String) -> MeshInstance3D:
+	var node:=MeshInstance3D.new()
+	var material:=StandardMaterial3D.new()
+	material.albedo_color=Color(paint)
+	material.metallic=.58
+	material.roughness=.39
+	node.mesh=mesh
+	node.material_override=material
+	parent.add_child(node)
+	return node
+
+func in_dock() -> bool:
+	return not current.is_empty() and (progress>0 or index>0)
+
+func _screw(sid: String) -> MeshInstance3D:
+	for child in game.runtime.node(BASE).get_children():
+		if child is MeshInstance3D and child.get_meta("slot_id","")==sid:return child
+	return null
+
+func depth() -> float:
+	if index==0:return lerpf(STOPS[0],STOPS[1],progress)
+	if current.is_empty():return STOPS[-1]
+	var frame:=1+int((index-1)/5.0)
+	return lerpf(STOPS[frame],STOPS[frame+1],progress if current.begins_with("back") else 0.0)
+
+func refresh() -> void:
+	if not dirty or handle==null:return
+	dirty=false
+	var base: Node3D=game.runtime.node(BASE)
+	var ready: bool=game.model.assemblies[NOSE].parent==BASE and game.model.assemblies[BASE].location=="support:chest_lift_bed"
+	if ready:
+		for slot in screws.values():
+			if game.model.assemblies[BASE].slots[slot].is_empty():ready=false;break
+	visible=ready and not current.is_empty()
+	if not ready:return
+	global_transform=game.runtime.frame_transform(BASE)*Transform3D(Basis.IDENTITY,Vector3(0,11.95,0))
+	var at:=depth()
+	carriage.position.z=at
+	Shutter.press(game,clampf((-.465-at)/.065,0,1))
+	var shift:=.002*(0.0 if aligned else 1.0)
+	for id in ["dock_narrow","dock_wide"]:
+		var rail: Node3D=game.runtime.node(id)
+		rail.global_transform=game.runtime.mount_pose(BASE,id,id)
+		rail.position.x+=shift if id=="dock_narrow" else -shift
+	for cmd in screws:
+		var sid: String=screws[cmd]
+		var part:=_screw(sid)
+		if part==null:continue
+		var rest: Transform3D=game.runtime.local_slot_pose(BASE,sid,false)
+		var left:=0.0 if order.find(cmd)<index else 1.0-progress if cmd==current else 1.0
+		part.transform=rest*Transform3D(Basis(Vector3.UP,TAU*left),Vector3.UP*.004*left)
+	base.set_meta("visual_revision",int(base.get_meta("visual_revision",0))+1)
+
+func physics(_delta: float) -> void:refresh()
+
+func controls() -> Array[Dictionary]:
+	refresh()
+	var result: Array[Dictionary]=[]
+	if not visible:return result
+	var turning:=screws.has(current)
+	var part:=_screw(screws[current]) if turning else handle
+	if part==null:return result
+	Button.set_hold_handler(part,hold.bind(current))
+	var verb:="Tighten" if turning else "Pull back" if caught or current!="push" else "Push"
+	var title: String=game.components.title(game.model.slot_definition(BASE,screws[current]).accepts) if turning else "Round gauge"
+	var spot: Vector3=part.global_position
+	result.append(control_entry(part,current,title,.07,{"point":spot,"allowed":[game.runtime.node(BASE),self],
+		"outline":true,"input":"spin","on_build":BASE,"on_work":true,"verb":verb,"drag_target":self}))
+	return result
+
+func action_error(action: String) -> String:
+	if not visible or action!=current:return Refusal.FITTED
+	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
+
+func drag(_action: String,motion: Vector2,_reset:=false) -> void:
+	if screws.has(current):nut.move(motion)
+	else:stroke+=motion.y
+
+func hold(on: bool,delta: float,key: String) -> void:
+	if not on:
+		nut.let_go()
+		stroke=0
+		return
+	if key!=current or not action_error(key).is_empty():return
+	if nut.held.is_empty():nut.take(key)
+	if screws.has(key):
+		progress=clampf(progress+nut.turns(delta,_screw(screws[key]).global_position),0,1)
+	else:
+		var input: float=-stroke/300.0 if index==0 else stroke/120.0
+		stroke=0
+		# The first key binds. Back off 36 mm to let the loose seats centre.
+		if index==0 and not aligned:
+			progress=clampf(progress+input*.45,0,.18)
+			if progress>=.18:caught=true
+			elif caught and progress<=.16:
+				caught=false
+				aligned=true
+		else:progress=clampf(progress+input,0,1)
+	dirty=true
+	if progress>=1:
+		nut.finish()
+		index+=1
+		progress=0
+		refresh()
+		game.refresh_assembly_collision(BASE)
+		game.model.changed.emit()
+	else:refresh()
+
+func manual_by_hand(_objective: Dictionary) -> bool:return true
+func manual_commands() -> Array:return order
+func command_label(action: String,_task: String="") -> String:
+	return "Push the gauge" if action=="push" else "Draw the gauge back" if action.begins_with("back") else "Tighten the screw"
+func manual_state() -> Dictionary:
+	var state:={}
+	for n in order.size():state[order[n]]=n<index
+	return state
+func manual_effect(objective: Dictionary) -> Dictionary:return {objective.command:true}
+
+func capture() -> Dictionary:return {"index":index,"progress":progress,"caught":caught,"aligned":aligned}
+func validate(data: Variant,_candidate: AssemblyModel=null,_world: Dictionary={}) -> Array[String]:
+	if not data is Dictionary or not data.get("aligned") is bool or not data.get("caught") is bool:return ["Invalid gauge"]
+	if not data.get("index") is float and not data.get("index") is int:return ["Invalid gauge"]
+	if not data.get("progress") is float and not data.get("progress") is int:return ["Invalid gauge"]
+	if data.index<0 or data.index>order.size() or data.index!=int(data.index) or not is_finite(data.progress) or data.progress<0 or data.progress>=1:return ["Invalid gauge"]
+	if data.index>0 and not data.aligned or data.caught and (data.aligned or data.progress<=.16):return ["Invalid gauge"]
+	if not data.aligned and data.progress>.18:return ["Invalid gauge"]
+	if data.index==order.size() and data.progress!=0:return ["Invalid gauge"]
+	return []
+func apply(data: Dictionary) -> void:
+	index=int(data.index)
+	progress=data.progress
+	caught=data.caught
+	aligned=data.aligned
+	dirty=true
+func supplied_command(key: String) -> void:
+	if key!=current:return
+	index+=1
+	aligned=true
+	caught=false
+	progress=0
+	dirty=true
+	refresh()
+	game.model.changed.emit()

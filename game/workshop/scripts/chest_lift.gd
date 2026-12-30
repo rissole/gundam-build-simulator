@@ -156,6 +156,8 @@ func _sync_base() -> void:
 # The crane's trips ----------------------------------------------------------
 ## A load goes on with the lift where its place needs it: the base's own up, the skeleton's down.
 func start_error(uid: String = "") -> String:
+	var gauge: Node=game.equipment.get_equipment("dock_gauge")
+	if gauge!=null and gauge.in_dock():return "Pull the round gauge out first"
 	var place: Dictionary = game.model.definitions.assemblies[BASE].slots.get(uid,{})
 	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
@@ -370,6 +372,8 @@ func _obstruction(run: int) -> String:
 	return Refusal.again(_asked[run].words,_asked[run].way)
 
 func _in_the_way(run: int) -> String:
+	var gauge: Node=game.equipment.get_equipment("dock_gauge")
+	if gauge!=null and gauge.in_dock():return "Pull the round gauge out first"
 	if _at_stop(run):return ""
 	# A seated load moves with the bed, even when the hook clears the sweep.
 	var crane := _crane()

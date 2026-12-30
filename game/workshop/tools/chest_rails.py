@@ -123,6 +123,17 @@ def build(chest, slots, manual, steps, built, gate, builds):
     slots[NOSE]["requires_state"]={"all":[dict(gate[0],refusal=gate[1]),*[
         dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True},refusal="Tighten the arm screws")
         for uid in rows["arms"][4:]]]}
+    def test(title,goal,commands):
+        actions=[]
+        for command in commands:
+            done=dict(machine="dock_gauge",state={command:True})
+            actions.append(dict(op="operate",machine="dock_gauge",command=command,completed_by=done))
+        chapter.append([BASE,len(manual)])
+        manual.append(dict(title=title,goal=goal,view="components",slots=[],objectives=actions,
+            completed_by={"all":[a["completed_by"] for a in actions]},
+            diagram_views=[dict(title=title,sources=rows["rails"]+rows["cam"],context=built["caged"][:34],
+                offsets={},direction=[.4,.6,1],up=[0,1,0],context_padding=.08)]))
+    test("The round gauge","Push the gauge from behind. Ease the gauge back where the keys drag and push through.",["push"])
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
