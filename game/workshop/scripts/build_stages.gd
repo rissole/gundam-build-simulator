@@ -919,9 +919,10 @@ func _shoulder_motor() -> String:
 	var error: String = game.automation.suspend_at_station(id,"prep4")
 	if not error.is_empty():return error
 	for page in game.runtime.definition(id).manual:
-		if not page.slots.is_empty():_fill(id,page.slots)
+		# A sweep installs the remaining coils or magnets before the next fit.
 		for row in page.objectives:
-			if row.op=="operate":
+			if row.op=="fit":_fill(id,row.slots)
+			elif row.op=="operate":
 				_observe(drive,row.command)
 				drive.work(id,row.command)
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
