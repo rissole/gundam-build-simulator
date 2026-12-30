@@ -101,9 +101,11 @@ const CART_NEAR := 5.0
 const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
-## So far beside the side a level way in is come to from, in degrees, the pusher is led round to it: until within the first,
-## and again from the second. The spot is so far out, the part's middle that much before its place.
+## So far beside the side a level way in is come to from, in degrees, the pusher is led round to it: from the first, until
+## within the second. Narrower where something stands beside the way (`stood`). The spot is so far out, the part's middle that
+## much before its place.
 const ROUND_SIDE := [35.0,20.0]
+const NARROW_SIDE := [8.0,4.0]
 const COME_OUT := [1.0,.7,1.3]
 const GOT_AWAY := .03
 ## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
@@ -1029,7 +1031,7 @@ func _placed(owner: String, sid: String, to: Transform3D) -> Dictionary:
 	var out := _out_of(owner,sid)
 	# Where the hoist stands for it, if not at the end of the way in.
 	var stood: Array = game.model.slot_definition(owner,sid).get("stood",[])
-	return {"owner":owner,"sid":sid,"to":to,"way":out.normalized(),"far":out.length(),"stood":out if stood.is_empty() else game.assembly_node(owner).global_basis*_vec(stood)}
+	return {"owner":owner,"sid":sid,"to":to,"way":out.normalized(),"far":out.length(),"narrow":not stood.is_empty(),"stood":out if stood.is_empty() else game.assembly_node(owner).global_basis*_vec(stood)}
 
 func _down() -> bool:return not _place.is_empty() and _place.way.y > .5
 func _along(at: Transform3D) -> float:return (at.origin-_place.to.origin).dot(_place.way)
@@ -1097,7 +1099,7 @@ func come_round(owner: String, sid: String) -> Variant:
 	if not gripped or seated or _place.is_empty() or _down() or _place.owner != owner or _place.sid != sid:return null
 	var way := _flat(_place.stood).normalized();var home: Vector3 = _place.to.origin
 	var off := absf(way.angle_to(_flat(game.player.global_position-home)))
-	if off < deg_to_rad(ROUND_SIDE[int(_coming_round)]):
+	if off < deg_to_rad((NARROW_SIDE if _place.narrow else ROUND_SIDE)[int(_coming_round)]):
 		_coming_round = false
 		return null
 	_coming_round = true

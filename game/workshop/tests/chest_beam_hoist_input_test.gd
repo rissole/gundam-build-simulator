@@ -128,12 +128,16 @@ func pushed(sid: String, last: bool) -> bool:
 	expect((await asks(sid,before(sid))).contains("Lower the %s"%part),"too high, the place says to lower it: "+shown())
 	await let_down(func():return hoist._hang().origin.y<home.origin.y+.03)
 	said.clear();await ticks(120)
-	# Coming aslant it is on its line only for the last 10 cm: let go at once, it stops there.
-	await push(KEY_W,func():return (slanted(sid) or hoist._along(hoist._hang())<.2) and hoist.lets_in(BASE,sid),300)
-	if not hoist.home_in():
-		expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"level and in line, its place turns green: %.2f out, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
-		if last:await saved("it halfway in")
-		await push(KEY_W,func():return hoist.seated,300)
+	# Coming aslant it is on its line only for the last 10 cm: there in short pushes, so that it doesn't roll on.
+	if slanted(sid):
+		await push(KEY_W,func():return hoist._along(hoist._hang())<.3,300)
+		for n in 40:
+			if hoist.lets_in(BASE,sid):break
+			await push(KEY_W,func():return hoist.lets_in(BASE,sid),12)
+	else:await push(KEY_W,func():return hoist._along(hoist._hang())<.2 and hoist.lets_in(BASE,sid),300)
+	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"level and in line, its place turns green: %.2f out, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
+	if last:await saved("it halfway in")
+	await push(KEY_W,func():return hoist.seated,300)
 	expect(hoist.home_in() and said.is_empty(),"rolled on, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
 	await released(sid)
 	# West of the stands the stairs of the walkway are near: it rolls back so far and turns there.

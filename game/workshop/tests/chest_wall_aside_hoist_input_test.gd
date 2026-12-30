@@ -8,7 +8,7 @@ func pushed(sid: String, _last: bool) -> bool:
 	uid=hoist._copies()[game.model.slot_definition(BASE,sid).accepts][0];await fetch()
 	if hoist.load_uid!=uid:return false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid);var hung: float=hoist._yaw_from
-	for side in [["west",90.0],["south",0.0]]:
+	for side in [["west",90.0],["south",0.0],["west-south-west",60.0],["south-south-west",30.0]]:
 		await from(home,side[1],1.9);var led: Array=[]
 		await push(KEY_W,func():led.append(game.manual_cue_marker.pointed);return led.size()>40,60)
 		var spot: Vector3=led.back();var way: Vector3=(spot-home.origin)*Vector3(1,0,1)
@@ -16,7 +16,7 @@ func pushed(sid: String, _last: bool) -> bool:
 	await from(home,45.0,1.9);var ahead: Array=[]
 	await push(KEY_W,func():ahead.append(game.manual_cue_marker.pointed);return ahead.size()>40,60)
 	expect(ahead.back().y>.5,"from there it is on the place again: %s"%(ahead.back()-home.origin))
-	for degrees in [60.0,30.0]:
+	for degrees in [49.0,41.0]:
 		hoist._yaw_from=hung;await from(home,degrees,1.7)
 		var asked_for: Array=await followed(sid)
 		expect(hoist.lets_in(BASE,sid),"%d degrees round from the south it goes in as the place asks: %s"%[int(degrees),asked_for])

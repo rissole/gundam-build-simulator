@@ -6,4 +6,6 @@ func named() -> String:return "CHEST_NECK_COVER_INPUT"
 
 func run() -> void:
 	nest="chest_neck";at_stage="chest_neck_walls";nut="CH-371__001";under=.001;asks="Turn the cover"
+	# On the underside there is nothing to stand up for.
+	page_command="shut";low_word="Hold E"
 	await super()

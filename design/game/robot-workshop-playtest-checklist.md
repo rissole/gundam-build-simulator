@@ -780,11 +780,12 @@ The rest of the head's stand: cable tray, both side plates, underside cover, spo
 All items: **Load** "Neck walls" (`./play.command -- --stage=chest_neck_walls`).
 
 - [ ] **Go to** NECK WALLS · STEP 2 OF 6, "First side plate". **Judge:** do you see from which side the hoist brings it, and that it stays on the hook until four screws are in?
+- [ ] **Go to** STEP 3 OF 6, "Second side plate". **Judge:** it goes in aslant, past the empty trestles. Do you follow the arrow on the floor round to that side?
 - [ ] **Go to** STEP 4 OF 6, "Underside cover". **Judge:** do you find out by yourself that you crouch and turn it shut from below?
 - [ ] **Go to** STEP 6 OF 6, "Window", its last screw in. **Judge:** does the finished box look like the thing a head stands on?
 
 New text, to object to in play: stage "Neck walls"; the titles and goals of its six pages in `game/workshop/tools/chest_neck.py`; the refusal
-"Turn the cover" (its seal, too early).
+"Turn the cover" (its seal, too early); the cover's prompt "Turn" and its row "Turn the cover" (before "Screw in", "Screw it in").
 
 ## Neck box — 2026-12-30
 

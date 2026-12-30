@@ -198,8 +198,16 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - Same recipe, stage `chest_neck_walls`: cable tray, both side plates (floor hoist, held on the hook until four screws are in), underside cover (turned shut
   from below, `wind` with `rise` .001), spoke's key and bush, window. The box stays on the east trestles.
 - `STOOD` in `chest_neck.py`: the hoist brings the west plate from the south-west, since the empty pair stands straight out from it.
+- **Led round to the way in** (`come_round` in `floor_hoist.gd`, for everything the hoist brings in level): while the player pushes it from another side, the
+  arrow stands on the floor where the pusher has to be. Where the place names its own side (`stood`), from 8 degrees off, else from 35. "Turn" lines the part
+  up with the hoist as it stands, once it is turned for the right side; before, it could go on in a circle.
+- **Turned, not screwed:** `verb` in a slot's `wind` and the command `shut` give the cover "Turn" and "Turn the cover".
+- A supplied wound part is left undone in the cue walk now (`placed` in `manual_walk.gd`), so the walk looks at its cue.
 - `LATE` and the asserts in `chest_neck.py` hold that the pages name exactly the design's pieces and each screw belongs to its own part.
-- Tests: `chest_walls_hoist_`, `chest_second_wall_hoist_`, `chest_neck_cover_`, `chest_walls_hand_`, `chest_window_hand_input_test`, `cue_chest_neck_walls_1`.
+- **Open, a model:** from below the cover is a plain disc and rises 1 mm, so its quarter turn doesn't show. It wants a painted index mark on `CH-371` and one
+  on the bottom plate `CH-363`, in line when shut. Asked of the coordinator.
+- Tests: `chest_walls_hoist_`, `chest_second_wall_hoist_`, `chest_wall_aside_hoist_`, `chest_neck_cover_`, `chest_walls_hand_`, `chest_window_hand_input_test`,
+  `cue_chest_neck_walls_1`.
 
 ## Slice 7b, Neck on: how it is made
 - Stage `chest_neck_on`, 4 pages. `chest_foot`: CH-361 off the parts trolley onto the empty west pair, upside down, so its key goes in from above. Then two
