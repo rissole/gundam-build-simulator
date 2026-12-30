@@ -657,28 +657,41 @@ func _work_valve(delta: float) -> void:
 	var fall := minf(minf(sink,maxf(.012,room/EASE*SINK*.5))*delta,maxf(room,0.0))
 	if fall <= 0.0:return
 	blocked_reason = _in_the_way(global_transform,-fall)
-	if blocked_reason.is_empty():height -= fall
+	if not blocked_reason.is_empty():return
+	if not seated and not load_uid.is_empty() and _down() and _guided(_hang()):
+		# Down a leaning line the hoist goes along, and the part with it.
+		var aside: Vector3 = _place.way*Vector3(1,0,1)*(-fall/_place.way.y)
+		if aside.length() > .00001:
+			if not _shifted(aside):return
+			_bob += aside
+	height -= fall
 
+## The hook over the part's own line into the work, as high as the part hangs: some lean.
 func _centre_for_descent(delta: float) -> bool:
-	var offset: Vector3 = (_place.to.origin-hook())*Vector3(1,0,1)
+	var line: Vector3 = _place.to.origin+_place.way*maxf(_along(_hang()),0.0)
+	var offset: Vector3 = (line-hook())*Vector3(1,0,1)
 	if offset.length()>GUIDE+SWING_MOST:
 		blocked_reason = ask("push","Move the hoist closer")
 		return false
 	if offset.length()>.0001:
-		var shift := offset.limit_length(minf(.008,.24*delta))
-		var to := global_transform.translated(shift)
-		if _depth(to)>0:
-			blocked_reason = _clear_of(_met)
-			return false
-		for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
-			if not _floored(to*wheel,0.0):
-				blocked_reason = _no_floor(to)
-				return false
-		_trail(global_transform,to,-shift.dot(global_basis.z))
-		_stand(to)
+		_shifted(offset.limit_length(minf(.008,.24*delta)))
 		return false
 	blocked_reason = ""
 	return _flat(hook()-_bob).length()<.0005 and absf(_askew(_hang()))<.001
+
+## Rolls the hoist aside by `shift` where it has room and floor, else says why not.
+func _shifted(shift: Vector3) -> bool:
+	var to := global_transform.translated(shift)
+	if _depth(to)>0:
+		blocked_reason = _clear_of(_met)
+		return false
+	for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
+		if not _floored(to*wheel,0.0):
+			blocked_reason = _no_floor(to)
+			return false
+	_trail(global_transform,to,-shift.dot(global_basis.z))
+	_stand(to)
+	return true
 
 ## How far the hanging part is over what is under it.
 func _gap() -> float:
@@ -1094,7 +1107,7 @@ func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
 	# seat's actual line instead of easing forever against its edge.
 	if _down() and _flat(beside).length()<.0005 and absf(_askew(at))<.001:
 		var seat: Transform3D = _place.to
-		seat.origin.y = maxf(seat.origin.y,at.origin.y)
+		seat.origin += _place.way*along
 		return seat
 	return Transform3D(Basis(Vector3.UP,at.basis.get_euler().y-_askew(at)*pull),_place.to.origin+_place.way*along+Vector3(beside.x,0,beside.z)*(1-pull)+Vector3.UP*high)
 
