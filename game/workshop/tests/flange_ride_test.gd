@@ -39,8 +39,9 @@ func waits() -> void:
 func back_again(home: Vector3, tier := 0) -> bool:
 	var over: Vector3 = ride.load_frame.origin
 	leads_to(ride,"with it on the magnets ")
-	for aside in [Vector3.ZERO,Vector3(.25,0,.3)]:
-		if not await fly_to(over+aside,"over the rack, %s aside"%aside):return false
+	# Up first: the base plate hangs down between the posts yet when it is off its rests.
+	for aside in [Vector3.ZERO,Vector3(.25,.4,.3)]:
+		if not await fly_to(over+Vector3.UP*aside.y,"straight up") or not await fly_to(over+aside,"over the rack, %s aside"%aside):return false
 		await board()
 		await hold_key(KEY_C,func():return on_rests(home),900)
 		expect(on_rests(home) and crane.attached_count() == 4 and rack.turned[tier] == 0.0,"%s aside, held C lays it back on the rests: %s '%s' '%s'"%[aside,crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
