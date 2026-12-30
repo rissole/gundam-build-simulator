@@ -3463,18 +3463,46 @@
    "title": "The neck's foot screwed onto the shoulder beam, on the lowered chest",
    "stage": "chest_neck_on",
    "page": "Foot on",
-   "row": 2,
+   "row": 7,
    "feet": [-6.0, 0, 13.3],
    "look": [-7.4, 2.2, 11.2]
+  },
+  {
+   "id": "neck-front",
+   "title": "The neck above the front rail between the four lifting posts",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 6.9],
+   "look": [-7.4, 2.81, 10.4]
+  },
+  {
+   "id": "neck-below",
+   "title": "Under the neck between the front ribs",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 8.15],
+   "look": [-7.4, 2.45, 10.4],
+   "crouch": true
+  },
+  {
+   "id": "neck-earth",
+   "title": "Copper earth strap across the rear joint, both screws in",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.23, 0, 12.0],
+   "look": [-6.965, 2.425, 11.352]
   },
   {
    "id": "neck-on",
    "title": "The finished neck on the chest, pins and earth strap in",
    "stage": "chest_neck_on",
    "page": "Earth strap",
-   "row": 1,
+   "finish_page": true,
    "feet": [-4.6, 0, 14.6],
-   "look": [-7.4, 2.4, 10.8]
+   "look": [-7.4, 2.8, 10.8]
   },
   {
    "id": "core-shell-bench",
