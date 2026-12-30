@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -238,6 +238,9 @@ func stock() -> void:
 	# The flares are the roots of their builds, on the same bed from the start.
 	for i in [1,2]:expect(game.model.assemblies["booster_chamber_%d"%i].location=="support:chamber_bed_%d"%i and not game.bins.has("bp-157"),"flare %d stands on the low bed"%i)
 	hall_kinds.erase("bp-157")
+	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
+	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
+	hall_kinds.erase("bp-201")
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -501,7 +504,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(68 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(70 if screw=="h-06016" else 61),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

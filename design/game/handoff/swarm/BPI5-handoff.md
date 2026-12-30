@@ -100,6 +100,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Crane:** task `flange_1` from `tools/engine_crane.py`; its head is `scripts/engine_head.gd` (bridge, plate head with six chucks). The flight goes up to 10 m, north to the cart's z, then east.
 - **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below. The hand rack comes with t6.
 - **Spring ring** R-80 goes in squeezed (`insertion_node`) and springs open (`engine_cart.gd fitted`). BP-222 lies in the end wall's cabinet, R-80 in drawer 10, the air way and its seal in two new bays of aisle 8 (`thrust_storage.py`).
+- **Where the crane's loads lie:** a parent's `home_rotation_degrees` isn't used by the game. `pit_stand.gd lay()` puts the flange where its trip says, on the rack and on the cart, at the start and after a load.
 - Tests: `flange_ride_test`, `frame_build_test`, `test_thrust_parts`; cue case `cue_booster_frame`; save `booster_flange`.
 - **Next:** t5, the two axles by crane (WM5's axle head turns each from its tongue to lying) and their eight screws.
 

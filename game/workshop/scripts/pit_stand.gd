@@ -7,6 +7,7 @@ extends CraneParticipant
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
 ## Seconds for the lids to slide under the floor, and for the plate to come up after them.
 const LIDS := 3.0
 const RISE := 5.0
@@ -44,6 +45,14 @@ static func _solid(body: Node3D, box: Array) -> void:
 	shape.position = Vector3(box[0]+box[1],box[2]+box[3],box[4]+box[5])/2
 	body.add_child(shape)
 
+## Lays the crane's load of `trip` where that trip takes it from ("source") or puts it down ("receiver"),
+## if it is there. On the magnets the crane moves it.
+static func lay(workshop: Node, trip: String, end: String) -> void:
+	var spec: Dictionary = Layout.layout().crane.tasks[trip]
+	if not workshop.model.assemblies.has(spec.load_uid) or workshop.model.assemblies[spec.load_uid].location != "support:"+str(spec[end+"_support"]):return
+	var body: Node3D = workshop.assembly_node(spec.load_uid)
+	body.global_transform = Layout.authored_pose(spec[end+"_pose"]);body.force_update_transform()
+
 ## Follows the build from here on.
 func _begin() -> void:
 	game.model.changed.connect(_model_changed)
@@ -55,7 +64,12 @@ func needed() -> bool:return false
 
 ## A save being restored or a stage being supplied puts it straight where it belongs.
 func _model_changed() -> void:
-	if game.started and not game.staging:return
+	if not game.started or game.staging:settle()
+
+## A save loaded into a running workshop too: what stands on it is there already, in its way up.
+func apply(_data: Dictionary) -> void:settle()
+
+func settle() -> void:
 	blocked_reason = ""
 	_move(1.0 if needed() else 0.0)
 

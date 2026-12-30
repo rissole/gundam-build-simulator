@@ -60,9 +60,9 @@ func _finished(id: String) -> bool:
 func _built() -> bool:return FIRST.all(_finished)
 func _laid() -> bool:return game.model.assemblies.has(ENGINE) and game.model.assemblies[ENGINE].location == SEAT
 
-func _model_changed() -> void:
+func settle() -> void:
 	super()
-	if game.started and not game.staging:return
+	lay(game,"flange_1","receiver")
 	pins = 1.0 if _laid() else 0.0
 	_show_pins()
 

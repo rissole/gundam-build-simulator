@@ -94,6 +94,10 @@ func settle() -> void:
 	reel = 0.0 if _down() else 1.0
 	refresh_rig()
 
+## A save loaded into a running workshop.
+func apply(_data: Dictionary) -> void:
+	if ride != null:settle()
+
 func physics(delta: float) -> void:
 	if ride == null or game.paused or _trip().is_empty() or not frame.visible:return
 	var before := [grip,reel]
