@@ -6471,7 +6471,7 @@
           "grip": "HD-211-R",
           "after": "HD-111-L__HD_guards_1_001",
           "axis": [
-            0,
+            -0.006,
             -0.16,
             0
           ],
@@ -6487,7 +6487,7 @@
           "grip": "HD-211-L",
           "after": "HD-211-R__HD_bowl_1_001",
           "axis": [
-            0,
+            0.006,
             -0.16,
             0
           ],
@@ -6578,6 +6578,18 @@
             0.69
           ]
         },
+        "corner_011": {
+          "label": "Drive the corner screw",
+          "grip": "L-08020",
+          "after": "L-08020__HD_bowl_1_011",
+          "axis": [
+            -0.024989,
+            -0.068474,
+            -0.027765
+          ],
+          "load": "",
+          "contact": "L-08020__HD_bowl_1_011"
+        },
         "shell_202_l": {
           "label": "Lower the back plate",
           "grip": "HD-202-L",
@@ -6593,6 +6605,18 @@
             1.66,
             0.69
           ]
+        },
+        "corner_012": {
+          "label": "Drive the corner screw",
+          "grip": "L-08020",
+          "after": "L-08020__HD_bowl_1_012",
+          "axis": [
+            0.024989,
+            -0.068474,
+            -0.027765
+          ],
+          "load": "",
+          "contact": "L-08020__HD_bowl_1_012"
         },
         "shell_203_r": {
           "label": "Hook the side plate",
@@ -15109,7 +15133,7 @@
           ],
           "stroke": "shell_211_r",
           "travel": [
-            0,
+            0.006,
             0.16,
             0
           ],
@@ -15220,7 +15244,7 @@
           ],
           "stroke": "shell_211_l",
           "travel": [
-            0,
+            -0.006,
             0.16,
             0
           ],
@@ -15627,6 +15651,11 @@
           "page": "back",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            0.115676,
+            2.111229,
+            0.576737
+          ],
           "sweep": "L-08020__HD_bowl_1_001"
         },
         "HD-201-L__HD_bowl_1_001": {
@@ -15717,6 +15746,11 @@
           "page": "back",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            -0.115586,
+            2.111229,
+            0.576737
+          ],
           "sweep": "L-08020__HD_bowl_1_002"
         },
         "HD-202-R__HD_bowl_1_001": {
@@ -15807,7 +15841,13 @@
           "page": "back",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
-          "sweep": "L-08020__HD_bowl_1_007"
+          "sweep": "L-08020__HD_bowl_1_007",
+          "stroke": "corner_011",
+          "travel": [
+            0.024989,
+            0.068474,
+            0.027765
+          ]
         },
         "HD-202-L__HD_bowl_1_001": {
           "accepts": "hd-202-l",
@@ -15897,7 +15937,13 @@
           "page": "back",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
-          "sweep": "L-08020__HD_bowl_1_008"
+          "sweep": "L-08020__HD_bowl_1_008",
+          "stroke": "corner_012",
+          "travel": [
+            -0.024989,
+            0.068474,
+            0.027765
+          ]
         },
         "HD-203-R__HD_bowl_1_001": {
           "accepts": "hd-203-r",
@@ -15987,6 +16033,11 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            0.424008,
+            2.110554,
+            0.105058
+          ],
           "sweep": "L-08020__HD_bowl_1_013"
         },
         "HD-203-L__HD_bowl_1_001": {
@@ -16077,6 +16128,11 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            -0.424008,
+            2.110554,
+            0.104968
+          ],
           "sweep": "L-08020__HD_bowl_1_014"
         },
         "HD-204-R__HD_bowl_1_001": {
@@ -16167,6 +16223,11 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            0.339007,
+            2.110545,
+            -0.262707
+          ],
           "sweep": "L-08020__HD_bowl_1_019"
         },
         "HD-204-L__HD_bowl_1_001": {
@@ -16257,6 +16318,11 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
+          "target": [
+            -0.33892,
+            2.110568,
+            -0.262707
+          ],
           "sweep": "L-08020__HD_bowl_1_020"
         },
         "HD-205__HD_bowl_1_001": {
@@ -35791,6 +35857,16 @@
             {
               "op": "operate",
               "machine": "head_hoist",
+              "command": "corner_011",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "corner_011"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
               "command": "shell_202_l",
               "completed_by": {
                 "machine": "head_hoist",
@@ -35808,6 +35884,16 @@
                 "L-08020__HD_bowl_1_010",
                 "L-08020__HD_bowl_1_012"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "corner_012",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "corner_012"
+              }
             }
           ],
           "diagram_views": [

@@ -48,9 +48,24 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             for uid in run:
                 seat(uid)
                 order.append(uid)
+                if family == "L-08020" and sources[uid]["position"][1] > 2:
+                    # Aim at the mouth of the countersink on the upper fold.
+                    way = stock["ways"][uid][0]
+                    slots[uid]["target"] = [round(a + v*.10, 6)
+                                             for a, v in zip(sources[uid]["position"], way)]
                 if len(run) >= 3:
                     slots[uid]["sweep"] = run[0]
             objectives.append(dict(op="fit", slots=run))
+            if page == "back" and abs(sources[run[-1]]["position"][0]) > .3:
+                # Start the high corner screw on its insertion line where
+                # the player can still see the head over the fold.
+                uid = run[-1]
+                cmd = "corner_"+uid[-3:]
+                del slots[uid]["target"]
+                travel = [round(v*.65, 6) for v in stock["ways"][uid][0]]
+                slots[uid].update(stroke=cmd, travel=travel)
+                action(cmd, "Drive the corner screw", family, [-v for v in travel])
+                commands[cmd]["contact"] = uid
 
     if page == "hoops":
         for uid in ids:
@@ -60,7 +75,7 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             # The ledge over HD-212 leaves only 3 mm above the ring.
             upper = uid.startswith("HD-212")
             offer(uid, "Slide the upper ring" if upper else "Lower the bowl ring",
-                  [.14, .002, 0] if upper else [0, .16, 0])
+                  [.14, .002, 0] if upper else [.006, .16, 0])
     elif page == "back":
         for start in (0, 8):
             for side in (0, 1):

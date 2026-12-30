@@ -31,6 +31,7 @@ const STUD := "HD-208__HD_bowl_1_001"
 var stud: MeshInstance3D
 var lifting_link: Node3D
 var shell_clamp: Node3D
+var corner_driver: MeshInstance3D
 var brow_pad: MeshInstance3D
 var trestles: Node3D
 var pin_tray: Node3D
@@ -104,9 +105,31 @@ func _unpack() -> void:
 		else:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
+	_driver(next)
 	_loan()
 	_top_supports()
 	_rig()
+
+# The high rear fold hides the screw as it advances. Follow the same
+# driver handle all the way down the bore, including after a save.
+func _driver(cmd: String) -> void:
+	if not cmd.begins_with("corner_"):
+		if corner_driver:corner_driver.visible = false
+		return
+	if not corner_driver:
+		corner_driver = MeshInstance3D.new()
+		bench.add_child(corner_driver)
+		var handle := CylinderMesh.new()
+		handle.height = .085
+		handle.top_radius = .018
+		handle.bottom_radius = .015
+		handle.material = Core.Finish.material("K.Ochre")
+		corner_driver.mesh = handle
+		game.primitives.box(corner_driver,Vector3(0,-.065,0),Vector3(.006,.046,.006),Core.Finish.material("K.Steel"))
+	var axis := -direction(cmd)
+	corner_driver.visible = true
+	corner_driver.transform = Transform3D(Basis(Quaternion(Vector3.UP,axis)),
+		pose(strokes[cmd].contact).origin+axis*.097)
 
 # The pin belongs to the later faceplate page. Only that mesh travels
 # from its tray and back, without creating a second stock item.
@@ -535,6 +558,7 @@ func controls() -> Array[Dictionary]:
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
 	if stroke.has("contact"):sid = stroke.contact
 	var node: MeshInstance3D = stud if sid==STUD else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
+	if cmd.begins_with("corner_"):node = corner_driver
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.

@@ -7582,7 +7582,7 @@ New manual goals and control actions
 
 - Hoops — Hang the hoops. Actions — Hang the hoop.
 - Bowl rings — Lower the bowl rings. Slide the upper rings under the ledges. Actions — Lower the bowl ring, Slide the upper ring.
-- Bowl, back — Lower each back plate and tighten the three screws. Actions — Lower the back plate.
+- Bowl, back — Lower each back plate and tighten the three screws. Actions — Lower the back plate, Drive the corner screw.
 - Bowl, sides — Hook each side plate over the rings and tighten the screws. Actions — Hook the side plate.
 - Bowl, front — Press in the front plate and fit both screws. Actions — Press the front plate.
 - Crest stud — Screw the crest stud into the frame. Actions — Wind in the crest stud.
