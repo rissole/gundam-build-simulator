@@ -130,4 +130,5 @@ def build(chest, chapters, builds, used):
              f"Fit the tyre on {stand}. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.",
              [wheel, tyre], side(n, "w11", "w12"), (f"flick{n}", "CH-413", "Flick the wheel"))
     plain_wheel(1, "G")
+    plain_wheel(2, "H")
     return definitions
