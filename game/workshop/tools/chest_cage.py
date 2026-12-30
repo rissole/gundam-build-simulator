@@ -9,6 +9,7 @@ PAGES = {
     "shoes": ("Raise the chest lift. Set the four shoes on the flange and screw them down.", [4, 4]),
     "cradles": ("Crane each cradle in from behind. Lower the feet between the ears and drive the pins through.", [2, 4]),
     "bows": ("Slide the bows over the cradles from the parts trolley. Tap the joint pins in and tighten the screws.", [2, 4, 4]),
+    "rods": ("Set the long tubes between the hoops. Push the rods through from behind and fit the front washers and nuts.", [4, 4, 4, 4]),
 }
 
 
@@ -45,6 +46,12 @@ def build(chest, slots, manual, steps, built, gate, trip):
                 if name == "shoes" and kind == "h-20060":
                     hand(slot, "wind", "Tighten", [0,1,0], .032, .75, .016)
                     slot["target_offset"] = [0,.04,0]
+                if kind == "ch-154":
+                    hand(slot, "slide", "Push through", [0,0,1], 1.50, 0, .012)
+                    slot["wind"]["at"] = [-.65,.74]
+                    slot["target_offset"] = [0,0,-.79]
+                if kind == "n-24":
+                    hand(slot, "wind", "Tighten", [0,1,0], .007, .75, .02)
                 if kind == "ch-153":
                     slot.update(support_required=True, source_supports=["parts_trolley"], target_offset=[0,.18,.03])
                 if kind == "h-16050":
