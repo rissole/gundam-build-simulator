@@ -18,6 +18,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | HS10, Astra | `HS1`, `swarm/head-bowl` | Skull (pages 70 to 79) built, in review (RVH5); now second eye and sensor bridge (80 to 98 of 113). **Then this lane builds the chest; the head waits at page 98** |
+| IN1, Astra | `JT1`, `swarm/chest-intakes` | Chest intakes, two alike, on the bench (28 pages) |
 | CK1, Astra | `CK1`, `swarm/cockpit` | Cockpit wheels (12 pages) and floor (14) |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK2, Astra | `CP6`, `swarm/chest-dock` | Core dock cables (pages 1 to 8) built, in review (RVK1); now the cage (9 to 17 of 37) |
