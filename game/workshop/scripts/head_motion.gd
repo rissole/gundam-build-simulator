@@ -257,3 +257,7 @@ static func hoop(index: int, side: float, t: float) -> Transform3D:
 	at = at.lerp(entry,clampf((t-.65)/.20,0,1))
 	at = at.lerp(home,clampf((t-.85)/.15,0,1))
 	return Transform3D(Basis.IDENTITY,at-home)
+
+# The undersides of the sills are 1.46 m above the stand datum.
+static func top(t: float) -> Transform3D:
+	return Transform3D(Basis.IDENTITY,(BENCH+Vector3.DOWN*1.44)*(1-t))

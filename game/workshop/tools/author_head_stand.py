@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "beams": "Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.",
     "jaw": "Set the jaw on the sleeve. Turn the jaw open.",
     "pawl": "Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.",
     "catches": "Slide each catch into its seat and drive the taper pin. Fit the releases.",
@@ -43,10 +44,13 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 49)]
+    stand = [*range(22), *range(38, 50)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
+    for side in "rl":
+        kind = "hd-578-"+side
+        supports["head_578_"+side] = dict(parts=[kind], item_ids=[uid for uid in kinds if kinds[uid]==kind])
     for index in stand:
         row, page = rows[index], stock["order"][index]
         assert (row["file"], row["page"]) == (page["sub"], page["page"])
@@ -125,6 +129,10 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "beams":
+            # Assemble one sandwich at a time, fastening both shoulders
+            # before starting the next beam.
+            ids = [ids[i] for i in (0,4,1,6,7,10,11,14,15,2,5,3,8,9,12,13,16,17)]
         if key == "catches":
             action("slide_upper", "Slide the faceplate catch", "HD-560", [-1, 0, 0])
         if key == "posts":
@@ -199,6 +207,9 @@ def build(stock):
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))
+        if key=="beams":
+            action("try_stud", "Turn the lid stud", "HD-208")
+            action("return_stud", "Return the lid stud", "HD-208", [0,1,0])
         if key=="jaw":
             action("open_jaw", "Turn the jaw", "HD-554")
         if key=="pawl":

@@ -27,6 +27,9 @@ var packing: Node3D
 var fan_rest: Node3D
 var cable_rest: Node3D
 var rig_shapes := {}
+const STUD := "HD-208__HD_bowl_1_001"
+var stud: MeshInstance3D
+var trestles: Node3D
 var pin_tray: Node3D
 var loan: MeshInstance3D
 const Kit = preload("res://scripts/rig_kit.gd")
@@ -89,10 +92,35 @@ func _unpack() -> void:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
 	_loan()
+	_top_supports()
 	_rig()
 
 # The pin belongs to the later faceplate page. Only that mesh travels
 # from its tray and back, without creating a second stock item.
+func _top_supports() -> void:
+	var active := made.has("hang_left_3") and not made.has("lower_top")
+	if active and not trestles:
+		trestles = Node3D.new()
+		bench.add_child(trestles)
+		var steel := Core.Finish.material("K.Steel")
+		for z in [-.02,.42]:
+			for side in [-1,1]:
+				game.primitives.box(trestles,M.BENCH+Vector3(.22*side,.1875,z),Vector3(.055,.375,.065),steel)
+		stud = MeshInstance3D.new()
+		stud.mesh = Core.mesh(STUD)
+		bench.add_child(stud)
+	if trestles:
+		trestles.visible = active
+		stud.visible = pending() in ["try_stud","return_stud"]
+		if stud.visible:stud.transform = _stud_pose()
+
+func _stud_pose() -> Transform3D:
+	var back := _stroke("return_stud")
+	var seat := Core.seat(STUD)
+	seat.basis = Basis(Vector3.UP,PI*.5*(_stroke("try_stud")-1-minf(1,back*2)))
+	seat.origin.y += maxf(0,back-.5)*.24
+	return M.top(0)*seat
+
 func _loan() -> void:
 	var active := pending() in ["test_pin","trip_hook","return_pin"]
 	if active and not pin_tray:
@@ -250,6 +278,8 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
+		"beams":
+			at = M.top(_stroke("lower_top"))
 		"hub":
 			at = M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))
 			if number=="HD-501":at.origin.y += .16*(1-_stroke("take_501"))
@@ -369,10 +399,10 @@ func controls() -> Array[Dictionary]:
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
 	var borrowed: bool = stroke.grip=="HD-303"
-	var sid: String = M.LOAN if borrowed else seats[stroke.grip][0]
+	var sid: String = STUD if stroke.grip=="HD-208" else M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
-	var node: MeshInstance3D = loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
+	var node: MeshInstance3D = stud if sid==STUD else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
@@ -397,7 +427,7 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
-	var label := "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	var label := "Lid stud" if sid==STUD else "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
 	var entry := control_entry(node,cmd+":"+ID,label,.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
 	entry.guide_grip = false
@@ -455,6 +485,8 @@ func refresh_ghost() -> void:
 		if not target.is_equal_approx(start):pieces.append({"node":node,"pose":bench.global_transform*target})
 	var uid: String = strokes[cmd].load
 	amount = 1
+	if cmd in ["try_stud","return_stud"]:
+		pieces.append({"node":stud,"pose":bench.global_transform*_stud_pose()})
 	if cmd in ["test_pin","trip_hook","return_pin"]:
 		pieces.append({"node":loan,"pose":bench.global_transform*_pin_pose()})
 	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*_moving_pose(uid)})
