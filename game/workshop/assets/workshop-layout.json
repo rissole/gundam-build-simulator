@@ -20326,7 +20326,7 @@
           "families": [
             null,
             null,
-            null,
+            "CH-402",
             null,
             null,
             null,
@@ -20784,60 +20784,129 @@
         {
           "section": "cockpit",
           "face": "east",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-981-R",
+            "CH-981-L",
+            "CH-879-B"
           ],
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -13.05,
+          "z0": -12.25,
           "z1": -11.45,
           "facing": "west"
         },
         {
           "section": "cockpit",
           "face": "east",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-983-R",
+            "CH-983-L",
+            "CH-868"
           ],
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -14.65,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "f",
+          "label": null,
+          "families": [
+            "CH-982-R",
+            "CH-984-R",
+            "CH-858",
+            "CH-984-L",
+            "CH-982-L"
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -13.85,
           "z1": -13.05,
           "facing": "west"
         },
         {
           "section": "cockpit",
           "face": "east",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-987-R",
+            "CH-987-L",
+            "CH-879-D"
           ],
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -16.25,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-989-R",
+            "CH-989-L",
+            "CH-866"
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -15.45,
           "z1": -14.65,
           "facing": "west"
         },
         {
           "section": "cockpit",
           "face": "east",
-          "type": "L",
+          "type": "t",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-988-R"
           ],
           "x0": -0.55,
           "x1": 0.05,
-          "z0": -17.85,
+          "z0": -15.85,
+          "z1": -15.45,
+          "facing": "west",
+          "shared_deck": true
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            "CH-988-L"
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -16.25,
+          "z1": -15.85,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "f",
+          "label": null,
+          "families": [
+            "CH-990-R",
+            "CH-873-R",
+            null,
+            "CH-873-L",
+            "CH-990-L"
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -17.05,
           "z1": -16.25,
           "facing": "west"
         },
@@ -20847,28 +20916,143 @@
           "type": "L",
           "label": null,
           "families": [
+            "CH-865",
+            "CH-879-K"
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-879-G",
+            null,
+            "CH-879-H",
+            null,
+            "CH-879-J",
+            null,
             null,
             null
           ],
           "x0": -0.55,
           "x1": 0.05,
           "z0": -19.45,
-          "z1": -17.85,
+          "z1": -18.65,
           "facing": "west"
         },
         {
           "section": "cockpit",
           "face": "east",
-          "type": "L",
+          "type": "m",
           "label": null,
           "families": [
+            "CH-985-R",
+            "CH-986-R",
+            "CH-864-R",
+            "CH-985-L",
+            "CH-986-L",
+            "CH-864-L",
+            "CH-870",
+            "CH-872",
+            "CH-878-A",
+            "CH-879-A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -20.25,
+          "z1": -19.45,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "h",
+          "label": null,
+          "families": [
+            "CH-759",
+            "CH-852",
+            "CH-853",
+            "CH-855",
+            "CH-857",
+            "CH-859",
+            "CH-860",
+            "CH-861",
+            "CH-862-R",
+            "CH-862-L",
+            "CH-863",
+            "CH-867-A",
+            "CH-867-B",
+            "CH-869",
+            "CH-871",
+            "CH-874",
+            "CH-876",
+            "CH-877",
+            "CH-878-B",
+            "CH-878-C",
+            "CH-879-C",
+            "CH-879-E",
+            "CH-879-L",
+            "P-02016",
+            "H-06030",
+            "H-06060",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
             null,
             null
           ],
           "x0": -0.55,
           "x1": 0.05,
           "z0": -21.05,
-          "z1": -19.45,
+          "z1": -20.25,
           "facing": "west",
           "left_end": true
         },
@@ -25284,6 +25468,146 @@
           0,
           0
         ],
+        "CH-981-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-981-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-879-B": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-983-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-983-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-868": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-982-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-984-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-858": [
+          0,
+          -90,
+          0
+        ],
+        "CH-984-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-982-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-987-R": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "CH-987-L": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "CH-879-D": [
+          0,
+          0,
+          0
+        ],
+        "CH-989-R": [
+          -90,
+          0,
+          0
+        ],
+        "CH-989-L": [
+          -90,
+          0,
+          0
+        ],
+        "CH-866": [
+          0,
+          0,
+          -90
+        ],
+        "CH-988-R": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-988-L": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-990-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-873-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-873-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-990-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-865": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-879-K": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-879-G": [
+          0,
+          -90,
+          0
+        ],
+        "CH-879-H": [
+          0,
+          -90,
+          0
+        ],
+        "CH-879-J": [
+          0,
+          -90,
+          0
+        ],
         "HD-746": [
           0,
           0,
@@ -26350,6 +26674,38 @@
         "CH-139": [
           0.5128,
           -0.0191
+        ],
+        "CH-879-B": [
+          0.2517,
+          -0.0241
+        ],
+        "CH-868": [
+          0.2859,
+          -0.0629
+        ],
+        "CH-987-R": [
+          0.2101,
+          -0.0566
+        ],
+        "CH-987-L": [
+          0.2101,
+          -0.0566
+        ],
+        "CH-988-R": [
+          0.5713,
+          -0.0961
+        ],
+        "CH-988-L": [
+          0.5713,
+          -0.0961
+        ],
+        "CH-865": [
+          0.3901,
+          -0.017
+        ],
+        "CH-879-K": [
+          0.4417,
+          -0.0741
         ],
         "HD-573": [
           0.2461,
