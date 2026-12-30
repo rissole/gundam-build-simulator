@@ -277,6 +277,7 @@ func supplied(id: String, sid: String) -> void:
 
 ## The work of `command` as the hand leaves it, for the walks.
 func work(id: String, command: String) -> void:
+	id = _build_of(id,command)
 	engines[id].joined = _on(id)
 	for sid in engines[id].moves[command].pieces:_set_home(id,sid,1.0,true)
 	_note(id)
