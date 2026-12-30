@@ -609,6 +609,13 @@
       "you_do": "Build the range finder and try the folding mast."
     },
     {
+      "id": "head_skull",
+      "title": "Head skull",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Hang the hoops, close the bowl and fit the guards and brow."
+    },
+    {
       "id": "arm_finger",
       "title": "Robot finger",
       "group": "arms",

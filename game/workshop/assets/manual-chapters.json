@@ -609,7 +609,9 @@
      "steps": [["head_frame", 22], ["head_frame", 23], ["head_frame", 24], ["head_frame", 25], ["head_frame", 26], ["head_frame", 27], ["head_frame", 28], ["head_frame", 29], ["head_frame", 30], ["head_frame", 31], ["head_frame", 32], ["head_frame", 33], ["head_frame", 34], ["head_frame", 35], ["head_frame", 36], ["head_frame", 37], ["head_frame", 38], ["head_frame", 39], ["head_frame", 40], ["head_frame", 41]]},
     {"id": "head_range", "title": "Range finder", "after": ["head_arms"],
      "steps": [["head_range", 0], ["head_range", 1], ["head_range", 2], ["head_range", 3], ["head_range", 4], ["head_range", 5], ["head_range", 6], ["head_range", 7], ["head_range", 8], ["head_range", 9], ["head_range", 10]]},
-    {"id": "arm_finger", "title": "Robot finger", "after": ["head_range"],
+    {"id": "head_skull", "title": "Head skull", "after": ["head_range"],
+     "steps": [["head_frame", 42], ["head_frame", 43], ["head_frame", 44], ["head_frame", 45], ["head_frame", 46], ["head_frame", 47], ["head_frame", 48], ["head_frame", 49], ["head_frame", 50], ["head_frame", 51]]},
+    {"id": "arm_finger", "title": "Robot finger", "after": ["head_skull"],
      "steps": [["arm_finger", 0], ["arm_finger", 1], ["arm_finger", 2], ["arm_finger", 3], ["arm_finger", 4], ["arm_finger", 5], ["arm_finger", 6], ["arm_finger", 7], ["arm_finger", 8], ["arm_finger", 9], ["arm_finger", 10]]}
   ],
   "procedures": {
