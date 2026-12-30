@@ -5,6 +5,7 @@ import chest_turn
 
 BEARING = "chest_bearing"
 GOALS = {
+    "snap": "Snap the spring ring into the rim groove.",
     "liners": "Turn the cup mouth up. Press in the crown button and lay in the four liners.",
 }
 FIRST = {"liners": "mouth_up"}
@@ -41,6 +42,9 @@ def on_stand(chest, joint, steps):
                             requires=before, fitting_only=True, collision_shapes=[])
                 way = chest["ways"][uid][-1]
                 slot["way"] = way
+                if name == "snap":
+                    # Grasp the near edge of the split ring, clear of the empty bore.
+                    slot["target_offset"] = [0, 0, -.36]
                 joint["slots"][uid] = slot
                 mechanism["gates"][uid] = gate
             rows.append(dict(op="fit", slots=lot))
