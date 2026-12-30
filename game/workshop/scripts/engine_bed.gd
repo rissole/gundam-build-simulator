@@ -35,7 +35,7 @@ func _place(build: String, at: Vector3) -> void:
 	game.stations[station] = place
 
 # ------------------------------------------------------------------ where the crane takes the axles
-func source_error(_uid: String = "") -> String:return "" if way == 1.0 else Refusal.MOVING
+func source_error(_uid: String = "") -> String:return "" if up() else Refusal.MOVING
 ## Nothing is gripped or lifted before the crane's head is down round it.
 func lift_error(_uid: String = "") -> String:return game.equipment.get_equipment("engine_head").frame_error()
 
