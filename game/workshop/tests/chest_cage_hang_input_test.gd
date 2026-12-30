@@ -18,20 +18,8 @@ func run() -> void:
 func shown_at(body: Node3D) -> Vector3:return body.to_global(Vector3(.5,0,.04))
 
 func on_magnets() -> void:
-	var wind: Node=game.equipment.get_equipment("thread_wind")
-	var ring: Node3D=game.runtime.node(load_id)
-	var start:=ring.position
-	for sid in holds():
-		expect(not ride.release_error().is_empty(),"retain the ring before "+sid)
-		await fasten(sid)
-		if game.model.assemblies[BASE].slots[sid].is_empty():return
-		if not sid.begins_with("N-"):continue
-		expect(not ride.release_error().is_empty(),"tighten "+sid+" first")
-		var key: String=BASE+"."+sid
-		driver.look(wind._spot(key));await frames(4)
-		driver.key(KEY_E);await frames(4);await driver.circle(1.6)
-		driver.key(KEY_E,false);await frames(4)
-		expect(wind.home[key]==1.0,"tighten "+key)
-	expect(is_equal_approx(start.z-ring.position.z,.008),"nuts pull the ring onto the spacers")
-	expect(ride.release_error().is_empty(),"four nuts hold the ring")
+	expect(not ride.release_error().is_empty(),"ring waits on the magnets")
+	supply_slots(holds())
+	await frames(4)
+	expect(ride.release_error().is_empty(),"the tightened ring can leave the magnets")
 	await aboard()

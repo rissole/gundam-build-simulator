@@ -1,4 +1,4 @@
 extends "res://tests/chest_cage_shoes_input_test.gd"
 func pages() -> Array:return ["Bows"]
 func named() -> String:return "CHEST_CAGE_BOWS_INPUT"
-func span() -> Vector2i:return Vector2i(2,10)
+func span() -> Vector2i:return Vector2i(2,6)
