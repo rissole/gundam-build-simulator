@@ -28,7 +28,7 @@ const WORLD_MASK = PhysicsLayers.WORLD_MASK
 const JUMP_SPEED = 5.2
 const LEG_CONTENT = "res://assets/leg-prototype-content.json"
 const INTRO = "Build the robot from the left foot up. The step panel shows what to do next; M opens the manual."
-const SPAWN = [-6.0,.03,3.4,0.0]
+const SPAWN = [-7.6,.03,2.4,0.0]
 
 var primitives: RefCounted
 var targeting: RefCounted

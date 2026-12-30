@@ -4052,6 +4052,8 @@
   {"id": "finger-last-half", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 60, "hud": "play", "finger_amount": 0.5},
   {"id": "finger-finished", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "by": "arm_finger", "feet": [0.63, 0, 1.35], "look": [0, 0, 0], "fov": 64, "hud": "play"},
   {"id": "finger-shelf", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "feet": [-6.25, 0, -20.25], "look": [-7.75, 1.38, -20.25], "fov": 50, "hud": "play", "shelved": true},
+  {"id": "head-stand-plate", "title": "Stand from the front aisle", "stage": "head_eye", "feet": [-6.7, 0, 2.35], "look": [-5.8, 0.48, 4.25]},
+  {"id": "head-stand-pilot", "title": "Pilot and front key", "stage": "head_eye", "feet": [-5.45, 0, 3.21], "look": [-5.8, 0.78, 4.18], "fov": 42},
   {"id": "eye-start", "title": "A free stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},

@@ -218,13 +218,13 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
+    stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
     # The chest and boosters reserve these numbers but have no live drawer yet.
     for number in ("L-06020", "L-06016", "L-06012", "N-08", "R-10"):
         existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():
-        doc = stock if (sub, g.id) in STOCK else rest
+        doc = stock if sub == 'stand' or (sub, g.id) in STOCK else rest
         unit = 2 if g.id.startswith("again") else 1
         dx = -2*D.camera.AX if unit == 2 else 0
         slots = []
@@ -242,7 +242,7 @@ def author():
                 if number in existing or number in LOCAL:
                     doc["shared_kinds"][number] = key
                 if number not in existing:
-                    doc["parts"][key] = made[number]
+                    (rest if sub == 'stand' else doc)["parts"][key] = made[number]
                 rec = dict(family=number, sub=sub, kg=made[number]["kg"], carry=made[number]["carry"])
                 if number == "HD-693" and mesh:
                     # Three installed routes cut from one reel, each with its own envelope.
@@ -258,7 +258,7 @@ def author():
                     rec.update(low=local([q.lo[0]+dx, q.lo[2], -q.hi[1]]),
                                high=local([q.hi[0]+dx, q.hi[2], -q.lo[1]]))
                     doc["missing"][uid] = rec
-                if doc is stock:
+                if doc is stock and sub != 'stand':
                     stock["items"].append(dict(instance_id=uid, source_id=uid, part_id=number, kind=key))
                 way = [flat(godot(q.turn(w))) for w in p.way[:-1]]
                 if way:
