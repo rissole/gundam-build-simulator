@@ -79,6 +79,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "cable": "Thread the arm cable through the shaft and screw the junction box to the plate.",
     "boxbolts": "Drive two screws from below the turning plate and two through the lid.",
     "box": "Stand the lower lid and both end plates around the motor.",
 }
@@ -102,6 +103,14 @@ def on_stand(chest, joint, steps):
                             requires=before, collision_shapes=[], fitting_only=True,
                             requires_state=dict(machine="cup_tools", state=dict(closed=True)),
                             state_refusal="Tighten the rim screws")
+                # Both clip screws line up from the open side. Seat the far one first.
+                if name == "cable" and family == "H-08020" and uid != lot[0]:
+                    slot["requires"] = lot[:1]
+                if name == "cable" and family == "H-08020":
+                    # Entry of the straight 160 mm wrench run above the clip.
+                    slot["target"] = [.2455, round(chest["sources"][uid]["position"][1]-14.4, 4), .172]
+                if family == "CH-847":
+                    slot["target"] = [.2575,0,0]  # shaft mouth
                 joint["slots"][uid] = slot
             rows.append(dict(op="fit", slots=lot))
             before = lot
