@@ -6475,3 +6475,31 @@ Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot 
 - **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
 - **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
 - **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.
+
+## AL1 · Arm bone
+
+Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. The first page appears on load. The aim tests staged feet for stock and seats. They leave walking, readability and player acceptance open.
+
+New stage text “Build the upper bone on the cart and lift it into the mast.” New control “Cradle wheel”. Pickup names come from the parts list. Actions use Take, Hook, Hoist, Slide, Drive, Slot, Press, Tighten, Wind, Seat, Clip and Thread. The wheel uses Turn. New guards include “Finish the bone” and “Start with empty trestles”. Existing mast actions and refusals carry over. First sixteen pages new, final three repeated from Arm mast.
+
+| Manual page | Goal | Judge |
+| --- | --- | --- |
+| STEP 1 OF 19 · Neck | Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down. | Can you find the plate and follow the neck from its hook to the seat? |
+| STEP 2 OF 19 · Rear plate and ribs | Slot the rear plate and ribs down. | Can you distinguish the foot rib from the three matching ribs? |
+| STEP 3 OF 19 · Side plates | Slide the side plates right. Drive the cross pins down. | Can you tell when the next pin is already in hand? |
+| STEP 4 OF 19 · Gland return | Press the return grommet down. | Can you see the return hole before the front closes? |
+| STEP 5 OF 19 · Front plate | Slide the front plate right and tighten the screws. | Can you follow the sequence of screw seats without losing your place? |
+| STEP 6 OF 19 · Plate edges | Turn the cradle wheel clockwise to each lock and tighten the edge screws. | Does each lock make the next face clear? |
+| STEP 7 OF 19 · Foot flange | Slide the flange right, tighten the screws and drive the pins down. | Does the flange look supported when the cradle comes away? |
+| STEP 8 OF 19 · Motor lugs | Hook each lug up and tighten the screws. | Can you tell which way to hook the second corner lug? |
+| STEP 9 OF 19 · Bushes and motor pins | Press the bushes, motor pins and rings down. | Are the rings large enough to aim at? |
+| STEP 10 OF 19 · Ball | Hoist each half over the key and pins. Wind the nut right and fit the pole cap. | Does releasing the jib halfway leave the bowl where you expect? |
+| STEP 11 OF 19 · Lifting lugs | Hook both lifting lugs up and tighten the screws. | Can you see the rear lug from beside the cart? |
+| STEP 12 OF 19 · Bracket ring | Seat the bracket ring to the left and tighten the screws. | Can you follow the screws around the ring? |
+| STEP 13 OF 19 · Pauldron ears | Hook the ears up and bolt each ear on. | Can you reach the second ear without guessing where to stand? |
+| STEP 14 OF 19 · Cap blocks and thread sleeves | Drive the blocks and sleeves down. Tighten the long screws. | Can you distinguish the four sleeve seats? |
+| STEP 15 OF 19 · Junction box | Seat the tub left. Clip the rail, clamps and glands down and wind the nuts right. | Are the five clamps easy to tell apart? |
+| STEP 16 OF 19 · Arm cable | Slide the grommet right. Pull the cable left, park the plug and press the clips down. | After reloading during the pull, can you follow the remaining cable to the plug? |
+| STEP 17 OF 19 · Upper bone | Push the loaded cart to the mast. | Can you find the push bar after the last clip? |
+| STEP 18 OF 19 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is it clear when the ball is seated for locking? |
+| STEP 19 OF 19 · First lift | Pull the mast chain to raise the upper bone. | Does the upright stop feel like a clear end to the chapter? |
