@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (81de13e65), green and accepted; it goes into main after the core and the arm. Slice 5 is on the local branch `swarm/CP6-s5` and goes up with it. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 and 58. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -11,7 +11,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
 | **2 Ribs and spine** `chest_ribs`, 80 | Rib feet 8 (F 4, H), spine header 14 (C 2, H), leaning ribs 8 (T 4, H), knees 12 (F 4, H), rear forks 4 (C 2, H), spine foot 17 (C 1, H), column 17 (T 2, F 1, H) | |
 | **3 Shoulder beam** `chest_beam`, 66 | On two floor stands: beam 14 (C 1, F 3, H). Over to the ribs by crane, wedges 2, rib caps 8, front ribs 10 (C 2, H), beam back 14 (F 2, H), backpack rails 18 (F 2, H) | |
 | **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | |
-| **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (T 2, H) | |
+| **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (H) | |
 | **6 Neck box** `chest_neck`, 36 | On the trestles: nest 9 (F 5, H), top and flange 4 (C 2, H), flange screws 4, spoke 2 (C 1), ring nut 2 (wind), foot and key 4 (T 1, H), walls 11 (C the nest, F 1, T 2, H) | Trestles and shoes as something to build on; lifting bar |
 | **7 Neck on** `chest_neck_on`, 56 | Tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, window 6, over to the lift (C 1 unit), neck screws 8 | |
 
@@ -64,7 +64,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
   the hoist and both tests: `floor_hoist.gd` `rests`.
 - Judge a test on this Mac with `run_regressions.py --only NAME`, not by its own last line: that runner also fails a case for an `ERROR:` in its log. And
   look first who inherits a test you change (`grep -rn 'extends "res://tests/NAME' tests`).
-- Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
+- Tests: `chest_ribs_crane_` (header), `chest_forks_crane_`, `chest_ribs_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 
 ## Slice 3, Shoulder beam: how it is made
@@ -89,7 +89,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
   stands at the finished beam's trip while the beam is only begun. Holds for every trip with a load that is built first.
 - **Empty hands hear only of the current step** on the build it works on (`targeting.gd` `_later_step`); a part tried early is still told what comes first.
 - **One weight for each part:** `kg` in `chest-parts.json`; the hoist's loads take it from there.
-- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` and `_pad_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_` (stands) and `_fixings_input_test` (chest), `cue_chest_beam_1` and `_2`.
+- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` and `_pad_` (on the stands), `_back_`, `_rails_` and `_second_rail_` (on the chest), `_hand_` (stands) and `_fixings_input_test` (chest), `cue_chest_beam_1` and `_2`.
 
 ## Slice 4, Top frame: how it is made
 - **Three builds of their own on the floor stands:** `tools/chest_bands.py` (`chest_band_r`, `_l`, two alike, side by side) and `tools/chest_rail.py`
@@ -115,7 +115,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is pushed on `swarm/CP6` (
 - **Aim points of sunk heads** lie in the mouth of the bore (`AIMS`): buried ones say "Can't see from here" from nearly everywhere.
 - The neck cable's way stays open: `test_chest_parts.py` runs it past every fitted piece's own model.
 - Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_`, `chest_rear_hoist_` (brackets), `chest_rail_hoist_`,
-  `chest_frame_hand_input_test`, `cue_chest_frame_1` and `_2`.
+  `chest_frame_hand_`, `chest_rail_hand_input_test`, `cue_chest_frame_1` and `_2`.
 
 ## From here to the chest on the robot
 **The user's rule (30 Dec):** a section's last step puts the built section onto the robot in place of the block, and not before the section is complete.
@@ -159,6 +159,8 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
   (equipment `thread_wind`, the union nuts' shared motion). What goes on after it waits on `wound:OWNER.SLOT`. `chest_frame.WOUND` lists the kinds; the ring
   nut of the neck (slice 6) can use it.
 - **The posts lie on chest rack A** behind the band floors (`POSTS_AT` in `chest_racks.py`), each hanging by its shoulder between two bearers.
+- **The column plates** (CH-272, 45 kg) go on by hand (`BY_HAND` in `author_chest_parts.py`): before the column the trolley's floor has the seat's runner on it,
+  70 mm high, and from behind the front plate would have slid through the column.
 - **The upper pads** (CH-236) lie in the bay at the far end of aisle 6 where the posts were: too heavy for a drawer, and the trolley needs the room before it.
 - **A part on the floor hoist's hook goes to its place first**; pocket parts of the same row stay dark until then (`manual_placement_guidance.gd`).
 - Tests: `chest_posts_`, `chest_rear_posts_`, `chest_pads_hoist_`, `chest_covers_trolley_`, `chest_covers_hand_`, `chest_lids_hand_input_test`, `cue_chest_covers_1` and `_2`.
