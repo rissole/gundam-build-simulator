@@ -6,6 +6,12 @@ func run() -> void:
 func fit(resume: bool) -> bool:
 	var j = mast.job
 	if j.step==70:
+		# The thumb trip ends with the empty hoist backed down the east
+		# aisle. Its pickup position would straddle the bench rails.
+		var parked: Dictionary = j.hoist.capture()
+		parked.at = [25.1,4.97,0.0]
+		parked.height = j.hook_target().y
+		j.hoist.apply(parked)
 		var data: Dictionary = j.bench.capture()
 		data.away = 2.3
 		j.bench.apply(data)
