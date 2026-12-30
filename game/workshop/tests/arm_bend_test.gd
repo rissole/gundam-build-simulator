@@ -1,7 +1,7 @@
 extends "res://tests/arm_press_test.gd"
 
 func crank(id: String) -> void:
-	await stand(1.65,.35)
+	await stand(2.01,1.61)
 	if not check_step(id):return
 	if not await take(mast,"elbow",id,"Turn"):return
 	var sense := -1 if id=="level" else 1
