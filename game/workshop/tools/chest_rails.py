@@ -109,6 +109,14 @@ def build(chest, slots, manual, steps, built, gate, builds):
     pushed=dict(machine="seat_work",owner=NOSE,turned="test_shutter")
     shutter["objectives"].append(dict(op="operate",machine="seat_work",command="test_shutter",completed_by=pushed))
     shutter["completed_by"]["all"].append(pushed)
+    arms=page(BASE,"Nose arms","Bolt the four nose arms to the front frame.",[rows["arms"][:4],rows["arms"][4:]],rows["railin"],(.5,.4,-1))
+    for uid in rows["arms"][4:]:
+        spec=slots[uid]
+        hand(spec,"wind","Tighten",[0,1,0],.032,.5 if uid==rows["arms"][4] else .375,.01)
+        spec["target_offset"]=[0,.009,0]
+        done=dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
+        arms["objectives"].append(dict(op="operate",machine="thread_wind",command="wind",completed_by=done))
+        arms["completed_by"]["all"].append(done)
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
