@@ -96,6 +96,11 @@ def build(chest, slots, manual, steps, built, gate, builds):
         slots[uid].update(render="separate",target_offset=[0,.005,0], requires_state={"all":[
             dict(gate[0],refusal=gate[1]),*[dict(machine="thread_wind",state={"wound:"+BASE+"."+rail:True},
                 refusal="Slide the rail in") for rail in (NARROW,WIDE)]]})
+    block,*contacts=rows["contact"]
+    bench(NOSE,"Nose socket",block,"prep4",[0,0,0])
+    page(NOSE,"Contacts","Clamp the block on stand D. Press the contacts onto the springs and fit both bars and rings.",
+         [[block],contacts[:4],contacts[4:8],contacts[8:10],contacts[10:]])
+    for uid in contacts[:8]:definitions[NOSE]["slots"][uid]["render"]="separate"
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
