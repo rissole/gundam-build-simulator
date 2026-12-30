@@ -6651,3 +6651,31 @@ for the carried pair and pickup. “Use the crimper to seat each contact pair.�
 → “Crimp each pair of valve leads.” Same load commands as AL4 above.
 Tray order applies to seats, rails, pipes and sockets. The through-metal cue
 remains for the high collar and collet. No stool change.
+
+## AL5 · Elbow joint
+
+Load **Elbow joint** (`./play.command -- --stage=arm_joint`). Chapter **Elbow joint** starts at the rolling gears.
+
+- [ ] STEP 1 OF 13 · Rolling gears, on load. Does the change from indexing to seating feel clear?
+- [ ] STEP 5 OF 13 · Axle press. Can you follow the pilot into the catcher while turning the wheel?
+- [ ] STEP 9 OF 13 · Drum shoes. Can you tell when both shoes carry the load?
+- [ ] STEP 10 OF 13 · First bend. From beside the wrist, does the arm feel heavy through the full turn and return?
+
+New text includes the picker title and summary, 13 titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), ledger names,
+Index, Seat, Hook, Turn and Hoist. The other strokes reuse the mast and elbow controls.
+The manual heading now follows the current chapter instead of “Roll ring” for elbow jobs.
+
+## AL5 · Elbow rams
+
+Load **Elbow rams** (`./play.command -- --stage=arm_rams`). Chapter **Elbow rams** starts at the rod tray.
+
+- [ ] STEP 4 OF 36 · Open bore. Does the piston feel heavy as you pull and return the rod?
+- [ ] STEP 17 OF 36 · Ram sling. Can you see the eyes enter the forks?
+- [ ] STEP 18 OF 36 · Piston and rod. Is the choice at the V blocks easy to discover?
+- [ ] STEP 36 OF 36 · Rod pins. After locking both heads, can you follow both rods as you turn the wheel?
+
+New text includes the picker title and summary, 36 titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), ledger names,
+Elbow ram, Finished ram, Swap, Wrap, Stretch, Stick, Grip, Pull and Push.
+The remaining verbs reuse earlier fittings and rig actions. No player verdict yet.
