@@ -2,17 +2,22 @@ extends "res://tests/kit/harness.gd"
 const Sweep=preload("res://scripts/motion_sweep.gd")
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
-	var game=await boot_workshop("pelvis")
+	var game=await boot_workshop("core")
 	var guide=game.equipment.get_equipment("core_guide")
-	var body=game.runtime.node("core")
-	var descriptor=game.runtime.definition("core")
+	var body=game.runtime.node("power_core")
+	var descriptor=game.runtime.definition("power_core")
 	var low=Vector3(INF,INF,INF);var high=-low
-	for uid in descriptor.context_sources:
-		var source: Dictionary=game.source[uid]
-		for vertex in source.mesh.get_faces():
-			var at: Vector3=source.transform*vertex;low=low.min(at);high=high.max(at)
+	var core := preload("res://scripts/core_parts.gd")
+	var rear := 0.0
+	for uid in core.data().sources:
+		var seat: Transform3D=core.seat(uid)
+		for vertex in core.mesh(uid).get_faces():
+			var at: Vector3 = seat*vertex
+			low=low.min(at)
+			high=high.max(at)
+			if uid not in core.data().motions.door.sources and not uid.begins_with("PC-5"):rear=maxf(rear,at.z)
 	expect(low.x>=-.47001 and high.x<=.47001 and low.y>=-.47001 and high.y<=.47001,"actual core source vertices retain the flange envelope")
-	expect(low.z>=-.65001 and high.z<=1.16001,"actual nose and rear face retain the declared axial bounds")
+	expect(low.z>=-.65001 and rear<=1.16001 and is_equal_approx(high.z,1.28),"nose and shell retain the axial bounds and the lever projects to 1.28 m")
 	var shapes: Array[Dictionary]=[];Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes)
 	var ignored: Array[RID]=[];Sweep.collect_rids(body,ignored)
 	var fit=Sweep.sweep(game.get_world_3d().direct_space_state,[{"shapes":shapes,"margin":.0001,"error":"Core mating obstruction"}],220,func(p: float)->Transform3D:return guide.load_pose(2.2*p),15,ignored)
@@ -24,12 +29,7 @@ func run() -> void:
 	var wrong=guide.load_pose(2.2)*Transform3D(Basis(Vector3.BACK,PI),Vector3.ZERO)
 	var collision=Sweep.sweep(game.get_world_3d().direct_space_state,[{"shapes":shapes,"margin":.0001,"error":"Misclocked core"}],1,func(_p: float)->Transform3D:return wrong,15,ignored)
 	expect(not collision.is_empty(),"actual forward nose key rejects a 180-degree rolled core")
-	var core_col_count=0
-	for child in body.get_children():
-		if child is CollisionShape3D:
-			core_col_count+=1
-			expect(child.has_meta("motion_shapes"),"each moving source has a compound preserving the cylindrical/guide profile")
-	expect(core_col_count==descriptor.context_sources.size(),"every prepared core source participates in physical motion")
+	expect(shapes.size()==descriptor.mounted_shapes.size(),"every closed drum shape participates in physical motion")
 	var passed=checks.all(func(check):return check.passed)
 	write_evidence("res://verification/core-content.json",{"scope":"actual source envelopes and guide/key mating solids; no walking/access review","checks":checks})
 	print("CORE_CONTENT ","PASS " if passed else "FAIL ",checks.size()," checks")

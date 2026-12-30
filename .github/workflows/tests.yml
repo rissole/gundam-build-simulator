@@ -38,15 +38,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot
-      - name: Routine tests, part ${{ matrix.part }} of 8
+      - name: Routine tests, part ${{ matrix.part }} of 12
         env:
           ONLY: ${{ inputs.only }}
         run: |
-          python3 game/workshop/tools/run_regressions.py --shard ${{ matrix.part }}/8 ${ONLY:+--only $ONLY}
+          python3 game/workshop/tools/run_regressions.py --jobs 3 --shard ${{ matrix.part }}/12 ${ONLY:+--only $ONLY}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -61,15 +61,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           filter: blob:none
       - uses: ./.github/actions/godot
-      - name: Text rules and geometry, part ${{ matrix.part }} of 2 (the routine job has the regressions)
-        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions --shard ${{ matrix.part }}/2
+      - name: Text rules and geometry, part ${{ matrix.part }} of 3 (the routine job has the regressions)
+        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions --shard ${{ matrix.part }}/3
       - uses: actions/upload-artifact@v4
         if: always()
         with:

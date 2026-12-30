@@ -196,7 +196,40 @@ var driver
 
 func _initialize() -> void:call_deferred("run")
 
+## The two controls carried by the pressure door have no duplicate kit
+## handle. The input case uses the actual build. Here check both releases.
+func door_stops() -> void:
+	var lean = RigControls.WORK.lean.new()
+	for stop in 3:
+		for i in 14:lean.tick(1.0/60,1)
+		for i in 24:lean.tick(1.0/60,0)
+		expect(lean.index==stop+1 and lean.gap==lean.REST[stop+1],"Lean catches at coil "+str(stop+1))
+	for i in 200:lean.tick(1.0/60,-1)
+	expect(lean.index==2,"pulling back releases one coil without a jump")
+	var shove = RigControls.WORK.shove.new()
+	shove.pull(100)
+	shove.tick(.1,true)
+	var angle: float = shove.angle
+	shove.tick(.1,false)
+	expect(shove.angle<angle and shove.speed<0,"the heavy door coasts after release")
+	shove.angle = 5.0
+	shove.tick(.1,false)
+	expect(shove.angle>3.7,"the final ten degrees are damped")
+	shove.pull(-50)
+	shove.tick(.1,true)
+	expect(shove.angle>5,"a reverse shove opens the door")
+	var lever = RigControls.WORK.haul.new()
+	lever.pull(95)
+	for i in 60:lever.tick(1.0/60,true)
+	for i in 32:lever.tick(1.0/60,false)
+	expect(lever.angle==0 and not lever.home,"released before centre the lever springs up")
+	lever.pull(250)
+	for i in 100:lever.tick(1.0/60,true)
+	for i in 12:lever.tick(1.0/60,false)
+	expect(lever.angle==112.5 and lever.home,"the spring finishes a throw past centre")
+
 func run() -> void:
+	door_stops()
 	# Nothing here collides: the physics server stays idle (under heavy machine
 	# load its job system once stalled this fixture), frames still tick.
 	PhysicsServer3D.set_active(false)

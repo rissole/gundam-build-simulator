@@ -43,7 +43,7 @@ PAGES = {
              ("Upper pads", [2, 2, 4], "Set the other two keys. Push an upper pad onto each with the floor hoist and screw it through.", REAR, UP)],
     "posts": [(f"{nth} lifting post", [1, 1, 1, 1], f"Crane the {nth.lower()} lifting post into its bracket and screw it down. Then secure it from below: washer, nut, split pin.", view, UP)
               for nth, view in (("First", [.5, .8, -1]), ("Second", [-.5, .8, -1]), ("Third", [.5, .8, 1]), ("Fourth", [-.5, .8, 1]))],
-    "lids": [("Column plates", [2, 4], "Slide a plate against the spine's column from behind and from the front, and screw them on.", REAR, UP),
+    "lids": [("Column plates", [2, 4], "Put a plate against the spine's column from behind and from the front, and screw them on.", REAR, UP),
              ("Header lids", [2, 4], "Lay a lid on the header at each side of the column and screw it down.", REAR, UP)],
 }
 # A page split by height: what goes on low before what goes on high, whatever the pieces are.

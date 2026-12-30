@@ -1,10 +1,10 @@
 # The left arm's models: run order and what every run shares
 
-[groups.csv](groups.csv) lists all 506 numbers: unit, pieces, who makes each (`Astra`, `script`, `script, sealed`, `hardware`), finish and size. `python3 models/arms/src/design.py groups` writes it again from the parts. The words in its `maker` column come from the part's name and size: check them when a unit's brief is written.
+[groups.csv](groups.csv) lists all 527 numbers: unit, pieces, who makes each (`Astra`, `script`, `script, sealed`, `hardware`), finish and size. `python3 models/arms/src/design.py groups` writes it again from the parts. The words in its `maker` column come from the part's name and size: check them when a unit's brief is written.
 
 ## Run order
 
-23 units: 16 designs, of which the motor is built three times, both rams twice and the finger four times. **Ready** means every shape, hole and mating face is fixed in `design/arms/parts/`. Rig loads, tool access and hose ratings stay open in play, but they don't change a part's shape unless a row says so.
+24 units: 17 designs, of which the motor is built three times, both rams twice and the finger four times. **Ready** means every shape, hole and mating face is fixed in `design/arms/parts/`. Rig loads, tool access and hose ratings stay open in play, but they don't change a part's shape unless a row says so.
 
 | Order | Unit (copies) | Astra numbers / pieces | State | Question, who settles it, with what measurement |
 | --- | --- | --- | --- | --- |
@@ -14,22 +14,23 @@
 | 4 | Roll ring (1) | 18 / 35 | Ready but for the drive motor's inside | Wiring inside the motor isn't drawn (`ring.md`): Build Sequence |
 | 5 | Forearm frame (1) | 12 / 26 | Ready | – |
 | 6 | Elbow ram (2) | 7 / 16 | Ready | – |
-| 7 | Pauldron (1) | 24 / 66 | **Ready, sets the ivory.** Three runs: [07a](07a-pauldron-skins.md) the armour, **done**, then [07b](07b-pauldron-frame.md) the frame, then [07c](07c-pauldron-drum.md) drum and pillars | – |
+| 7 | Pauldron (1) | 26 / 66 | **Ready, sets the ivory.** Three runs: [07a](07a-pauldron-skins.md) the armour, **done**, then [07b](07b-pauldron-frame.md) the frame, then [07c](07c-pauldron-drum.md) drum and pillars | – |
 | 8 | Wrist (1) | 14 / 17 | Ready but for its boot AR-480 | Boot at rest and stretched on its split form: Build Sequence, from the lengths in `armour.md` |
 | 9 | Wrist ram (2) | 12 / 30 | Ready but for its split jaws | The 0.16 mm jaw lip isn't proven (`wram.md`): Build Sequence, by the ball's pull-out in `wram.py` |
 | 10 | Tray (1) | 12 / 47 | Ready | – |
 | 11 | Cooler (1) | 19 / 32 | Ready | – |
-| 12 | Shells (1) | 34 / 57 | After a question: rolling lip AR-747 only | Same measurement as AR-480 |
-| 13 | Fingers (4) | 18 / 172 | **Ready.** Runs and briefs: [hand.md](hand.md) | – |
-| 14 | Thumb (1) | 8 / 9 | **Ready,** same page | – |
-| 15 | Palm (1) | 15 / 24 | **Ready,** same page. The hand bench needs nothing new on any part | – |
+| 12 | Shells (1) | 39 / 61 | After a question: rolling lip AR-747 only | Same measurement as AR-480 |
+| 13 | Fingers (4) | 26 / 290 | **Ready.** Runs and briefs: [hand.md](hand.md) | – |
+| 14 | Thumb (1) | 10 / 11 | **Ready,** same page | – |
+| 15 | Palm (1) | 16 / 25 | **Ready,** same page. The hand bench needs nothing new on any part | – |
 | 16 | Lines (1) | 19 / 26 | **Blocked** by A3g and A8 | Moving hoses: bend radius, slack and cut lengths (4553, 4593, 4604 mm) over 0 to 140°. Build Sequence, with `lines_fit.py` and `mast_cart.py --lines` on the combined tree |
+| 17 | Removable covers (1) | 6 / 16 | [20](20-covers.md) | Check the catches under load |
 
 **The hand in nine runs,** by family instead of by unit, largest and most seen first: [hand.md](hand.md).
 
-A script makes the rest of the hand: 542 549 554 556 557 567, 597 601, 632 to 637, 641 and 642 (plain strips and a block), 631 (a wire like the others), and the sealed 543 544 566 630.
+The finger electrics run supplies two AR-557 leads for the long fingers and two AR-569 leads for the short fingers.
 
-**Without Astra.** 160 numbers (133 script, 27 sealed) are plain turned, flat, laid-in or sealed pieces for a script run in the manner of `models/boosters/src/batch.py`. Of 87 hardware numbers, 44 exist in `models/hardware/`; `design.py groups` prints the 43 still to make, all lengths of screws and dowels it already draws, a seal and two spring rings.
+**Without Astra.** The table assigns 128 numbers to scripts, 27 to sealed pieces and 89 to hardware. Use the run column to locate existing models. For shared stock, `design.py groups` prints numbers absent from the chest and booster lists.
 
 ## What every run shares
 

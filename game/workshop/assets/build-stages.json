@@ -203,14 +203,35 @@
       "title": "Power core shell",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Lay the keel rails, bottom skin and end rims on the heavy module rig."
+      "you_do": "Build the shell on the heavy module rig and bolt in the front contact."
     },
     {
       "id": "core_coils",
       "title": "Power core coils",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Build the four coils, four leads and the earth cap on the workbenches."
+      "you_do": "Wind and seat four coils, lock the leads and earth cap, then fit the nose cover."
+    },
+    {
+      "id": "core_door",
+      "title": "Power core door",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build the pressure door, test the eight bolts and hang the door on the ring."
+    },
+    {
+      "id": "core_heart",
+      "title": "Power core heart",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build and light the heart, push the heart into the coils and lock the door."
+    },
+    {
+      "id": "core_close",
+      "title": "Power core lid",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Bolt on the near panel, press the lid and fit both lifting pads."
     },
     {
       "id": "core",
@@ -303,6 +324,38 @@
       "standalone": true,
       "modules": [],
       "you_do": "Try the empty mast’s jaws and hand chain."
+    },
+    {
+      "id": "arm_bone",
+      "title": "Arm bone",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Lift the upper bone into the mast and fit three shoulder motors."
+    },
+    {
+      "id": "arm_ring",
+      "title": "Roll ring",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the roll joint under the suspended arm bone."
+    },
+    {
+      "id": "arm_elbow",
+      "title": "Elbow",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Raise the lower bone to the roll plate and fit both fixed gears."
+    },
+    {
+      "id": "arm_frame",
+      "title": "Forearm frame",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the forearm on the parked cart."
     },
     {
       "id": "left_arm",
