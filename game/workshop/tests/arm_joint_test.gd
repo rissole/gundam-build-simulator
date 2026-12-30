@@ -1,0 +1,88 @@
+extends "res://tests/arm_forearm_hold_test.gd"
+
+func start_job(stage := "arm_joint") -> void:
+	game = await boot_workshop()
+	expect(await game.run_stage(stage)=="",stage+" starts")
+	driver = PlayerDriver.new(game)
+	mast = game.equipment.get_equipment("arm_mast")
+	var scratch := OS.get_environment("SWARM_SCRATCH")
+	game.save.path = (scratch+"/AL5/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
+	await frames(4)
+
+func position_for_fit() -> void:
+	var p: Vector3 = mast.job.entry().point
+	var feet := Vector3(18.48,.04,-1.66)
+	if p.x<18.3:feet = Vector3(16.68,.04,p.z)
+	if p.x>21:feet = Vector3(23.29+(-1.18 if p.x<23.29 else 1.18),.04,p.z+.13)
+	driver.stage_pose("work",feet)
+	await frames(4)
+
+func motion(v: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.relative = v
+	game.automation.send(event)
+
+func fit(resume: bool) -> bool:
+	var j = mast.job
+	var n: int = j.step
+	var label: String = str(n)+" "+j.current().name
+	var page: Dictionary = game.manual_progress.tracked()
+	expect(not page.is_empty() and mast.guide.cue in page.definition.cues,label+" tracked")
+	expect(not mast.guide.lit.is_empty() and mast.guide.active.is_visible_in_tree(),label+" lit")
+	await position_for_fit()
+	if not await press(mast,"fit",label):return false
+	expect(j.held and mast.guide.goal.visible,label+" ghost")
+	await position_for_fit()
+	if not await approach(mast,"fit",label):return false
+	await frames(2,false)
+	expect(mast.guide.arrows.visible,label+" direction")
+	driver.key(KEY_E)
+	await frames(2)
+	motion(-j.direction()*40)
+	await frames(1)
+	expect(j.stroke==0,label+" wrong direction")
+	motion(j.direction()*35)
+	await frames(1)
+	expect(j.stroke>0 and j.stroke<1,label+" partial")
+	if resume:
+		await let_go()
+		await reload_mast(label)
+		j = mast.job
+		if not await approach(mast,"fit",label):return false
+		driver.key(KEY_E)
+		await frames(2)
+	for i in 6:
+		motion(j.direction()*650)
+		await frames(2)
+		if j.step!=n:break
+	await let_go()
+	await frames(2)
+	expect(j.step==n+1,label+" complete")
+	return j.step==n+1
+
+func run() -> void:
+	await start_job()
+	while mast.job.step<4:
+		if not await fit(mast.job.step==0):break
+	driver.stage_pose("bar",Vector3(17.74,.04,.43))
+	await frames(4)
+	if check_step("in"):
+		await roll_cart(KEY_W,8.0)
+		await checkpoint("crossing")
+		await roll_cart(KEY_W,mast.cart.END)
+	if check_step("pump"):
+		await stand(.45,2.75)
+		if await take(mast,"pump","pump","Pump"):
+			for i in 6:
+				await heave(210,5)
+				if i==2:
+					await let_go()
+					await checkpoint("third downstroke")
+					if not await take(mast,"pump","resume","Pump"):break
+				await heave(-210,5)
+			await let_go()
+	while mast.job.step in range(6,15):
+		if not await fit(mast.job.step in [10,14]):break
+	expect(mast.job.step==15,"guides secure")
+	game.save.delete(game.save.path)
+	finish("ARM_JOINT")

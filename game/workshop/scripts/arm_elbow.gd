@@ -119,6 +119,7 @@ func setup(owner_mast: Node) -> void:
 	sling = strap.commit(self,"ForkSlings")
 
 func book() -> String:return BOOK
+func machine() -> bool:return false
 func driving() -> bool:return step in [0,RETURN]
 func current() -> Dictionary:return rows[ops[step].members[0]]
 func seated(_r: Dictionary) -> Transform3D:return cart.bone.global_transform
@@ -175,6 +176,10 @@ func refresh() -> void:
 		r.mesh.global_transform = seated(r) if r.order<step else stock(r)
 	jack_pose()
 	if step==ops.size():return
+	if machine():
+		guide.cue = ""
+		guide.refresh()
+		return
 	if driving():
 		guide.active = cart.bar
 		guide._colour(cart.bar)

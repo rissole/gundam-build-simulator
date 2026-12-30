@@ -11,6 +11,15 @@ var job: Node
 
 const Frame = preload("res://scripts/arm_frame.gd")
 
+const Joint = preload("res://scripts/arm_joint.gd")
+
+func start_joint() -> void:
+	start_elbow(true)
+	var state := capture()
+	state.job = Joint.START
+	state.trip = {"step":"in","progress":0.0}
+	apply(state)
+
 func start_elbow(frame := false) -> void:
 	start_ring()
 	var state := capture()
@@ -369,6 +378,7 @@ static func valid(state: Variant) -> bool:
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.has("job"):
+		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)
 		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
 		return Elbow.valid(state)
 	if state.has("ring"):return Ring.valid(state)
@@ -382,7 +392,7 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
-	if job!=null and (not state.has("job") or (job.book()=="arm_frame")!=state.job.has("frame")):
+	if job!=null and (not state.has("job") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
 		job.free()
 		job = null
 	if ring!=null and not state.has("ring"):
@@ -400,7 +410,7 @@ func apply(state: Dictionary) -> void:
 	cart.load_body.collision_layer = 0 if empty else 1
 	trip.restore(state.trip)
 	cart.travel = state.travel
-	cart._stand(Cart.route(cart.travel,trip.active()))
+	cart._stand(Cart.route(cart.travel,trip.active() or state.get("job",{}).has("joint")))
 	cart.away = trip.step=="out" if trip.active() else state.height==3
 	cart.locked = trip.step not in ["in","out"] if trip.active() else cart.away and cart.parked()
 	cart.roll = state.roll
@@ -427,7 +437,7 @@ func apply(state: Dictionary) -> void:
 		ring.restore(state.ring)
 	if state.has("job"):
 		if job==null:
-			job = Frame.new() if state.job.has("frame") else Elbow.new()
+			job = Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
 			add_child(job)
 			job.setup(self)
 		job.restore(state.job)

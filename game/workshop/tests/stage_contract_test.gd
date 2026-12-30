@@ -27,7 +27,7 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var host=Node.new();root.add_child(host)
 	expect(Stages.stage_flag([])=="" and Stages.stage_flag(["--stage=pelvis"])=="pelvis","stage argument parsing")
-	expect(Stages.ALL.has("arm_mast") and Stages.ALL.has("arm_bone") and Stages.ALL.find("arm_bone")+1==Stages.ALL.find("arm_ring") and Stages.ALL.find("arm_ring")+1==Stages.ALL.find("arm_elbow") and Stages.ALL.find("arm_elbow")+1==Stages.ALL.find("arm_frame") and Stages.ALL.find("arm_frame")+1==Stages.ALL.find("arm_mast") and Stages.SEQUENCE==Stages.ALL.filter(func(id):return id not in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame"]),"bone, ring and mast stay outside delivery")
+	expect(Stages.ALL.has("arm_mast") and Stages.ALL.has("arm_bone") and Stages.ALL.find("arm_bone")+1==Stages.ALL.find("arm_ring") and Stages.ALL.find("arm_ring")+1==Stages.ALL.find("arm_elbow") and Stages.ALL.find("arm_elbow")+1==Stages.ALL.find("arm_frame") and Stages.ALL.find("arm_frame")+1==Stages.ALL.find("arm_joint") and Stages.ALL.find("arm_joint")+1==Stages.ALL.find("arm_mast") and Stages.SEQUENCE==Stages.ALL.filter(func(id):return id not in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint"]),"bone, ring and mast stay outside delivery")
 	var sequence=Sequence.new(host)
 	expect(not (await sequence.run_to("unknown")).is_empty() and sequence.visited.is_empty(),"unknown boundary does no work")
 	sequence.rejected="orientation"

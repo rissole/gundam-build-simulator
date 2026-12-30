@@ -287,6 +287,14 @@
       "you_do": "Build the forearm on the parked cart."
     },
     {
+      "id": "arm_joint",
+      "title": "Elbow joint",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Join the forearm and turn the elbow wheel."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

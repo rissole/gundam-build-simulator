@@ -77,7 +77,8 @@ func restore(data: Dictionary) -> void:
 			for i in 2:pair[i].rotation.x = 0
 		_hold_pose(0,PI/4)
 
-func active() -> bool:return mast.swap==5
+func assembled() -> bool:return mast.job!=null and mast.job.book()=="arm_joint"
+func active() -> bool:return mast!=null and (mast.swap==5 or assembled())
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)
 func amount(id: String) -> float:return progress if step==id else float(after(id))
 func wheel() -> String:
@@ -213,6 +214,7 @@ func drag(_action: String, mouse: Vector2, _reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if reason!="" and held=="" and mast.kit.held_id()=="" and not blocked():reason = ""
+	if assembled() and not mast.job.machine():return
 	if step=="raise" and mast.height==4.5:_next()
 	elif step=="in" and cart.docked():_next()
 	elif step=="out" and cart.parked():_next()
@@ -245,7 +247,8 @@ func _next() -> void:
 	cart.locked = step not in ["in","out"]
 	cart.away = step=="out"
 	pose()
-	mast.guide.refresh()
+	if assembled():mast.job.advance()
+	else:mast.guide.refresh()
 
 func value(id: String) -> float:
 	if id=="press":return progress if wheel()=="press" else 0.0
@@ -313,11 +316,13 @@ func pose() -> void:
 	visible = active()
 	guard.collision_layer = 1 if active() else 0
 	if not active():return
+	for group in [fixed,frame,links]:
+		for part in group.get_children():part.visible = not assembled()
 	fixed.visible = after("raise")
 	frame.visible = fixed.visible
 	links.visible = after("pump")
-	for part in mounts:part.visible = after("press_low")
-	for part in caps:part.visible = after("level")
+	for part in mounts:part.visible = not assembled() and after("press_low")
+	for part in caps:part.visible = not assembled() and after("level")
 	var travel := value("elbow")
 	var half := asin(2*(RUN-travel))
 	var turn := Basis(Vector3.RIGHT,half)
@@ -453,7 +458,7 @@ func light(g: Node) -> void:
 	var at := node.global_transform
 	match step:
 		"pump":
-			destination = frame
+			destination = mast.job.moving_frame if assembled() else frame
 			at = mast.global_transform*lower(0)
 		"catch_top","catch_low":
 			at = mast.global_transform*Transform3D(Basis.IDENTITY,TOP if step=="catch_top" else TOP+Vector3(0,-RUN,-RUN))
@@ -467,7 +472,7 @@ func light(g: Node) -> void:
 			destination = table
 			at = cart.bed.global_transform
 		"bend","level","straight":
-			destination = frame
+			destination = mast.job.moving_frame if assembled() else frame
 			at = mast.global_transform*lower(TRIAL if step=="bend" else (RUN if step=="straight" else 0.0))
 		_:
 			var h: Dictionary = handles[step]

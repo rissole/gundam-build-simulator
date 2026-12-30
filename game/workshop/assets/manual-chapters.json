@@ -128,6 +128,20 @@
     {"cues": ["frame.18"], "title": "Arm bolts", "goal": "Tighten the screws from outside to release the clamps.", "figure": false},
     {"cues": ["frame.19"], "title": "Pump lines", "goal": "Fit the greased cooler seals and thread both pipes into the bridge.", "figure": false},
     {"cues": ["frame.20"], "title": "Cooler lips", "goal": "Snap the lips into both cooler sockets.", "figure": false}
+  ]}, "arm_joint": {"title": "Elbow joint", "pages": [
+    {"cues": ["elbow.6", "in", "pump"], "title": "Rolling gears", "goal": "Index both gears and tighten each run. Push the cart to the mast. Pump the bar down and back six times.", "figure": false},
+    {"cues": ["elbow.7"], "title": "Link bushes", "goal": "Slide four bushes against the gears.", "figure": false},
+    {"cues": ["elbow.8"], "title": "Side links", "goal": "Press each link over both bushes.", "figure": false},
+    {"cues": ["elbow.9"], "title": "Line guides", "goal": "Hook both guides onto the links and tighten the screws.", "figure": false},
+    {"cues": ["catch_top", "screw_top", "press_top", "catch_low", "screw_low", "press_low"], "title": "Axle press", "goal": "Lift the catcher and draw screw. Turn the press wheel for each axle.", "figure": false},
+    {"cues": ["elbow.11"], "title": "Thrust faces", "goal": "Slide a washer over each axle end.", "figure": false},
+    {"cues": ["elbow.12"], "title": "Elbow drums", "goal": "Hoist the drums onto the shafts.", "figure": false},
+    {"cues": ["elbow.13"], "title": "Axle nuts", "goal": "Tighten each nut in four quarter turns.", "figure": false},
+    {"cues": ["draw", "close_R", "close_L", "release"], "title": "Drum shoes", "goal": "Walk backwards to pull out the hold. Push both shoes onto the drums. Lower the posts with the bar button.", "figure": false},
+    {"cues": ["bend", "level"], "title": "First bend", "goal": "Circle the elbow wheel to 70° and back.", "figure": false},
+    {"cues": ["elbow.15"], "title": "Drum caps", "goal": "Turn the four caps into the drums.", "figure": false},
+    {"cues": ["out"], "title": "Cart return", "goal": "Pull the cart back to the bay.", "figure": false},
+    {"cues": ["straight"], "title": "Lower the arm", "goal": "Turn the elbow wheel until the forearm hangs straight.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
