@@ -19,7 +19,7 @@ const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hi
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
 ## Nothing to compare with: chest_storage_test and chest_racks_test take every piece there.
-const NO_BASELINE = ["orientation","chest","chest_racks"]
+const NO_BASELINE = ["orientation","chest","cockpit","chest_racks"]
 
 func run() -> void:
 	setup()
@@ -58,7 +58,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":125+77+42,"fasteners":34,"booster_engines":76+13}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"cockpit":69,"chest":125+77+42+5,"fasteners":37,"booster_engines":76+13}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

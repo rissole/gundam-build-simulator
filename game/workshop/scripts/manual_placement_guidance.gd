@@ -756,7 +756,11 @@ func update() -> void:
 	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty() or _in_hand:
+	# When the selected pocket part already fits, keep its destination visible
+	# while the same trip still points to stock for the next holes.
+	var selected: String = game.components.selected_uid(game.selected_kind)
+	var can_fit := not selected.is_empty() and not placements().is_empty()
+	if sources.is_empty() or _in_hand or can_fit:
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
@@ -785,14 +789,14 @@ func update() -> void:
 				used += 1
 			continue
 		if placement.has("build"):
-			_show_assembly(placement,hidden_material if turning else material)
+			_show_assembly(placement,hidden_material if turning or brought.get("listed") == placement else material)
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
 		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
-		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
+		_show_component(used,mesh,places[-1].frame,hidden_material if turning or brought.get("listed") == placement else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
 	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.components.preview_mesh(game.model.slot_definition(brought.owner,brought.sid).pose_source),game.slot_pose(brought.owner,brought.sid),hidden_material)
@@ -995,7 +999,10 @@ func _suggested_place(list: Array[Dictionary]) -> Dictionary:
 	if way.is_empty():way = stands.shown_instead()
 	if not way.get("connection",false):return {}
 	var result := {"spot":way.spot} if way.has("spot") else {}
-	if list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return result
+	for placement in list:
+		if placement.get("build","") == way.child and placement.get("owner","") == way.owner and placement.get("sid","") == way.sid:
+			result.listed = placement
+			return result
 	result.merge({"owner":way.owner,"sid":way.sid})
 	if not way.child.is_empty():result.build = way.child
 	return result

@@ -67,7 +67,7 @@ var _goal := {}
 var _ways := {}
 var _ways_age := INF
 ## The last answer of wrong_side(): {"key","at","words","open"}, of _spot_for(): {"key","at","spot","away"},
-## and of _faces_away(): {"key","at","seen","away"}.
+## and of _faces_away(): {"key","at","seen","away","eye","point"}.
 var _wrong := {}
 var _stepped := {}
 var _away := {}
@@ -292,7 +292,8 @@ func _meant(id: String) -> Array:
 		# A whole module's place is aimed at through the work.
 		if not target.get("discovery_only",false) and (target.type == "component" or game.targeting.access(game.targeting.target_receivers(),false).is_empty()):return []
 		if _in_hand() and game.targeting.snap_candidate_valid(target):return _hidden(id,target)
-	return [controls_on(id)]
+	var controls := controls_on(id)
+	return [controls,[controls[0]]] if controls.size()>1 else [controls]
 
 ## Whether a control is aimed at that the player can't see.
 func _control_hidden() -> bool:
@@ -550,15 +551,22 @@ func shown_instead() -> Dictionary:
 ## from which the place is in sight or a turn shows it. It stays put while they go there,
 ## and is looked for again once they go another way or stand on it.
 func _spot_for(owner: String, sid: String, child: String) -> Variant:
-	var id := hold_of(owner)
-	var key := "%s/%s|%s"%[owner,sid,stands[id].pose]
+	return _step_for(hold_of(owner),place(owner,sid,child))
+
+func control_step(entry: Dictionary) -> Variant:
+	var id := hold_of(entry.on_build)
+	if id.is_empty():return null
+	return _step_for(id,{"owner":entry.on_build,"sid":entry.action,"point":entry.point,"control":true,
+		"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false),"depth":.065})
+
+func _step_for(id: String, found: Dictionary) -> Variant:
+	var key := "%s/%s|%s"%[found.owner,found.sid,stands[id].pose]
 	var now := Time.get_ticks_msec()
 	var feet: Vector3 = game.player.global_position
 	if _stepped.get("key","") == key:
 		var off: float = INF if _stepped.spot == null else feet.distance_to(_stepped.spot)
 		if now-int(_stepped.at) < 500 if off == INF else off > STEP/2 and off < _stepped.away+.4:return _stepped.spot
 	_stepped = {"key":key,"at":now,"spot":null,"away":0.0}
-	var found := place(owner,sid,child)
 	var eye: Vector3 = game.camera.global_position-feet
 	var bench := _bench(id)
 	var along := bench.x if bench.x.dot(found.point-feet) >= 0.0 else -bench.x
@@ -567,7 +575,7 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 		for way in [along*step,along*step+back,-along*step,-along*step+back]:
 			var spot: Vector3 = feet+way*STEP
 			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not walks_to(feet,spot):continue
-			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and _way_to(id,found,spot+eye).is_empty():continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and (found.has("control") or _way_to(id,found,spot+eye).is_empty()):continue
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
 			return spot
@@ -632,7 +640,7 @@ func _process(_delta: float) -> void:
 	var input = game.get("desktop_input")
 	# The world runs a few ticks before it has its HUD.
 	if input == null or game.get("hud") == null:return
-	if not game.started or input.world_blocked():
+	if not game.started or input.world_blocked() or input.modal_active():
 		outline.clear()
 		game.hud.offer_work(false)
 		return
@@ -676,7 +684,10 @@ func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> Stri
 func _faces_away(id: String, owner: String, sid: String, point: Vector3, depth: float) -> bool:
 	var key := owner+"/"+sid
 	var now := Time.get_ticks_msec()
-	var known: bool = _away.get("key","") == key
+	# A step to another viewpoint or a turn of the work invalidates the
+	# previous ray even during the settling interval.
+	var eye: Vector3 = game.camera.global_position
+	var known: bool = _away.get("key","") == key and eye.distance_to(_away.eye)<STEP and point.distance_to(_away.point)<depth
 	if known and now-int(_away.at) < LOOK_SECONDS*1000:return _away.away
 	var body: Variant = game.bodies.get(work_on(id))
 	var hidden: bool = body != null and covers(body,game.camera.global_position,point,depth) and not _in_sight(id,owner,sid)
@@ -684,6 +695,8 @@ func _faces_away(id: String, owner: String, sid: String, point: Vector3, depth: 
 	if not hidden:_away.seen = now
 	_away.away = hidden and (_away.away or now-int(_away.seen) >= AWAY_SECONDS*1000)
 	_away.at = now
+	_away.eye = eye
+	_away.point = point
 	return _away.away
 
 func _in_sight(id: String, owner: String, sid: String) -> bool:
@@ -699,6 +712,8 @@ func mark_work(marker: Node3D, owner: String, by: String) -> void:
 ## The arrow round work that a machine move wants turned, or one
 ## whose control faces away. For a part in hand it is the manual's (manual_placement_guidance.gd).
 func _point_way() -> void:
+	var guide = game.get("manual_control_guidance")
+	if is_instance_valid(guide) and guide.get("stroke_step") is Vector3 and turning().is_empty():return
 	var marker = game.get("manual_cue_marker")
 	if not is_instance_valid(marker):return
 	var near: Array = hung().keys().filter(func(id):return game.camera.global_position.distance_to(game.stations[id].global_position) <= game.manual_placement_guidance.TURN_RANGE)
@@ -712,7 +727,11 @@ func _point_way() -> void:
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)
 		if way.is_empty():
-			if look:_ways[id] = way_round(id,controls_on(id))
+			if look:
+				var controls := controls_on(id)
+				_ways[id] = way_round(id,controls)
+				if _ways[id].is_empty() and not controls.is_empty() and not seen(controls[0]):
+					_ways[id] = way_round(id,[controls[0]])
 			way = _ways.get(id,{})
 		if not way.is_empty():point_way(marker,way)
 
