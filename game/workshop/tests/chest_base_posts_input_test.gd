@@ -73,7 +73,7 @@ func asked() -> Array:return game.manual_control_guidance.asked_entries().map(fu
 func stood_behind() -> void:driver.stage_pose("behind the hoist",hoist.to_global(Vector3(.6,.05,1.0)));await frames(4)
 
 ## The side the hoist comes from, and where the player stands to look at the place.
-func way_in(sid: String) -> Vector3:return Vector3(signf(game.components.slot_point(BASE,sid).x+7.4),0,0)
+func way_in(sid: String) -> Vector3:return post_direction(game.components.slot_point(BASE,sid))
 func before(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)
 	return at*Vector3(1,0,1)+way_in(sid)*.5+Vector3(0,.05,signf(at.z-10.4)*.95)

@@ -148,10 +148,15 @@ func stepped_off_in_the_press() -> void:
 
 ## Every trip's platform, hook block and empty spreader, where they wait, clear
 ## of a person on the pad by a head.
-func clear_of_the_crane() -> void:
+static func pad_clearance(game: Node, crane: Node) -> StaticBody3D:
 	var person:=StaticBody3D.new();var shape:=CollisionShape3D.new();var tall:=CylinderShape3D.new()
 	tall.radius=crane.teleporter.RAMP[0][0];tall.height=1.8+HEAD_ROOM;shape.shape=tall;person.add_child(shape)
 	person.collision_layer=1<<12;game.add_child(person);person.global_position=crane.teleporter.global_position+Vector3.UP*tall.height/2
+	person.force_update_transform()
+	return person
+
+func clear_of_the_crane() -> void:
+	var person:=pad_clearance(game,crane)
 	await frames(2)
 	var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
 	var over: Array=[];var seen: int=0

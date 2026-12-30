@@ -46,7 +46,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         run: |
-          python3 game/workshop/tools/run_regressions.py --jobs 3 --shard ${{ matrix.part }}/18 ${ONLY:+--only $ONLY}
+          python3 game/workshop/tools/run_regressions.py --jobs 4 --shard ${{ matrix.part }}/18 ${ONLY:+--only $ONLY}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

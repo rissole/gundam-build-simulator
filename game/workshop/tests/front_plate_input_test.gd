@@ -56,18 +56,28 @@ func low_hole(sid: String) -> void:
 func front() -> void:
 	if not await start("left_leg_plated"):return
 	bind();driver=PlayerDriver.new(game)
-	await approach_stock()
-	var access: Node=game.equipment.get_equipment("workshop_access")
-	expect(page_piece()==PLATE,"the manual is at the plate's delivery: "+page_piece())
-	expect(asks(PLATE)=="lower_open","the page opens the lower gantry before the ride: "+asks(PLATE))
-	if not await press_front("lower","open"):return
-	expect(page_piece()==PLATE and asks(PLATE)=="ride_call","open, it stays there and calls the crane: %s %s"%[page_piece(),asks(PLATE)])
-	expect(stages.gantry_front("upper",true).is_empty(),"the upper gantry is open for the hook")
-	if not await ride_route(PLATE,NAN,Vector3.ZERO,crane.route[1].origin.y):return
-	expect(filled(PLATE) and not crane.secured(),"both brackets hold the plate before its screws")
-	expect(page_piece()==PLATE+"/washer_1" and asks(PLATE+"/washer_1")=="lower_close","with the plate on, the page shuts the lower gantry: "+asks(PLATE+"/washer_1"))
-	if not await press_front("lower","close"):return
-	expect(access.front_closed("lower"),"the leaf shuts in front of the plate")
+	if test_part("delivery"):
+		await approach_stock()
+		var access: Node=game.equipment.get_equipment("workshop_access")
+		expect(page_piece()==PLATE,"the manual is at the plate's delivery: "+page_piece())
+		expect(asks(PLATE)=="lower_open","the page opens the lower gantry before the ride: "+asks(PLATE))
+		if not await press_front("lower","open"):return
+		expect(page_piece()==PLATE and asks(PLATE)=="ride_call","open, it stays there and calls the crane: %s %s"%[page_piece(),asks(PLATE)])
+		expect(stages.gantry_front("upper",true).is_empty(),"the upper gantry is open for the hook")
+		if not await ride_route(PLATE,NAN,Vector3.ZERO,crane.route[1].origin.y):return
+		expect(filled(PLATE) and not crane.secured(),"both brackets hold the plate before its screws")
+		expect(page_piece()==PLATE+"/washer_1" and asks(PLATE+"/washer_1")=="lower_close","with the plate on, the page shuts the lower gantry: "+asks(PLATE+"/washer_1"))
+		if not await press_front("lower","close"):return
+		expect(access.front_closed("lower"),"the leaf shuts in front of the plate")
+	else:
+		var error: String=stages._transfer(PLATE)
+		expect(error.is_empty(),"supply the front plate: "+error)
+		if not error.is_empty():return
+		stages.supply_rig(crane,false)
+		if not command(crane,"up"):return
+		if not await press_front("lower","close"):return
+		await frames(6)
+	if not test_part("screws"):return
 	var kinds:={}
 	for n in range(1,9):
 		for piece in ["/washer_","/bolt_"]:kinds[str(game.model.slot_definition(LEG,PLATE+piece+str(n)).accepts)]=true

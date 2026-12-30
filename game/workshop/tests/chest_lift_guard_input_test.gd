@@ -17,14 +17,16 @@ func lamps(colour: Material) -> bool:return hoist._lamps.all(func(lamp):return l
 func run() -> void:
 	if not await begin("foot"):finish("CHEST_LIFT_GUARD");return
 	hoist=game.equipment.get_equipment("chest_lift")
-	await what_stands_on_it()
-	# The band shoe stands above the machinery check's clearance.
-	# The blade ring lies flat below it.
-	await loose_part("bp-302")
-	await loose_part("bp-103")
-	await boom_and_save()
-	await open_pit()
-	await under_the_crane()
+	if test_part("plate"):
+		await what_stands_on_it()
+		# The band shoe stands above the machinery check's clearance.
+		# The blade ring lies flat below it.
+		await loose_part("bp-302")
+		await loose_part("bp-103")
+	if test_part("pit"):
+		await boom_and_save()
+		await open_pit()
+		await under_the_crane()
 	DirAccess.remove_absolute(path)
 	finish("CHEST_LIFT_GUARD")
 

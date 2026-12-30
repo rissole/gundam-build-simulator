@@ -5,6 +5,8 @@ var from := "Rib feet"
 var until := "Second rear fork"
 
 func run() -> void:
+	if not test_part("forks"):until="Second header half"
+	if not test_part("header"):from="Leaning ribs"
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("chest_ribs"))
 	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")

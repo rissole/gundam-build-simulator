@@ -141,7 +141,7 @@ func pushed(sid: String, last: bool) -> bool:
 	expect(hoist.home_in() and said.is_empty(),"rolled on, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
 	await released(sid)
 	# West of the stands the stairs of the walkway are near: it rolls back so far and turns there.
-	var clear: float=.45 if out.x<-.5 else 1.2
+	var clear: float=roll_clear(out)
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>clear,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>clear-.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid

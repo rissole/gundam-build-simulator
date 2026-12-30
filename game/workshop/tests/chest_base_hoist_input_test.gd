@@ -182,3 +182,17 @@ func saved(what: String) -> void:
 	var other: Node3D=twin.equipment.get_equipment("floor_hoist")
 	expect(other.load_uid==uid and other._bob.distance_to(hoist._bob)<.03,"%s, loaded, hangs where it hung: %s, %s"%[what,other._bob,hoist._bob])
 	twin.get_parent().free();DirAccess.remove_absolute(path)
+
+## The same approaches and turn beside the stairs in the input cases and
+## the trip clearance sweep.
+static func track_direction(at: Vector3) -> Vector3:
+	return Vector3.FORWARD if at.z<10.0 else Vector3.BACK.rotated(Vector3.UP,-signf(at.x+7.4)*deg_to_rad(18))
+
+static func post_direction(at: Vector3) -> Vector3:
+	return Vector3(signf(at.x+7.4),0,0)
+
+static func rib_direction(at: Vector3) -> Vector3:
+	return Vector3.BACK if absf(at.x+7.4)<.5 else post_direction(at)
+
+static func roll_clear(out: Vector3) -> float:
+	return .45 if out.x<-.5 else 1.2

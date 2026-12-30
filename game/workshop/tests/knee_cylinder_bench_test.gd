@@ -40,7 +40,7 @@ func run() -> void:
 	# Turned over with nothing on it, as it might be left.
 	stands.set_pose(SPAN,Basis(Vector3.RIGHT,PI))
 	if await hung():
-		if await pages():
+		if await pages() and test_part("lift"):
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
 			expect(not rolls.is_empty() and rolls[0]==TURNED,"nothing has to come round before the page that says so: "+str(rolls))
 			expect(ends>0,"from past the bench's ends the player is told to step along it, %d times"%ends)
@@ -84,7 +84,12 @@ func hung() -> bool:
 	return game.model.assemblies[BUILD].location=="station:"+SPAN
 
 func pages() -> bool:
+	var supplied:=not test_part("rod")
 	for page in game.runtime.definition(BUILD).manual:
+		if supplied:
+			Staging.fill(game,BUILD,page.slots)
+			if page.title==SAVED_AFTER:supplied=false
+			continue
 		var open: Array=page.slots.duplicate()
 		while not open.is_empty():
 			var sid: String=open[0]
@@ -94,7 +99,9 @@ func pages() -> bool:
 			var fit: String=await fitted(sid,str(page.title),open.filter(func(at):return game.model.slot_definition(BUILD,at).accepts==kind))
 			if fit.is_empty():return false
 			open.erase(fit)
-		if page.title==SAVED_AFTER:await saved()
+		if page.title==SAVED_AFTER:
+			await saved()
+			if not test_part("lift"):return true
 	return true
 
 func on() -> Array:
