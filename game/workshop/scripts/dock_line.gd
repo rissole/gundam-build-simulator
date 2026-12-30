@@ -33,13 +33,23 @@ uniform float fed;
 uniform float cut;
 uniform float run;
 uniform vec3 slack;
+uniform float copy_offset;
+uniform bool boot;
 void vertex() {
-	// Feed past the last bend. Keep the bare tip and its boot rigid.
-	VERTEX += slack * smoothstep(0.0,0.060,0.105-(1.0-UV2.x)*run);
+	VERTEX += slack * copy_offset;
 }
 uniform vec4 tint : source_color;
 void fragment() {
 	if (UV2.x > fed || UV2.x < cut) discard;
+	// Join copies of the last straight at matching cross sections.
+	// No vertex changes its distance from any other on the same pass.
+	float back = (1.0-UV2.x)*run;
+	if (boot) {
+		if (back > 0.04) discard;
+	} else if (run > 1.0) {
+		if (back < 0.04) discard;
+		if (copy_offset > 0.0 && back >= 0.04+length(slack)/3.0) discard;
+	}
 	ALBEDO = tint.rgb;
 	ROUGHNESS = 0.65;
 }"""
@@ -55,14 +65,25 @@ void fragment() {
 			var old := piece.mesh.surface_get_material(i) as BaseMaterial3D
 			material.set_shader_parameter("tint",old.albedo_color if old else Color("302d29"))
 			mesh.surface_set_material(i,material)
+			if length>1.0:
+				var previous:=material
+				for step in range(1,5):
+					var layer:=material.duplicate() as ShaderMaterial
+					layer.next_pass=null
+					layer.set_shader_parameter("copy_offset",minf(step/3.0,1.0))
+					layer.set_shader_parameter("boot",step==4)
+					previous.next_pass=layer
+					previous=layer
 		piece.set_meta("unrolled",piece.mesh)
 		piece.mesh = mesh
 	for i in piece.mesh.get_surface_count():
 		var mat := piece.mesh.surface_get_material(i) as ShaderMaterial
-		mat.set_shader_parameter("fed",fraction)
-		mat.set_shader_parameter("run",length)
-		mat.set_shader_parameter("slack",slack)
-		mat.set_shader_parameter("cut",slack.length()/length)
+		while mat!=null:
+			mat.set_shader_parameter("fed",fraction)
+			mat.set_shader_parameter("run",length)
+			mat.set_shader_parameter("slack",slack)
+			mat.set_shader_parameter("cut",slack.length()/length)
+			mat=mat.next_pass as ShaderMaterial
 
 ## Loose cut lengths travel rolled in the hand. Each turn is 22 mm thick.
 static func rolled(length: float) -> ArrayMesh:

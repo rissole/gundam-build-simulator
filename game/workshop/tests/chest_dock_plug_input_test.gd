@@ -76,7 +76,18 @@ func run() -> void:
 				if row.command in ["pull","across","slide","press","squeeze","drive"]:
 					await stroke(threads,key,row.command)
 				else:
-					if stage()=="chest_dock_cage":await driver.circle(float(threads.places[key].spec.turns)+.5,90,16)
+					if key=="chest_base.CH-199-C__001":
+						var retracting:=false
+						var previous:=.178
+						for tick in 106:
+							await driver.circle(1.0/64,90,64,-PI/2+TAU*tick/64.0)
+							var left: float=threads._out("chest_base.CH-194__001").y
+							if left>0.0 and left<.1779:retracting=true
+							if left>previous+.00001:expect(false,"collar feeds backwards")
+							previous=left
+							if threads.home[key]==1.0:break
+						expect(retracting and is_zero_approx(previous),"last turn draws in the free length")
+					elif stage()=="chest_dock_cage":await driver.circle(float(threads.places[key].spec.turns)+.5,90,16)
 					else:await driver.circle(float(threads.places[key].spec.turns)+.5)
 				driver.key(KEY_E,false);await frames(5)
 				expect(threads.home[key]==1.0,key+" at "+str(threads.home[key]))
@@ -96,10 +107,12 @@ func stroke(threads: Node,key: String,command: String) -> void:
 	var pixels: float={"drive":85,"press":100,"squeeze":130,"across":150,"pull":220,"slide":220}[command]
 	var way: Vector2={"drive":Vector2.DOWN,"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(command,Vector2.UP)
 	expect(threads.home[key]==0.0,key+" holding still")
+	if key=="chest_base.CH-194__001":tip(threads,key,0.0)
 	await move_mouse(way)
 	expect(is_equal_approx(threads.home[key],1.0/pixels),key+" one pixel")
 	await move_mouse(way*(pixels*.5-1))
 	expect(is_equal_approx(threads.home[key],.5),key+" half stroke")
+	if key=="chest_base.CH-194__001":tip(threads,key,.5)
 	await move_mouse(-way*pixels*.1)
 	driver.key(KEY_E,false)
 	await frames(3)
@@ -116,3 +129,16 @@ func stroke(threads: Node,key: String,command: String) -> void:
 	await move_mouse(way*(pixels*.6-1))
 	expect(is_equal_approx(threads.home[key],1.0-1.0/pixels),key+" one pixel left")
 	await move_mouse(way*1.01)
+
+func tip(threads: Node,key: String,share: float) -> void:
+	var part: MeshInstance3D=threads._piece(key)
+	var point: Vector3=part.to_global(AssemblyRuntime.vec(threads.places[key].spec.line.back())+Vector3.UP*.178*share)
+	var entry: Dictionary=threads.controls().filter(func(e):return e.action=="wind:"+key)[0]
+	expect(entry.point.distance_to(point)<.0001,"grip follows exposed end")
+	if share==0:
+		expect(not part.has_meta("unrolled"),"whole tip visible before pulling")
+		return
+	var mat:=part.mesh.surface_get_material(0) as ShaderMaterial
+	expect(mat.get_shader_parameter("fed")==1.0 and is_equal_approx(mat.get_shader_parameter("cut")*mat.get_shader_parameter("run"),.178*share),"same length drawn from below")
+	while mat.next_pass!=null:mat=mat.next_pass as ShaderMaterial
+	expect(mat.get_shader_parameter("boot") and is_equal_approx(mat.get_shader_parameter("slack").y,.178*share),"rigid boot reaches the grip")

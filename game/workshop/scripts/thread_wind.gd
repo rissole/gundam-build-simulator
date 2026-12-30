@@ -72,7 +72,11 @@ func _out(key: String) -> Vector3:
 	var done: float = home["chest_base."+spec.release]
 	# The neck plug drops back only after the collar grips.
 	if spec.release == "CH-199-C__001":done = smoothstep(.9,1.0,done)
-	return AssemblyRuntime.vec(spec.shift)*(1.0-done)
+	var travel:=1.0-done
+	# The short end is already through the outlet. Pull out working length
+	# from the lower run, then let the tightened collar take it back.
+	if key=="chest_base.CH-194__001":travel*=home[key]
+	return AssemblyRuntime.vec(spec.shift)*travel
 
 # Each nut takes up a quarter of the assembly gap. The saved nut positions
 # also define the gap after loading, including a part turn.
@@ -111,7 +115,9 @@ func _piece(key: String) -> MeshInstance3D:
 
 func _feed(key: String, piece: MeshInstance3D) -> void:
 	var spec: Dictionary = places[key].spec
-	if spec.has("line"):DockLine.feed(piece,spec.line,lerpf(.58,1.0,home[key]),_out(key),ends.get(key,{}).get("length",1.0))
+	if spec.has("line"):
+		var fed:=1.0 if key=="chest_base.CH-194__001" else lerpf(.58,1.0,home[key])
+		DockLine.feed(piece,spec.line,fed,_out(key),ends.get(key,{}).get("length",1.0))
 
 func _draw(key: String) -> void:
 	_state={}
