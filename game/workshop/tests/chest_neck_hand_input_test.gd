@@ -1,13 +1,15 @@
 extends "res://tests/chest_covers_hand_input_test.gd"
-## The neck box by hand and real input: the trestles from behind the chest racks and the shoes clipped on, then the screws,
-## dowels, key and lock screw of the nest and of the end plates. Supplied: what the crane, the hoist and the trolley bring,
-## and the ring nut's winding (chest_ring_nut_input_test).
+## The neck box by hand and real input: the trestles from behind the chest racks and the shoes clipped on, then the spoke
+## carrier's screws. Supplied: what the crane, the hoist and the trolley bring, and the pages after it
+## (chest_nest_hand_input_test).
 const Stages = preload("res://scripts/build_stages.gd")
 var trestles: Node3D
 
 func named() -> String:return "CHEST_NECK_HAND_INPUT"
 ## The builds this case puts together.
 func builds() -> Array:return ["chest_gear","chest_nest","chest_neck"]
+## Its pages by hand; the others are supplied.
+func mine() -> Array:return ["Trestles","Spoke carrier"]
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -16,12 +18,13 @@ func run() -> void:
 	for id in ["chest_gear","chest_nest","chest_neck"]:
 		var manual: Array = game.runtime.definition(id).manual
 		for page in manual.size():
+			var by_hand: bool=manual[page].title in mine()
 			for sid in manual[page].slots:
 				if filled(id,sid):continue
-				if id in builds() and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)
+				if by_hand and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)
 				if not filled(id,sid):
 					if sid == "chest_nest":expect(Stages.new(game).nest_over().is_empty(),"the nest lies on the bottom plate")
-					elif id in builds() and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty():finish(named());return
+					elif by_hand and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty():finish(named());return
 					else:Staging.fill(game,id,[sid])
 				game.equipment.get_equipment("thread_wind").supplied(id,sid);await frames(4)
 			expect(page_done(id,page),manual[page].title+" is done")
