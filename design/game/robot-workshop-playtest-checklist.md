@@ -6776,8 +6776,9 @@ Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). New text i
 
 ### AL11 hand repairs
 
-Thumb and first grip, First grip and Palm covers add “Pull the bench out.” and “Push the bench in.” New refusal “Stand on marker”. Outward bar “Push” → “Pull”. The east glove now faces the palm with the bench parked. The west view hid the fingertips.
+Thumb and first grip, First grip and Knuckle guard add “Pull the bench out.” and “Push the bench in.” New refusal “Stand on marker”. Outward bar “Push” → “Pull”. The east glove now faces the palm with the bench parked. The west view hid the fingertips.
 Fingers and thumb changes “Raise the head and return the bridge.” → “Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.” New bridge prompt uses Pull and the grip uses Turn.
 Socket bar adds “Push the front post aside.” New Front post prompt uses Grip and Push.
 
 AL11 carry decision remains open for Fingers and Thumb and first grip. The bench design calls for a two-hand walk from Workbench 4. The completed finger and thumb exceed the coordinator's 60 kg condition even using the lower estimates of 148 and 138 kg. The existing transfer still skips the walk. A supported route needs a handling decision. The mast jib does not reach the workbench.
+Palm covers changes “slide in the thumb cover” → “Slide the thumb post cover across and lower it.” The bench stays parked until Knuckle guard.

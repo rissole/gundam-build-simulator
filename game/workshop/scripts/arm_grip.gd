@@ -15,6 +15,7 @@ var view := 0.0
 var goal_phase := -1
 var wind := 0
 var release := 0
+var return_bench := 0
 var close := 0
 var transfer := 0
 var guides := 0
@@ -85,8 +86,10 @@ func setup(owner_mast: Node) -> void:
 	close = ops.size()
 	action("palm.15",56,"Close")
 	action("palm.15",56,"Open")
-	action("palm.16",56,"Push")
 	for i in [103,108,112,116]:
+		if i==116:
+			return_bench = ops.size()
+			action("palm.17",56,"Push")
 		run_of(i,"Clamp" if i==116 else "Slide")
 		run_of(i+1,"Torque",4 if i==103 else 6 if i==116 else 3)
 	guides = ops.size()
@@ -110,7 +113,7 @@ func setup(owner_mast: Node) -> void:
 	action("clearHand",127,"Pull")
 	assert(ops.size()==END)
 
-func on_bar() -> bool:return step in [close-1,close+2,release]
+func on_bar() -> bool:return step in [close-1,return_bench,release]
 
 func at_view() -> bool:
 	var feet: Vector3 = mast.game.player.global_position
@@ -133,7 +136,8 @@ func landing(r: Dictionary) -> Transform3D:
 	return seated(r)
 
 func stock(r: Dictionary) -> Transform3D:
-	if r.index in [103,108,112,116,127]:return dock.translated_local(r.offset)
+	if r.index==108:return motion(r,0)
+	if r.index in [103,112,116,127]:return dock.translated_local(r.offset)
 	return super.stock(r)
 
 func head_control() -> String:
@@ -203,12 +207,13 @@ func point(marker: Node) -> void:
 
 func physics() -> void:
 	if wear>0 and not dragging:raise_glove(move_toward(wear,0,get_physics_process_delta_time()/.35))
-	if on_bar() and bench.state.away==(0.0 if step==close+2 else 2.3):
+	if on_bar() and bench.state.away==(0.0 if step==return_bench else 2.3):
 		step += 1
 		refresh()
 	super.physics()
 
 func direction() -> Vector2:
+	if step==rows[108].order and stroke>=.9:return Vector2.DOWN
 	if on_glove():
 		if step==close:return Vector2.DOWN if stroke<.625 else Vector2.RIGHT
 		return Vector2.LEFT if stroke<.375 else Vector2.UP
@@ -216,6 +221,10 @@ func direction() -> Vector2:
 	if step==transfer+9:return Vector2.LEFT
 	if step==transfer+6:return Vector2.RIGHT
 	return super.direction()
+
+func stop() -> float:
+	if step==rows[108].order and stroke<.9:return .9
+	return super.stop()
 
 func path_blocked() -> bool:
 	if on_glove():return not at_view()
@@ -291,6 +300,9 @@ func jack_pose() -> void:
 		rods[i].transform = dock.translated_local(Vector3(.44+.55*minf(1,2*progress(screw.order)),screw.at.y,screw.at.z))
 
 func motion(r: Dictionary, u: float) -> Transform3D:
+	if r.index==108:
+		# Cross above the post, then drop square onto its landing face.
+		return dock.translated_local(r.offset*(1-minf(1,u/.9))+Vector3.FORWARD*.025*minf(1,(1-u)*10))
 	if r.index==127:return dock.translated_local(r.offset*(1-u))
 	if r.index>=128 and r.index<132:
 		if u<.5:return stock(r)

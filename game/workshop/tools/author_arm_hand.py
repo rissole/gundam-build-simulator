@@ -58,6 +58,12 @@ def export(name, start, end):
             else:
                 print("Casting", uid)
                 casting(row, p, q)
+            # Set the flexible lead's strain relief below the cover lip.
+            # Leave the socket and the fixed plug collar on their seats.
+            if seat["family"] == "AR-635":
+                for v in row["points"]:
+                    if -6.34 < v[1] < -6.30:
+                        v[2] = round(v[2]+.004, 7)
             assert row["faces"], uid
             rows.append(row)
     (root/name).write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":"))+"\n")

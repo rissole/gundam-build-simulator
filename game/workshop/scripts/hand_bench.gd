@@ -143,7 +143,7 @@ func entry_for(id: String) -> Dictionary:
 	var node: Node3D = model.parts[h[0]]
 	var extra := {"point":node.to_global(h[1]),"verb":h[3],"allowed":[body],"allow_body_hit":true,
 		"kit":self,"kit_id":id,"stands":id=="bar","outline":true}
-	if id=="bar" and mast.job!=null and mast.job.book()=="arm_grip" and mast.job.on_bar() and mast.job.step!=mast.job.close+2:
+	if id=="bar" and mast.job!=null and mast.job.book()=="arm_grip" and mast.job.on_bar() and mast.job.step!=mast.job.return_bench:
 		extra.verb = "Pull"
 	if held=="bar" and id=="bar":extra.held_key = "W / S"
 	return control_entry(node,"kit:"+id,h[2],.18 if id=="bar" else .085,extra)

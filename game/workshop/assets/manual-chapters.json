@@ -379,8 +379,8 @@
     {"cues": ["palm.13"], "title": "Fingers and thumb", "goal": "Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.", "figure": false},
     {"cues": ["palm.14"], "title": "Finger wires", "goal": "Connect the leads from heel to thumb.", "figure": false},
     {"cues": ["palm.15"], "title": "First grip", "goal": "Pull the bench out. Pull down to close the fingers. Sweep the thumb across and back, then lift to open.", "figure": false},
-    {"cues": ["palm.16"], "title": "Palm covers", "goal": "Push the bench in. Fit the heel cover, slide in the thumb cover and seat the fold.", "figure": false},
-    {"cues": ["palm.17"], "title": "Knuckle guard", "goal": "Clamp the guard against the back rail and tighten the screws.", "figure": false},
+    {"cues": ["palm.16"], "title": "Palm covers", "goal": "Fit the heel cover. Slide the thumb post cover across and lower it. Seat the fold.", "figure": false},
+    {"cues": ["palm.17"], "title": "Knuckle guard", "goal": "Push the bench in. Clamp the guard against the back rail and tighten the screws.", "figure": false},
     {"cues": ["palm.18"], "title": "Spacer tubes", "goal": "Push the tubes past the guide balls.", "figure": false},
     {"cues": ["palm.19"], "title": "Palm back plate", "goal": "Wind the back plate down and replace each guide with a screw.", "figure": false},
     {"cues": ["clearHand"], "title": "Hand bench", "goal": "Pull the hand bench clear.", "figure": false}
