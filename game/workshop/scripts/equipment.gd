@@ -68,6 +68,17 @@ func kinds_in_hand() -> Array:return [game.selected_kind,str(game.model.items.ge
 ## it), or {}. The guidance then cues the build where it lies, its place on the
 ## machine once it is in hand, and, while the place refuses it, the control that
 ## readies the machine (manual_placement_guidance.gd machine_load()).
+## A fixed resting place uses the same pickup, ghost, clearance and save path as a stand.
+func resting_place(id: String, build: String, pose: Transform3D, volume: Vector3, check: Callable) -> void:
+	var station := Node3D.new()
+	add_child(station)
+	station.global_transform = pose*game.station_hold(build).affine_inverse()
+	station.set_meta("accepts_builds",[build])
+	station.set_meta("same_as",game.runtime.definition(build).only_station)
+	station.set_meta("station_error",check)
+	station.set_meta("work_volume",volume)
+	game.stations[id] = station
+
 func manual_load(_objective: Dictionary) -> Dictionary:return {}
 
 ## Whether the player goes up with this objective: its control is up a stair or on
@@ -209,3 +220,49 @@ func control_entry(node: Node3D, action: String, label: String, radius: float, e
 	var entry = {"type":"equipment","controller":self,"node":node,"action":action,"label":label,"radius":radius,"control_id":action}
 	entry.merge(extra,true)
 	return entry
+
+
+## A short strip of the pull ring's chevrons in the camera plane. The tangent
+## follows the required mouse movement even when the work is turned over.
+var hand_arrows: Node3D
+var arrow_source: MeshInstance3D
+
+func clear_arrows() -> void:
+	if hand_arrows!=null:hand_arrows.hide()
+
+func show_arrows(point: Vector3, direction: Vector2, circular: bool, ready: bool) -> void:
+	if hand_arrows==null:
+		hand_arrows = preload("res://scripts/rig_target.gd").new(game.runtime)
+		add_child(hand_arrows)
+		hand_arrows.material.set_shader_parameter("dim_alpha",.95)
+		hand_arrows.material.render_priority = 11
+		arrow_source = arrowhead()
+		add_child(arrow_source)
+	var view: Basis = game.camera.global_basis
+	var parts := []
+	for i in 3:
+		var radial := Vector2.UP.rotated((i-1)*.62)
+		var tangent := radial.rotated(PI/2) if circular else direction.normalized()
+		var offset := radial*.057 if circular else tangent*(.048+.027*i)
+		var x := view*Vector3(tangent.x,-tangent.y,0)
+		var frame := Basis(x,view.z,x.cross(view.z)).scaled(Vector3.ONE*.36)
+		parts.append({"node":arrow_source,"pose":Transform3D(frame,point+view*Vector3(offset.x,-offset.y,.025))})
+	hand_arrows.show_parts(parts,"hand")
+	preload("res://scripts/rig_target.gd").show_ready(hand_arrows.material,ready)
+	hand_arrows.material.set_shader_parameter("bright_alpha",1.0)
+
+## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in the ghost are drawn.
+static func arrowhead() -> MeshInstance3D:
+	var made := MeshInstance3D.new()
+	var sheet := SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for up in [1.0,-1.0]:
+		sheet.set_normal(Vector3.UP*up)
+		for half in [1.0,-1.0]:
+			var back := Vector3(-.04,0,.045*half)
+			var quad := [back,Vector3.ZERO,Vector3(.03,0,0),back+Vector3(.03,0,0)]
+			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
+	made.name = "TurnArrowhead"
+	made.mesh = sheet.commit()
+	preload("res://scripts/render_masks.gd").set_layers(made,0)
+	return made

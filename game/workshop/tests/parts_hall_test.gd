@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["D-08030","H-06016","H-06020","H-06025","H-06050","H-08020","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -129,6 +129,7 @@ func sections_of(family: String) -> Array:
 	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
+	if family.begins_with("CH-7") and Core.data(Core.CHEST).parts.has(family.to_lower()):return ["cockpit"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
 	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()) or Core.data(Core.THRUST).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
@@ -199,7 +200,7 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
-		if section in ["chest","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
+		if section in ["chest","cockpit","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -292,7 +293,7 @@ func hip_cylinder_kit() -> void:
 ## shelved end to end on both sides and across the end wall, its own name over
 ## it, and its empty bays drawn as shelving with their decks or drawers.
 func deep_aisles() -> void:
-	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head","booster_engines"],"Aisles 1, 2, 3, 5, 6 and 8 are deep")
+	expect(hall.deep.map(func(room):return room.aisle)==["hip_2","foot_1","foot_2","hip_1","limbs_torso","head","booster_engines"],"Aisles 1, 2, 3, 4, 5, 6 and 8 are deep")
 	for room in hall.deep:
 		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
 		var standalone: bool = room.aisle=="booster_engines"
@@ -340,7 +341,7 @@ func deep_aisles() -> void:
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
 	var counts := {}
-	expect(hall.furniture.sections.size()==12 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All twelve sections fitted")
+	expect(hall.furniture.sections.size()==13 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All thirteen sections fitted")
 	for section in hall.furniture.sections+["fasteners","orientation"]:
 		var group: Dictionary = game.storage.fittings[section]
 		for model in group:
@@ -521,7 +522,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(70 if screw=="h-06016" else 61),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(80 if screw=="h-06016" else 63),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

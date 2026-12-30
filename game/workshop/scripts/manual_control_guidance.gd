@@ -170,7 +170,22 @@ func _lit_entries(held: Dictionary) -> Array:
 		return []
 	return entries
 
+## Keep the destination marker for navigation. Only light a stroke and
+## its stop where the same reach and sight checks as the hand pass.
+var _muted: Array[Node] = []
+var stroke_step: Variant = null
+
+func _restore_strokes() -> void:
+	for target in _muted:
+		if is_instance_valid(target):target.stroke_access(true)
+	_muted.clear()
+
+func _stroke(entry: Dictionary) -> bool:
+	return not entry.get("guide_grip",false) and entry.has("on_build") and entry.get("input","") in ["spin","drag"]
+
 func update() -> void:
+	stroke_step = null
+	_restore_strokes()
 	if game.paused or (objective.is_empty() and lit_left <= 0.0) or game.manual_progress._queued:
 		clear()
 		return
@@ -184,6 +199,31 @@ func update() -> void:
 	var in_hand := false
 	var held: Dictionary = game.desktop_input.held_control()
 	var asked := asked_entries()
+	var stroke := {}
+	var drag: Dictionary = game.desktop_input.dragged() if game.desktop_input.has_method("dragged") else {}
+	for entry in asked:
+		if not _stroke(entry):continue
+		# Multiple grips can share one action and one destination.
+		if stroke.is_empty() or (_same(entry,game.target) and not _same(stroke,game.target)) or (_same(entry,stroke) and game.targeting.control_accessible(entry)):
+			stroke = entry
+		if _same(entry,drag) or _same(entry,held):
+			stroke = {}
+			break
+	var reachable := {}
+	var turn := {}
+	if not stroke.is_empty() and not game.targeting.control_accessible(stroke):
+		var work = game.equipment.get_equipment("work_stands")
+		if work != null:
+			var offered: Dictionary = work.offer()
+			if offered.get("owner") == stroke.on_build and offered.get("sid") == stroke.action:
+				turn = stroke
+		for child in stroke.controller.get_children():
+			if child.has_method("stroke_access"):
+				child.stroke_access(false)
+				_muted.append(child)
+	else:
+		reachable = stroke
+		stroke = {}
 	# Where the machine must end up, while it shows. With nothing asked for, the machine
 	# is under way (a ridden crane): a control a refusal named a moment ago only glows.
 	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) and not fetching() else null
@@ -198,6 +238,9 @@ func update() -> void:
 	for entry in entries+offers:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
+		# The marker remembers an action, so a hidden sibling can otherwise
+		# keep its arrow when only the other grip lights up.
+		if _same(entry,reachable) and node != reachable.node and not game.targeting.control_accessible(entry):continue
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
@@ -223,6 +266,9 @@ func update() -> void:
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
 		if _same(entry,held):continue
+		# A hidden handle identifies what to bring round with R.
+		# Its stop and stroke arrows stay dark until the hand can act.
+		if _stroke(entry) and not game.targeting.control_accessible(entry) and not _same(entry,turn):continue
 		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
 		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
@@ -246,6 +292,9 @@ func update() -> void:
 		match aim:
 			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
+		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
+			stroke_step = stands.control_step(stroke)
+			if stroke_step is Vector3:cue_marker.step_to(stroke_step)
 		# Aimed at, and what it moves out of view: the edge arrow leads to that as well.
 		var way: Variant = machine.manual_way() if not aimed.is_empty() and is_instance_valid(machine) and machine.has_method("manual_way") else null
 		if way is Vector3:cue_marker.lead_also(way)
