@@ -14,6 +14,8 @@ var coast := 0.0
 var bench: StaticBody3D
 var trolley: Node3D
 var line: MeshInstance3D
+var boom: MeshInstance3D
+var jib: MeshInstance3D
 var clamp: Node3D
 var hub_grab: Node3D
 var fall: MeshInstance3D
@@ -33,11 +35,16 @@ var stud: MeshInstance3D
 var lifting_link: Node3D
 var shell_clamp: Node3D
 var brow_clamp: Node3D
+var edge_grab: MeshInstance3D
 var corner_driver: MeshInstance3D
+var extension: MeshInstance3D
 var supply_shelf: Node3D
 var shelf_load: MeshInstance3D
 var shelf_solid: CollisionShape3D
 var shelf_uid := ""
+var feed_cmd := ""
+var feed := 1.0
+const FEED_SECONDS := 2.6
 var brow_pad: MeshInstance3D
 var bridge_bed: Node3D
 var caught: StandardMaterial3D
@@ -76,6 +83,10 @@ func _unpack() -> void:
 	for side in ["left","right"]:
 		if strokes.has("push_"+side):loads.append("push_"+side)
 	var next := pending()
+	if next.begins_with("shell_") and feed_cmd!=next:
+		feed_cmd = next
+		feed = 1 if amount>0 else 0
+		poses.erase(strokes[next].load)
 	if next.begins_with("shell_") or next.begins_with("offer_"):loads.append(next)
 	for uid in loose:
 		if stock[uid].sub in ["guards","bowl","bridge"] and (next.is_empty() or strokes[next].load!=uid):
@@ -148,9 +159,15 @@ func _shelf(current: String) -> void:
 	var waiting := ""
 	if made.has("brow_5"):
 		for cmd in strokes:
-			if cmd.begins_with("shell_") and cmd!=current and not made.has(cmd):
+			if cmd.begins_with("shell_") and (cmd!=current or feed<1) and not made.has(cmd):
 				waiting = strokes[cmd].load
 				break
+	# During pickup the loose mesh itself occupies the shelf. Advance
+	# the magazine only after the operator can take the new grip.
+	var occupied := feed<1 and current==feed_cmd and not current.is_empty()
+	if shelf_load:
+		shelf_load.visible = not occupied
+		shelf_solid.disabled = occupied or waiting.is_empty()
 	if waiting==shelf_uid:return
 	shelf_uid = waiting
 	if waiting.is_empty():
@@ -160,7 +177,7 @@ func _shelf(current: String) -> void:
 	if not supply_shelf:
 		supply_shelf = Node3D.new()
 		bench.add_child(supply_shelf)
-		supply_shelf.position = Vector3(1.94,0,.045)
+		supply_shelf.position = M.MAGAZINE-Vector3.UP*.054
 		var steel := Core.Finish.material("K.Steel")
 		for x in [-.24,.24]:
 			game.primitives.box(supply_shelf,Vector3(x,.016,0),Vector3(.04,.032,1.30),steel)
@@ -171,16 +188,23 @@ func _shelf(current: String) -> void:
 		bench.add_child(shelf_solid)
 	supply_shelf.visible = true
 	shelf_load.mesh = Core.mesh(waiting)
-	var turn := Basis(Vector3.BACK,PI/2 if stock[waiting].position[0]>=0 else -PI/2)
-	var box := Transform3D(turn,Vector3.ZERO)*shelf_load.mesh.get_aabb()
-	shelf_load.transform = Transform3D(turn,Vector3(0,.054+box.size.y/2,0)-box.get_center())
+	var cmd: String = game.model.slot_definition(ID,waiting).stroke
+	shelf_load.transform = supply_shelf.transform.inverse()*M.magazine(cmd,shelf_load.mesh.get_aabb())
+	shelf_load.visible = not occupied
 	shelf_solid.shape = shelf_load.mesh.create_trimesh_shape()
 	shelf_solid.transform = supply_shelf.transform*shelf_load.transform
-	shelf_solid.disabled = false
+	shelf_solid.disabled = occupied
 
 # The high rear fold hides the screw as it advances. Follow the same
 # driver handle all the way down the bore, including after a save.
 func _driver(cmd: String) -> void:
+	if extension:extension.visible = false
+	# A side screw loads through the offset driver after its lower pair.
+	if cmd.is_empty() and made.has("shell_203_r") and not made.has("corner_018"):
+		var side := "corner_018" if made.has("corner_017") else "corner_017"
+		var sid: String = strokes[side].contact
+		var lower: String = game.model.slot_definition(ID,sid).requires[0]
+		if game.model.assemblies[ID].slots[lower]!="":cmd = side
 	if not cmd.begins_with("corner_"):
 		if corner_driver:corner_driver.visible = false
 		return
@@ -194,10 +218,21 @@ func _driver(cmd: String) -> void:
 		handle.material = Core.Finish.material("K.Ochre")
 		corner_driver.mesh = handle
 		game.primitives.box(corner_driver,Vector3(0,-.065,0),Vector3(.006,.046,.006),Core.Finish.material("K.Steel"))
+		extension = game.primitives.box(bench,Vector3.ZERO,Vector3(.38,.018,.018),Core.Finish.material("K.Steel"))
+		extension.visible = false
 	var axis := -direction(cmd)
 	corner_driver.visible = true
 	corner_driver.transform = Transform3D(Basis(Quaternion(Vector3.UP,axis)),
 		pose(strokes[cmd].contact).origin+axis*.097)
+	var offset: float = strokes[cmd].get("extension",0.0)
+	corner_driver.get_child(0).visible = offset==0
+	if offset!=0:
+		extension.visible = true
+		extension.position = corner_driver.position+Vector3.RIGHT*offset*.5
+		corner_driver.position.x += offset
+		if not extension.get_child_count():
+			game.primitives.box(extension,Vector3.ZERO,Vector3(.008,.088,.008),Core.Finish.material("K.Steel"))
+		extension.get_child(0).transform = Transform3D(corner_driver.basis,Vector3.LEFT*offset*.5-axis*.044)
 
 # The pin belongs to the later faceplate page. Only that mesh travels
 # from its tray and back, without creating a second stock item.
@@ -283,6 +318,7 @@ func _build_bench() -> void:
 		game.primitives.box(shell_clamp,Vector3(0,-.171,z),Vector3(.032,.05,.026),jaw)
 	# HD-221 folds back towards the crown. Follow its two parallel faces
 	# (0.08 x + 0.30 y - z constant) and bridge the jaws above the lip.
+	edge_grab = game.primitives.box(bench,Vector3.ZERO,Vector3(.105,.014,.015),jaw)
 	brow_clamp = Node3D.new()
 	bench.add_child(brow_clamp)
 	var normal := Vector3(.08,.30,-1).normalized()
@@ -291,9 +327,9 @@ func _build_bench() -> void:
 	var red := Core.Finish.material("K.Red")
 	var half := .007/Vector3(.08,.30,-1).length()
 	for side in [-1,1]:
-		game.primitives.box(brow_clamp,Vector3(0,.015,side*(half+.006)),Vector3(.068,.054,.012),red)
-	game.primitives.box(brow_clamp,Vector3(0,.048,0),Vector3(.068,.012,.04),jaw)
-	game.primitives.box(brow_clamp,Vector3(0,.101,0),Vector3(.018,.102,.018),jaw)
+		game.primitives.box(brow_clamp,Vector3(0,.009,side*(half+.006)),Vector3(.068,.042,.012),red)
+	game.primitives.box(brow_clamp,Vector3(0,.036,0),Vector3(.068,.012,.04),jaw)
+	game.primitives.box(brow_clamp,Vector3(0,.095,0),Vector3(.018,.114,.018),jaw)
 	trolley = _piece("Carriage")
 	clamp = _piece("Yoke")
 	pickup = _piece("Pickup")
@@ -339,6 +375,8 @@ func _build_bench() -> void:
 	line = MeshInstance3D.new()
 	line.mesh = wire
 	trolley.add_child(line)
+	boom = game.primitives.box(trolley,Vector3.ZERO,Vector3(1,.064,.064),steel)
+	jib = game.primitives.box(trolley,Vector3.ZERO,Vector3(.064,.058,1),steel)
 	fall = MeshInstance3D.new()
 	fall.mesh = wire
 	bench.add_child(fall)
@@ -420,34 +458,62 @@ func _rig() -> void:
 		point = M.rail_pick(left,amount) if cmd.begins_with("lift_") else M.gate_pick(left,amount)
 		spreader.position = point
 		spreader.rotation.y = atan2(.135,.85)*(1 if left else -1)
-	# Keep the hook outboard of the next hoop until the second fixing holds.
+	edge_grab.visible = false
 	shell_clamp.visible = false
 	brow_clamp.visible = false
-	for key in strokes:
-		var job: Dictionary = strokes[key]
-		if not job.has("pick") or (key!=cmd and not made.has(key)):continue
-		if job.has("lock"):
-			if made.has(job.lock):continue
-		elif not game.model.assemblies[ID].slots[job.release].is_empty():continue
-		var pick := AssemblyRuntime.vec(job.pick)+pose(job.load).origin-Core.seat(job.load).origin
-		if key=="shell_221":
-			brow_clamp.visible = true
-			brow_clamp.position = pick
-			point = brow_clamp.transform*(Vector3.UP*.145)
-			break
-		shell_clamp.visible = true
-		shell_clamp.position = pick+Vector3.UP*.17
-		shell_clamp.rotation.y = 0 if pick.x>0 else PI
-		point = shell_clamp.transform*Vector3(.102,0,0)
-		break
+	if made.has("brow_5") and not made.has("shell_221"):
+		var previous := ""
+		for key in strokes:
+			if key.begins_with("shell_") and made.has(key):previous = key
+		if not previous.is_empty():
+			var last: Dictionary = strokes[previous]
+			var held: bool = last.has("pick") and (not made.has(last.lock) if last.has("lock") else game.model.assemblies[ID].slots[last.release].is_empty())
+			point = _shell_hook(previous,Core.seat(last.load),held)
+		if cmd.begins_with("shell_"):
+			var hook := _shell_hook(cmd,pose(strokes[cmd].load),feed>=M.TAKE)
+			point = M.empty_hook(point,hook,feed)
+	elif made.has("shell_221") and game.model.assemblies[ID].slots[strokes.shell_221.release].is_empty():
+		point = _shell_hook("shell_221",Core.seat(strokes.shell_221.load),true)
 	block.position = point
-	trolley.position = Vector3(point.x,2.385,.045)
+	# Keep the wheels on the beam. Extend the fall outboard and forward
+	# from the carriage while feeding the opposite side of the stand.
+	var feeding := made.has("brow_5") and not made.has("offer_hd-701_001")
+	trolley.position = Vector3(clampf(point.x,-.74,2.36) if feeding else point.x,2.385,.045)
+	var reach := point-trolley.position
+	boom.visible = feeding
+	jib.visible = feeding
+	boom.position = Vector3(reach.x*.5,0,0)
+	boom.scale.x = absf(reach.x)+.064
+	jib.position = Vector3(reach.x,0,reach.z*.5)
+	jib.scale.z = absf(reach.z)+.064
 	line.scale.y = trolley.position.y-point.y-.17
-	line.position = Vector3(0,-line.scale.y*.5,point.z-.045)
+	line.position = Vector3(reach.x,-line.scale.y*.5,reach.z)
 	for part in rig_shapes:
 		var col: CollisionShape3D = rig_shapes[part]
 		if col.disabled==part.visible:col.disabled = not part.visible
 		if col.transform!=part.transform:col.transform = part.transform
+
+# Carry the attachment in the same local frame as the load, even as
+# the load rolls off the upright shelf. The fall stays vertical.
+func _shell_hook(cmd: String, at: Transform3D, attached: bool) -> Vector3:
+	var job: Dictionary = strokes[cmd]
+	var move := at*Core.seat(job.load).inverse()
+	if job.has("edge"):
+		var edge := AssemblyRuntime.vec(job.edge)
+		var out := Vector3.RIGHT*signf(edge.x)
+		if attached:
+			edge_grab.visible = true
+			edge_grab.transform = move*Transform3D(Basis.IDENTITY,edge+out*.045)
+		return move*(edge+out*.085)-Vector3.UP*.05
+	var pick := AssemblyRuntime.vec(job.pick)
+	if cmd=="shell_221":
+		brow_clamp.visible = attached
+		brow_clamp.position = move*pick
+		return brow_clamp.transform*(Vector3.UP*.145)-Vector3.UP*.05
+	shell_clamp.visible = attached
+	var turn := Basis(Vector3.UP,0 if pick.x>0 else PI)
+	shell_clamp.transform = move*Transform3D(turn,pick+Vector3.UP*.17)
+	return shell_clamp.transform*Vector3(.102,.049,0)-Vector3.UP*.05
 
 func pending() -> String:
 	for cmd in strokes:
@@ -492,6 +558,8 @@ func _moving_pose(sid: String) -> Transform3D:
 				travel.y *= 1-smoothstep(.35,1,t)
 				seat.origin += travel
 			else:seat.origin += travel*(1-t)
+			if cmd==feed_cmd and feed<1 and not made.has(cmd):
+				return M.supply(cmd,Core.mesh(sid).get_aabb(),seat,feed)
 		return seat
 	match groups[sid]:
 		"brow":
@@ -678,7 +746,7 @@ func turns_needed(cmd: String) -> float:
 	return .25
 
 func controls() -> Array[Dictionary]:
-	if not _on_stand() or coast>0:return []
+	if not _on_stand() or coast>0 or feed<1:return []
 	var cmd := pending()
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
@@ -742,6 +810,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
+	if feed<1:return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	if M.blocked(pending(),bench.to_local(game.player.global_position)):return Refusal.STEP_BACK
 	return ""
@@ -757,6 +826,12 @@ func physics(delta: float) -> void:
 	if made.has("brow_5") and not made.has("shell_113_r"):
 		var uid: String = strokes.shell_113_r.load
 		if (pending()=="shell_113_r")!=(loose.has(uid) and loose[uid].visible):_unpack()
+	if feed<1 and pending()==feed_cmd:
+		feed = minf(1,feed+delta/FEED_SECONDS)
+		poses.erase(strokes[feed_cmd].load)
+		_unpack()
+		if feed==1:game.model.changed.emit()
+		return
 	if coast>0:
 		coast = maxf(0,coast-delta/1.25)
 		show_motion()
@@ -768,6 +843,8 @@ func released(cmd: String) -> void:
 	super(cmd)
 
 func work(owner: String, cmd: String) -> void:
+	# Supplied stage work may finish a load without stepping physics.
+	if cmd==feed_cmd:feed = 1
 	var uid: String = strokes[cmd].load
 	if not uid.is_empty() and game.model.assemblies[ID].slots[uid].is_empty():
 		var support: String = game.model.slot_definition(ID,uid).source_supports[0]
@@ -824,13 +901,18 @@ func refresh_ghost() -> void:
 		Target.show_ready(ghost.material,amount>=1)
 
 func capture() -> Dictionary:
-	return {"made":made.duplicate(),"amount":amount,"coast":coast}
+	return {"made":made.duplicate(),"amount":amount,"coast":coast,"feed_cmd":feed_cmd,"feed":feed}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid head hoist"]
 	if not data is Dictionary or not data.get("made") is Dictionary:return bad
 	for key in ["amount","coast"]:
 		if typeof(data.get(key)) not in [TYPE_FLOAT,TYPE_INT] or not (data[key]>=0 and data[key]<=1):return bad
+	var flight: Variant = data.get("feed_cmd","")
+	var t: Variant = data.get("feed",1.0)
+	if not flight is String or (flight!="" and (not strokes.has(flight) or not flight.begins_with("shell_"))):return bad
+	if typeof(t) not in [TYPE_FLOAT,TYPE_INT] or not (t>=0 and t<=1):return bad
+	if t<1 and (flight=="" or data.amount!=0 or strokes.keys().find(flight)!=data.made.size()):return bad
 	if data.made.size()>strokes.size():return bad
 	for cmd in strokes.keys().slice(0,data.made.size()):
 		if data.made.get(cmd)!=true:return bad
@@ -842,6 +924,8 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	amount = data.amount
 	coast = data.coast
+	feed_cmd = data.get("feed_cmd","")
+	feed = data.get("feed",1.0)
 	grip = ""
 	winding.let_go()
 	show_motion()

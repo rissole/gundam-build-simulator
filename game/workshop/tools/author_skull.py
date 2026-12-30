@@ -15,6 +15,17 @@ GRIPS = {
 }
 
 
+# Outboard lifting points on the exported folds. Keep the hook outside
+# each edge, clear of the screw mouths and the return on the next ring.
+EDGES = {
+    "113": (1.0492, .718, -.3219), "112": (.9837, 1.118, -.3668),
+    "111": (1.0269, 1.2769, .0057), "211": (.7828, 1.613, -.4532),
+    "212": (.4258, 2.0962, -.2004), "201": (.4162, 1.9633, .7466),
+    "202": (.8006, 1.5753, .538), "203": (.8047, 1.5753, .5287),
+    "204": (.8004, 1.5753, -.4713), "205": (.4692, 1.4427, -.7841),
+}
+
+
 def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
     sources = stock["sources"]
     order = []
@@ -27,6 +38,9 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         offset = [travel[0]*side, *travel[1:]]
         action(cmd, label, family, [round(-v, 6) for v in offset], uid)
         commands[cmd]["handle"] = [side*x, y, z]
+        if family[3:6] in EDGES:
+            x, y, z = EDGES[family[3:6]]
+            commands[cmd]["edge"] = [side*x, y, z]
         seat(uid, homes[uid])
         slots[uid].update(stroke=cmd, travel=offset, collision_shapes=list(shell_shapes(sources[uid])))
         order.append(uid)
@@ -64,10 +78,17 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
                 uid = run[-1]
                 cmd = "corner_"+uid[-3:]
                 del slots[uid]["target"]
-                travel = [round(v*.65, 6) for v in stock["ways"][uid][0]]
+                travel = [round(v*(.36 if side else .65), 6) for v in stock["ways"][uid][0]]
                 slots[uid].update(stroke=cmd, travel=travel)
                 action(cmd, "Drive the side screw" if side else "Drive the corner screw", family, [-v for v in travel])
                 commands[cmd]["contact"] = uid
+                if side:
+                    # Load through the exposed handle, outboard of the upper rail.
+                    offset = .38 if sources[uid]["position"][0] > 0 else -.38
+                    commands[cmd]["extension"] = offset
+                    slots[uid]["target"] = [round(a + v*(.36 + .097/.12) + d, 6)
+                                             for a, v, d in zip(sources[uid]["position"],
+                                                                stock["ways"][uid][0], (offset, 0, 0))]
 
     if page == "hoops":
         for uid in ids:
