@@ -21,6 +21,7 @@ PAGES = {
     "coils": ("Push the six coils onto the iron core.", "Push", "press"),
     "case": ("Fit the motor case and tap in the bearing.", "Tap", "tap"),
     "drum": ("Key the drum to the shaft and clip on the ring.", "Clip", "slide"),
+    "motor-shut": ("Fit the second bearing and screw down the motor cap.", "Tighten", "wrench"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
