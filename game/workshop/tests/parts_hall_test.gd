@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["D-12040","H-06016","H-06020","H-06050","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["D-12040","H-06016","H-06020","H-06050","H-08025","H-08030","H-08035","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -509,7 +509,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(70 if screw=="h-06016" else 67),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(72 if screw=="h-06016" else 67),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
