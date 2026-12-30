@@ -7588,6 +7588,10 @@ Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page i
 - **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
 - **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?
 
+The cup's rack stands beside the floor hoist's way. Load **Chest base legs** (`./play.command -- --stage=chest_base_legs`).
+
+- **STEP 1 OF 20**, **Rear feet**. With a foot on the hook, can you turn the hoist out of the rack without a fight? The player has to step in close to the bar first.
+
 
 ## Head arms, pages 50–58
 
