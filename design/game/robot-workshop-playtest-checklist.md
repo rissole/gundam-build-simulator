@@ -7074,6 +7074,71 @@ for the carried pair and pickup. “Use the crimper to seat each contact pair.�
 Tray order applies to seats, rails, pipes and sockets. The through-metal cue
 remains for the high collar and collet. No stool change.
 
+
+## CS1 · Shoulder motor
+
+Load Shoulder motor (`./play.command -- --stage=chest_hub_motor`). The following wording is new.
+The stage picker says “Build the shoulder motor on stand D, try the brake and run the sun gear.”
+
+| Shoulder motor | New goal |
+| --- | --- |
+| STEP 1 OF 10 · Motor housing | Set the motor housing on stand D. Press in the shaft seal and bearing. |
+| STEP 2 OF 10 · Twelve coils | Seat the coil core. Fit one copper coil, sweep the rest round and press on the contact ring. |
+| STEP 3 OF 10 · Rotor | Lower the rotor. Slide in one magnet, sweep the rest round and fit the cover and bearing. |
+| STEP 4 OF 10 · Brake housing | Bolt down the brake housing. Turn the rotor by hand. |
+| STEP 5 OF 10 · Brake disc | Lay in the release fork and brake disc. Fit the guide bushes, brake plate and springs. |
+| STEP 6 OF 10 · Brake magnet | Press in the brake coil and screw down the brake magnet. Fit the yellow button. Try the rotor, then press the button and turn. |
+| STEP 7 OF 10 · Sensor and plug | Screw down the angle sensor and plug socket. |
+| STEP 8 OF 10 · End cap | Fit the seal. Push and twist the end cap, then turn the motor over. |
+| STEP 9 OF 10 · Shaft and sun gear | Slide in the hollow shaft and clip on the spring ring. Fit the sun gear, nut and cable tube. |
+| STEP 10 OF 10 · Bench power | Switch on bench power for one turn. |
+
+New controls use the part names with Sweep, Slide, Turn, Press, Twist and Flip. Bench power uses Switch on.
+New manual actions and refusals use “Sweep the copper coils round”, “Slide the magnets round”, “Turn the rotor”, “Try the rotor”, “Press the yellow button and turn”, “Twist the end cap”, “Turn the motor over”, “Switch on bench power”, “Finish the motor” and “Run the shoulder motor”.
+
+- Shoulder motor, STEP 4 OF 10 · Brake housing. Are the magnet detents distinct by hand?
+- Shoulder motor, STEP 6 OF 10 · Brake magnet. Is the difference between the locked rotor and the yellow release clear?
+- Shoulder motor, STEP 8 OF 10 · End cap. Does the short twist feel distinct from turning the housing over?
+- Shoulder motor, STEP 10 OF 10 · Bench power. Can you follow one revolution of the sun gear?
+
+### CS1 · Shoulder joint
+
+Load Shoulder joint (`./play.command -- --stage=chest_turn`). The stage picker adds “Build the shoulder joint on the socket stand, fit the motor and try the brake.”
+
+| Shoulder joint | New goal |
+| --- | --- |
+| 1 · Web on the stand | Slide the web off the parts trolley into the fork. Close the clamps. |
+| 2 · Inner race | Lay the inner race on the web. Start one screw and tighten the ring. |
+| 3 · Toothed ring | Turn the wheel three times. Seat the toothed ring and drive the three pins. |
+| 4 · Drum | Fit the ring screws. Lower the drum with the floor hoist and screw the drum down. |
+| 5 · Outer race | Turn the wheel back. Lower the seal, ball cage and outer race. |
+| 6 · Twenty-four balls | Drop a ball through the filler hole. Turn the cage to feed the remaining balls. |
+| 7 · Filler plug | Seat the filler plug and drive the pin. |
+| 8 · Grease | Fit the seal and grease nipple. Pump grease into the race. |
+| 9 · Turning plate | Fit the turning plate. Start one screw, tighten the ring and spin the plate. |
+| 10 · Stops | Screw on the stop blocks with both rubber faces. Swing the plate between the stops. |
+| 11 · Planet carrier | Turn the wheel. Seat the planet carrier between the teeth and bolt the carrier down. |
+| 12 · Planet pins | Drive the planet pins and slide on the thrust washers. |
+| 13 · Three planets | Slide on the planet wheels, bushes, washers and spring rings. Turn the carrier. |
+| 14 · Tongue | Seat the tongue head. Lower the long plate with the floor hoist and drive the pins. Bolt the head to the stand. |
+| 15 · Shut | Sink the five screws into the long plate. |
+| 16 · Onto the shoulder | Turn the wheel. Lower the shoulder motor between the planets and fit the six screws. |
+| 17 · The brake holds | Push the plate. Hold the yellow release and swing the joint back and forth. Insert the lock pin. |
+
+New manual actions include Close the fork clamps, Tighten the inner race, Turn the toothed side up, Turn the races up, Feed the balls, Pump grease, Tighten the turning plate, Spin the turning plate, Swing between the stops, Turn the carrier side up, Turn the carrier, Bolt the tongue head to the stand, Turn the arm side up, Push the turning plate, Hold the release and swing.
+New controls use Hand wheel, Fork clamps, Tongue bolts and part names with Turn, Clamp, Tighten, Feed, Pump, Spin, Swing, Bolt, Push and Press. New refusal “Finish the joint”.
+
+- Shoulder joint, STEP 6 OF 17 · Twenty-four balls. Can you follow the balls filling the cage as you turn?
+- Shoulder joint, STEP 14 OF 17 · Tongue. Can you see when the bolts take the load from the fork?
+- Shoulder joint, STEP 17 OF 17 · The brake holds. Can you feel when the yellow release lets the plate swing?
+
+New refusal on the fork and hand wheel when the turning space is occupied — “Path blocked”.
+
+Shoulder joint wheel prompt changed from “Turn” to “Circle”. The brake release now springs back on letting go.
+
+New floor hoist refusal when the hook is outside the guide’s reach — “Move the hoist closer”.
+
+Shoulder joint, Twenty-four balls — “Turn the cage to feed the remaining balls.” → “Feed the remaining balls at the outer race.”
 ## AL5 · Elbow joint
 
 Load **Elbow joint** (`./play.command -- --stage=arm_joint`). Chapter **Elbow joint** starts at the rolling gears.

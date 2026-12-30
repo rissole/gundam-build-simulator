@@ -77,6 +77,14 @@ func _rack(rack: Dictionary, places: Array) -> void:
 		cards.append({"number":place.number,"pose":_bin(frame,rack,place)})
 	if places.any(func(place):return place.has("lean")):_lean_rails(places.filter(func(place):return place.has("lean")),rack.rail_z)
 	if places.any(func(place):return place.bed == "deck"):_hoist_bay(rack)
+	elif places.any(func(place):return place.bed == "slot"):
+		var hoops := []
+		for place in places:
+			if place.bed=="slot":
+				for at in place.stock:
+					if hoops.is_empty():hoops.append(at[0]-.165)
+					hoops.append(at[0]+.165)
+		_dividers(hoops,z0,z1)
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
 
@@ -156,11 +164,7 @@ func _lean_rails(places: Array, z: float) -> void:
 func _hoist_bay(rack: Dictionary) -> void:
 	var z0: float = rack.bounds[2];var z1: float = rack.bounds[3]
 	var a: float = data.hoist_bay[0]+POST/2;var b: float = data.hoist_bay[1]-POST/2
-	for k in data.hoops.size():
-		var x: float = data.hoops[k]
-		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
-		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
-		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))
+	_dividers(data.hoops,z0,z1)
 	var beam := 1.27
 	for z in [z0+POST/2,z1-POST/2]:
 		var end := "front" if z < (z0+z1)/2 else "back"
@@ -191,12 +195,16 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
 	record.turns = [];record.seats = []
+	var points := mesh.mesh.get_faces() if place.get("mesh_bounds",false) else PackedVector3Array()
 	for k in stock.size():
 		# `over`: that piece goes into the chest turned over about its own z, and lies here so.
 		var lies := basis*Basis(Vector3.BACK,PI) if place.get("over",-1) == k else basis
 		# `about`: that one lies half a turn round.
 		if place.get("about",-1) == k:lies = basis*Basis(Vector3.UP,PI)
 		var bounds: AABB = Transform3D(lies,Vector3.ZERO)*mesh.mesh.get_aabb()
+		if not points.is_empty():
+			bounds = AABB(lies*points[0],Vector3.ZERO)
+			for vertex in points:bounds = bounds.expand(lies*vertex)
 		record.turns.append(lies);record.seats.append(-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z))
 	for k in stock.size():
 		var prop: MeshInstance3D = mesh if k == 0 else mesh.duplicate()
@@ -295,3 +303,10 @@ func _draw_cards(frame: Node3D, cards: Array[Dictionary], middle: Vector3) -> vo
 	node.visibility_range_end = 14.0;node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.set_meta("visual_only",true)
 	frame.add_child(node)
+
+func _dividers(hoops: Array, z0: float, z1: float) -> void:
+	for k in hoops.size():
+		var x: float = hoops[k]
+		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
+		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
+		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))

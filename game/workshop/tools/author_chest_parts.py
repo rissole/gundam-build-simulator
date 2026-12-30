@@ -38,6 +38,8 @@ ROOT = HERE.parents[2]
 DESIGN = ROOT / "design" / "torso" / "chest" / "parts"
 MODELS = ROOT / "models" / "chest" / "output"
 LIST = {r["part_id"]: r for r in csv.DictReader(open(ROOT / "models" / "chest" / "parts.csv", encoding="utf-8"))}
+ENGINE_SCREW = "H-08025"
+ENGINE_FILE = "res://assets/leg-engine/hardware.glb"
 SCREWS = ROOT / "models" / "hardware" / "output" / "chest.glb"
 sys.path[:0] = [str(HERE), str(DESIGN)]
 import author_chest_hardware as hardware  # noqa: E402
@@ -55,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -276,15 +278,21 @@ def write(found, files, gear, game, places):
     for name, path in files.items():
         nodes = {n["name"]: n["extras"].get("part_id") for n in read(path)[0]["nodes"] if "mesh" in n}
         used = {m.node for number in found for m in found[number] if m.model == name} | {g["node"] for g in gear.values() if g["model"] == name}
+        if name == "hardware": used.discard(ENGINE_SCREW)
         for folder, keep in ((OUT, {n for n in used if nodes[n] in at_hand}), (REST, {n for n in used if nodes[n] not in at_hand})):
             bent = {f"{n}__001": f"{n}__mirrored" for n in BENT if f"{n}__001" in keep}
             if keep: out[folder / f'{name.removeprefix("chest_")}.glb'] = path.read_bytes() if keep == set(nodes) and name not in ("hardware", "chest_eyes") and not bent else subset(path, {n: n for n in keep}, stand=True, mirror=bent)
-    def model(number, name): return name if number in at_hand else f"rest_{name}"
+    def model(number, name):
+        if number == ENGINE_SCREW:
+            return "engine_hardware"
+        return name if number in at_hand else f"rest_{name}"
     for mine in (stock, rest):
         for uid, s in mine["sources"].items(): s["model"] = model(places[uid].number, s["model"])
     for number, g in gear.items(): g["model"] = model(number, g["model"])
     where = {**{n: f"res://assets/chest/{n.removeprefix('chest_')}.glb" for n in files}, **{f"rest_{n}": f"res://assets/chest/rest/{n.removeprefix('chest_')}.glb" for n in files}}
+    where["engine_hardware"] = ENGINE_FILE
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
+    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L"})
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())

@@ -31,14 +31,17 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
+    "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
-TURN = {"chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
+TURN = {"chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
 # Racks of two lines: the rail between them, which the tall pieces stand against.
 RAILS = {"chest_rack_a": 33.685, "chest_rack_c": 10.465}
 LEAN = .05         # a tall piece's face from the middle of its rail
 # Where a rack is bolted to the next one: the middle of the gap, the flange's middle and its bolts (z).
-JOINS = {"chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
+JOINS = {
+         "chest_rack_c1": [[33.18, 4.67, 4.70], [33.18, 5.08, 5.10]],
+         "chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_b2": [[30.28, 10.13, 10.17], [30.28, 11.57, 11.53]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
 FLOORS_AT = -11.6  # the band floors lie in the corner west of it, open above
@@ -237,8 +240,32 @@ def hall(rack, box):
     return list(box) if TURN[rack] == 0 else [r(-box[3]), r(-box[2]), box[0], box[1]]
 
 
+def shoulder_row():
+    """C1 returns north from row A. Only low stock below the chest delivery."""
+    rack = "chest_rack_c1"
+    out = []
+    for number, at, angle in [("CH-802-R", [27.61], -90), ("CH-802-L", [28.87], 90),
+                              ("CH-816", [29.85, 30.51], -90)]:
+        x, y, z = parts()[number]["size"]
+        arm = .40 if z > 1 else .18
+        flat = place(number, rack, "front", [[v, BED, 4.25+y/2] for v in at],
+                     [0, 90, angle], "bearers", bearers=[-arm, arm])
+        flat["size"] = [z, x, y]
+        out.append(flat)
+    for number, at in [("CH-803", [31.10, 31.43]), ("CH-808", [31.76, 32.09]),
+                       ("CH-827-R", [32.42]), ("CH-827-L", [32.75])]:
+        x, y, z = parts()[number]["size"]
+        tilt = number == "CH-803"
+        plate = place(number, rack, "front", [[v, SLOT_BED, 4.22+(y if tilt else z)/2] for v in at],
+                      [90, 0, 0] if tilt else AS_BUILT, "slot")
+        if tilt:
+            plate["size"] = [x, z, y]
+        out.append(plate)
+    return out
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

@@ -182,7 +182,7 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020","H-06012","G-01"]),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -220,7 +220,7 @@ DEEP_AISLES = {
     east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
  # The power core's bench parts, then its shell (core_storage.py).
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
- "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
+ "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=chest_storage.shoulder_bays()),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),leg_engine_storage.LEGS[0],("m",fingers.M),("c",fingers.C),leg_engine_storage.LEGS[2],("L",[None,None])],
      back=[("X",["LG-260-A","LG-260-B"])],
@@ -413,6 +413,8 @@ def aisle_furniture(hall):
     # Bring the two small bottom pieces forward under the lip. Keep
     # their card and the centre of the opening on the original pitch.
     hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
+    # Keep the shoulder rings inside the lip, visible between the dividers.
+    hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}
@@ -835,7 +837,12 @@ def floor_hoist():
     foot = lambda up: dict(normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
     rail = lambda up: dict(normal=[0, up, 0], eyes=[[-.195, up * .08, 0], [.195, up * .08, 0]], strap=dict(loop=.10, round=[-.08, .08, -.08, .08]))
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
-    loads = {"ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
+    # The two eyes on the drum stand on opposite sides of the annulus. The
+    # long plates hang by the solid bridge behind the window.
+    loads = {"ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
+             "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,-.18,0],[-.0125,.18,0]]),
+             "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,-.18,0],[.0125,.18,0]]),
+             "ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
              "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
              "ch-111": dict(normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
              "ch-120-r": dict(normal=[0, 1, 0], eyes=[[0, .055, 0]]),
@@ -870,7 +877,8 @@ def floor_hoist():
     return dict(home=FLOOR_HOIST, hook=[.395, 2.75], reach=1.55, stroke=.12,
                 solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
                                   [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
-                                  [-.37, .37, .95, 1.054, .54, .614], [.13, .27, .48, .78, .38, .54],
+                                  [-.37, .37, .95, 1.054, .54, .614],
+                                  [-.37, -.33, .48, .95, .54, .61], [.33, .37, .48, .95, .54, .61], [.13, .27, .48, .78, .38, .54],
                                   [-.255, -.165, .48, 1.02, .435, .525]],
                             mast=[[-.31, .31, 1.85, 1.93, -.61, -.40]],
                             carriage=[[-.15, .15, -.10, .26, -.68, -.53], [-.05, .05, .16, .30, -1.61, -.625],
@@ -2332,8 +2340,8 @@ def chest_base_tasks(layout, data, park):
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
         beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
-                  # South of both the timbers and the trestles; the spoke's before chest rack A.
-                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(1.9,-1.9)}.get(key)
+                  # South of the trestles. The spoke rider hangs north of A between B and C1.
+                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
@@ -2734,6 +2742,10 @@ def module_store_rides(rides):
     pieces' platforms hang south of the rig at their old offsets: east of it
     they hung over the hip gallery's east deck and stalled the pickup. The
     torso stores keep their rides (east of the core and backpack)."""
+    # Keep the pauldron rider inside C1 to clear the gantry on approach.
+    # The wider baseplate pickup needs its rider outside the rack.
+    rides["left_pauldron"].update(offset=2.3)
+    rides["head_baseplate_to_fixture"].update(offset=6.65)
     for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
     for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
