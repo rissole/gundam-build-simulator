@@ -2685,18 +2685,8 @@
    "stage": "chest_turn",
    "page": "Inner race",
    "row": 0,
-   "by": "chest_turn",
-   "feet": [
-    1.1,
-    0,
-    0.65
-   ],
-   "look": [
-    0,
-    0.06,
-    0
-   ],
-   "lift": -1.1,
+   "feet": [0.125, 0, 6.3],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2705,18 +2695,8 @@
    "stage": "chest_turn",
    "page": "Twenty-four balls",
    "row": 0,
-   "by": "chest_turn",
-   "feet": [
-    0.9,
-    0,
-    0.66
-   ],
-   "look": [
-    0,
-    0.06,
-    0
-   ],
-   "lift": -1.1,
+   "feet": [-0.075, 0, 6.31],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2725,18 +2705,8 @@
    "stage": "chest_turn",
    "page": "Stops",
    "row": 0,
-   "by": "chest_turn",
-   "feet": [
-    -1.1,
-    0,
-    0.4
-   ],
-   "look": [
-    0,
-    0.06,
-    0
-   ],
-   "lift": -1.1,
+   "feet": [-2.075, 0, 6.05],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2745,18 +2715,8 @@
    "stage": "chest_turn",
    "page": "Tongue",
    "row": 0,
-   "by": "chest_turn",
-   "feet": [
-    0.9,
-    0,
-    0.64
-   ],
-   "look": [
-    0,
-    0.06,
-    0
-   ],
-   "lift": -1.1,
+   "feet": [-0.075, 0, 6.29],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2765,18 +2725,8 @@
    "stage": "chest_turn",
    "page": "The brake holds",
    "row": 0,
-   "by": "chest_turn",
-   "feet": [
-    0.65,
-    0,
-    0.9
-   ],
-   "look": [
-    0,
-    0.06,
-    0
-   ],
-   "lift": -1.1,
+   "feet": [0.0, 0, 6.42],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
