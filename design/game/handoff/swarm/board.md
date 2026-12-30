@@ -15,7 +15,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| Head arms (free) | `HS1`, `swarm/head-stand` | Go on at page 50, Two lifting beams (`HS4-handoff.md`); the stage stays out of the picker until its arms are in |
+| HS7, Astra | `HS1`, `swarm/head-stand` | Head arms, pages 50 to 58 (lifting beams to brow arms); the stage goes into the picker when 58 is done |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | NW3, Astra | `CP6`, `swarm/CP6-s8` | Neck walls and Neck on: reviewed, both "merge"; its full run found faults in two cases, being fixed. After that the dock: 22 kinds need shelf places first (`CP6-handoff.md`) |
 | CS4, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, pages 5 to 12. It comes after "Neck on", when the trestles are free |
