@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**State of 31 December, 1:25 AEDT.** Main is at **merge 65 `af7449e8b`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+**State of 31 December, 2:40 AEDT.** Main is at **merge 66 `155d9af73`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **The robot still wears blocks for the chest, backpack, both arms and head. The power core is the first section that is the player's own build.** User, 30 Dec: "part of the build process should be getting it into the robot", and "you can wait for their build process to be complete first". So every section's build ends with it going onto the robot, and no stand-in is swapped for looks before that. Say in every report which sections are still blocks.
 
@@ -15,10 +15,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| HS6, Astra | `HS1`, `swarm/head-stand` | Head frame and signal box, joined with merge 65; then its full run. "Head arms" stays out of the picker until its arms are in |
-| JT2, Astra | `JT1`, `swarm/JT1` | Tools: `join_branch.py` and the case lists by section are done; the clearance test for every trip gets its rules. Into main after the neck box and the head |
-| RVN1, Astra | `CP6`, `swarm/CP6-s8` | Review of Neck walls and Neck on (both played whole by NW1, its faults fixed). After that the dock: 22 kinds need shelf places first (`CP6-handoff.md`) |
-| Shoulder cup (free) | `CS1`, `swarm/chest-sockets` | Pages 1 to 4 of 12 built; settle where the rim rests while the neck box stands on the trestles |
+| Head arms (free) | `HS1`, `swarm/head-stand` | Go on at page 50, Two lifting beams (`HS4-handoff.md`); the stage stays out of the picker until its arms are in |
+| JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
+| NW3, Astra | `CP6`, `swarm/CP6-s8` | Neck walls and Neck on: reviewed, both "merge"; its full run found faults in two cases, being fixed. After that the dock: 22 kinds need shelf places first (`CP6-handoff.md`) |
+| CS4, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, pages 5 to 12. It comes after "Neck on", when the trestles are free |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
@@ -27,7 +27,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 
-**Next into main:** the head's frame and signal box, then Neck walls and Neck on. Join two ready branches before testing where they conflict: one full run then proves both. GitHub does one full run at a time (about 20 to 60 minutes, 18 parts and 5 of the geometry review); a new push cancels the branch's running one.
+**Next into main:** Neck walls and Neck on, then the test tools. Join two ready branches before testing where they conflict: one full run then proves both. GitHub does one full run at a time (about 20 to 60 minutes, 18 parts and 5 of the geometry review); a new push cancels the branch's running one.
 
 **Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
 
@@ -49,7 +49,7 @@ What a builder has to know from the playtest lane (PT1 to PT15, all on main):
 - **What reviews keep finding:** a light on a control that refuses, full hands that aren't refused, a movement whose direction isn't shown before it starts, a tool that passes through the player.
 - No sound work, no speed measurements: the user stopped the first and does the second.
 
-**Push only through `bin/push.sh WORKTREE`** in the scratchpad: it refuses commits with another author and private text. **Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
+**Push only through `bin/push.sh WORKTREE`** in the scratchpad: it refuses commits with another author and private text, in pictures, Blender files and models too: Blender writes the file's full path into its renders (`use_stamp`) and into every `.blend`. **Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
 
 ### Start here
 
