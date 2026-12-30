@@ -209,10 +209,12 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	if places[key].spec.get("command","")=="slide":
 		hand=Geometry3D.get_closest_point_to_segment(eye,hand,_on(key,1.0))
 	if eye.distance_to(hand) > float(game.REACH)+.2:grip.finish();return
-	var turned: float = pull if places[key].spec.get("command","") in ["pull","press","drive","slide","squeeze","across"] else grip.turns(delta,_spot(key))
+	var travel := pull
+	if places[key].spec.get("command","") not in ["pull","press","drive","slide","squeeze","across"]:
+		travel = grip.turns(delta,_spot(key))/float(places[key].spec.turns)
 	pull = 0.0
-	if turned == 0.0:return
-	home[key] = clampf(home[key]+turned/(float(places[key].spec.turns) if places[key].spec.turns else 1.0),0.0,1.0)
+	if travel == 0.0:return
+	home[key] = clampf(home[key]+travel,0.0,1.0)
 	_draw(key)
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 
@@ -222,7 +224,7 @@ func drag(_action: String, motion: Vector2, _reset := false) -> void:
 		match spec.command:
 			"across":pull += motion.x*float(spec.side)/150.0
 			"squeeze":pull += motion.x/130.0
-			"drive":pull += maxf(0.0,motion.y)/85.0
+			"drive":pull += motion.y/85.0
 			"press":pull += motion.y/100.0
 			_:pull -= motion.y/220.0
 	else:grip.move(motion)

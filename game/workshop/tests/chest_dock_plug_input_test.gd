@@ -74,12 +74,7 @@ func run() -> void:
 				if not reached:finish(named());return
 				driver.key(KEY_E);await frames(4)
 				if row.command in ["pull","across","slide","press","squeeze","drive"]:
-					for i in 16:
-						var event := InputEventMouseMotion.new()
-						event.relative = {"drive":Vector2.DOWN,"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(row.command,Vector2.UP)*17
-						game.automation.send(event)
-						await frames(1)
-						if threads.home[key]==1.0:break
+					await stroke(threads,key,row.command)
 				else:
 					if stage()=="chest_dock_cage":await driver.circle(float(threads.places[key].spec.turns)+.5,90,16)
 					else:await driver.circle(float(threads.places[key].spec.turns)+.5)
@@ -90,3 +85,34 @@ func run() -> void:
 		if page.title==pages().back():break
 	await saves(pages().back())
 	finish(named())
+
+func move_mouse(motion: Vector2) -> void:
+	var event:=InputEventMouseMotion.new()
+	event.relative=motion
+	game.automation.send(event)
+	await frames(2)
+
+func stroke(threads: Node,key: String,command: String) -> void:
+	var pixels: float={"drive":85,"press":100,"squeeze":130,"across":150,"pull":220,"slide":220}[command]
+	var way: Vector2={"drive":Vector2.DOWN,"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(command,Vector2.UP)
+	expect(threads.home[key]==0.0,key+" holding still")
+	await move_mouse(way)
+	expect(is_equal_approx(threads.home[key],1.0/pixels),key+" one pixel")
+	await move_mouse(way*(pixels*.5-1))
+	expect(is_equal_approx(threads.home[key],.5),key+" half stroke")
+	await move_mouse(-way*pixels*.1)
+	driver.key(KEY_E,false)
+	await frames(3)
+	expect(is_equal_approx(threads.home[key],.4),key+" reverse and release")
+	var saved: Dictionary=JSON.parse_string(JSON.stringify(threads.capture()))
+	expect(threads.validate(saved).is_empty(),key+" valid partial save")
+	threads.home[key]=0.0
+	threads.apply(saved)
+	expect(is_equal_approx(threads.home[key],.4),key+" partial load")
+	var reached:=await aim_from_floor(key,func():return threads._spot(key),func():return target().get("action","")=="wind:"+key and game.targeting.offered_key=="Hold E")
+	expect(reached,key+" take hold again")
+	driver.key(KEY_E)
+	await frames(3)
+	await move_mouse(way*(pixels*.6-1))
+	expect(is_equal_approx(threads.home[key],1.0-1.0/pixels),key+" one pixel left")
+	await move_mouse(way*1.01)
