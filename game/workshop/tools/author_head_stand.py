@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "flank": "Hook each side plate over the rings and tighten the screws.",
     "back": "Lower each back plate and tighten the three screws.",
     "rings": "Lower the bowl rings. Slide the upper rings under the ledges.",
     "sills": "Push both side beams in.",
@@ -50,7 +51,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 58), *range(69, 72)]
+    stand = [*range(22), *range(38, 58), *range(69, 73)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}

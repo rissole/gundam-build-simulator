@@ -344,7 +344,13 @@ func _moving_pose(sid: String) -> Transform3D:
 		if slot.has("stroke"):
 			var cmd: String = slot.stroke
 			var t := _stroke(cmd)
-			seat.origin += AssemblyRuntime.vec(slot.travel)*(1-t)
+			var travel := AssemblyRuntime.vec(slot.travel)
+			if groups[sid]=="flank":
+				# Bring the lip over the ring before dropping it into the seam.
+				travel.x *= 1-smoothstep(0,.45,t)
+				travel.y *= 1-smoothstep(.35,1,t)
+				seat.origin += travel
+			else:seat.origin += travel*(1-t)
 		return seat
 	match groups[sid]:
 		"brow":
