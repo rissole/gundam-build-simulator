@@ -65,12 +65,15 @@ POINTS = {"CH-354__001": {"plate_front": [0, .0125, .505], "plate_rear": [0, .01
 STRAIGHT = {"CH-356__001": .8}
 # Laid from above, the nest not yet there.
 WAYS = {"ch-363": [0, .4, 0]}
+# The west side plate: straight out from it stands the empty pair of trestles, so the hoist comes from beside them.
+STOOD = {"ch-367-l": [-1, 0, 1]}
 # Wound up from below: it starts a thread's length lower. The cover is pushed right up and only turned.
 WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "ch-371": dict(rise=-.001, turns=.25, at=[-.017, -.017], radius=.15)}
 WIND_FIRST = {"ch-358": "Screw on the ring nut", "ch-371": "Turn the cover"}
 RELAYED = ["ch-351", "ch-352", "ch-353"]
-# The spoke carrier lies deep between the webs: it is aimed at where their upper edges are.
-AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0], "ch-353": [0, .33, 0], "H-08050__CH001": [0, 0, 0]}
+# The spoke carrier lies deep between the webs: it is aimed at where their upper edges are. The bush lies in the spoke's bore, over
+# the player's eyes: at the spoke's rim.
+AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0], "ch-353": [0, .33, 0], "ch-372": [0, .05, 0], "H-08050__CH001": [0, 0, 0]}
 
 
 def ring(x, z, y0, y1, hole, at=0):
@@ -131,7 +134,7 @@ def build(chest, trip, ident):
                     slots[uid] = {"accepts": kind, "pose_source": uid, "requires": list(before), **({} if kind in shared else {"label": chest["parts"][kind]["title"]})}
                     carry = chest["parts"][kind]["carry"] if kind not in shared else ""
                     if carry == "hoist":
-                        slots[uid].update(support_required=True, source_supports=["floor_hoist"], way=WAYS.get(kind, chest["ways"][uid][-1]))
+                        slots[uid].update(support_required=True, source_supports=["floor_hoist"], way=WAYS.get(kind, chest["ways"][uid][-1]), **({"stood": STOOD[kind]} if kind in STOOD else {}))
                     if carry == "trolley":
                         slots[uid].update(support_required=True, source_supports=["parts_trolley"])
                     if kind in WOUND:

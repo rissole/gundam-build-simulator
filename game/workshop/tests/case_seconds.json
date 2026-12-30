@@ -115,6 +115,7 @@
  "chest_stands_input_test": 32.1,
  "chest_storage_test": 11.4,
  "chest_walls_hand_input_test": 70.0,
+ "chest_window_hand_input_test": 70.0,
  "chest_walls_hoist_input_test": 80.0,
  "clamp_beams_return_test": 45.1,
  "clamp_beams_test": 49.7,

@@ -10,6 +10,8 @@ func named() -> String:return "CHEST_NECK_HAND_INPUT"
 func builds() -> Array:return ["chest_gear","chest_nest","chest_neck"]
 func stage() -> String:return "chest_neck"
 func end() -> String:return "boxed"
+## Its pages by hand, all of them if empty; the others are supplied.
+func mine() -> Array:return []
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -19,12 +21,13 @@ func run() -> void:
 		var manual: Array = game.runtime.definition(id).manual
 		for page in manual.size():
 			if game.model.milestone("chest_neck",end()):break
+			var by_hand: bool=id in builds() and (mine().is_empty() or manual[page].title in mine())
 			for sid in manual[page].slots:
 				if filled(id,sid):continue
-				if id in builds() and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)
+				if by_hand and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)
 				if not filled(id,sid):
 					if sid == "chest_nest":expect(Stages.new(game).nest_over().is_empty(),"the nest lies on the bottom plate")
-					elif id in builds() and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty():finish(named());return
+					elif by_hand and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty():finish(named());return
 					else:Staging.fill(game,id,[sid])
 				game.equipment.get_equipment("thread_wind").supplied(id,sid);await frames(4)
 			expect(page_done(id,page),manual[page].title+" is done")
