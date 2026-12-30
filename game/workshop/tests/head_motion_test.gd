@@ -61,6 +61,7 @@ func _initialize() -> void:
 			guarded = guarded and M.blocked("hang_upper" if upper else "hang_lower",pose*foot)
 	expect(guarded,"Keep the player out of both lug approaches")
 	expect((M.hold_hook(1)*M.HOOK_PIVOT).is_equal_approx(M.HOOK_PIVOT) and (M.hold_hook(1)*M.TAB).y<M.TAB.y,"The tab presses down around its pin")
+	expect(M.cable(.94).is_zero_approx() and M.slack(.94)>.059,"Seat the bracket before pushing the plug into the inlet")
 	var passed := checks.all(func(row):return row.passed)
 	print("HEAD_MOTION ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
