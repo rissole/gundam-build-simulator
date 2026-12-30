@@ -674,8 +674,8 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by}_input_test " if by else "") + ("chest_beam_hand_input_test" if aid == "chest_beam" else "chest_beam_fixings_input_test")
     if stage == "chest_neck":
         title = page.get("title", "")
-        by = {"Long webs": "hoist", "Cross webs": "hoist", "Spoke carrier": "carrier", "Bottom plate": "carrier", "End plates": "trolley"}.get(title, "crane" if "service_crane" in machines else "")
-        return ROUTINE + (f"chest_neck_{by}_input_test " if by else "") + ("chest_ring_nut_input_test " if title == "Ring nut" else "") + "chest_neck_hand_input_test"
+        by = {"Long webs": "neck_hoist", "Cross webs": "cross_webs_hoist", "Spoke carrier": "neck_carrier", "Bottom plate": "neck_carrier", "End plates": "neck_trolley"}.get(title, "neck_crane" if "service_crane" in machines else "")
+        return ROUTINE + (f"chest_{by}_input_test " if by else "") + ("chest_ring_nut_input_test " if title == "Ring nut" else "") + "chest_neck_hand_input_test"
     if stage == "chest_covers":
         title = page.get("title", "")
         by = ("chest_posts" if title[:5] in ("First", "Secon") else "chest_rear_posts") if "service_crane" in machines else {"Upper pads": "chest_pads_hoist", "Rail covers": "chest_covers_trolley"}.get(title, "")
