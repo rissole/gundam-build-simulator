@@ -106,6 +106,10 @@ func _top_supports() -> void:
 		for z in [-.02,.42]:
 			for side in [-1,1]:
 				game.primitives.box(trestles,M.BENCH+Vector3(.22*side,.1875,z),Vector3(.055,.375,.065),steel)
+		# The crest block and arms lie below the arch feet.
+		for x in [-.38,0,.38]:
+			var h := .012 if x==0 else .020
+			game.primitives.box(trestles,M.BENCH+Vector3(x,h*.5,-.54+absf(x)*.23),Vector3(.09,h,.09),steel)
 		stud = MeshInstance3D.new()
 		stud.mesh = Core.mesh(STUD)
 		bench.add_child(stud)
@@ -278,9 +282,9 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
-		"beams","arches":
+		"beams","arches","crest":
 			at = M.top(_stroke("lower_top"))
-			if number=="HD-580":
+			if number in ["HD-580","HD-583"]:
 				var cmd: String = game.model.slot_definition(ID,sid).drive_pin
 				seat.origin -= direction(cmd)*.026*(1-_stroke(cmd))
 		"hub":
