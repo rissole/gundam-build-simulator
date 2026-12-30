@@ -52,13 +52,18 @@ func comes_up() -> void:
 
 func lit() -> bool:return game.manual_control_guidance.visible_controls == [game.assembly_node(SECOND)]
 
+func at_axle() -> void:
+	var middle: Vector3 = game.assembly_node(SECOND).global_position
+	await aim("by the axle block, at the bare second axle",middle,Vector3(middle.x,.025,FRONT+.6))
+	await frames(6)
+
 ## The page's first piece lies in a pocket already: with it picked its place is lit, with another pocket the finished axle.
 func stocked() -> bool:
-	await frames(6)
+	await at_axle()
 	expect(lit(),"with empty pockets the finished axle is lit")
 	var key: String = game.runtime.definition(SECOND).manual[0].slots[0]
 	if not await taken(key):return false
-	await frames(6)
+	await at_axle()
 	expect(game.selected_kind == "bp-204" and not lit(),"the key picked, the finished axle is dark: "+str(game.selected_kind))
 	driver.tap(KEY_0);await frames(6)
 	expect(str(game.selected_kind).is_empty() and game.model.pockets.has("bp-204") and lit(),"another pocket picked, it is lit again: "+str(game.selected_kind))

@@ -49,15 +49,15 @@ func back_again(home: Vector3) -> bool:
 		await hold_key(KEY_SPACE,func():return ride.phase == "fly",1500)
 		expect(ride.carrying(),"and it lifts off them again: "+ride.blocked_reason+crane.blocked_reason)
 		if not ride.carrying():return false
-	var off := over-Vector3(0,0,.8)
-	if not await fly_to(off,"over the rack's end"):return false
+	var off := over+Vector3(0,1,-.8)
+	if not await fly_to(over+Vector3.UP,"up over the rack") or not await fly_to(off,"over the rack's end"):return false
 	await board()
 	var before: Transform3D = ride.load_frame
-	await hold_key(KEY_C,func():return not ride.blocked_reason.is_empty(),900)
+	var said: Array = await heard([KEY_C],600)
 	var low: float = ride.load_frame.origin.y
-	expect(ride.phase == "fly" and low > home.y and low < off.y-.2 and "plate rack" in ride.blocked_reason,"too far aside, the rack stops it above its posts: %.3f '%s'"%[low,ride.blocked_reason])
+	expect(ride.phase == "fly" and low > home.y and low < off.y-.2 and "plate rack" in str(said.back()),"too far aside, the rack stops it, above %.3f: %.3f %s"%[home.y,low,said])
 	expect(crane._sweep(before,ride.load_frame).is_empty(),"and it has gone through nothing")
-	return await fly_to(off,"up off the rack") and await fly_to(over,"back over it")
+	return await fly_to(off,"up off the rack") and await fly_to(over+Vector3.UP,"back over it") and await fly_to(over,"down over it")
 
 func on_rests(home: Vector3) -> bool:
 	return crane.station == "source" and not crane.raised and crane.motion.is_empty() and crane.load_pose().origin.distance_to(home) < .001

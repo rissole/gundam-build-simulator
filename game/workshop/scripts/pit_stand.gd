@@ -8,7 +8,6 @@ const RigKit = preload("res://scripts/rig_kit.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
-const Sweep = preload("res://scripts/motion_sweep.gd")
 ## Seconds for the lids to slide under the floor, and for the plate to come up after them.
 const LIDS := 3.0
 const RISE := 5.0
@@ -104,7 +103,7 @@ func _pose() -> void:
 func _in_the_way() -> String:
 	var found := ""
 	var own: Array[RID] = []
-	Sweep.collect_rids(self,own)
+	MotionSweep.collect_rids(self,own)
 	for hole in data.holes:
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = BoxShape3D.new()
