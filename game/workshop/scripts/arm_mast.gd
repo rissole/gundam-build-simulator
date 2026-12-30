@@ -30,11 +30,15 @@ func start_lines(shells: bool) -> void:
 
 const Oil = preload("res://scripts/arm_oil.gd")
 const Tray = preload("res://scripts/arm_tray.gd")
+const HAND = ["arm_palm","arm_fingers","arm_grip"]
 const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd"),
 	"arm_wrist":preload("res://scripts/arm_wrist.gd"),
 	"arm_ball":preload("res://scripts/arm_ball.gd"),
 	"arm_wrist_rams":preload("res://scripts/arm_wrist_rams.gd"),
-	"arm_wrist_power":preload("res://scripts/arm_wrist_power.gd")}
+	"arm_wrist_power":preload("res://scripts/arm_wrist_power.gd"),
+	"arm_palm":preload("res://scripts/arm_palm.gd"),
+	"arm_fingers":preload("res://scripts/arm_fingers.gd"),
+	"arm_grip":preload("res://scripts/arm_grip.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()
@@ -43,7 +47,7 @@ func start_joint(rams := false, bench := "") -> void:
 	state.ring.merge({"step":Ring.END,"angle":0.0},true)
 	state.job = Rams.INITIAL if rams else Joint.START
 	if bench!="":
-		state.travel = Cart.END
+		state.travel = 0.0 if bench in HAND else Cart.END
 		state.job = Oil.initial(bench)
 	state.trip = {"step":"pin_R" if rams else "in","progress":0.0}
 	apply(state)
@@ -185,13 +189,17 @@ func action_error(action: String) -> String:
 	if action=="groove":return "Wrong groove"
 	if action=="short_cut":return "Too short"
 	if action=="fit" and job is Rams and job.blocked:return "Path blocked"
-	if action=="swap:ram":return game.hands.error() if job!=null and job.book() in ["arm_rams","arm_wrist_rams"] and job.offer() else "Hands full"
+	if action=="swap:ram":return game.hands.error() if job!=null and job.book() in ["arm_rams","arm_wrist_rams","arm_fingers"] and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
 	if action in ["fit","operate"] and job is Lines and job.refusal()!="":return job.reason
 	if action=="operate":return game.hands.error() if job is Lines and job.direct() else "At stop"
 	if action=="fit":
 		if job==null:return "At stop"
+		if job.book()=="arm_grip" and job.on_glove() and not job.at_view():return "Stand on marker"
+		if job.book() in ["arm_fingers","arm_grip"] and job.transferring():
+			var reason: String = job.transfer_error()
+			if reason!="":return reason
 		if job is Joint and job.in_way():return "Step back"
 		if job is Oil and job.path_blocked():return "Path blocked"
 		return game.hands.error(equipment_id)
@@ -422,6 +430,12 @@ static func valid(state: Variant) -> bool:
 		if state.job is Dictionary and state.job.has("oil"):
 			if state.job.oil=="arm_wrist_power":return BENCHES.arm_wrist_power.valid_power(state)
 			if state.job.oil=="arm_ball":return BENCHES.arm_ball.valid_ball(state)
+			if state.job.oil in HAND:
+				if state.travel!=0:return false
+				var prior: Dictionary = state.duplicate()
+				prior.travel = Cart.END
+				if state.job.oil=="arm_palm":return BENCHES.arm_palm.valid_palm(prior)
+				return BENCHES[state.job.oil].valid_transfer(prior,BENCHES[state.job.oil].END)
 			return BENCHES.has(state.job.oil) and Oil.oil_valid(state,BENCHES[state.job.oil].END)
 		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
 		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)

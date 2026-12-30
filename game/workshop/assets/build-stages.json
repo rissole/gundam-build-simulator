@@ -494,6 +494,30 @@
       "you_do": "Connect the wrist lines and drive both rams."
     },
     {
+      "id": "arm_palm",
+      "title": "Palm",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the palm on the locked wrist."
+    },
+    {
+      "id": "arm_fingers",
+      "title": "Fingers",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit four curled fingers to the palm."
+    },
+    {
+      "id": "arm_grip",
+      "title": "Thumb and first grip",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the thumb and close the hand with the glove."
+    },
+    {
       "id": "left_arm",
       "title": "Left-arm delivery",
       "group": "arms",

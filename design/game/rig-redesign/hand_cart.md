@@ -25,7 +25,7 @@ Use mast metres throughout. For arm coordinates e, f, −t, the level [left wris
 
 **The second hand is a mirror image, and nothing changes over.** No box of spare fittings, no hand wheel. Shoes, lift, side arms and front post serve either hand as they stand: [what holds the palm](hand_holders.md). The player pushes the front post and the [finger post](finger_post.md) to the mirrored places, and hangs the thumb on the [lifting head](lifting_head.md)'s other two pilots.
 
-**Fingers and thumb are built on the hall's workbench,** using the small stand and long hold. See [finger](../../arms/parts/finger.md) pages 1 to 11, [thumb](../../arms/parts/thumb.md) pages 1 to 9. Then the player carries each one over in two hands.
+**Fingers and thumb are built on the hall's workbench,** using the small stand and long hold. See [finger](../../arms/parts/finger.md) pages 1 to 11, [thumb](../../arms/parts/thumb.md) pages 1 to 9. Take each finished digit in one strap on the floor hoist. Keep the single hook over the centre. With the hoist in the east aisle, pull the bench out 2.30 m. Its holder extends sideways to receive one digit. Lower onto the pads, unhook and back the hoist away. Slide the holder under the side arm, index to the jaws or lifting shoes, then roll the loaded bench in for the existing feed.
 
 ## Equipment and loads
 
@@ -141,6 +141,6 @@ Run `python3 -B design/game/rig-redesign/hand_cart.py`. Each hand has 99 palm pl
 
 Run `python3 -B design/game/rig-redesign/hand_way.py .41 .91`. Its 0.30 m radius includes 40 mm beyond the game body. The floor study reserves the full stem and cord sweeps together. At |x| 1.38 and on the mat centre at 1.40 the enlarged body overlaps that envelope. For the heel screws the arms are up and the separate mat check uses the game body. The mat extends out to x 1.65.
 
-From workbench 4 carry a finger end first to (−1.30, 4.60) for the left hand and (+1.30, 4.60) for the right. The grid leaves 10 and 20 mm respectively. At −1.35 the left approach fails. Take the thumb behind the bench at (0, 5.95), then bring the base over the push bar. Both broadside loads fail at (1.38, 3.75). The route to (±1.44, 3.70) is for an empty walk outside the stems.
+The original two-handed clearance study is superseded for loaded trips by the floor hoist. Its assumptions were as follows. From workbench 4 carry a finger end first to (−1.30, 4.60) for the left hand and (+1.30, 4.60) for the right. The grid leaves 10 and 20 mm respectively. At −1.35 the left approach fails. Take the thumb behind the bench at (0, 5.95), then bring the base over the push bar. Both broadside loads fail at (1.38, 3.75). The route to (±1.44, 3.70) is for an empty walk outside the stems.
 
 **Limits.** Grid paths sample poses. They do not prove continuous carry, player sight around a moving load, stock pickup, flexible leads, refusals or reload in play.

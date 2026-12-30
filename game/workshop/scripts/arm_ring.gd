@@ -80,8 +80,9 @@ func setup(owner_mast: Node) -> void:
 			var c := points[f[2]]
 			var normal := (c-a).cross(b-a).normalized()
 			shape.tool.set_color(Drive.paint(i,(a+b+c)/3,normal,colour))
-			for v in [a,b,c]:
-				shape.tool.set_normal(Motor.rounded(normal,around[v]) if i>=65 else normal)
+			for j in f:
+				var v := points[j]
+				shape.tool.set_normal(Motor.rounded(normal,around[v],j) if i>=65 else normal)
 				shape.tool.add_vertex(v)
 		Drive.finish(shape,i)
 		r.erase("faces")

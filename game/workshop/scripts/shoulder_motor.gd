@@ -97,9 +97,9 @@ func setup(owner_mast: Node) -> void:
 			var b := points[f[1]]
 			var c := points[f[2]]
 			var normal := (c-a).cross(b-a).normalized()
-			for v in [a,b,c]:
-				shape.tool.set_normal(rounded(normal,around[v]))
-				shape.tool.add_vertex(v)
+			for j in f:
+				shape.tool.set_normal(rounded(normal,around[points[j]],j))
+				shape.tool.add_vertex(points[j])
 		r.erase("faces")
 		r.erase("points")
 		r.mesh = shape.commit(self,r.ids[0])
@@ -337,26 +337,46 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 		if count==LIMIT and copy>0:run = CYCLE
 	refresh()
 
-# Imported seams can have separate indices. Average each distinct face
-# direction once, so the diagonal of a triangulated quad adds no bias.
+# Keep the source corner and twice the triangle area alongside the unit
+# direction. A point on a machined edge can have multiple source corners.
 static func neighbours(points: PackedVector3Array, faces: Array) -> Dictionary:
 	var around := {}
 	for f in faces:
 		var a := points[f[0]]
-		var n := (points[f[2]]-a).cross(points[f[1]]-a).normalized()
+		var cross := (points[f[2]]-a).cross(points[f[1]]-a)
+		var area := cross.length()
+		var n := cross.normalized()
 		for j in f:
 			var p := points[j]
 			if not around.has(p):around[p] = []
-			var seen := false
-			for old in around[p]:
-				if n.dot(old)>.9999:
-					seen = true
-					break
-			if not seen:around[p].append(n)
+			around[p].append([n,area,j])
 	return around
 
-static func rounded(normal: Vector3, adjacent: Array) -> Vector3:
-	var sum := Vector3.ZERO
-	for n in adjacent:
-		if normal.dot(n)>.9063:sum += n
+# Fine round sections (32 or more facets) can cross an export seam.
+# Coarser 24-sided barrels share indices and have comparable facet areas.
+# A narrow bevel beside a panel should never pull the panel towards it.
+const FINE := .9799 # cos 11.5 degrees
+const COARSE := .9659 # cos 15 degrees, allowing for rounded coordinates
+
+static func rounded(normal: Vector3, adjacent: Array, index: int) -> Vector3:
+	var largest := 0.0
+	for face in adjacent:
+		if face[2]==index and normal.dot(face[0])>=COARSE:
+			largest = maxf(largest,face[1])
+	var sum := normal
+	var directions := [normal]
+	for face in adjacent:
+		var n: Vector3 = face[0]
+		var alignment := normal.dot(n)
+		if alignment<COARSE:continue
+		if alignment<FINE and (face[2]!=index or face[1]*2<largest):continue
+		# Count each direction once, regardless of the quad diagonal.
+		var seen := false
+		for old: Vector3 in directions:
+			if n.dot(old)>.9999:
+				seen = true
+				break
+		if not seen:
+			directions.append(n)
+			sum += n
 	return sum.normalized()

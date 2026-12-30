@@ -7,6 +7,7 @@ const DIR = "arm-mast/"
 const TOOL_UP = Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK)
 const COUNT = 80 # round((8.06 - .688 + PI * .20) / .10)
 var holds := {}
+var gloves := {}
 var tower: Node3D
 var weight: Node3D
 var carriage: Node3D
@@ -85,7 +86,7 @@ func build() -> void:
 		var a := to_local(stand.find_child("Loom_Post",true,false).global_position)
 		var b := to_local(glove.find_child("Loom",true,false).global_position)
 		cable.tube([a,a+Vector3(0,-.08,.16),b+Vector3(0,-.18,.08),b],.009,"rubber")
-		cable.commit(self,"Loom")
+		gloves[side] = {"hand":glove.find_child("Glove",true,false),"loom":cable.commit(self,"Loom"),"post":a}
 		_box(Vector3(x,.54,-f),Vector3(.19,1.08,.45))
 	for h in [1.05,1.80]:_part("end_seat",self,Vector3(-.74,h,1.54),Basis(Vector3.UP,PI))
 	for x in [-.9025,-.8475]:_part("bar_holder",self,Vector3(x,.8404,1.73))
