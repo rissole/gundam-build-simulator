@@ -136,4 +136,6 @@ def build(chest, chapters, builds, used):
     steps = []
     chapters[FLOOR] = ["Cockpit floor", steps]
     page(TRACK, "Ends of the floor", "Set both beams on the stands in front of the lift. Drop the corners over the ends and bolt them down.", rows["f1"])
+    page(TRACK, "Side rails and cross beams", "Tap the four rail pins home. Hook both cross beams into the rails and tighten the screws.", rows["f2"],
+         ("pin", "D-20100", "Tap the pins"), rows["f3"])
     return definitions
