@@ -173,6 +173,7 @@ func restore(data: Dictionary) -> void:
 	dragging = false
 	for i in rows.size():
 		var r: Dictionary = rows[i]
+		r.mesh.visible = true
 		if i<count:r.mesh.global_transform = cart.bone.global_transform*r.seat
 		else:_stock(r)
 	update()
@@ -207,7 +208,7 @@ func _stock(r: Dictionary) -> void:
 	r.home.y = floor_y+bounds.size.y*.5
 	r.mesh.global_transform = Transform3D(basis,r.home-bounds.get_center())*r.seat
 
-func _seat(_row: Dictionary) -> Transform3D:
+func _seat() -> Transform3D:
 	# A cam takes the square section off the fixed pad as each corner
 	# passes. At every detent the next flat bears on the pad again.
 	var angle := -fmod(turn,4.0)*PI/2
@@ -221,6 +222,16 @@ func _jog(p: Vector3) -> void:
 	head.position.x = Vector2(d.x,d.z).length()
 	rope.position.x = head.position.x
 	rope.scale.y = -d.y
+
+# One pickup for the run of identical aisle stock on this face. Its
+# remaining length follows from the current seat, including after reload.
+func stack_end() -> int:
+	var end := count+1
+	var r := current()
+	if r.home.x>0:return end
+	while end<LIMIT and rows[end].part==r.part and rows[end].page==r.page and detent(end)==detent(count):
+		end += 1
+	return end
 
 func update() -> void:
 	var g = mast.guide
@@ -237,7 +248,7 @@ func update() -> void:
 	g.lit.clear()
 	for i in count:
 		var r: Dictionary = rows[i]
-		r.mesh.global_transform = _seat(r)*r.seat
+		r.mesh.global_transform = _seat()*r.seat
 	hub.visible = count<45
 	bridge.visible = hub.visible
 	_jog(Vector3(19.35,2.19,-2.75))
@@ -252,17 +263,21 @@ func update() -> void:
 	g.active = highlighted
 	g._colour(highlighted)
 	if winding():return
+	r.mesh.visible = true
+	for i in range(count+1,stack_end()):
+		rows[i].mesh.visible = not held
+		if not held:g._colour(rows[i].mesh)
 	if r.has("heavy"):
 		_jog(r.home)
 	if held:
-		g.goal.show_node(r.mesh,r.uid,_seat(r)*r.seat)
+		g.goal.show_node(r.mesh,r.uid,_seat()*r.seat)
 		Hold.set_hold_handler(g.goal,_hold)
 		follow()
 
 func follow() -> void:
 	if not held:return
 	var r := current()
-	var seat := _seat(r)
+	var seat := _seat()
 	var offset := vector(r.way[0])
 	var tip: Vector3 = seat*r.at
 	if r.has("heavy"):
@@ -333,7 +348,7 @@ func verb() -> String:
 
 func entry() -> Dictionary:
 	var r := current()
-	var point: Vector3 = _seat(r)*r.at if held else r.home
+	var point: Vector3 = _seat()*r.at if held else r.home
 	var extra := {"point":point,"verb":verb() if held else ("Hook" if r.has("heavy") else "Take"),
 		"outline":true,"allowed":[cart.body,cart.load_body,rack],"allow_body_hit":true}
 	if held:extra.merge({"input":"spin","drag_target":self})
@@ -368,6 +383,7 @@ func take() -> void:
 	update()
 
 func drop() -> void:
+	dragging = false
 	held = false
 	stroke = 0
 	_stock(current())
@@ -401,7 +417,7 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	stroke = clampf(stroke+push/distance,0,1)
 	if stroke==1:
 		dragging = false
-		held = false
+		held = stack_end()>count+1
 		stroke = 0
 		count += 1
 		update()

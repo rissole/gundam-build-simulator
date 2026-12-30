@@ -59,9 +59,16 @@ func fit(i: int) -> bool:
 		expect(not b.winding(),label+" quarter turn "+str(b.turn))
 		if b.winding():return false
 	expect(b.highlighted.material_overlay!=null and mast.guide.cue==b.current().page,label+" lit stock")
-	if not await aim("bone",label):return false
-	driver.tap(KEY_E)
-	await frames(2)
+	var page: Dictionary = game.manual_progress.tracked()
+	expect(not page.is_empty() and b.current().page in page.definition.cues,label+" tracked")
+	if not b.held:
+		if not await aim("bone",label):return false
+		for j in range(i,b.stack_end()):
+			expect(b.rows[j].mesh.is_visible_in_tree() and b.rows[j].mesh.material_overlay!=null,label+" stack lit")
+		driver.tap(KEY_E)
+		await frames(2)
+	else:
+		expect(i>0 and b.current().part==b.rows[i-1].part,label+" next from pocket")
 	expect(b.held and mast.guide.goal.visible,label+" held and ghost "+_said(prompt()))
 	if not b.held:return false
 	if not await aim("bone",label):return false
@@ -77,10 +84,11 @@ func fit(i: int) -> bool:
 	await frames(1)
 	expect(b.stroke>0 and b.stroke<1,label+" part way "+_said(prompt()))
 	if b.stroke==0:return false
-	if i in [1,8,37,45,86,91,106,157]:
+	if i in [1,3,8,37,45,86,91,106,157]:
 		await let_go()
 		await reload_mast(label)
 		b = mast.build
+		if i==3:expect(b.held and b.current().mesh.visible and not b.rows[4].mesh.visible,"restored screw stack")
 		if i==157:expect(b.feed!=null and b.feed.visible and not b.cable.visible,"interrupted thread restored")
 		if not await aim("bone",label):return false
 		driver.key(KEY_E)
