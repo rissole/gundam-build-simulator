@@ -297,6 +297,13 @@
       "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
     },
     {
+      "id": "booster_engine_pump",
+      "title": "Booster pump mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Stand the finished pump on its brackets and press the wiring loom into its clips."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

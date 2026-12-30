@@ -11,7 +11,7 @@ from workshop_zones import ASSETS
 
 # The drawers before these are the chamber's in homes.csv; its small pieces went to the east side's
 # first cabinet instead, so they stay open.
-WALL = [None]*8 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220) + [None] + bp(205, 206)
+WALL = [None, "BP-221"] + [None]*6 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220, 226) + bp(205, 206)
 SHARED = {9: "OR-038", 10: "R-80", 12: "OR-028", 13: "OR-066"}
 # The axles low: they are the heaviest thing here that is carried.
 SHELF = ("L", ["BP-203", "BP-202"])
@@ -28,8 +28,8 @@ def cabinet(places):
 
 
 SMALL, PUMPS, *REST = chamber_storage.RUN["east"]
-# The next free bays: the air way opposite the end wall's way in, the large thin seals flat in the corner.
-AIR = ("L", ["BP-210", None])
+# The next free bays: the air way and the lower loom opposite the end wall's way in, the large thin seals flat in the corner.
+AIR = ("L", ["BP-210", "BP-227"])
 SEALS = ("s", [None, "OR-552", None])
 # The pump brackets on the last free shelf among the pumps' larger pieces.
 WEST = [("k", places[:-1]+["BP-214"]) if kind == "k" and places[-1] is None else (kind, places) for kind, places in chamber_storage.RUN["west"]]

@@ -14,16 +14,17 @@ import engine_stands
 from author_pump import HERE, ROOT, ASSETS, OUT, text
 from glb_io import refinish, subset
 
-CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame"), ("booster_beams", "Booster cross beams"), ("booster_base", "Booster base plate")]
+CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame"), ("booster_beams", "Booster cross beams"), ("booster_base", "Booster base plate"),
+            ("booster_engine_pump", "Booster pump mounting")]
 AFTER = "booster_chamber_second"
 # The frame's pages its beams and its base plate begin with: each a chapter and a stage of their own.
-BEAMS, BASE = 5, 9
+BEAMS, BASE, PUMP = 5, 9, 12
 PLUG_STAND = "prep9"
 AXLE_TOP = engine_stands.AXLE_TOP
 # As the chamber's: K.Steel mirrors the dark hall.
 BRIGHT = {n: {"K.Steel": "K.Machined"} for n in ("BP-203", "BP-204", "BP-205", "BP-215", "BP-218")}
 # Screws the chest has brought already: kind and label are its own.
-SHARED = {"h-08025": "H-08025 · M8 × 25 screw", "h-12035": "H-12035 · Screw M12×35", "h-12040": "H-12040 · M12 × 40 screw", "h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
+SHARED = {"w-12": "W-12 · M12 washer", "h-08025": "H-08025 · M8 × 25 screw", "h-12035": "H-12035 · Screw M12×35", "h-12040": "H-12040 · M12 × 40 screw", "h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
 # The player reads front and rear.
 RENAMED = {"BP-208": "Front beam", "BP-209": "Rear beam"}
 # The crane takes it off its rack as a loose piece.
@@ -333,6 +334,39 @@ def engine(reg, sources, parts):
                        slots=planned, view="components", objectives=[fit(*brackets), fit(*ends)],
                        diagram_views=view("Pump brackets", planned, ready, {**{uid: .24 for uid in brackets}, **{uid: .40 for uid in ends}})))
     ready = made["bracketed"] = ready+planned
+    planned = page(reg, 1, "t10")["slots"]
+    washers, screws = planned[:3], planned[3:]
+    assert [sources[uid]["family"] for uid in planned] == [*["W-12"]*3, *["H-12040"]*3]
+    whole = [uid for p in reg["order"] if p["sub"] == "pump" and p["unit"] == 1 for uid in p["slots"]]
+    root = next(uid for uid in whole if uid.startswith("BP-101"))
+    # Aimed at between the three brackets, where the pump comes to stand.
+    slots["pump"] = dict(requires=[nose, *ends], assembly="booster_pump_1", milestone="ready", label="Booster pump",
+                         snap_position=here(reg["sources"][root]["position"]), snap_rotation_degrees=[0, 0, 0], target=here([0, -.600, 0]))
+    under = lambda uid: min(washers, key=lambda w: math.dist(sources[w]["position"], sources[uid]["position"]))
+    for uid, before in {**{uid: ["pump"] for uid in washers}, **{uid: [under(uid)] for uid in screws}}.items():
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED[kind], pose_source=uid, requires=before)
+    manual.append(dict(title="Pump", goal="Lower the finished booster pump onto its three brackets, its inlet over the fuel elbow's nose. Lay a washer on each foot and drive the screws.",
+                       slots=["pump", *planned], view="components", objectives=[dict(op="seat", slot="pump"), fit(*washers), fit(*screws)],
+                       diagram_views=view("Pump", [*whole, *planned], ready, {**{uid: .30 for uid in whole}, **{uid: .46 for uid in washers}, **{uid: .60 for uid in screws}})))
+    ready = made["pumped"] = ready+["pump", *planned]
+    *clips, loom, lead = planned = page(reg, 1, "t11")["slots"]
+    assert [sources[uid]["family"] for uid in planned] == [*["BP-226"]*5, "BP-227", "BP-221"]
+    for uid, before in {**{uid: screws for uid in clips}, loom: clips, lead: [loom]}.items():
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
+    middle = sources[loom]["position"]
+    # Its wire where it lies in each clip.
+    wire = lambda uid: vec([1.022*sources[uid]["position"][0]-middle[0], sources[uid]["position"][1]-middle[1], 1.022*sources[uid]["position"][2]-middle[2]])
+    slots[loom].update(render="separate", target_offset=wire(clips[3]), collision_shapes=[])
+    slots[lead].update(target_offset=[-.129, .030, -.076], collision_shapes=[])
+    moves["loom"] = dict(how="snap", pieces=[loom], name="Lower loom", out=[0, -1, 0], far=.012, spots=[wire(uid) for uid in clips])
+    manual.append(dict(title="Wiring loom", goal="Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead.",
+                       slots=planned, view="components", objectives=[fit(*clips), fit(loom), move("loom"), fit(lead)],
+                       diagram_views=view("Wiring loom", planned, ready+whole, {loom: .42, lead: .52})))
+    around = lambda uid: [v*.12/math.hypot(sources[uid]["position"][0], sources[uid]["position"][2]) for v in (sources[uid]["position"][0], 0, sources[uid]["position"][2])]
+    manual[-1]["diagram_views"][0]["offsets"].update({uid: vec(around(uid)) for uid in clips})
+    ready = made["loomed"] = ready+planned
     home, turned = engine_stands.on_rack(flange, frame)
     parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
@@ -343,7 +377,7 @@ def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]
@@ -389,7 +423,8 @@ def generate():
     files[OUT/"thrust.json"] = text(doc).encode()
     steps = dict(booster_axles=[["booster_axle_1", 0], ["booster_axle_1", 1], ["booster_axle_2", 0], ["booster_axle_2", 1], ["booster_fuel_plug_1", 0]],
                  booster_frame=[[parent["id"], i] for i in range(BEAMS)], booster_beams=[[parent["id"], i] for i in range(BEAMS, BASE)],
-                 booster_base=[[parent["id"], i] for i in range(BASE, len(frame["manual"]))])
+                 booster_base=[[parent["id"], i] for i in range(BASE, PUMP)],
+                 booster_engine_pump=[[parent["id"], i] for i in range(PUMP, len(frame["manual"]))])
     path = ASSETS/"manual-chapters.json"
     chapters, after = path.read_text(), AFTER
     for name, title in CHAPTERS:

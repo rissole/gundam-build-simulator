@@ -267,6 +267,15 @@ Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chap
 
 New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles.
 
+Load **Booster pump mounting** (`./play.command -- --stage=booster_engine_pump`). The chapter **Booster pump mounting** opens at STEP 1 OF 2; the thrust frame stands on the engine cart with its base plate, fuel elbow and pump brackets, both pumps are finished on Workbench 3. Stage text (new): “Stand the finished pump on its brackets and press the wiring loom into its clips.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Pump | (new) Lower the finished booster pump onto its three brackets, its inlet over the fuel elbow's nose. Lay a washer on each foot and drive the screws. | You carry the whole pump by hand from the bench to the cart: right, or should it hang from something? |
+| ☐ STEP 2 OF 2 · Wiring loom | (new) Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead. | Pressing the loom in clip by clip: does it feel like it snaps? |
+
+New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
+
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.

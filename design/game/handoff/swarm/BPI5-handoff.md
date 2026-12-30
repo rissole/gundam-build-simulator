@@ -119,7 +119,13 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The fuel elbow is one more `push` of `engine_frame.gd`. The brackets are one part for three places; the first page row takes any of them.
 - Test `base_ride_test`, save `booster_sealed`, cue case `cue_booster_base`.
 - Test of t9: `frame_brackets_test`, save `booster_based`.
-- **Next:** t10, the finished pump by hand onto its three brackets, then the wiring loom (t11).
+
+## The pump and its wiring loom: t10 and t11 of the first engine
+
+- Stage and chapter "Booster pump mounting" (`booster_engine_pump`), two pages: Pump, Wiring loom. The finished `booster_pump_1` goes by hand from its stand on Workbench 3 onto the three brackets, then a washer and a screw at each foot.
+- The loom is a move of its own kind in `engine_frame.gd` (`snap`, `scripts/loom_clips.gd`): a stiff piece that lies in the clips it has been pressed into and stands 12 mm off the others, tilted in between. Each open clip is a control. Which clips are in is saved.
+- Test `frame_pump_test`, cue case `cue_booster_engine_pump`.
+- **Next:** t12, the six hanging screws, clip nut and actuator lead under the chamber, with the cart's folded forks before the ride (`rig-redesign/engine_cart.md`).
 
 ## Slice three: pages c5 and c6 of both chambers
 

@@ -1,15 +1,16 @@
 extends WorkshopEquipment
 ## The thrust frame on the engine cart: what goes on it by hand and still has a way to go once it is set
 ## in place. A beam slides down its slots under the hand, a dowel is tapped in, a pipe is pushed home on
-## its seal, a socket is screwed in. Each stands off its seat along its own way (`moves` in
+## its seal, a socket is screwed in, a loom is pressed into its clips one by one. Each stands off its seat along its own way (`moves` in
 ## tools/author_thrust.py) and stays where the hand leaves it.
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
-const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home"}
-const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in"}
+const LoomClips = preload("res://scripts/loom_clips.gd")
+const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips"}
+const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012
 const HOME := .985
@@ -19,7 +20,7 @@ const DROP := .12
 const PUSH := .05
 ## Turns between two arrowheads round a spun piece, and the heads' size on a slide and on a small piece.
 const APART := .07
-const HEAD := {"slide":1.0,"tap":.4,"push":.5,"spin":.5}
+const HEAD := {"slide":1.0,"tap":.4,"push":.5,"spin":.5,"snap":.5}
 var engines := {}
 var ghost: RigTarget
 var arrows: WayArrows
@@ -42,10 +43,11 @@ func setup(workshop: Node, cart: Node) -> void:
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("engine"):continue
-		engines[id] = {"moves":d.engine.moves,"home":{},"drawn":{},"held":"","slid":"","dirty":false,"made":{}}
+		engines[id] = {"moves":d.engine.moves,"home":{},"drawn":{},"clips":{},"held":"","slid":"","dirty":false,"made":{}}
 		for command in d.engine.moves:
 			for sid in d.engine.moves[command].pieces:
 				engines[id].home[sid] = 0.0;engines[id].drawn[sid] = 0.0
+				if d.engine.moves[command].how == "snap":engines[id].clips[sid] = LoomClips.new(d.engine.moves[command].spots)
 				game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 	# It lies on the cart, beside the frame.
 	mallet = Mallet.new()
@@ -69,8 +71,9 @@ func _frame(id: String) -> Transform3D:return game.runtime.node(id).global_trans
 func _pose(id: String, sid: String, home := INF) -> Transform3D:
 	var seat: Transform3D = game.runtime.local_slot_pose(id,sid,false)
 	var move := _move_of(id,sid)
-	var left: float = 1.0-(engines[id].drawn[sid] if home == INF else home)
 	var out := _out(id,sid)
+	if home == INF and engines[id].clips.has(sid):return engines[id].clips[sid].pose(seat,out,float(move.far))
+	var left: float = 1.0-(engines[id].drawn[sid] if home == INF else home)
 	return Transform3D(Basis(out,left*float(move.get("turns",0.0))*TAU)*seat.basis,seat.origin+out*float(move.far)*left)
 
 func _mesh(id: String, sid: String) -> MeshInstance3D:
@@ -85,6 +88,7 @@ func _show(id: String, sid: String) -> void:
 func _set_home(id: String, sid: String, value: float, at_once := false) -> void:
 	engines[id].home[sid] = value
 	if at_once:engines[id].drawn[sid] = value
+	if engines[id].clips.has(sid):engines[id].clips[sid].put(value)
 	_show(id,sid)
 
 ## What `command` still has to send home, and whether all of it is.
@@ -97,15 +101,25 @@ func _note(id: String) -> void:
 	for command in engines[id].moves:
 		if _done(id,command):engines[id].made[command] = true
 
-## Where a piece is taken hold of: its grip point, or for a round one its side towards the player.
-func _spot(id: String, sid: String) -> Vector3:
+## Where a piece is taken hold of: its grip point, for a round one its side towards the player, for a
+## loom clip `k` or the nearest open one.
+func _spot(id: String, sid: String, k := -1) -> Vector3:
 	var move := _move_of(id,sid)
 	var at: Transform3D = _frame(id)*_pose(id,sid)
+	if engines[id].clips.has(sid):return at*engines[id].clips[sid].spots[k if k >= 0 else _clip(id,sid)]
 	var point: Vector3 = at*AssemblyRuntime.vec(move.get("grip",[0,0,0]))
 	if not move.has("rim"):return point
 	return point+(game.camera.global_position-point).slide((_frame(id).basis*_out(id,sid)).normalized()).normalized()*float(move.rim)
 
-func _action(id: String, sid: String) -> String:return "%s:%s:%s"%[_command(id,sid),id,sid]
+## The open clip nearest to the player, or the first with none open.
+func _clip(id: String, sid: String) -> int:
+	var open: Array = engines[id].clips[sid].open()
+	var eye: Vector3 = game.camera.global_position
+	return open.reduce(func(best,k):return k if _spot(id,sid,k).distance_squared_to(eye) < _spot(id,sid,best).distance_squared_to(eye) else best,open[0]) if not open.is_empty() else 0
+
+func _action(id: String, sid: String, k := -1) -> String:
+	var action := "%s:%s:%s"%[_command(id,sid),id,sid]
+	return action+":%d"%(k if k >= 0 else _clip(id,sid)) if engines[id].clips.has(sid) else action
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -115,6 +129,9 @@ func controls() -> Array[Dictionary]:
 			for sid in _open(id,command):
 				var piece := _mesh(id,sid)
 				if piece == null:continue
+				if move.how == "snap":
+					for k in engines[id].clips[sid].open():result.append(control_entry(piece,_action(id,sid,k),move.name,.05,{"verb":VERBS.snap,"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid,k)}))
+					continue
 				var extra := {"verb":VERBS[move.how],"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid)}
 				if move.how == "slide":extra.input = "drag"
 				if move.how == "spin":extra.merge({"input":"spin","drag_target":self})
@@ -125,6 +142,7 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1);var sid := action.get_slice(":",2)
 	if not engines.has(id) or not engines[id].home.has(sid) or not sid in _open(id,_command(id,sid)):return Refusal.FITTED
+	if engines[id].clips.has(sid) and engines[id].clips[sid].home[int(action.get_slice(":",3))] == 1.0:return Refusal.FITTED
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func request(action: String) -> String:
@@ -134,6 +152,10 @@ func request(action: String) -> String:
 		var on := {"id":id,"sid":sid}
 		# Each tap is a strike of its own; the mallet needs no more than are left.
 		if roundi(engines[id].home[sid]*TAPS)+mallet.due(on) < TAPS:mallet.tap(on)
+	elif error.is_empty() and engines[id].clips.has(sid):
+		engines[id].clips[sid].home[int(action.get_slice(":",3))] = 1.0
+		engines[id].home[sid] = LoomClips.share(engines[id].clips[sid].home)
+		engines[id].dirty = true
 	return error
 
 func _struck(on: Dictionary) -> void:_set_home(on.id,on.sid,minf((roundf(engines[on.id].home[on.sid]*TAPS)+1.0)/TAPS,1.0))
@@ -190,6 +212,12 @@ func physics(delta: float) -> void:
 		if not state.slid.is_empty() and not _dragged(id,state.slid):state.slid = ""
 		for sid in state.home:
 			if state.drawn[sid] >= state.home[sid]:continue
+			if state.clips.has(sid):
+				var clips: LoomClips = state.clips[sid]
+				for k in clips.home.size():clips.drawn[k] = move_toward(clips.drawn[k],clips.home[k],DROP/float(_move_of(id,sid).far)*delta)
+				state.drawn[sid] = LoomClips.share(clips.drawn)
+				_show(id,sid)
+				continue
 			state.drawn[sid] = move_toward(state.drawn[sid],state.home[sid],DROP/float(_move_of(id,sid).far)*delta)
 			_show(id,sid)
 		_note(id)
@@ -232,6 +260,9 @@ func manual_proves(condition: Dictionary) -> bool:
 func manual_count(objective: Dictionary) -> Vector2i:
 	var id: String = objective.completed_by.owner
 	var pieces: Array = engines[id].moves[objective.command].pieces
+	if engines[id].clips.has(pieces[0]):
+		var clips: LoomClips = engines[id].clips[pieces[0]]
+		return Vector2i(clips.spots.size()-clips.open().size(),clips.spots.size())
 	if pieces.size() == 1:return super(objective)
 	return Vector2i(pieces.filter(func(sid):return engines[id].drawn[sid] == 1.0).size(),pieces.size())
 
@@ -288,7 +319,7 @@ func capture() -> Dictionary:
 	for id in engines:
 		saved[id] = {}
 		for sid in engines[id].home:
-			if _filled(id,sid):saved[id][sid] = engines[id].home[sid]
+			if _filled(id,sid):saved[id][sid] = engines[id].clips[sid].home.duplicate() if engines[id].clips.has(sid) else engines[id].home[sid]
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -300,13 +331,21 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		for sid in engines[id].home:
 			if data[id].has(sid) == str(model.assemblies[id].slots[sid]).is_empty():return bad
 		for sid in data[id]:
-			if not engines[id].home.has(sid) or not data[id][sid] is float or not is_finite(data[id][sid]) or data[id][sid] < 0.0 or data[id][sid] > 1.0:return bad
+			if not engines[id].home.has(sid):return bad
+			if engines[id].clips.has(sid):
+				if not data[id][sid] is Array or data[id][sid].size() != engines[id].clips[sid].spots.size() or not data[id][sid].all(func(pressed):return pressed is float and pressed in [0.0,1.0]):return bad
+			elif not data[id][sid] is float or not is_finite(data[id][sid]) or data[id][sid] < 0.0 or data[id][sid] > 1.0:return bad
 	return []
 
 func apply(data: Dictionary) -> void:
 	mallet.taps.clear();mallet.swing = {}
 	for id in engines:
 		engines[id].slid = "";engines[id].held = ""
-		for sid in engines[id].home:_set_home(id,sid,float(data[id].get(sid,0.0)),true)
+		for sid in engines[id].home:
+			if not engines[id].clips.has(sid) or not data[id].has(sid):_set_home(id,sid,float(data[id].get(sid,0.0)),true);continue
+			var clips: LoomClips = engines[id].clips[sid]
+			clips.home = data[id][sid].duplicate();clips.drawn = clips.home.duplicate()
+			engines[id].home[sid] = LoomClips.share(clips.home);engines[id].drawn[sid] = engines[id].home[sid]
+			_show(id,sid)
 		engines[id].made = {}
 		_note(id)
