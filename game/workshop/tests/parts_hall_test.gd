@@ -260,7 +260,7 @@ func stock() -> void:
 	hall_kinds.erase("bp-201")
 	expect(game.model.items["BP-212__001"].location=="support:plate_rack_2" and not game.bins.has("bp-212"),"and the base plate under it")
 	hall_kinds.erase("bp-212")
-	for beam in ["bp-208","bp-209"]:
+	for beam in ["bp-208","bp-209","bp-231"]:
 		expect(game.bins.has(beam) and game.bins[beam].get_meta("section")=="engine_hand_rack",beam+" lies on the beam rack")
 		hall_kinds.erase(beam)
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))

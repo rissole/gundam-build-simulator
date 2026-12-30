@@ -91,6 +91,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	if benches.has(machine_id):
 		# The chamber's own screws are wound on the engine's page.
 		if machine_id == "engine_frame":owner = walker.real._build_of(owner,effect_objective.command)
+		if machine_id == "pump_drive":owner = walker.real._pump(owner)
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return

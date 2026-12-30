@@ -250,6 +250,7 @@ func run() -> void:
 					for sid in frame.engines[owner].moves[command].pieces:
 						frame.engines[owner].clips[sid]=frame.LoomClips.new(frame.engines[owner].moves[command].spots)
 						frame.engines[owner].clips[sid].put(1.0)
+	game.model.assemblies.booster_pump_1.parent="booster_engine_1"
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}

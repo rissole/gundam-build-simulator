@@ -26,15 +26,22 @@ func spun() -> bool:
 	for feet in around(pump._last(PUMP).point):
 		await aim("beside the engine cart, at the turbine in the window",pump._last(PUMP).point,feet)
 		await aim("at it again",pump._last(PUMP).point,feet)
-		if aimed("equipment","action",action):break
+		if game.targeting.press_error() == "Crouch":
+			driver.tap(KEY_C);await frames(20)
+			driver.look(pump._last(PUMP).point);await frames(2)
+			if aimed("equipment","action",action):break
+			driver.tap(KEY_C);await frames(20)
 		tried.append("%s: %s"%[feet,told()])
-	expect(aimed("equipment","action",action),"its rim is offered through a window: "+"; ".join(tried.slice(0,8)))
+	expect(aimed("equipment","action",action),"standing before a window it says to crouch, and its rim is offered: "+"; ".join(tried.slice(0,8)))
+	var hidden: Array = before(pump._last(PUMP).point,pump._piece(PUMP,"BP-101"))
+	expect(hidden.is_empty(),"nothing drawn is before it: "+str(hidden))
 	expect(pump.arrows.ghost.is_visible_in_tree(),"arrowheads show the way round")
 	for go in 6:
 		if pump.pumps[PUMP].made.has("last"):break
 		await driver.drag(Vector2(120,0))
 		await frames(3)
 		await aim("at it again",pump._last(PUMP).point,game.player.global_position)
+	if game.crouched:driver.tap(KEY_C);await frames(20)
 	expect(pump.pumps[PUMP].made.has("last"),"a turn by hand and it is done: %.2f"%pump.pumps[PUMP].last)
 	return pump.pumps[PUMP].made.has("last")
 

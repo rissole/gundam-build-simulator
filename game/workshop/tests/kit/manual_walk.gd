@@ -332,7 +332,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
-			else:m.turn(owner,command,1.0)
+			else:m.turn(m._pump(owner),command,1.0)
 			return ""
 		"core_clamps":
 			m.swing = 0 if command=="press" else 1

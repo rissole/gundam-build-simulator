@@ -202,14 +202,17 @@ def frame_solids(family):
         # the base plate. In the piece's own frame: the engine's axis is where it is drawn.
         cx, cy, cz = 0-.0351, .6452, .1172
         shell = []
-        def arc(angle, low, high, bore):
+        def arc(angle, low, high, bore, wide=.116):
             c, s, r = math.cos(math.radians(angle)), math.sin(math.radians(angle)), (.443+bore)/2
-            shell.append(dict(type="box", size=[round(.443-bore, 4), round(high-low, 4), .116], position=vec([cx+c*r, cy+(low+high)/2, cz-s*r]), rotation_degrees=[0, angle, 0]))
+            shell.append(dict(type="box", size=[round(.443-bore, 4), round(high-low, 4), wide], position=vec([cx+c*r, cy+(low+high)/2, cz-s*r]), rotation_degrees=[0, angle, 0]))
         for angle in [15*k-22.5 for k in range(12)]:
             arc(angle, -.930, -.903, .354)
             arc(angle, -.400, -.360, .397)
             for low, high in ((-.903, -.864), (-.626, -.400)) if 30 < angle < 90 else ((-.903, -.400),):
                 arc(angle, low, high, .420)
+        # The window is as wide as its cover's seal leaves it.
+        for angle in (33.5, 86.5):
+            arc(angle, -.864, -.626, .420, .054)
         return shell
     if family in ("BP-237", "BP-238", "BP-239"):
         # A stretch of a ring round the barrel, drawn where the first one lies.
@@ -524,7 +527,8 @@ def engine(reg, sources, parts):
     for uid in posts:
         simple(uid, leads)
     for uid in arcs:
-        simple(uid, posts, collision_shapes=frame_solids("BP-237"))
+        # Aimed at in the middle of its outer face, over its post.
+        simple(uid, posts, collision_shapes=frame_solids("BP-237"), target_offset=[.1135, 0, -.1128], sight_depth=.03)
     for uid in screws:
         simple(uid, [near(uid, arcs)])
     for uid in pins:
@@ -546,7 +550,7 @@ def engine(reg, sources, parts):
     moves["studs"] = dict(how="spin", pieces=studs, name="Quarter-turn stud", verb="Turn", far=.004, turns=.25, grip=[.014, 0, 0], rim=.009, near=.02,
                           outs={uid: radial(uid) for uid in studs})
     last = dict(op="operate", machine="pump_drive", command="last", completed_by=dict(machine="pump_drive", owner="@self", turned="last"))
-    manual.append(dict(title=page(reg, 1, "t18")["title"], goal="Spin the turbine once through a window. Then close both windows: seal, cover, and four studs a quarter turn each.",
+    manual.append(dict(title=page(reg, 1, "t18")["title"], goal="Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each.",
                        slots=planned, view="components", objectives=[last, fit(*seals), fit(*covers), fit(*studs), move("studs")],
                        diagram_views=view(page(reg, 1, "t18")["title"], planned, ready, {})))
     # Outwards, the way they come.

@@ -7,10 +7,12 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Turn the pump turbine up","last":"Spin the turbine"}
 const FIRST = "booster_pump_1"
 const SECOND = "booster_pump_2"
-## In the engine, before its windows close, the turbine is spun once more through one of them.
+## In the engine, before its windows close, the turbine is spun once more through the one that shows it: its
+## rim, from the axis and down from its middle, under the exhaust ring to one crouching before it.
 const ENGINE = "booster_engine_1"
-const WINDOWS := [Vector3(.5,0,-.866),Vector3(-.5,0,.866)]
-const RIM := .13
+const WINDOW := Vector3(-.5,0,.866)
+const RIM := .112
+const DROP := .0115
 const UNTRIED = "Spin the inducer"
 const UNLOCKED = "Turn the inlet elbow"
 const UPRIGHT = "Turn the pump over"
@@ -166,16 +168,18 @@ func controls() -> Array[Dictionary]:
 			result.append(control_entry(piece,work+":"+id,title,.05,extra))
 	return result
 
-## The turbine's rim in the window nearest to the player.
-func _last(id: String) -> Dictionary:
+## The turbine's rim in the window, `turn` degrees round from its middle.
+func _rim(id: String, turn := 0.0) -> Vector3:
 	var disc := _piece(id,"BP-101")
-	var frame: Transform3D = game.runtime.node(id).global_transform
-	var centre: Vector3 = disc.global_transform*disc.mesh.get_aabb().get_center()
-	var eye: Vector3 = game.camera.global_position-centre
-	var ways: Array = WINDOWS.map(func(way):return game.runtime.node(ENGINE).global_basis*way)
-	var way: Vector3 = ways[0] if ways[0].dot(eye) > ways[1].dot(eye) else ways[1]
-	return control_entry(disc,"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag",
-		"point":centre+way.slide(frame.basis.y).normalized()*RIM})
+	var down: Vector3 = game.runtime.node(id).global_basis.y.normalized()
+	var way: Vector3 = (game.runtime.node(ENGINE).global_basis*WINDOW).slide(down).normalized()
+	return disc.global_transform*disc.mesh.get_aabb().get_center()+down*DROP+way.rotated(down,deg_to_rad(turn))*RIM
+
+func _last(id: String) -> Dictionary:
+	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag",
+		"sight_depth":.13, # The exhaust ring's collision is solid where the ring is open.
+		"from_below":true,
+		"point":_rim(id)})
 
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
@@ -404,11 +408,7 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 ## The way round, in the window, until a hand is on the turbine.
 func _show_way() -> void:
 	if guided.is_empty() or goal != "last" or not _can_operate(guided,"last") or not pumps[guided].drag.is_empty():arrows.clear();return
-	var rim: Vector3 = _last(guided).point
-	var centre: Vector3 = game.runtime.node(guided).global_transform*game.runtime.local_slot_pose(guided,pumps[guided].spec.groups["BP-101"][0],false).origin
-	var up: Vector3 = game.runtime.node(guided).global_basis.y.normalized()
-	centre += up*(rim-centre).dot(up)
-	arrows.along([-22.0,0.0,22.0].map(func(turn):return centre+(rim-centre).rotated(up,deg_to_rad(turn))),game.camera.global_position,.5)
+	arrows.along([-22.0,0.0,22.0].map(func(turn):return _rim(guided,turn)),game.camera.global_position,.5)
 
 func _follow() -> void:
 	_show_way()

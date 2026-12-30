@@ -149,7 +149,9 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 
 - Stage and chapter "Booster engine covers" (`booster_covers`), three pages: Outside leads, Armour ring, Last spin and covers. The engine's `ready` is with these.
 - Moves in `engine_frame.gd`: the leads hang 30 mm over their sockets and are plugged in (`grips`: each has its own place to hold), the ring's dowels are tapped, the studs are turned a quarter (`outs`: each its own way).
-- **The last spin** is `pump_drive.gd`'s: `last`, once the pump is in the engine and the armour ring is on, through the window nearest to the player.
+- **The last spin** is `pump_drive.gd`'s: `last`, once the pump is in the engine and the armour ring is on, through the one window that shows it (`WINDOW`). The exhaust ring covers the turbine from above, so its rim only shows to a player who crouches 1.15 m or more before the window; standing, a press says "Crouch" and the cue's arrow points up at it.
+- **Shared, for that:** a control entry may carry `sight_depth` (`targeting.gd`, as a connection does) and `from_below` (`manual_control_guidance.gd`, the arrow under it). Entries without them behave as before.
+- Proven locally, 30 Dec: engine_leads 67, engine_covers 47 (at the stand it uses, nothing drawn is before the turbine), manual_walk 866, manual_completion 58, parts_hall 1294, core_parts 22, stage_picker 213, cue walk 3 pages. Not on GitHub yet.
 - Aisle 8: the arcs and window covers in a new bay on the east side behind the air way's; the small pieces in drawers left open in the first three cabinets.
 - Save `booster_armoured`; tests `engine_leads_test`, `engine_covers_test`, cue case `cue_booster_covers`.
 - **Next:** the second engine.
