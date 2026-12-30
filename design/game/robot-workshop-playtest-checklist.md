@@ -7681,3 +7681,4 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 4 OF 13 · Latches. Does the wing snap back when you release the bolt? New goal “Build both latches.”
 - [ ] Sensor bridge · STEP 5 OF 13 · Rubber mounts. Can you see the plate settle on the rubber? New goal “Set the plate on its rubber mounts.”
 - [ ] Sensor bridge · STEP 6 OF 13 · Rear plug. Can you pick out the next contact in the rear plug? New goal “Build the rear plug.”
+- [ ] Sensor bridge · STEP 7 OF 13 · Cables. Can you trace each cable to its plug? New goal “Put the plugs on the cables.”
