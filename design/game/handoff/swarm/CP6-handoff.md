@@ -208,7 +208,7 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
   lets the load turn between its first two points while Space is held. Nothing new for the player to work.
 - **The crane holds on until it is fastened:** a route with `seat_holds` false waits for the milestone in `secured`: the foot for its four M24 with washers
   ("Fasten the neck foot"), the neck for its four pins ("Fasten the neck box"). Parts are fetched meanwhile, the teleporter brings the player back up.
-- **Reach, measured on the lowered chest (REACH 2.35):** the M24 from the crane's platform and from the floor behind (1.9 out, 69 places); pins and their screws
+- **Reach, measured on the lowered chest (REACH 2.35):** the M24 from the crane's platform (its deck lies over the floor behind the chest, so from below only at its west end); pins and their screws
   from the floor at each side (1.1 out, the rear ones .2); the strap 0.65. No new platform.
 - `_pass_base_over` ends this stage now. The next one is the core dock (table above).
 - Tests: `chest_foot_crane_`, `chest_neck_on_crane_`, `chest_foot_hand_input_test`, `cue_chest_neck_on_1`.

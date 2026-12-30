@@ -1,7 +1,7 @@
 extends "res://tests/chest_frame_crane_input_test.gd"
 ## The neck's foot by crane and real input: off the west trestles, where it lies upside down, over in its straps as it is
-## lifted, and onto the shoulder beam. The crane holds it until its four big screws are in, driven from the
-## platform, the last one from the floor behind the chest. The build before it is supplied.
+## lifted, and onto the shoulder beam. The crane holds it until its four big screws are in, driven from its platform, where
+## the teleporter takes whoever went down for them. The build before it is supplied.
 var load_id := "chest_foot"
 
 func named() -> String:return "CHEST_FOOT_CRANE_INPUT"
@@ -40,13 +40,10 @@ func on_magnets() -> void:
 	expect(hook.attached_count()==hook.required_ends and hook.uid==load_id,"loaded, the crane still holds it")
 	twin.get_parent().free();DirAccess.remove_absolute(path)
 	for sid in holds():
-		await fasten(sid,sid==by_floor())
+		await fasten(sid)
 		if str(game.model.assemblies[BASE].slots[sid]).is_empty():return
 		if sid!=holds().back():expect(ride.request("magnets")==held_for(),"not all in, the crane keeps hold: "+sid)
 	await aboard()
-
-## The one driven from the hall's floor: whoever went down for the parts need not go back up for them.
-func by_floor() -> String:return holds().back()
 
 func aboard() -> void:
 	var error: String=await teleport_to_crane()
@@ -55,8 +52,8 @@ func aboard() -> void:
 
 const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 
-## From where the rider stands on the platform, the part taken from its drawer.
-func fasten(sid: String, down := false) -> void:
+## The part taken from its drawer and put in, from the first stand it shows and answers from.
+func fasten(sid: String) -> void:
 	var kind: String=game.model.slot_definition(BASE,sid).accepts
 	ride.controls_ui.shut()
 	if game.model.definitions.parts[kind].carry_class=="pocket":expect(not game.model.transfer(kind,"bin","pocket").is_empty(),"one "+kind+" in the pocket")
@@ -65,7 +62,7 @@ func fasten(sid: String, down := false) -> void:
 	var lit: Array=game.manual_placement_guidance.placements().map(func(row):return row.get("sid",""))
 	expect(sid in lit or lit.any(func(one):return game.model.slot_definition(BASE,one).accepts==kind),"with it its place glows: %s %s"%[sid,lit])
 	var point: Vector3=game.components.slot_point(BASE,sid);var seen:=false;var told: Array=[]
-	for feet: Vector3 in (floor_for(point) if down else stands_for(point)):
+	for feet: Vector3 in stands_for(point):
 		game.player.global_position=feet;game.player.velocity=Vector3.ZERO;await frames(4)
 		driver.look(point);await frames(4)
 		seen=game.target.get("type","")=="component" and game.target.get("sid","")==sid and game.automation.access_error().is_empty()
@@ -82,12 +79,4 @@ func stands_for(_point: Vector3) -> Array:
 	var deck: Vector3=ride._deck_world();var found: Array=[]
 	for z in [0.0,-.3,.3]:
 		for x in [0.0,-.3,.3,-.5,.5]:found.append(deck+Vector3(x,.05,z))
-	return found
-
-func floor_for(point: Vector3) -> Array:
-	var found: Array=[]
-	for z in [1.9,2.0,1.8]:
-		for x in [0.0,.3,-.3,.6,-.6]:
-			var feet: Vector3=point*Vector3(1,0,1)+Vector3(x,.05,z)
-			if game.equipment.get_equipment("work_stands").stands_free(feet):found.append(feet)
 	return found
