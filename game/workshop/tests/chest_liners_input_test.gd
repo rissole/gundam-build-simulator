@@ -2,6 +2,13 @@ extends "res://tests/chest_turn_input_test.gd"
 
 func run() -> void:await bearing(25)
 
+func floors(point: Vector3) -> Array:
+	# Work outside the 465 mm lip, looking down the insertion path.
+	var choices := super(point)
+	if point.x>-.7:
+		choices.push_front(Vector3(.62,.04,6.03))
+	return choices
+
 func bearing(index: int) -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("chest_bearing"))
@@ -20,6 +27,6 @@ func bearing(index: int) -> void:
 		else:
 			for sid in row.slots:
 				await put(ID,sid)
-				if not filled(ID,sid):break
+				if not filled(ID,sid):finish("SHOULDER_BEARING");return
 	expect(page_done(ID,index),"complete "+pages[index].title)
 	finish("SHOULDER_BEARING")

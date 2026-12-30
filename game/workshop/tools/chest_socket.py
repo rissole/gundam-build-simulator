@@ -47,6 +47,12 @@ def on_stand(chest, joint, steps):
                             state_refusal="Tighten the rim screws")
                 way = chest["ways"][before[0] if kind == "n-10" else uid][-1]
                 slot["way"] = way
+                if name == "liners":
+                    # Aim down the insertion line where the part crosses the lip.
+                    position = chest["sources"][uid]["position"]
+                    depth = .965926*(position[1]-14.4) - .258819*(position[0]-2.45)
+                    slot["target"] = [round(x+shift+v*(depth+.045),6) for x,shift,v in
+                                      zip(position,chest_turn.OFFSET,[.258819,-.965926,0])]
                 if name in ("ports", "bleed"):
                     slot["target_offset"] = [round(.38*v, 6) for v in way]
                 if kind in ("n-10", "h-10050"):

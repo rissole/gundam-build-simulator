@@ -7630,3 +7630,17 @@ RVH4 follow-up
 - Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
 - Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
 - The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.
+
+## Shoulder bearing (socket pages 13–17)
+
+Load **Shoulder bearing** (`./play.command -- --stage=chest_bearing`). Stay in **Shoulder bearing**. All five questions are open for player feedback.
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 5 · Bronze liners (opens on load) | Can you see the button seat after turning the cup over? | Turn the cup mouth up. Press in the crown button and lay in the four liners. |
+| STEP 2 OF 5 · Spring ring | Can you tell where to aim on the rim? | Snap the spring ring into the rim groove. |
+| STEP 3 OF 5 · Nipple and sensor | Can you reach the lock nut from the back of the stand? | Screw in the holder, nipple and sensor. Turn the lock nut. |
+| STEP 4 OF 5 · First grease | Can you see grease reaching the open port while pumping? | Pump grease to the open port. |
+| STEP 5 OF 5 · Bleed screw | Can you tell when the screw has stopped turning? | Fit the seal and turn the bleed screw to close the port. |
+
+New picker text “Turn the cup over, fit the bronze liners and grease the bearing.” New controls and refusal guidance include “Turn the cup mouth up”, “Turn the lock nut”, “Pump grease” and “Turn the bleed screw”. The new stock uses the existing part names and numbers.
