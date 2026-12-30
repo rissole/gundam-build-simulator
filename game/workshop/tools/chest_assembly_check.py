@@ -374,7 +374,13 @@ class Chest:
         for b in there:
             v = depth(a, b, (0, 0, 0), s.tol(a, b)[0])
             if v: seat[b.uid] = v; say("carried to its seat" if carry else "at the seat", b.uid, v)
-        if job["way"]:
+        # A length feeds along its centreline. Its mesh above already follows
+        # that entire path, so translating the whole laid shape is meaningless.
+        flexible = s.data["sources"][a.uid].get("line")
+        if flexible:
+            if len(flexible) < 2:
+                raise ValueError(f"{a.uid} has no feed path")
+        elif job["way"]:
             for uid, (v, o) in s.sweep(a, there, job["way"]).items():
                 if uid not in seat or v > 2 * seat[uid] + .001: say("on the carry" if carry else "on the way", uid, v, o)
         elif not carry and there:

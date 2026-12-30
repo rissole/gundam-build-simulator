@@ -350,6 +350,14 @@ class ChestParts(unittest.TestCase):
                         asked.append(objective["task"])
         self.assertEqual(trips, list(dict.fromkeys(asked)))
 
+    def test_laid_cables_fit_the_chest(self):
+        from chest_assembly_check import Chest, run
+        lengths = {uid for uid, src in self.data["sources"].items() if src.get("line")}
+        self.assertEqual(len(lengths), 9)
+        findings, checked = run(Chest(self.data), lambda job: job["uid"] in lengths)
+        self.assertEqual(checked, len(lengths))
+        self.assertEqual(findings, [])
+
     def test_the_neck_cables_way_stays_open(self):
         """The cable comes last of all, at the core dock: from the spine header's front hole up the spine and out on top of the beam (dock.py, CH-194)."""
         way = [(.385, -.765, 12.80), (.37, -.80, 12.845), (.33, -.955, 12.848), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.75)]
@@ -361,7 +369,13 @@ class ChestParts(unittest.TestCase):
                 points += [[p + (q - p) * i * .02 / long + .02 * (math.cos(t) * s + math.sin(t) * w) for p, q, s, w in zip(a, b, side, up)] for t in (0, 1.57, 3.14, 4.71)]
         build = json.loads((GAME / "assets/chest/chest-build.json").read_text()); crossed, shut = set(), {}
         files = {model: read(GAME / path.removeprefix("res://")) for model, path in self.data["models"].items()}
-        for uid, source in build["sources"].items():
+        standing = set()
+        for page in self.data["order"]:
+            if page["sub"] == "dock":
+                break
+            standing.update(page["slots"])
+        for uid in standing:
+            source = build["sources"][uid]
             at, q = source["position"], source["quaternion"]
             near = [p for p in points if math.dist(p, at) < 1.7]
             if not near: continue
