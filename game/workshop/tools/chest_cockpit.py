@@ -150,4 +150,6 @@ def build(chest, chapters, builds, used):
     page(TRACK, "Drive cables", "Fit both boxes and plug in the motor cables and side leads.", rows["f10"])
     page(TRACK, "Brake release", "Hook both brake wires to the red handle.", rows["f11"])
     page(TRACK, "First roll", "Pull the red handle and push the floor. Let go to stop.", ("roll", "CH-468", "Pull and push"))
+    page(TRACK, "Floor plates", "Lay the three plates and turn each stud a quarter turn.", rows["f13"][:3],
+         *[part for uid in rows["f13"][3:] for part in ([uid], ("turn"+uid[-3:], uid, "Turn the stud"))])
     return definitions
