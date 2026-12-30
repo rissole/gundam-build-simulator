@@ -413,7 +413,7 @@ def aisle_furniture(hall):
     # their card and the centre of the opening on the original pitch.
     hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
     # Keep the shoulder rings inside the lip, visible between the dividers.
-    hall["furniture"]["forward"].update({"CH-807": .052, "CH-817": .070, "CH-809": .039})
+    hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}
