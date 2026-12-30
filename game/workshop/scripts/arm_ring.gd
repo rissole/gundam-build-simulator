@@ -73,14 +73,16 @@ func setup(owner_mast: Node) -> void:
 		var colour := Color(Color(Motor.PAINT.get(r.finish,"65778a")),.8)
 		var points := PackedVector3Array()
 		for p in r.points:points.append(vec(p))
+		var around := Motor.neighbours(points,r.faces) if i>=65 else {}
 		for f in r.faces:
 			var a := points[f[0]]
 			var b := points[f[1]]
 			var c := points[f[2]]
 			var normal := (c-a).cross(b-a).normalized()
 			shape.tool.set_color(Drive.paint(i,(a+b+c)/3,normal,colour))
-			shape.tool.set_normal(normal)
-			for v in [a,b,c]:shape.tool.add_vertex(v)
+			for v in [a,b,c]:
+				shape.tool.set_normal(Motor.rounded(normal,around[v]) if i>=65 else normal)
+				shape.tool.add_vertex(v)
 		Drive.finish(shape,i)
 		r.erase("faces")
 		r.erase("points")

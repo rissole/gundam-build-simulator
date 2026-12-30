@@ -91,12 +91,15 @@ func setup(owner_mast: Node) -> void:
 		shape.tool.set_color(Color(Color(PAINT[r.finish]),.8))
 		var points := PackedVector3Array()
 		for p in r.points:points.append(vec(p))
+		var around := neighbours(points,r.faces)
 		for f in r.faces:
 			var a := points[f[0]]
 			var b := points[f[1]]
 			var c := points[f[2]]
-			shape.tool.set_normal((c-a).cross(b-a).normalized())
-			for v in [a,b,c]:shape.tool.add_vertex(v)
+			var normal := (c-a).cross(b-a).normalized()
+			for v in [a,b,c]:
+				shape.tool.set_normal(rounded(normal,around[v]))
+				shape.tool.add_vertex(v)
 		r.erase("faces")
 		r.erase("points")
 		r.mesh = shape.commit(self,r.ids[0])
@@ -333,3 +336,27 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 		trial = TRIALS.has(count)
 		if count==LIMIT and copy>0:run = CYCLE
 	refresh()
+
+# Imported seams can have separate indices. Average each distinct face
+# direction once, so the diagonal of a triangulated quad adds no bias.
+static func neighbours(points: PackedVector3Array, faces: Array) -> Dictionary:
+	var around := {}
+	for f in faces:
+		var a := points[f[0]]
+		var n := (points[f[2]]-a).cross(points[f[1]]-a).normalized()
+		for j in f:
+			var p := points[j]
+			if not around.has(p):around[p] = []
+			var seen := false
+			for old in around[p]:
+				if n.dot(old)>.9999:
+					seen = true
+					break
+			if not seen:around[p].append(n)
+	return around
+
+static func rounded(normal: Vector3, adjacent: Array) -> Vector3:
+	var sum := Vector3.ZERO
+	for n in adjacent:
+		if normal.dot(n)>.9063:sum += n
+	return sum.normalized()
