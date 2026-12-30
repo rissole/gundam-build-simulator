@@ -37,6 +37,7 @@ var reason := ""
 var moving := false
 var start := Vector3.ZERO
 var initial := 0.0
+var column_guard: CollisionShape3D
 var beam_guard: CollisionShape3D
 var track_guards := []
 var side_guards := {}
@@ -61,6 +62,7 @@ func build(owner_mast: Node3D) -> void:
 	add_child(body)
 	# Last two transit envelopes move with the bridge when working.
 	for box in _hulls().slice(0,-2):_solid(box)
+	column_guard = _solid(AABB(Vector3(-1.17,.365,-.85-Model.OUTSET),Vector3(.30,2.27,.10)))
 	beam_guard = _solid(AABB(Vector3.ZERO,Vector3(.65,.15,.11)))
 	for side in ["L","R"]:
 		track_guards.append(_solid(AABB(Vector3.ZERO,Vector3(.46,1.43,.09))))
@@ -97,6 +99,9 @@ func _at(away: float) -> Transform3D:
 	return mast.global_transform*Transform3D(TURN.inverse(),Vector3.FORWARD*(MID+away))
 
 func _pose() -> void:
+	var digits: bool = mast.job!=null and mast.job.book() in ["arm_fingers","arm_grip"]
+	model.clear_fingers(digits)
+	column_guard.disabled = not digits
 	model.pose(state,held)
 	if mast.job!=null and mast.job.book()=="arm_fingers" and mast.job.pushes.size()==4:
 		model.select_length(mast.job.step>=mast.job.pushes[2],state.turn==0)
@@ -105,7 +110,7 @@ func _pose() -> void:
 	for i in track_guards.size():
 		track_guards[i].position = Vector3(5.02-MID-state.bridge,1.91,-.9475 if i==0 else .9475)
 	for side in side_guards:
-		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913)
+		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913-(Model.OUTSET if digits else 0.0))
 	body.force_update_transform()
 
 func capture() -> Dictionary:

@@ -123,3 +123,78 @@ func _head(s: Dictionary, held: String) -> void:
 	for key in ["Pilot_FL","Pilot_FR","Pilot_BL","Pilot_BR"]:
 		shift(key,Vector3.UP*.018*draw)
 		parts[key].set_blend_shape_value(0,draw)
+
+# Once the palm shoes are parked, slide the left column out on the
+# sill and header before the first trip. Keep it there for every return.
+const OUTSET := .43
+var outrigger: MeshInstance3D
+var ways: MeshInstance3D
+var fixed_frame: ArrayMesh
+var original: ArrayMesh
+
+func clear_fingers(out: bool) -> void:
+	if out and not outrigger:_split_column()
+	if not outrigger or outrigger.visible==out:return
+	parts.Bench.mesh = fixed_frame if out else original
+	outrigger.visible = out
+	ways.visible = out
+	for key in ["Arm_L","Chain_L"]:
+		parts[key].position.x = rest[key].x-(OUTSET if out else 0.0)
+
+func _split_column() -> void:
+	# The casting is one imported node. Separate the front left post and
+	# its gussets between the sill and the underside of the roller channel.
+	original = parts.Bench.mesh
+	var arrays: Array = original.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var fixed := PackedInt32Array()
+	var post := PackedInt32Array()
+	# Include the end caps and fillets by connectivity across split normals.
+	var links := {}
+	var pending := []
+	for i in range(0,ids.size(),3):
+		for k in 3:
+			var p := points[ids[i+k]]
+			if not links.has(p):links[p] = []
+			links[p].append(points[ids[i+(k+1)%3]])
+			if p.x< -.76 and p.z> -3.26 and p.y>.366 and p.y<2.629:pending.append(p)
+	var column := {}
+	while not pending.is_empty():
+		var p: Vector3 = pending.pop_back()
+		if column.has(p):continue
+		column[p] = true
+		pending.append_array(links[p])
+	for index in ids:
+		if column.has(points[index]):post.append(index)
+		else:fixed.append(index)
+	fixed_frame = _section(arrays,fixed)
+	outrigger = MeshInstance3D.new()
+	outrigger.hide()
+	outrigger.name = "LeftColumn"
+	outrigger.mesh = _section(arrays,post)
+	parts.Bench.add_child(outrigger)
+	outrigger.position.x = -OUTSET
+	var slides := preload("res://scripts/rig_kit_shape.gd").new()
+	for y in [.325,2.67]:
+		slides.box(Transform3D(Basis.IDENTITY,Vector3(-.845-OUTSET*.5,y,-3.03)),Vector3(OUTSET,.08,.1),"slate")
+	ways = slides.commit(parts.Bench,"ColumnSlides")
+
+func _section(arrays: Array, indices: PackedInt32Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var section := []
+	section.resize(Mesh.ARRAY_MAX)
+	for slot in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
+		section[slot] = arrays[slot].slice(0,0)
+	var remap := {}
+	for i in indices.size():
+		var index := indices[i]
+		if not remap.has(index):
+			remap[index] = remap.size()
+			for slot in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
+				section[slot].append(arrays[slot][index])
+		indices[i] = remap[index]
+	section[Mesh.ARRAY_INDEX] = indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,section)
+	mesh.surface_set_material(0,Kit.material())
+	return mesh
