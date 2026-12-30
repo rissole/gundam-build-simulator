@@ -1,6 +1,6 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## The skeleton's crane loads by real input, from row A down onto the lowered chest: both halves of the header, both
-## rear forks and the spine foot. With the chest up the crane asks for it down, and while the magnets hang in a load
+## The skeleton's crane loads by real input, from row A down onto the lowered chest: here both halves of the header, in
+## chest_forks_crane_input_test both rear forks and the spine foot. With the chest up the crane asks for it down, and while the magnets hang in a load
 ## the chest stays down. What the hands, the hoist and the trolley do between the trips is supplied.
 const BASE := "chest_base"
 ## West of the left lift, the platform south of the hook clear of the closed gantry.
@@ -8,8 +8,12 @@ const ROUND_Z := 17.0
 var chest_lift: Node3D
 var held_down: Array[String] = []
 
+func named() -> String:return "CHEST_RIBS_CRANE_INPUT"
+## The trips this case flies; the rest are supplied (chest_forks_crane_input_test flies those).
+func mine(trip: String) -> bool:return trip.begins_with("header")
+
 func run() -> void:
-	if not await start("chest_ribs"):finish_as("CHEST_RIBS_CRANE_INPUT");return
+	if not await start("chest_ribs"):finish_as(named());return
 	bind();chest_lift=game.equipment.get_equipment("chest_lift")
 	var manual: Array=game.runtime.definition(BASE).manual
 	var next_page: int=manual.find_custom(func(row):return row.title=="Rib feet")
@@ -19,6 +23,7 @@ func run() -> void:
 		var uid: String=crane.tasks[trip].load_uid
 		# The trips after the spine are the shoulder beam's (chest_beam_crane_input_test).
 		if uid not in game.runtime.definition(BASE).milestones.ribbed:break
+		if not mine(trip):continue
 		var supplied: Array=[]
 		for before in range(next_page,page):supplied.append_array(manual[before].slots)
 		next_page=page+1
@@ -31,27 +36,15 @@ func run() -> void:
 		if not await ride_route(trip,ROUND_Z):break
 		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is in its place")
 		expect(held_down==["Raise the crane"],trip+": with its magnets on the load the chest stays down: "+str(held_down))
-		if not ride.route().get("clear",[]).is_empty() and crane.task==trip:await flown_clear(trip)
+		if not ride.route().get("clear",[]).is_empty() and crane.task==trip:
+			expect(chest_lift.action_error("up")=="Raise the crane",trip+": until the hook is flown off the chest stays down")
+			await flown_clear(trip)
 		expect(chest_lift.action_error("up").is_empty(),trip+": the hook gone, it may rise: "+chest_lift.action_error("up"))
 		var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
 		expect(game.manual_progress.tracked().page==page and row.get("op","")=="fit" and row.slots==manual[page].objectives.filter(func(entry):return entry.op=="fit")[0].slots,trip+": the page goes on with the hands' first pieces: "+str(row).left(160))
 		expect(not game.manual_placement_guidance.pickup_sources().is_empty(),"and lights them")
 		Staging.fill(game,BASE,manual[page].slots)
-	finish_as("CHEST_RIBS_CRANE_INPUT")
-
-## Where the next pieces go up under the hook, the manual has the rider fly it off first. The platform shows where, any
-## place as far off will do, and its deck stands on the floor there.
-func flown_clear(trip: String) -> void:
-	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
-	expect(row.get("command","")=="ride_clear" and crane.command_label("ride_clear",trip)=="Fly clear of the chest lift",trip+": the page has the hook flown off: "+str(row).left(120))
-	expect(not crane.manual_control_entries(row).is_empty(),trip+": and a control for it is lit")
-	expect(chest_lift.action_error("up")=="Raise the crane",trip+": until then the chest stays down")
-	await board();await frames(2)
-	expect(ride.ghost.visible and ride.ghost.global_position.distance_to(ride._deck_transform(ride.clear_beam()).origin)<.01,trip+": the platform's ghost stands where it goes")
-	var to: Vector3=ride.clear_beam().origin
-	if not await fly_legs([[Vector3(ride.hook.x,to.y+2.6,ride.hook.z),"the empty rise"],[Vector3(to.x,to.y+2.6,to.z),"the empty way off"],[to,"the empty way down to the floor"]],trip+" ride: "):return
-	expect(ride.clear() and not ride.ghost.visible and ride._deck_world().y<.08,trip+": clear, on the floor: "+str(ride._deck_world()))
-	ride.controls_ui.shut();await frames(3)
+	finish_as(named())
 
 ## The base raised, the crane asks for it down only when it has this load to bring.
 func asked_down(trip: String) -> void:
