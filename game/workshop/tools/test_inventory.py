@@ -295,6 +295,7 @@ ROUTINE = (
     'chest_walls_hoist_input_test',  # The neck's east side plate against the box by the floor hoist, which holds it until four screws are in.
     'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
     'chest_wall_aside_hoist_input_test',  # The same plate pushed up from another side: the arrow leads round, and what the place asks for brings it in.
+    'chest_dock_route_input_test',
     'chest_cage_shoes_input_test',
     'chest_cage_front_input_test',
     'chest_cage_rear_input_test',
@@ -789,6 +790,7 @@ STAGED = {
     'chest_second_wall_hoist_input_test': 'chest_neck_walls',
     'chest_wall_aside_hoist_input_test': 'chest_neck_walls',
     'chest_neck_cover_input_test': 'chest_neck_walls',
+    'chest_dock_route_input_test': 'chest_dock_cables',
     'chest_cage_shoes_input_test': 'chest_dock_cage',
     'chest_cage_front_input_test': 'chest_dock_cage',
     'chest_cage_rear_input_test': 'chest_dock_cage',

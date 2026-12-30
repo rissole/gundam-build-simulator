@@ -170,6 +170,14 @@ func seat_holds(_uid: String = "") -> bool:
 ## Side pins are worked from the floor. Keep the stock cue until a part fits.
 func platform_for(owner: String, places: Array) -> Array:
 	if owner != BASE or places.is_empty():return []
+	if places.all(func(place):return place.get("owner")==BASE and place.has("sid") and game.model.slot_definition(BASE,place.sid).get("mobile_deck",false)):
+		var platform: Node=game.equipment.get_equipment("mobile_platform")
+		if platform==null or platform.drive_controls.is_open:return []
+		var point: Vector3=game.components.slot_point(BASE,places[0].sid)
+		if platform.rider()!=null and game.camera.global_position.distance_to(point)<=game.REACH and game.targeting.can_see(point,[game.runtime.node(BASE)]):return []
+		var entry: Dictionary=platform.controls()[0]
+		entry.leads=true
+		return [entry]
 	var crane := _crane()
 	if crane == null or crane.ride == null or crane.attached_count() == 0 or crane.load_owner != BASE or not crane._installed() or crane.ride.rider() != null:return []
 	for place in places:

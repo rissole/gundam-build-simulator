@@ -9,7 +9,7 @@ PAGES = {
     "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
     "sockets": [("Backpack sockets", [2, 2, 2, 2, 2, 2, 2], "Pull both backpack cables through. Fit the plugs, slide the sleeves in and snap the rings on. Turn each socket a quarter turn.", [.6, .45, 1], [0, 1, 0])],
     "shoulder": [("Shoulder cables", [10, 2, 2, 2, 2], "Press the magnet clips onto the spine and beam. Pull each shoulder cable out to the arm and fit the plug.", [.6, .45, 1], [0, 1, 0])],
-    "frontpost": [("Front sockets", [4, 2, 2, 2, 2], "Press two magnets into each foot. Fit the rubber feet and spring contacts, then screw the front sockets down.", [.6, .45, -1], [0, 1, 0])],
+    "frontpost": [("Front sockets", [4, 2, 2, 2, 2], "Fit both inner magnets. Drive the mobile platform behind the heavy module rig. Raise the deck and finish one socket at a time.", [.6, .45, -1], [0, 1, 0])],
     "frontrun": [("Front cables", [8, 2, 2, 2, 2], "Clip the front cables under the bands. Push the plugs into the front sockets and leave the bare ends by the shoulder cables.", [.6, .45, -1], [0, 1, 0])],
     "branch": [("Branches", [2, 4, 4, 2, 2], "Cap the bare ends. Squeeze the two halves until the teeth bite both cables, then turn the yellow knobs.", [.6, .45, 1], [0, 1, 0])],
     "coil": [("Cockpit coils", [2, 2, 2, 2, 2], "Wind each cockpit cable onto its magnet clip and fit the plugs.", [.6, .45, 1], [0, 1, 0])],
@@ -78,6 +78,17 @@ def prepare(chest, uid, slot):
 
 def controls(page, slots):
     rows = []
+    if page["title"] == "Front sockets":
+        # Inner pair from below. With the deck up, finish the near side before moving.
+        magnets, *layers = [r["slots"] for r in page["objectives"]]
+        ordered = [magnets[:2]]
+        for side in range(2):
+            ordered.append([magnets[side+2]])
+            ordered.extend([layer[side]] for layer in layers)
+        page["slots"] = [u for group in ordered for u in group]
+        page["objectives"] = [dict(op="fit", slots=group) for group in ordered]
+        for u in page["slots"][2:]:
+            slots[u]["mobile_deck"] = True
     collar = None
     for row in page["objectives"]:
         if len(row.get("slots", [])) > 1 and all("wind" in slots[u] for u in row["slots"]):
