@@ -6,6 +6,9 @@ func crank(id: String) -> void:
 	if not await take(mast,"elbow",id,"Turn"):return
 	var sense := -1 if id=="level" else 1
 	await turn(mast,"elbow",sense*.45,24)
+	var pause: float = mast.trip.value("elbow")
+	await frames(18)
+	expect(absf(mast.trip.value("elbow")-pause)<.0005,"wheel follows the stopped hand")
 	await let_go()
 	expect(mast.trip.step==id and mast.trip.progress>0 and mast.trip.progress<.25,"loaded stroke "+id)
 	await checkpoint("partial "+id)

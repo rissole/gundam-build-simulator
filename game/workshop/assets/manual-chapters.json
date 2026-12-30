@@ -160,7 +160,7 @@
     {"cues": ["ramIn.15"], "title": "Eye lock", "goal": "Tap in the lock pin and the eye bush.", "figure": false},
     {"cues": ["ramIn.16"], "title": "Oil ports", "goal": "Thread two sockets into the barrel and two into the bone.", "figure": false},
     {"cues": ["ramIn.17"], "title": "Ram sling", "goal": "Lift the ram into the forks from behind.", "figure": false},
-    {"cues": ["ramOut.1"], "title": "Piston and rod", "goal": "Take the finished ram at the V blocks or build the second ram from the rod.", "figure": false},
+    {"cues": ["ramOut.1"], "title": "Piston and rod", "goal": "Swap at the V blocks or build the second ram from the rod.", "figure": false},
     {"cues": ["ramOut.2"], "title": "Wear bands", "goal": "Fit the far band, stretch the seal over the piston and fit the near band.", "figure": false},
     {"cues": ["ramOut.3"], "title": "Cylinder barrel", "goal": "Slide the slung barrel over the rod.", "figure": false},
     {"cues": ["ramOut.4"], "title": "Open bore", "goal": "Pull the rod out and push the piston back.", "figure": false},

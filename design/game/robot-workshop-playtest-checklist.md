@@ -6679,3 +6679,7 @@ New text includes the picker title and summary, 36 titles and goals in
 [the manual](../../game/workshop/assets/manual-chapters.json), ledger names,
 Elbow ram, Finished ram, Swap, Wrap, Stretch, Stick, Grip, Pull and Push.
 The remaining verbs reuse earlier fittings and rig actions. No player verdict yet.
+
+### RVJ1 · Ram handling
+
+Elbow rams, STEP 18 OF 36, Piston and rod. “Take the finished ram at the V blocks or build the second ram from the rod.” → “Swap at the V blocks or build the second ram from the rod.” Both choices stay lit. The arrow follows the aimed choice. A blocked sling uses the existing “Path blocked” refusal.

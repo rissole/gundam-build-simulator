@@ -264,10 +264,10 @@ func goal(id: String, target: float) -> void:
 		mast.job.crank(RUN-target)
 		return
 	if assembled() and id=="elbow":
-		# A quick circle can load the screw, but cannot whip the wrist through
-		# the stroke. The existing quarter-turn of play bleeds off under load.
+		# Discard any turn beyond the screw travel allowed on this tick.
 		var rate := .085 if step=="straight" else .019
 		target = move_toward(value(id),target,rate*get_physics_process_delta_time())
+		mast.kit.live[id].target = target
 	match step:
 		"press_top","press_low":_move(target)
 		"bend":_move(target/TRIAL)

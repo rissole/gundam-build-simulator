@@ -114,6 +114,7 @@ class TextCatch(unittest.TestCase):
         self.assertIn("text.verb", hits("The foot cradle holds the joined part."))
         self.assertIn("text.verb", hits("Blocked."))
         self.assertEqual(hits("Restock the outer strip first."), [])
+        self.assertEqual(hits("Crimp each pair of valve leads."), [])
         self.assertIn("text.verb", hits("The outer strip needs restocking."))
         self.assertEqual(hits("Open the toe clamp to take off the forefoot frame."), [])
         self.assertEqual(hits("The rail hits the rear clamp. Try from another side."), [])

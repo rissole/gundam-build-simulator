@@ -93,6 +93,7 @@ ROUTINE = (
     'arm_bend_test',
     'arm_ram_test',
     'arm_ram_repeat_test',
+    'arm_ram_guard_test',
     'arm_pin_test',
     'arm_lines_test', 'arm_thread_test', 'arm_power_test', 'arm_shells_test',
     'shoulder_run_test',

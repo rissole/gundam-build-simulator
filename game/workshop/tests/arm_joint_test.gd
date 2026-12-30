@@ -5,8 +5,8 @@ func start_job(stage := "arm_joint") -> void:
 	expect(await game.run_stage(stage)=="",stage+" starts")
 	driver = PlayerDriver.new(game)
 	mast = game.equipment.get_equipment("arm_mast")
-	var scratch := OS.get_environment("SWARM_SCRATCH")
-	game.save.path = (scratch+"/AL5/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
+	var scratch := OS.get_environment("ARM_TEST_DIR")
+	game.save.path = (scratch+"/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
 	await frames(4)
 
 func position_for_fit() -> void:
@@ -54,6 +54,22 @@ func fit(resume: bool) -> bool:
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
+	if j.book()=="arm_rams" and j.lifting():
+		var saved_stroke: float = j.stroke
+		var side := int(j.step>=27)
+		for k in 101:
+			j.stroke = .01*k
+			j.follow()
+			var sling: Vector3 = j.straps[side].to_global(j.PICKUP)
+			var rope: Node3D = j.mast.build.rope
+			var tip := rope.to_global(Vector3.DOWN)
+			if j.return_line.visible:
+				expect(tip.distance_to(j.return_line.global_position)<.001,"continuous fall over beam")
+				tip = j.return_line.to_global(Vector3.DOWN)
+			expect(tip.distance_to(sling)<.001,"sling supported "+str(k))
+		j.stroke = saved_stroke
+		j.demand = saved_stroke
+		j.follow()
 	if j.book()=="arm_shells" and j.supported(j.current()):
 		motion(j.direction()*530)
 		await frames(4)
@@ -64,6 +80,16 @@ func fit(resume: bool) -> bool:
 		motion(j.direction()*530)
 		await frames(4)
 		expect(j.stroke<.25,label+" load resists flick")
+		if not trial:
+			await travel(240,func():return j.stroke>.58 or j.blocked)
+			await let_go()
+			expect(not j.blocked and j.stroke>.58,"crossing behind carrier")
+			await reload_mast("suspended crossing")
+			j = mast.job
+			if not await approach(mast,"fit",label):return false
+			driver.key(KEY_E)
+			await frames(2)
+			motion(j.direction()*530)
 		await travel(340,func():return j.step!=n or (trial and j.stroke==.5))
 		if trial:
 			expect(j.step==n and j.stroke==.5,label+" reversal")
