@@ -518,5 +518,11 @@ H-16270,Screw M16×270,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,
 W-24,M24 washer,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,44x44x4
 H-24080,Screw M24×80,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,104x36x36
 AR-696,Nose plate,pauldron,2,2,off-white,K.Ivory,composite,arms_pauldron_skins,crane,477x334x159
+AR-266,Twin gear guard,covers,1,1,dark steel,K.Frame,lined moulded plastic,arms_clip_skins,two-hand,1058x600x470
+AR-265,Drum half shells,covers,4,4,dark steel,K.Frame,lined moulded plastic,arms_clip_skins,two-hand,494x286x271
+AR-267,Oval cheeks,covers,2,2,dark steel,K.Frame,lined moulded plastic,arms_clip_seats,two-hand,934x434x10
+AR-268,Keeper caps,covers,4,4,dark steel,K.Frame,lined moulded plastic,arms_clip_seats,hand,316x316x35
+AR-147,Guide sleeves,covers,3,3,bright steel,K.Chrome,chrome faced lined plastic,arms_clip_seats,hand,165x158x158
+AR-697,Drum extensions,covers,2,2,dark steel,K.Frame,lined moulded plastic,arms_clip_skins,two-hand,729x493x222
 AR-561,"Side cheek, first, short",finger_short,4,2,dark steel,K.Frame,aluminium,arms_finger_bones,hand,659x200x62
 AR-569,Short finger lead,finger_short,2,1,black rubber,K.Rubber,copper in rubber,arms_finger_electrics,hand,1237x19x18

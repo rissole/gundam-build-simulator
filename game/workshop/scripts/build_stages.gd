@@ -95,7 +95,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"]:
 		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
 		return errors
 	if stage in FOOT_STAGES:
@@ -310,6 +310,10 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_frame":return _arm_ready("arm_frame","inserts")
+		"arm_elbow":return _arm_ready("arm_elbow","jack")
+		"arm_ring":return _ring_ready()
+		"arm_bone":return _bone_ready()
 		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
@@ -361,7 +365,26 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
-## The standalone stage has no manual work. Check the empty rig at its stop.
+## The standalone mast stages supply no robot delivery work.
+func _arm_ready(stage: String, cue: String) -> String:
+	var mast = _equipment("arm_mast")
+	if mast==null or mast.job==null or mast.job.book()!=stage or mast.guide.cue!=cue:
+		return "Set up the frame cart" if stage=="arm_frame" else "Set up the elbow"
+	if mast.height!=4.5 or mast.ring.step!=mast.Ring.END:return "Raise the mast"
+	if not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
+func _ring_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.ring==null or not mast.motor.done() or mast.guide.cue!="pad":return "Set up the roll ring"
+	return mast.blocked_reason
+
+func _bone_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.build==null or mast.build.capture()!=mast.Bone.HOME:return "Start with empty trestles"
+	if mast.guide.cue!="bone.1" or not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
 func _mast_ready() -> String:
 	var mast = _equipment("arm_mast")
 	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
@@ -372,13 +395,25 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"]:
 		if progress.is_valid():progress.call(TITLES.orientation)
 		var error := complete("orientation")
 		if not error.is_empty():return error
 		var mast = preload("res://scripts/arm_mast.gd")
 		if progress.is_valid():progress.call(TITLES[stage])
 		mast.install(game)
+		if stage in ["arm_ring","arm_elbow","arm_frame"]:
+			var unit = _equipment("arm_mast")
+			if stage!="arm_ring":unit.start_elbow(stage=="arm_frame")
+			else:unit.start_ring()
+			if stage=="arm_frame":game.player_controller.arrive(Vector3(18.31,.04,-3.37),unit.job.entry().point)
+			else:game.player_controller.arrive(Vector3(17.74,.04,.43),unit.cart.entry_for("bar").point)
+			return complete(stage)
+		if stage=="arm_bone":
+			var machine = _equipment("arm_mast")
+			machine.start_bone()
+			game.player_controller.arrive(mast.Bone.STAND,machine.build.entry().point)
+			return complete(stage)
 		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
 		return complete(stage)
 	for s in stages():

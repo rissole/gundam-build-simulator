@@ -58,6 +58,12 @@ class ArmPart(chest.Part):
             tangent = (path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
             radial = tangent.cross(Vector((0,0,1))).normalized()
             up = radial.cross(tangent)
+            # Put each interior seam just onto the outgoing chord. At a
+            # 15 degree bend a centred seam bridges a 1.04 mm gap between
+            # the flat cut ends at the outside of the bend. The small bias
+            # leaves both actual end seats and the full bore unchanged.
+            if 0 < i < len(path)-1:
+                p = p + .00024*tangent
             for radius in (.008,.004):
                 for j in range(n):
                     a = j*math.tau/n

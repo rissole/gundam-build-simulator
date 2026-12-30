@@ -76,6 +76,22 @@ ROUTINE = (
     'arm_mast_input_test',  # Empty mast, walked from the stage start.
     'arm_mast_cue_test',  # Physical overlays and destinations at every stop.
     'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
+    'arm_bone_input_test',
+    'arm_bone_lugs_test',
+    'arm_bone_cable_test',
+    'arm_bone_lift_test',
+    'arm_bone_resume_test',
+    'shoulder_motor_test',
+    'arm_ring_post_test',
+    'arm_ring_walk_test',
+    'arm_ring_drive_test',
+    'arm_ring_cap_test',
+    'arm_elbow_test',
+    'arm_frame_test',
+    'shoulder_run_test',
+    'shoulder_hang_test',
+    'shoulder_repeat_test',
+    'shoulder_resume_test',
     'hand_bench_input_test',  # Standalone mast, empty hand bench.
     'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
     'arm_forearm_input_test',  # Loaded second stop and six strokes.
