@@ -1,0 +1,113 @@
+extends "res://tests/kit/leg_engine_bench.gd"
+## Real E, click, hold and circular drags. Only the walk between the aisle
+## and a free floor position is staged. Earlier pages are supplied.
+const Cue = preload("res://tests/kit/cue_walk.gd")
+var machine: Node
+var survey: RefCounted
+
+func section(first: int, end: int) -> void:
+	started = Time.get_ticks_msec()
+	var signal_box := first>=9
+	adopt(await boot_workshop("head_signals" if signal_box else "head_frame"))
+	build = "head_frame"
+	machine = game.equipment.get_equipment("head_hoist")
+	survey = Cue.new(game)
+	var error := Stages.new(game)._supply_stand(9 if signal_box else 0,first)
+	expect(error.is_empty(),"Setup "+error)
+	await frames(3)
+	for index in range(first,end):
+		var page: Dictionary = game.runtime.definition(build).manual[index]
+		print("PAGE ",index+1," ",page.title)
+		for objective in page.objectives:
+			if objective.op=="operate":
+				if not await stroke(objective.command):return
+			elif not await row_of_parts(objective.slots):return
+		await frames(2)
+		expect(page_done(build,index),page.title+" finished")
+	expect(game.model.integrity_errors().is_empty(),"Every piece accounted for")
+
+func aim(label: String, point: Vector3, feet: Vector3) -> void:
+	await driver.stage_aim(label,point,feet,2)
+	driver.look(point)
+
+func sight(point: Vector3, field: String, value: String) -> bool:
+	var eyes: Array = survey._stands(point)
+	if field=="sid" and not game.desktop_input._sweep.is_empty():
+		driver.look(point)
+		if filled(build,value):return true
+	eyes.sort_custom(func(a,b):return a.distance_squared_to(game.camera.global_position)<b.distance_squared_to(game.camera.global_position))
+	for eye in eyes:
+		if eye.y>1.7:continue
+		driver.stage_pose("floor by the head",eye-Vector3.UP*1.60)
+		driver.look(point)
+		if field=="sid" and filled(build,value):return true
+		if game.target.get(field)!=value:continue
+		if field=="sid":
+			if not game.components.access(false).is_empty():continue
+			if not is_instance_valid(game.components.held_body):return true
+			await frames(1)
+			await bring_carried()
+			driver.look(point)
+			if game.target.get(field)!=value or not game.components.access().is_empty():continue
+		else:
+			if not machine.action_error(value).is_empty() or not game.targeting.control_accessible(machine.controls()[0]):continue
+		return true
+	return false
+
+func row_of_parts(ids: Array) -> bool:
+	var held := false
+	for sid in ids:
+		if not held and not await taken(sid):return false
+		if held and filled(build,sid):continue
+		var ok := await sight(game.components.slot_point(build,sid),"sid",sid)
+		if not ok:
+			expect(false,"Aim "+sid+" "+told()+" "+toast())
+			return false
+		if not held:
+			driver.click()
+			held = game.model.slot_definition(build,sid).has("sweep")
+			if not held:driver.click(MOUSE_BUTTON_LEFT,false,false)
+		await frames(2)
+		expect(filled(build,sid),"Seat "+sid+" "+toast())
+		if not filled(build,sid):return false
+	if held:driver.click(MOUSE_BUTTON_LEFT,false,false)
+	if game.model.selected_kind()!="":driver.tap(KEY_B)
+	return true
+
+func stroke(cmd: String) -> bool:
+	var entries: Array = machine.controls()
+	var ok: bool = machine.pending()==cmd and not entries.is_empty() and await sight(entries[0].point,"action",entries[0].action)
+	expect(ok,"Aim "+cmd+" "+told())
+	if not ok:return false
+	driver.click()
+	await frames(1)
+	if machine.direction(cmd)==Vector3.ZERO:
+		await driver.circle(machine.turns_needed(cmd)+.15,85,16)
+	else:
+		for i in 5:
+			var event := InputEventMouseMotion.new()
+			event.relative = machine.screen_axis(cmd)*21
+			game.automation.send(event)
+			await frames(1)
+			if i==1:
+				var snapshot: Dictionary = game.save.snapshot()
+				var saved: Dictionary = JSON.parse_string(JSON.stringify(snapshot.equipment.head_hoist))
+				expect(saved.amount>0 and saved.amount<1 and game.save._check(snapshot).is_empty(),"Save during "+cmd)
+				driver.click(MOUSE_BUTTON_LEFT,false,false)
+				await frames(2)
+				var at: Vector3 = machine.controls()[0].point
+				machine.apply(saved)
+				expect(machine.validate(saved,game.model).is_empty() and machine.controls()[0].point.is_equal_approx(at),"Restore grip "+cmd)
+				if not await sight(at,"action",entries[0].action):
+					expect(false,"Grip again "+cmd)
+					return false
+				driver.click()
+				await frames(1)
+	await frames(2)
+	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await frames(3)
+	if cmd=="spin":
+		expect(machine.coast>0,"Rotor runs on after release")
+		while machine.coast>0:await frames(1)
+	expect(machine.made.has(cmd),"Drag "+cmd+" "+str(machine.amount))
+	return machine.made.has(cmd)
