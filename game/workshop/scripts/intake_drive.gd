@@ -89,7 +89,7 @@ func controls() -> Array[Dictionary]:
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
 			# Grip the rim, away from the next fastener on the same axis.
-			if trial.motion in ["tap","wrench","long","turn","guard","store"]:
+			if trial.motion in ["slide","tap","wrench","long","turn","guard","store"]:
 				point += game.runtime.node(id).global_basis.y*.025
 			if trial.motion=="vanes":
 				point = game.runtime.node(id).to_global(Vector3(.07*recipes[id].sign,.47,.31))

@@ -694,7 +694,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + tests[sum(index >= first for first in (2, 4, 8, 10, 13, 15))]
     if stage.startswith("intake_"):
         label = next(name for end, name in ((3, "frame"), (6, "rails"), (10, "vanes"), (12, "duct"),
-                     (15, "rods"), (20, "motor"), (24, "fan"), (28, "filter")) if index < end)
+                     (15, "rods"), (18, "motor"), (21, "hub"), (24, "fan"), (28, "filter")) if index < end)
         section = stage.split("_")[1] + "_" + label
         return ROUTINE + ("intake_input_test" if section == "right_frame" else "intake_input_" + section + "_test")
     if stage == "chest_hub_motor":

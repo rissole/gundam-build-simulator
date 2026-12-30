@@ -1,6 +1,6 @@
 extends "res://tests/kit/mount_bench.gd"
 
-const SECTIONS = {"frame": [0, 2], "rails": [3, 5], "vanes": [6, 9], "duct": [10, 11], "rods": [12, 14], "motor": [15, 19], "fan": [20, 23], "filter": [24, 27]}
+const SECTIONS = {"frame": [0, 2], "rails": [3, 5], "vanes": [6, 9], "duct": [10, 11], "rods": [12, 14], "motor": [15, 17], "hub": [18, 20], "fan": [21, 23], "filter": [24, 27]}
 var drive: Node
 
 func run() -> void:
@@ -18,7 +18,7 @@ func check_pages(id: String, first: int, last: int) -> void:
 		if chapter.id.begins_with(id):chapter.after = []
 	drive = game.equipment.get_equipment("intake_drive")
 	work_on(id)
-	await frames(10)
+	await frames(4)
 	if first==0:
 		var shelf: Node3D = game.bins[game.runtime.definition(id).slots[game.runtime.definition(id).root_slot].accepts]
 		var point := middle(id)
@@ -36,7 +36,7 @@ func check_pages(id: String, first: int, last: int) -> void:
 			for row in page.objectives:
 				if row.op=="operate":drive.work(id,row.command)
 		game.refresh_assembly_collision(id)
-		await frames(5)
+		await frames(3)
 	if not await fit_pages(first,last):return
 	if last==27:
 		expect(at(id)=="station:"+id+"_rack","bench clear")
@@ -71,8 +71,8 @@ func tried(command: String) -> bool:
 	return drive.made.has(command)
 
 func aim(label: String, point: Vector3, feet: Vector3) -> void:
-	await driver.stage_aim(label,point,feet,2)
+	await driver.stage_aim(label,point,feet,1)
 	driver.look(point)
-	await frames(1)
+	game.automation.refresh_target()
 	await bring_carried()
 	game.hud.refresh()
