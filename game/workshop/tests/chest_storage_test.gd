@@ -1,6 +1,6 @@
 extends "res://tests/core_storage_test.gd"
 ## The chest's first stage in the parts hall (tools/chest_storage.py): every number in
-## its place in aisles 3, 6 or the hardware bank, seen between its neighbours, and taken from
+## its place in aisles 3, 4, 6 or the hardware bank, seen between its neighbours, and taken from
 ## the aisle by real input; what only a machine lifts shows its name until that machine takes it.
 var supply: Dictionary
 var chest: Array = []
@@ -36,7 +36,7 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
 	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","fasteners","booster_engines"])
-	expect(chest.size()==272 and homeless.is_empty() and elsewhere.is_empty(),"272 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
+	expect(chest.size()==271 and homeless.is_empty() and elsewhere.is_empty(),"271 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
 	# Every piece is in the game once: stock on its shelf or rack, or a piece the base is built from.
