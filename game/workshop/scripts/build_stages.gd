@@ -797,7 +797,7 @@ func _shoulder_joint() -> String:
 				stand.work(id,row.command)
 			else:_fill(id,row.slots)
 	if not game.model.milestone(id,"ready"):return "Lock the shoulder joint"
-	return game.model.transfer_supported_assembly(id,"turn_stand","turn_passed")
+	return ""
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:

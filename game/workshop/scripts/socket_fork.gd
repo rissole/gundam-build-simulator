@@ -26,6 +26,7 @@ var spindle: MeshInstance3D
 var arms: Array[MeshInstance3D] = []
 var screws: MeshInstance3D
 var fixed: StaticBody3D
+var moving_solids := {}
 var jaws: Array[MeshInstance3D] = []
 var body: Node3D
 
@@ -54,6 +55,12 @@ func setup(workshop: Node) -> void:
 		var arm := Kit.add(spindle,MODEL,"Fork"+side)
 		arms.append(arm)
 		jaws.append(Kit.add(arm,MODEL,"Jaw"+side))
+	# Keep a single obstacle as the fork folds and the spindle rotates.
+	for part in [wheel,spindle,screws]+arms+jaws:
+		var solid := CollisionShape3D.new()
+		solid.shape = part.mesh.create_convex_shape()
+		fixed.add_child(solid)
+		moving_solids[part] = solid
 	visible = false
 	fixed.collision_layer = 0
 	_show()
@@ -101,6 +108,8 @@ func _show() -> void:
 		var turn := Basis(Vector3.UP,side*PI*.5*fold)
 		arms[i].transform = Transform3D(turn,pin-turn*pin)
 		jaws[i].position = Vector3.UP*.06*lift
+	for part in moving_solids:
+		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
 	body.global_transform = Transform3D(pivot*UP,CENTER)
 	for mesh in body.get_children():
 		var sid := str(mesh.get_meta("slot_id",""))

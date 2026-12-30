@@ -2304,7 +2304,6 @@
 "D-201__CH001":{"family":"D-201","model":"chest_rings","node":"D-201__001","position":[1.742,14.755,-0.1],"quaternion":[0.0,0.0,0.0,1.0],"sub":"turn"}},
 "supports":{
 "turn_stand":{"assemblies":["chest_turn"],"assembly_ids":["chest_turn"]},
-"turn_passed":{"assemblies":["chest_turn"],"assembly_ids":["chest_turn"],"kept_out":"passed_over"},
 "chest_passed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"],"kept_out":"passed_over"},
 "chest_lift_bed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"]},
 "parts_trolley":{"parts":["ch-104","ch-105","ch-106","ch-120-l","ch-120-r","ch-138","ch-201","ch-203","ch-204-l","ch-204-r","ch-212","ch-214","ch-222","ch-224","ch-803"],"place":"trolley"},

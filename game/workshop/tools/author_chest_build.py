@@ -376,7 +376,6 @@ def document():
             "items": [dict(items[uid], location="support:" + held[uid] if uid in held else "bin") for uid in used],
             "sources": {uid: chest["sources"][uid] for uid in used},
             "supports": {"turn_stand": {"assemblies": [chest_turn.ID], "assembly_ids": [chest_turn.ID]},
-                         "turn_passed": {"assemblies": [chest_turn.ID], "assembly_ids": [chest_turn.ID], "kept_out": "passed_over"},
                          PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
