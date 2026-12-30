@@ -173,7 +173,11 @@ func build_holder() -> void:
 	lever.rod(Vector3(-.22,-.61,-.51),Vector3(-.22,-.735,-.51),.035,"slate")
 	slide_handle = lever.commit(self,"SlideLever")
 	Hold.set_hold_handler(slide_handle,_seat_hold)
-	if not thumb_load():
+	if thumb_load():
+		# Rest on the root flange behind its projecting lead and the tip
+		# housing beyond the cover lip. Leave the sling lane open.
+		bench_pads([Vector3(-.445,.918,.063),Vector3(.29,1.2055,-.025)])
+	else:
 		# Support the first and last knuckle along the bench. The strap
 		# passes through the gap between the pads.
 		bench_pads([Vector3(-.50,1.0135,-.025),Vector3(.41,1.0135,-.025)])
@@ -182,8 +186,9 @@ func bench_pads(tops: Array) -> void:
 	var rest := Shape.new()
 	for top: Vector3 in tops:
 		var height := top.y-.8
-		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*(height+.024)*.5),Vector3(.16,height-.024,.18),"slate")
-		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*.012),Vector3(.16,.024,.18),"ochre")
+		var depth := .13 if thumb_load() else .18
+		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*(height+.024)*.5),Vector3(.16,height-.024,depth),"slate")
+		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*.012),Vector3(.16,.024,depth),"ochre")
 	pickup_rest = rest.commit(self,"PickupPads")
 	pickup_rest.global_position = PICK
 
