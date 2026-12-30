@@ -450,6 +450,11 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
+    return dealt(chosen, available, count, seconds)[index - 1][0]
+
+
+def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: dict[str, float] | None = None) -> list[tuple[list[str], float]]:
+    """Every part's cases, and the seconds of those and of the staged saves it makes for them."""
     seconds = case_seconds() if seconds is None else seconds
     order, bases = stage_order(), recipe_bases()
     weigh = lambda name: seconds.get(name, 40.0 if name not in available or available[name].stage else 5.0)
@@ -468,7 +473,7 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
         names, jobs = min(parts, key=lambda part: load(part[0] + [name], part[1] | needs))
         names.append(name)
         jobs |= needs
-    return parts[index - 1][0]
+    return [(names, load(names, jobs)) for names, jobs in parts]
 
 
 def main(diagnostic: bool = False) -> int:

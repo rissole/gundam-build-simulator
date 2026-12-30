@@ -434,7 +434,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     'chamber_ride_test',
     'chamber_wedge_test',
@@ -524,6 +524,7 @@ ROUTINE = (
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
     'coupling_return_input_test',  # A hose nut half wound saved and reloaded; one loosened and tightened again.
     'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
+    'arm_preflight_test',  # Both arms' whole paths to the shoulder with all their tackle, from the staged save.
 )
 
 DIAGNOSTIC = (
@@ -536,7 +537,6 @@ DIAGNOSTIC = (
     'crane_ride_journey_test',  # Expensive: the whole build with every crane trip ridden.
     'arm_cassette_test',
     'arm_delivery_test',
-    'arm_preflight_test',
     'backpack_delivery_test',
     'backpack_fixture_test',
     'backpack_preflight_test',
@@ -780,6 +780,7 @@ STAGED = {
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
     'crane_ride_arm_rig_test': 'left_arm',
+    'arm_preflight_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
     'crane_ride_pauldrons_test': 'pauldrons',
     'crane_ride_head_test': 'head',
@@ -906,6 +907,7 @@ STAGED = {
     'manual_order_3_test': 'foot',
     'manual_order_4_test': 'foot',
     'manual_order_5_test': 'foot',
+    'manual_order_6_test': 'foot',
     'empty_stands_test': 'complete',
 }
 
@@ -915,6 +917,7 @@ STAGED = {
 # render-only work (assembly_render_group.gd `lean`); the merged surfaces they
 # see are the same. Diagnostics and direct launches always build in full.
 FULL_MESHES = (
+    'arm_preflight_test',
     'parts_hall_test',
     'visual_models_test',
 )

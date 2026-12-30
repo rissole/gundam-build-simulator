@@ -80,10 +80,11 @@ def cart():
 
 # The shelves for what is carried in both hands: X of a bay's middle, the shelf's two levels, the
 # pieces' datum over each and its Z, all in the rack's frame. The first engine's on the upper one.
-# Its back stands against the west wall's kerb, across the aisle from chest rack A; two ties hold its end
-# to the wall column there.
+# Its back stands against the west wall's kerb, across the aisle from chest rack A; two ties end on
+# the face of the wall column there.
 HAND = dict(origin=[-13.40, 0, 31.33], turn=90, front=.34,
-            solids=[[-2.49, 2.49, 0, 1.72, -.34, .34], [2.39, 2.89, .755, .845, -.40, -.32], [2.39, 2.89, 1.225, 1.315, -.40, -.32]])
+            solids=[[-2.49, 2.49, 0, 1.72, -.34, .34], [2.46, 2.67, .775, .825, -.32, -.26], [2.46, 2.67, 1.245, 1.295, -.32, -.26],
+                    [2.666, 2.68, .755, .845, -.447, .247], [2.666, 2.68, 1.225, 1.315, -.447, .247]])
 SHELVES = (1.15, .46)
 BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)]}
 
