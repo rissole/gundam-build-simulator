@@ -1,6 +1,8 @@
 extends "res://scripts/arm_digits.gd"
 
-const END = 82
+const END = 84
+const VIEW_FEET := Vector3(25.48,0,-.27)
+const VIEW_TARGET := Vector3(23.29,1.22,-1.29)
 const RUN = 1.0264
 var glove: MeshInstance3D
 var rods := []
@@ -22,9 +24,9 @@ func setup(owner_mast: Node) -> void:
 	super.setup(owner_mast)
 	parts("thumb-and-first-grip.json")
 	kits()
-	glove = mast.rig.gloves.L.hand
+	glove = mast.rig.gloves.R.hand
 	rest = glove.global_transform
-	original_loom = mast.rig.gloves.L.loom.mesh
+	original_loom = mast.rig.gloves.R.loom.mesh
 	Hold.set_hold_handler(glove,wear_glove)
 	for i in [0,4,8]:
 		run_of(i,"Press",3)
@@ -74,9 +76,11 @@ func setup(owner_mast: Node) -> void:
 	for i in range(98,103):
 		run_of(i,"Plug")
 		rows[i].offset = Vector3.RIGHT*.12
+	action("palm.15",56,"Pull")
 	close = ops.size()
 	action("palm.15",56,"Close")
 	action("palm.15",56,"Open")
+	action("palm.16",56,"Push")
 	for i in [103,108,112,116]:
 		run_of(i,"Clamp" if i==116 else "Slide")
 		run_of(i+1,"Torque",4 if i==103 else 6 if i==116 else 3)
@@ -91,6 +95,12 @@ func setup(owner_mast: Node) -> void:
 	release = ops.size()
 	action("clearHand",127,"Pull")
 	assert(ops.size()==END)
+
+func on_bar() -> bool:return step in [close-1,close+2,release]
+
+func at_view() -> bool:
+	var feet: Vector3 = mast.game.player.global_position
+	return Vector2(feet.x-VIEW_FEET.x,feet.z-VIEW_FEET.z).length()<.14
 
 func on_glove() -> bool:return step in [close,close+1]
 
@@ -114,16 +124,16 @@ func stock(r: Dictionary) -> Transform3D:
 
 func refresh() -> void:
 	super.refresh()
-	if step==release or on_glove():
+	if on_bar() or on_glove():
 		for node in guide.lit:node.material_overlay = null
 		guide.lit.clear()
-		guide.active = bench.model.parts.Bail if step==release else glove
+		guide.active = bench.model.parts.Bail if on_bar() else glove
 		guide.goal.clear()
 		guide._colour(guide.active)
 		goal_phase = -1
 
 func entry() -> Dictionary:
-	if step==release:return bench.entry_for("bar")
+	if on_bar():return bench.entry_for("bar")
 	var e := super.entry()
 	if step==transfer and not held:e.verb = "Take"
 	if on_glove():
@@ -145,16 +155,17 @@ func label() -> String:
 	return super.label()
 
 func controls() -> Array[Dictionary]:
-	if step==release:return []
+	if on_bar():return []
 	return super.controls()
 
 func point(marker: Node) -> void:
-	if step==release:marker.mark(bench.entry_for("bar").point)
+	if on_bar():marker.mark(bench.entry_for("bar").point)
+	elif on_glove() and not at_view():marker.mark(VIEW_FEET+Vector3.UP*.04)
 	else:super(marker)
 
 func physics() -> void:
 	if wear>0 and not dragging:raise_glove(move_toward(wear,0,get_physics_process_delta_time()/.35))
-	if step==release and bench.state.away==2.3:
+	if on_bar() and bench.state.away==(0.0 if step==close+2 else 2.3):
 		step += 1
 		refresh()
 	super.physics()
@@ -172,6 +183,7 @@ func stop() -> float:
 	return super.stop()
 
 func path_blocked() -> bool:
+	if on_glove():return not at_view()
 	if not held or step not in [transfer,transfer+1,transfer+2,transfer+3,transfer+8]:return false
 	var feet: Vector3 = mast.game.player.global_position
 	return feet.x>22.18 and feet.x<24.88 and feet.z> -1.96 and feet.z<.74
@@ -196,9 +208,9 @@ func jack_pose() -> void:
 		finger_pose(side,links(side,angles))
 		for i in 3:
 			var joint := glove.find_child("Finger%d_%s"%[order+1,"ABC"[i]],true,false) as Node3D
-			joint.rotation.y = -deg_to_rad(angles[i] if step>=close else 0.0)
-	glove.find_child("Thumb_A",true,false).rotation.y = -deg_to_rad(sweep if step>=close else 0.0)
-	glove.find_child("Thumb_B",true,false).rotation.y = deg_to_rad(tip)
+			joint.rotation.y = deg_to_rad(angles[i] if step>=close else 0.0)
+	glove.find_child("Thumb_A",true,false).rotation.y = deg_to_rad(sweep if step>=close else 0.0)
+	glove.find_child("Thumb_B",true,false).rotation.y = -deg_to_rad(tip)
 	var frames := [seated(rows[0])]
 	frames.append(frames.back()*hinge(Vector3(-.04,-6,0),Vector3.FORWARD,sweep))
 	frames.append(frames.back()*hinge(Vector3(-.04,-6.24,-.73),Vector3.LEFT,fold))
@@ -240,8 +252,10 @@ func finger_angles(u: float) -> Vector3:
 func raise_glove(u: float) -> void:
 	wear = u
 	var t := smoothstep(0,1,u)
-	glove.global_transform = rest.rotated_local(Vector3.RIGHT,deg_to_rad(20)*t).translated(Vector3(.28,.24,.18)*t)
-	var fixture: Dictionary = mast.rig.gloves.L
+	var eye: Vector3 = mast.game.camera.global_position
+	var worn := Transform3D(Basis(Vector3.UP,.18)*Basis(Vector3.RIGHT,-.48)*rest.basis,eye+Vector3(-.37,-.23,-.56))
+	glove.global_transform = rest.interpolate_with(worn,t).translated(Vector3.UP*.09*sin(t*PI))
+	var fixture: Dictionary = mast.rig.gloves.R
 	if u==0:
 		fixture.loom.mesh = original_loom
 		return
@@ -254,7 +268,7 @@ func raise_glove(u: float) -> void:
 	mesh.free()
 
 func wear_glove(down: bool, delta: float) -> void:
-	if not down or not on_glove():
+	if not down or not on_glove() or not at_view():
 		dragging = false
 		guide.goal.clear()
 		goal_phase = -1
@@ -267,7 +281,7 @@ func wear_glove(down: bool, delta: float) -> void:
 		dragging = true
 	if wear<1:raise_glove(minf(1,wear+delta/.35))
 	view = minf(1,view+delta/.35)
-	var toward: Vector3 = Vector3(23.41,1.04,-1.94)-game.camera.global_position
+	var toward: Vector3 = VIEW_TARGET-game.camera.global_position
 	var t := smoothstep(0,1,view)
 	game.player.rotation.y = lerp_angle(look_start.x,atan2(-toward.x,-toward.z),t)
 	game.camera.rotation.x = lerpf(look_start.y,atan2(toward.y,Vector2(toward.x,toward.z).length()),t)

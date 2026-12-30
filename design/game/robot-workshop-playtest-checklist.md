@@ -6771,5 +6771,9 @@ Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). New text i
 
 - Thumb and first grip, STEP 8 OF 18, First sweep. Can you see the yoke turn relative to the flange?
 - Thumb and first grip, STEP 10 OF 18, On the palm. Can you see the thumb plug through the back?
-- Thumb and first grip, STEP 13 OF 18, First grip. From the outside of the west stand, can you see the glove and hand together through all four strokes?
+- Thumb and first grip, STEP 13 OF 18, First grip. From the marker by the east stand, can you see the glove and hand together through all four strokes?
 - Thumb and first grip, STEP 18 OF 18, Hand bench. Is the route backwards clear?
+
+### AL11 hand repairs
+
+Thumb and first grip, First grip and Palm covers add “Pull the bench out.” and “Push the bench in.” New refusal “Stand on marker”. Outward bar “Push” → “Pull”. The east glove now faces the palm with the bench parked. The west view hid the fingertips.

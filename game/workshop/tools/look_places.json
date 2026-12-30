@@ -144,9 +144,9 @@
   {"id": "arm-grip-wheel", "title": "Sweep wheel", "stage": "arm_grip", "job": {"step": 37, "held": true, "stroke": 0.64}, "eye": [20.28, 1.63, 0.79], "look": [20.99, 1.65, 1.75], "fov": 60},
   {"id": "arm-grip-head", "title": "Thumb on the lifting head", "stage": "arm_grip", "job": {"step": 53, "held": true, "stroke": 0.59}, "eye": [21.92, 1.63, 0.34], "look": [23.29, 2.02, -0.69], "fov": 60},
   {"id": "arm-grip-wires", "title": "Five leads", "stage": "arm_grip", "job": {"step": 65}, "eye": [21.94, 1.63, -0.85], "look": [23.12, 1.23, -1.34], "fov": 52},
-  {"id": "arm-grip-glove", "title": "Closing the glove", "stage": "arm_grip", "job": {"step": 65, "held": true, "stroke": 0.47}, "eye": [21.11, 1.63, -2.23], "look": [23.41, 1.04, -1.94], "fov": 75},
-  {"id": "arm-grip-fist", "title": "First fist", "stage": "arm_grip", "job": {"step": 66}, "eye": [24.64, 1.63, 0.27], "look": [23.45, 1.36, -0.93], "fov": 60},
-  {"id": "arm-grip-back", "title": "Closed back plate", "stage": "arm_grip", "job": {"step": 81}, "eye": [21.76, 1.63, -0.27], "look": [23.04, 1.21, -1.17], "fov": 62},
+  {"id": "arm-grip-glove", "title": "Closing the glove", "stage": "arm_grip", "job": {"step": 66, "held": true, "stroke": 0.47}, "eye": [25.48, 1.62, -0.27], "look": [23.29, 1.22, -1.29], "fov": 75},
+  {"id": "arm-grip-fist", "title": "First fist", "stage": "arm_grip", "job": {"step": 67}, "eye": [24.64, 1.63, 0.27], "look": [23.45, 1.36, -0.93], "fov": 60},
+  {"id": "arm-grip-back", "title": "Closed back plate", "stage": "arm_grip", "job": {"step": 83}, "eye": [21.76, 1.63, -0.27], "look": [23.04, 1.21, -1.17], "fov": 62},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

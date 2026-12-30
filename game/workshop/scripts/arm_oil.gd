@@ -53,6 +53,14 @@ func setup(owner_mast: Node) -> void:
 	var post := Shape.new()
 	post.rod(Vector3(PIVOT.x,0,PIVOT.z),PIVOT,.072,"slate")
 	post.commit(self,"TransferPost")
+	var column := StaticBody3D.new()
+	add_child(column)
+	var guard := CollisionShape3D.new()
+	guard.shape = CylinderShape3D.new()
+	guard.shape.radius = .072
+	guard.shape.height = PIVOT.y
+	column.add_child(guard)
+	guard.position = Vector3(PIVOT.x,PIVOT.y*.5,PIVOT.z)
 	var rail := Shape.new()
 	rail.box(Transform3D(Basis.IDENTITY,Vector3(1.39,0,0)),Vector3(2.87,.13,.092),"yellow")
 	boom = rail.commit(self,"TransferJib")

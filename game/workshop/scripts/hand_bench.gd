@@ -132,7 +132,7 @@ func cart_error() -> String:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if mast.job!=null and mast.job.book() in ["arm_palm","arm_fingers","arm_grip"]:
-		if mast.job.book()=="arm_grip" and mast.job.step==mast.job.release:result.append(entry_for("bar"))
+		if mast.job.book()=="arm_grip" and mast.job.on_bar():result.append(entry_for("bar"))
 		return result
 	if visible:
 		for id in HANDLES:result.append(entry_for(id))
@@ -143,6 +143,8 @@ func entry_for(id: String) -> Dictionary:
 	var node: Node3D = model.parts[h[0]]
 	var extra := {"point":node.to_global(h[1]),"verb":h[3],"allowed":[body],"allow_body_hit":true,
 		"kit":self,"kit_id":id,"stands":id=="bar","outline":true}
+	if id=="bar" and mast.job!=null and mast.job.book()=="arm_grip" and mast.job.on_bar() and mast.job.step!=mast.job.close+2:
+		extra.verb = "Pull"
 	if held=="bar" and id=="bar":extra.held_key = "W / S"
 	return control_entry(node,"kit:"+id,h[2],.18 if id=="bar" else .085,extra)
 
