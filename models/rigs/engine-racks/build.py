@@ -105,6 +105,13 @@ def hand_rack():
                 contacts = [z+q for a,q in pads(uid) if u==a]
                 frame.box('rubber',(X,y-.005,sum(contacts)/len(contacts)),
                           (.065,.01,max(contacts)-min(contacts)+.039),.002)
+    # Two ties hold its end upright to the wall column's rear flange, clear over the kerb.
+    for y in (.80,1.27):
+        frame.box('slate',(2.43,y,-.357),(.069,.09,.062),.002)
+        frame.box('deep_slate',(2.64,y,-.393),(.49,.09,.014),.002)
+        bolt(frame,(2.43,y,-.258),Z)
+        for x in (2.76,2.83):
+            bolt(frame,(x,y,-.386),Z)
     obj('HandRack',frame)
 
 
