@@ -146,6 +146,7 @@ ROUTINE = (
     "head_seats_input_test",
     "head_hook_input_test",
     "head_lugs_input_test",
+    "head_release_test",
     "head_motion_test",
     "eye_bench_test",
     "finger_motors_test",

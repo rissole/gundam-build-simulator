@@ -15,6 +15,8 @@ const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
+## Keep the unfinished top addressable by name until page 58 lands.
+static var PICKER: Array = ALL.filter(func(id):return id!="head_arms")
 ## The orientation room comes first; it leaves through the hangar's west wall.
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
@@ -81,7 +83,9 @@ static func stage_flag(user_args: Array) -> String:
 		if str(arg).begins_with("--stage="):return str(arg).trim_prefix("--stage=")
 	return ""
 
-func stages() -> Array:return SEQUENCE
+func stages() -> Array:
+	if game.get("include_head_arms")==false:return SEQUENCE.filter(func(id):return id!="head_arms")
+	return SEQUENCE
 
 ## Errors describing why the workshop is not at the start of stage.
 func stage_errors(stage: String) -> Array[String]:
@@ -320,7 +324,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.milestone("head_frame","frame"),"Build the head frame")
 	if stage in ["head_eye","head_arms","head_range","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","signals"),"Fit the bridge keepers")
-	if stage in ["head_range","arm_finger","complete"]:
+	if stage in ["head_range","arm_finger","complete"] and game.get("include_head_arms")!=false:
 		_need(errors,model.milestone("head_frame","ready"),"Hang the hoop arms")
 	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:

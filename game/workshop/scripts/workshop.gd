@@ -61,6 +61,8 @@ var active_build: String = ""
 var prepared_flags: Dictionary = {}
 var completed_flags: Dictionary = {}
 var automated_test: bool = false
+var include_head_arms := false
+var withheld_families := {}
 ## The stage this launch started from (--stage or the stage picker), or "" for the
 ## saved or fresh workshop.
 var start_stage: String = ""
@@ -181,6 +183,8 @@ func _ready() -> void:
 ## Loads the scenario and content, then configures the model and runtime.
 func _load_content() -> void:
 	var loaded = Content.load_workshop()
+	if menu_start==null and Stages.stage_flag(Array(OS.get_cmdline_user_args()))=="head_arms":include_head_arms = true
+	if not include_head_arms:withheld_families = Content.withhold_head_arms(loaded)
 	config = loaded.scenario
 	var data: Dictionary = loaded.data
 	leg_content = loaded.content
@@ -908,7 +912,7 @@ func run_stage(stage: String) -> String:
 	# A loading bar timed per stage: each earlier stage is supplied, then the
 	# browser warms shaders. The toast afterwards names the stage.
 	var stage_loading: LoadingScreen = null
-	var supplied: Array = ["orientation"] if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"] else Stages.SEQUENCE.slice(0,maxi(0,Stages.SEQUENCE.find(stage)))
+	var supplied: Array = ["orientation"] if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"] else Stages.new(self).stages().slice(0,maxi(0,Stages.new(self).stages().find(stage)))
 	var ids_by_title := {}
 	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
 	if not was_automated:
