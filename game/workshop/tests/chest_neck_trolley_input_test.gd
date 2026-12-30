@@ -14,14 +14,19 @@ func run() -> void:
 			for sid in page.slots:game.equipment.get_equipment("thread_wind").supplied(id,sid)
 	Staging.fill(game,BASE,["CH-363__001"])
 	expect(Stages.new(game).nest_over().is_empty(),"the nest lies on the bottom plate");await frames(6)
-	var page: int = game.runtime.definition(BASE).manual.size()-1;var slots: Array = game.runtime.definition(BASE).manual[page].slots
-	for sid in slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley):
+	var chapter := trolley_chapter(BASE)
+	var plates: Dictionary = chapter.steps.filter(func(step):return step.title == "End plates").front()
+	var slots: Array = plates.definition.slots
+	var heavy := slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
+	expect(heavy == ["CH-364__001","CH-365__001"],"front and rear plates travel by trolley")
+	for sid in heavy:
 		if not await load_up([sid],1):finish("CHEST_NECK_TROLLEY_INPUT");return
 		at_lift = places(sid);await put_in([sid])
 		if not filled(BASE,sid):finish("CHEST_NECK_TROLLEY_INPUT");return
 		var screws: Array = slots.slice(slots.find(sid)+1).filter(func(other):return other.begins_with("C-12050"))
 		Staging.fill(game,BASE,screws.slice(0,4));await frames(6)
-	expect(page_done(BASE,page),"End plates is done")
+	expect(page_done(BASE,plates.page),"End plates is done")
+	check_parked(chapter)
 	finish("CHEST_NECK_TROLLEY_INPUT")
 
 ## Before the front plate and behind the rear one, where it has the room.
