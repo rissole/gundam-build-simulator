@@ -8,7 +8,23 @@ extends RefCounted
 const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
-const BASES = {"door_latches":"core_door", "door_tails":"core_door", "door_star":"core_door", "pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
+const BASES = {
+	"head_arms_p8": "head_arms",
+	"head_arms_p9": "head_arms",
+	"head_arms_p10": "head_arms",
+	"head_arms_p11": "head_arms",
+	"head_arms_p4": "head_arms",
+	"head_arms_p6": "head_arms",
+	"head_arms_p7": "head_arms",
+	"head_frame_p5": "head_frame",
+	"head_frame_p7": "head_frame",
+	"head_frame_p8": "head_frame",
+	"head_signals_p6": "head_signals",
+	"head_signals_p8": "head_signals",
+	"head_signals_p10": "head_signals",
+	"head_signals_p12": "head_signals",
+	"head_signals_p13": "head_signals",
+	"door_latches":"core_door", "door_tails":"core_door", "door_star":"core_door", "pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
 	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
@@ -20,6 +36,9 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
+	if name.begins_with("head_"):
+		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
+		return Stages.new(game)._supply_stand(first,first+int(name.get_slice("_p",1))-1)
 	match name:
 		"door_latches":return Stages.new(game).finish_door(23)
 		"door_tails":return Stages.new(game).finish_door(32)
@@ -46,6 +65,19 @@ static func make(game: Node, name: String) -> String:
 static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
+	if name.begins_with("head_"):
+		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
+		var next := first+int(name.get_slice("_p",1))-1
+		var manual: Array = game.runtime.definition("head_frame").manual
+		var slots: Dictionary = game.model.assemblies.head_frame.slots
+		var made: Dictionary = game.equipment.get_equipment("head_hoist").made
+		for index in manual.size():
+			for sid in manual[index].slots:
+				if slots[sid].is_empty()!=(index>=next):problems.append("Unexpected head seat "+sid)
+			for objective in manual[index].objectives:
+				if objective.op=="operate" and made.has(objective.command)!=(index<next):
+					problems.append("Unexpected head operation "+objective.command)
+		return problems
 	match name:
 		"door_latches","door_tails","door_star":
 			game.manual_progress.refresh()

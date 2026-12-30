@@ -29,11 +29,19 @@ def data():
     return json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
 
 
+HEAD_BANK = ["C-12030", "D-12030", "H-06012", "H-10100", "L-08020"]
+
+
+def head_places():
+    return json.loads((core_storage.ASSETS / "head/stand-bays.json").read_text())
+
+
 def plan_with_eye():
     """Overlay the live camera drawers on the longer-term aisle six plan."""
     plan = json.loads(PLAN.read_text())
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
-    numbers = {p["family"] for p in eye["parts"].values()}
+    # The cockpit now shares the eye's M8 nuts and spring rings.
+    numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
             row["families"] = [None if f in numbers else f for f in row["families"]]
@@ -54,7 +62,14 @@ def plan_with_eye():
                 assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
-    assert not numbers
+    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | {"HD-501", "HD-502", "HD-747"}
+    # The neck now fills the first cabinet and one upright slot. Split the
+    # unused double bay opposite into drawers and slots of the same width.
+    east = plan["bays"]["east"]
+    spare = east[9]
+    assert spare["kind"] == "L" and not set(spare["families"]) & {p["part_id"] for p in data()["items"]}
+    east[9:10] = [dict(kind=k, z=round(spare["z"] - .8*i, 2), first=0,
+                       families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "w"))]
     return plan
 
 
@@ -78,6 +93,12 @@ def bays():
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
+    live = {item["part_id"] for item in data()["items"]}
+    for side, column, index, family in head_places():
+        row = out[side][column][1]
+        assert row[index] not in live and row[index] not in ("N-36", "L-12016")
+        row[index] = family
+        live.add(family)
     return out
 
 
@@ -96,11 +117,14 @@ def stocked():
 
 
 def shelved():
-    poses = core_storage.shelved(data(), [v for side in bays().values() for v in side]+cockpit()+shoulder_bays(), set(stocked()), FEW, PLUMB)
+    rows = [v for side in bays().values() for v in side]
+    head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
+    families = {n for _, _, _, n in head_places()}
+    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays(), set(stocked()) - families, FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
-    return poses
+    return poses | core_storage.shelved(head, rows, families)
 
 
 @lru_cache(None)

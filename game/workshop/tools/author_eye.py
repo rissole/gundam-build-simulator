@@ -114,6 +114,11 @@ def build(eye, finder=False):
 if __name__ == "__main__":
     stock = json.loads((HERE/"head-parts.json").read_text())
     doc = build(stock)
+    import author_head_stand
+    stand = author_head_stand.build(stock)
+    doc["assemblies"].update(stand["assemblies"])
+    doc["supports"].update(stand["supports"])
+    doc["parents"] = stand["parents"]
     finder = build(stock, True)
     doc["assemblies"].update(finder["assemblies"])
     doc["builds"].extend(finder["builds"])

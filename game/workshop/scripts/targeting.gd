@@ -63,6 +63,15 @@ func update_target() -> void:
 			present_target("")
 			update_ghost("")
 			return
+	# A captured gesture still owns the prompt when the moving grip
+	# leaves the crosshair. Recheck the controller's refusal while held.
+	var drag: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
+	var captured: Dictionary = drag.get("prompt",{})
+	if captured.get("type")=="equipment" and is_instance_valid(captured.get("controller")) and is_instance_valid(captured.get("node")):
+		game.target = captured
+		present_target("",true)
+		update_ghost("")
+		return
 	game.target = {}
 	pickup_bodies.clear()
 	var best: float = INF
@@ -731,7 +740,7 @@ func _present_outline(pickup: Node3D = null) -> void:
 	elif obstacle != null:game.interaction_outline.focus(obstacle)
 	else:game.interaction_outline.clear()
 
-func present_target(access_error: String) -> void:
+func present_target(access_error: String, captured := false) -> void:
 	var access_way := Refusal.way(access_error)
 	offered_key = "";refusal = "";refusal_way = {}
 	if game.target.is_empty() or game.paused:
@@ -744,7 +753,7 @@ func present_target(access_error: String) -> void:
 	# the target itself so attempting the action can still explain an obstruction.
 	# A machine's place already glows for the part in hand, so it says what hides it. So does the control on the
 	# work that the manual has its arrow on.
-	if game.camera.is_position_behind(presentation_point) or (not _machine_place() and not _marked_on_work() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth())):
+	if not captured and (game.camera.is_position_behind(presentation_point) or (not _machine_place() and not _marked_on_work() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth()))):
 		game.hud.present_target("")
 		_present_outline()
 		return

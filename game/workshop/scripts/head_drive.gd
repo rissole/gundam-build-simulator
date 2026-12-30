@@ -19,7 +19,7 @@ func setup_drive(workshop: Node, source := Core.EYE) -> void:
 	game = workshop
 	if not game.model.assemblies.has(build_id):return
 	game.model.changed.connect(_unpack)
-	triggers = game.runtime.definition(build_id).triggers
+	triggers = game.runtime.definition(build_id).get("triggers",{})
 	var data := Core.data(source)
 	for sid in game.runtime.definition(build_id).slots:
 		seats.get_or_add(data.sources[sid].family,[]).append(sid)

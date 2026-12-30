@@ -146,6 +146,7 @@ func run() -> void:
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
+	commands["head_hoist"] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/eye-build.json")).assemblies.head_frame.strokes.keys()
 	commands["hub_drive"] = preload("res://scripts/hub_drive.gd").LABELS.keys()
 	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").LABELS.keys()
 	commands["seat_work"] = []

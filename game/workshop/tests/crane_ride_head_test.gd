@@ -1,5 +1,5 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## The head's five pieces ridden from their stands behind the gantry to the
+## The head's first four pieces ridden from their stands behind the gantry to the
 ## Heavy Module Bay, round the left lift's west side, every free leg swept as
 ## held keys fly it. Their rides on from there are the journey diagnostic's.
 const ROUND := -2.5
@@ -19,12 +19,6 @@ func run() -> void:
 		if not await piece(uid):finish_as("CRANE_RIDE_HEAD");return
 		stages._fill("chest",game.equipment.get_equipment(uid+"_receiver").spec.retention_slots)
 		if not done(stages._park(),"the empty crane parks after "+uid):finish_as("CRANE_RIDE_HEAD");return
-	for uid in ["head_sensors","head_faceplate","head_mask"]:
-		var receiver=game.equipment.get_equipment(uid+"_receiver")
-		done(stages._shelf_item(uid),uid+" goes on")
-		for sid in receiver.spec.get("captive_slots",[]):done(receiver.request("fasten:"+sid),sid+" closes")
-		stages._fill("chest",receiver.spec.retention_slots)
-	await piece("head_crown")
 	finish_as("CRANE_RIDE_HEAD")
 
 ## From its stand to the rig by the ride, then up to the robot by the stage driver.

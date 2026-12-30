@@ -574,11 +574,32 @@
       "you_do": "Fit the sensors and faceplate, connect them, then crane on the crown."
     },
     {
+      "id": "head_frame",
+      "title": "Head frame",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build the frame and lower both sides onto the baseplate."
+    },
+    {
+      "id": "head_signals",
+      "title": "Head signal box",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build the signal box, spin the fan and clip the cable to the frame."
+    },
+    {
       "id": "head_eye",
       "title": "Robot's eye",
       "group": "head",
       "modules": ["head"],
       "you_do": "Build and test the camera on a free stand."
+    },
+    {
+      "id": "head_arms",
+      "title": "Head arms",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Try the catches and hang the hoop arms on both sides."
     },
     {
       "id": "head_range",
