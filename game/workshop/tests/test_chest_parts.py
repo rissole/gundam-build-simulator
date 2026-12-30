@@ -15,6 +15,7 @@ GAME = Path(__file__).resolve().parents[1]
 DESIGN = GAME.parents[1] / "design" / "torso" / "chest" / "parts"
 sys.path.insert(0, str(GAME / "tools"))
 from glb_io import read  # noqa: E402
+from author_chest_parts import BY_HAND  # noqa: E402
 
 # Split in the game: the design has one number for the right one and the left one, and neither fits the other's place.
 HANDED = {"CH-337-B", "CH-571", "CH-937-A", "CH-957"}
@@ -256,7 +257,8 @@ class ChestParts(unittest.TestCase):
         for name, kind in self.kinds.items():
             row = self.list[plain(kind["family"])]; box = kind["collision_shapes"][0]
             # The list pockets by size; what weighs over 3.5 kg goes in the hand instead. Nothing else may differ.
-            carry = "hand" if row["carry"] == "pocket" and kind["kg"] > 3.5 else row["carry"]
+            # Nor may another carry than the one author_chest_parts.py gives its reason for.
+            carry = BY_HAND.get(kind["family"], "hand" if row["carry"] == "pocket" and kind["kg"] > 3.5 else row["carry"])
             self.assertEqual((name, kind["short_title"].replace("\u00d7", "x"), kind["finish"], kind["carry"]), (kind["family"].lower(), row["name"].replace("\u00d7", "x"), row["finish"], carry))
             low = 1000 * (box["position"][1] - box["size"][1] / 2); high = 1000 * box["size"][1] + low; spec = kind.get("standard_hardware", {})
             if spec.get("form") == "socket_cap_screw": wrong = abs(low + spec["length"]) > .1 or abs(high - spec["head_height"]) > .1      # the origin lies under its head
