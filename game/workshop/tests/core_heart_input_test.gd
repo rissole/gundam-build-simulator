@@ -28,11 +28,13 @@ func first_light() -> void:
 	if not filled(HEART,STARTER):return
 	var bench := floors(middle(HEART))
 	if not await take_control("start",bench):return
+	expect(target().get("verb")=="Push the cartridge","push before the turn")
 	await move_hand(Vector2(0,-80))
 	await release_hand()
 	await saved("starter pushed in")
 	expect(controls.glow==0 and controls.partial.get(controls.START)==.5,"the quarter turn is still to come")
 	if not await take_control("start",bench):return
+	expect(target().get("verb")=="Turn the cartridge","turn after the saved push")
 	await move_hand(Vector2(70,0))
 	await release_hand()
 	await frames(40)

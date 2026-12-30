@@ -6669,6 +6669,16 @@ Load **Core delivery** (`./play.command -- --stage=core`). The old store pickup 
 
 New delivery goal “Crane the core into the chest's rear dock.” New refusals include “Power core first”, “Throw the door lever”, “Press lid and park clamps”, “Take off the backpack” and “Unhook the crane”. The backpack waits for the lever, bolts and connection.
 
+### PC4 · Core controls and returns
+
+Wording changes for the door, heart and delivery pages
+
+- “Part” → the stock screw title on the lever and heart. “Tighten” stays.
+- “Turn the cartridge” → “Push the cartridge” until half stroke, then “Turn the cartridge”.
+- “Core · E Use” → “Core bolt · E Fasten” or “Rear plug · E Connect”. Reverse actions use “Loosen” and “Disconnect”.
+- With the door open, “Throw the door lever” → “Shut the door” for core pickup and the backpack. The lever instruction follows once shut.
+- A hidden socket seal now uses “Step along the bench” with the floor arrow when the bench roll cannot expose the bore and a clear spot exists.
+
 ## FG2 · Robot finger
 
 Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot finger**.

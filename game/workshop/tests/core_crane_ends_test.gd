@@ -10,6 +10,28 @@ var crane: Node
 func run() -> void:
 	if not await start("core"):return
 	guide=game.equipment.get_equipment("core_guide");crane=game.equipment.get_equipment("service_crane")
+	var old: Dictionary = game.save.snapshot()
+	old.model.assemblies.core = {"location":"support:core_store"}
+	old.equipment.service_crane.task = "core_store"
+	var slot := Save.new(game,"user://old-core-%s.json"%OS.get_process_id())
+	expect(slot.write(old).is_empty() and not slot.load_saved() and not FileAccess.file_exists(slot.path),"retired core stock is refused without conversion")
+	Save.delete(slot.path)
+	var controls: Node = game.equipment.get_equipment("core_controls")
+	for owner in ["core_lever","core_heart"]:
+		for page in game.runtime.definition(owner).manual:
+			for row in page.objectives:
+				var stroke: String = row.get("completed_by",{}).get("turned","")
+				if not stroke.begins_with("spin.H-"):continue
+				var entries: Array[Dictionary] = []
+				controls._offer(entries,owner+":"+stroke)
+				var kind: String = game.model.slot_definition(owner,stroke.get_slice(".",1)).accepts
+				expect(entries.size()==1 and entries[0].label==game.components.title(kind),"stock title for "+stroke)
+	controls.made.erase(controls.LOCKED)
+	controls.made.erase(controls.CLOSED)
+	expect(crane._ready_error("core")=="Shut the door","shut before locking")
+	controls.finish(controls.CLOSED)
+	expect(crane._ready_error("core")=="Throw the door lever","lock before pickup")
+	controls.finish(controls.LOCKED)
 	model_fit()
 	expect(game.equipment.get_equipment("module_supports").template=="core","the shell left the core's inserts on the rig")
 	expect(stages.command(crane,"pickup").is_empty() and settle(crane) and stages.command(crane,"down").is_empty() and settle(crane),"the crane comes back down over the core")
@@ -51,6 +73,10 @@ func dock_core() -> String:
 	var state: Dictionary=crane.capture()
 	state.endpoints[crane.END_IDS[crane.POINT_IDS.find("core_front")]]={"state":"stowed","point":""};crane.apply(state)
 	for action in ["advance","bolt:0","bolt:1","bolt:2","bolt:3","connection"]:
+		if action!="advance":
+			var entries: Array = guide.controls().filter(func(entry):return entry.action==action)
+			var prompt := ["Rear plug","Connect"] if action=="connection" else ["Core bolt","Fasten"]
+			expect(not entries.is_empty() and [entries[0].label,entries[0].verb]==prompt,"named control "+action)
 		error=stages.command(guide,action)
 		if not error.is_empty():return error
 	return stages._park()

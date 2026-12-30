@@ -121,8 +121,8 @@ func controls() -> Array[Dictionary]:
 		for i in 4:
 			var bolt := _bolt(i)
 			if bolt:
-				result.append(control_entry(bolt,"bolt:"+str(i),"Core: "+("Loosen" if bolts[i] else "Fasten")+" bolt",.065,{"point":bolt.to_global(Vector3(0,.045,0)),"allowed":[game.runtime.node(QUARTERS[i])],"allow_body_hit":true}))
-	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Core: Connect rear plug" if key=="connection" else "Core: Disconnect rear plug",.08,{"point":connection_nodes[key].global_position}))
+				result.append(control_entry(bolt,"bolt:"+str(i),"Core bolt",.065,{"verb":"Loosen" if bolts[i] else "Fasten","point":bolt.to_global(Vector3(0,.045,0)),"allowed":[game.runtime.node(QUARTERS[i])],"allow_body_hit":true}))
+	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Rear plug",.08,{"verb":"Connect" if key=="connection" else "Disconnect","point":connection_nodes[key].global_position}))
 	return result
 
 const MANUAL_COMMANDS=["next:capture","next:seat","secure_bolts","connection"]

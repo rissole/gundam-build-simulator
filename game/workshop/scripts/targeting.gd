@@ -602,6 +602,16 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 	if allow_body_hit:
 		for receiver in allowed:
 			if not is_instance_valid(receiver):continue
+			if receiver is MeshInstance3D and receiver.has_meta("sight_build"):
+				# Substitute the visible surfaces for this compound collider only.
+				# The grip itself must be the first surface on the robot.
+				var root: Node3D = game.runtime.node(game.model.top_level(receiver.get_meta("sight_build")))
+				var direction := eye.direction_to(point)
+				var grip: float = pickup_surfaces.mesh_hit(receiver.mesh,receiver.global_transform,eye,direction)
+				if grip>eye.distance_to(point)+.002:return false
+				if not pickup_surfaces.ray_hit(root,eye,direction,grip-.002).is_empty():return false
+				excluded.append(root.get_rid())
+				continue
 			if receiver is CollisionObject3D:excluded.append(receiver.get_rid())
 			for body in game.bodies.values():
 				if receiver.is_ancestor_of(body):excluded.append(body.get_rid())

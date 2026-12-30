@@ -97,6 +97,14 @@ func controls() -> Array[Dictionary]:
 	var build: String = shown.build
 	var part := shown.has("mesh")
 	var extra := {"point":hit,"on_aim":true,"allowed":[game.components.held_body if part else game.bodies[build]],"allow_body_hit":true}
+	# From below the top deck the aiming margin reaches into the
+	# shelf. Keep discovery on the ghost, but test sight to its front.
+	if has(build):
+		var eye: Vector3 = game.camera.global_position
+		var bounds: AABB = shown.at*shown.box
+		if eye.y<bounds.position.y and eye.x>bounds.end.x:
+			extra.point = Vector3(bounds.end.x,bounds.get_center().y,bounds.get_center().z)
+			extra.grip_segments = [[hit,extra.point]]
 	var kind := _shelf_kind(build)
 	if not kind.is_empty():
 		# It goes before the stock beside it.

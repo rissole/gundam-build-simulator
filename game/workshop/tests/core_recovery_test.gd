@@ -102,6 +102,28 @@ func fly() -> void:
 	if not access.front_opened("upper"):await button(ride.upper_cap)
 	expect(access.front_opened("upper"),"the gantry switch opens the upper leaves "+shown())
 	if not await hold(KEY_SPACE,func():return ride.carrying() and ride.phase=="fly"):return
+	expect(not ride.release_error().is_empty(),"cannot release above the saddles")
+	expect(not crane._sweep(ride.load_frame,crane.source_pose.translated(Vector3.DOWN*.5)).is_empty(),"free flight cannot cross the rig")
+	if not await hold(KEY_C,func():return crane.motion=="down" and crane.progress>.91):return
+	var returning: Dictionary = crane.capture()
+	expect(crane.validate(returning).is_empty(),"return with closing clamps validates")
+	var saved_return: String = game.save.save_now()
+	var resumed: bool = saved_return.is_empty() and game.save.load_saved()
+	await frames(8)
+	crane = game.equipment.get_equipment("service_crane")
+	ride = crane.ride
+	expect(resumed and crane.motion=="down" and is_equal_approx(crane.progress,returning.progress),"resume at the same clamp stroke "+saved_return+" "+Save.notice)
+	if not resumed:return
+	if ride.rider()==null:
+		error = await driver.teleport_to_crane()
+		expect(error.is_empty(),"rejoin returning platform "+error)
+	await button(ride.operate_cap)
+	if not await hold(KEY_C,func():return crane._waiting("core") and crane.motion.is_empty()):return
+	expect(crane.load_body.global_transform.is_equal_approx(crane.source_pose),"the drum sits on both saddles")
+	await button(ride.magnets_cap)
+	expect(ride.docked(),"release on the saddles")
+	await button(ride.magnets_cap)
+	if not await hold(KEY_SPACE,func():return ride.carrying() and ride.phase=="fly"):return
 	if not await leg(Vector3(pickup.x,12,pickup.z)):return
 	var airborne: Transform3D = ride.load_frame
 	var failure: String = game.save.save_now()
