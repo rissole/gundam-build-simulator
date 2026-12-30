@@ -17,7 +17,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | --- | --- | --- |
 | HS8, Astra | `HS1`, `swarm/head-stand` | Head arms and top (pages 39 to 58): reviewed "merge", findings being fixed |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| Core dock (free) | `CP6`, from main | Pages 1 to 8 of `dock.md`; 22 kinds need shelf places first (`CP6-handoff.md`) |
+| DK1, Astra | `CP6`, `swarm/chest-dock` | Core dock: shelf places for 22 kinds, cables (pages 1 to 8), cage (9 to 17) of 37 |
 | CS5, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, twelve pages: reviewed "merge", findings fixed; joined with the head's top and the test tools for one full run |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
