@@ -472,8 +472,8 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			var place: float = beside[1]-beside[0] if beside.size()>1 else width
 			var x: float = beside[i%beside.size()]
 			_shelf(frame,column,i,place,ceiling,Vector3(x,levels[row],0))
-			# The rear plate spans more than the centre pickup radius on either side.
-			if column.get("arms",false) or beside.size()>1 or column.families[i]=="CH-471":
+			# Broad plates span more than the centre pickup radius on either side.
+			if column.get("arms",false) or beside.size()>1 or column.families[i]=="CH-471" or section=="cockpit" and column.type in ["L","P"]:
 				var kind_here: String = by_family[column.families[i]]
 				game.bins[kind_here].set_meta("bay",Vector2(-width/2-x,width/2-x))
 				see_through.append(kind_here)

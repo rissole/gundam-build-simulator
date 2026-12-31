@@ -1,4 +1,4 @@
-"""Cockpit bench work and the floor on the flush track. Coordinates are installed poses."""
+"""Cockpit bench work, rolling floor, cage and cabin. Coordinates are installed poses."""
 from itertools import groupby
 from chest_mounts import fit, bare
 
@@ -94,7 +94,16 @@ def build(chest, chapters, builds, used, base_manual, interior):
                     d["cockpit_gates"][lot] = next(reversed(d["cockpit_actions"]))
                 actions.append(dict(op="seat", slot=lot))
                 slots.append(lot)
-                shown.extend(s for s in child["slots"] if s in sources)
+                if on_floor:
+                    def pieces(build):
+                        for sid in interior[build]["slots"]:
+                            if sid in interior:
+                                yield from pieces(sid)
+                            else:
+                                yield sid
+                    shown.extend(pieces(lot))
+                else:
+                    shown.extend(s for s in child["slots"] if s in sources)
                 needs = [lot]
                 continue
             for kind, group in groupby(lot, key=kinds.get):
@@ -228,8 +237,17 @@ def build(chest, chapters, builds, used, base_manual, interior):
          *slide(rows["c4"][-1:], "Lower the lintel"))
     page(TRACK, "Roof bows", "Lay the bows across the top rails and bolt down both ends.", rows["c5"])
     page(TRACK, "Seats and strikers", "Screw on the hinge seats, door strikers and window strikers.", rows["c6"])
-    page(TRACK, "Side connectors", "Bolt on the brackets. Fit the connectors and ring nuts, then plug in the suit socket, window sockets and wall leads.",
-         rows["c7"][:6], *slide(rows["c7"][6:8], "Push the connector"), rows["c7"][8:])
+
+    def locks(ids, verb, turns=.25, grip=0):
+        for uid in ids:
+            yield [uid]
+            end = chest["ways"][uid][-1]
+            axis = [v/max(map(abs, end)) for v in end]
+            yield ("lock:"+uid, uid, verb, dict(axis=axis, turns=turns, grip=grip))
+
+    page(TRACK, "Side connectors", "Bolt on the brackets. Push in the connectors and tighten the ring nuts. Plug in the suit socket, window sockets and wall leads.",
+         rows["c7"][:6], *slide(rows["c7"][6:8], "Push the connector"),
+         *locks(rows["c7"][8:10], "Turn the ring nut", 1), rows["c7"][10:])
     page(TRACK, "Fan", "Screw the ring under the rear bow. Fit the motor, press on the rotor and flick the blades.",
          rows["c8"][:-1], *slide(rows["c8"][-1:], "Press the rotor"), ("flick_fan", "CH-533", "Flick the rotor"))
     page(TRACK, "Lamp", "Snap in the door socket. Screw on the lamp body, fit the light and turn the lens. Plug in the roof lead.",
@@ -238,6 +256,10 @@ def build(chest, chapters, builds, used, base_manual, interior):
     cable = frame["slots"][rows["c9"][-1]]
     cable.update(collision_shapes=[], target_offset=[.3, -.72, .05])
     page(TRACK, "Light and air", "Press the lens to start the fan and light the cockpit.", ("light", "CH-543", "Press the lens"))
+    # Look up through the open door at the switch, clear of the roof bows.
+    frame["manual"][-1]["diagram_views"][0].update(
+        sources=["CH-543__001", "CH-533__001"], context=["CH-541__001", "CH-531__001", "CH-532__001"],
+        direction=[.35, -.65, -1])
     frame["milestones"]["cage"] = frame["milestones"]["ready"][:]
     assert len(steps) == 10
 
@@ -248,14 +270,9 @@ def build(chest, chapters, builds, used, base_manual, interior):
     page(TRACK, "Upper panels and roof", "Fit the upper panels over the lower edges. Lower both roof panels onto the bows.",
          rows["c12"][:4], *slide(rows["c12"][4:], "Lower the panel"))
 
-    def locks():
-        for uid in rows["c13"][:20]:
-            yield [uid]
-            axis = [round(v/.1) for v in chest["ways"][uid][-1]]
-            yield ("lock:"+uid, uid, "Turn the stud", dict(axis=axis))
-
-    page(TRACK, "Lock the panels", "Turn each stud a quarter turn. Fit the filter, seal and grille.",
-         *locks(), rows["c13"][20:])
+    page(TRACK, "Lock the panels", "Turn each stud a quarter turn. Fit the filter and seal, then turn the grille.",
+         *locks(rows["c13"][:20], "Turn the stud", grip=.022), rows["c13"][20:22],
+         *locks(rows["c13"][22:], "Turn the grille"))
     page(TRACK, "Padding", "Press the roof pads into place, then line the walls and door opening.",
          *slide(rows["c14"][:2], "Press the pad"), rows["c14"][2:])
     page(TRACK, "Stick rails and handles", "Bolt on both stick rails, push the sockets up underneath and screw on the handles.",
@@ -275,5 +292,13 @@ def build(chest, chapters, builds, used, base_manual, interior):
     page(TRACK, "Heel plate", "Lower the heel plate and tighten both screws.", install("pedals", "heel"))
     page(TRACK, "Seat into the cockpit", "Carry the seat upright through the door and set the rails behind the pedals.", "pilot_seat")
     page(TRACK, "Seat floor bolts", "Fit the washers and tighten the four seat bolts.", install("seat", "bolt"))
+    # The walls would hide both floor connections from the diagram camera.
+    for index, (_, page_number) in enumerate(steps):
+        view = frame["manual"][page_number]["diagram_views"][0]
+        view["direction"] = [.4, 1, -.8]
+        if index != 2:
+            view["context"] = rows["f13"][:3] + (["CH-781__001"] if index else [])
+        if index == 5:
+            view["context"] += install("seat", "rails")
     assert len(steps) == 6
     return definitions
