@@ -13,6 +13,21 @@ BEDS = {
     "back_right": ([1.70,13.85,1.505], [-10.35,.91,17.37], [90,0,0], [.63,.96]),
     "back_left": ([-1.70,13.85,1.505], [-7.28,.91,17.37], [90,0,0], [.63,.96]),
 }
+# Bounds of the sloping skins and ribs measured with the part flat on its
+# bed. In part axes the boxes run through the rails and bury the next rib.
+# Centre in part axes, size in bed axes. Retain the original width.
+FLAT = {
+    "CH-951-A": ([0, 0, -.00006], .0236, .5429),
+    "CH-951-B": ([0, 0, -.00006], .0236, .5429),
+    "CH-951-C": ([0, 0, -.00006], .0236, .5429),
+    "CH-952-L": ([0, 0, -.00005], .018, .5259),
+    "CH-952-R": ([0, 0, -.00005], .018, .5259),
+    "CH-953": ([0, 0, .00001], .0176, .5268),
+    "CH-977-A": ([0, -.00356, -.00184], .0542, .7617),
+    "CH-977-B": ([0, .00842, .0037], .0375, .5255),
+    "CH-977-C": ([0, .0004, -.00069], .026, .1354),
+}
+
 # Stage, title, last page and picker instruction.
 STAGES = [
     ("back_right", "Right back plate", "b7", "Build the frame and lower it onto the skins."),
@@ -117,6 +132,11 @@ def build(chest, steps, units):
             family = chest["sources"][uid]["family"]
             part = chest["parts"][family.lower()]
             spec = dict(accepts=family.lower(), label=part["title"], pose_source=uid, requires=before)
+            if family in FLAT:
+                midpoint, height, depth = FLAT[family]
+                width = part["collision_shapes"][0]["size"][0]
+                part["collision_shapes"] = [dict(type="box", position=midpoint,
+                    rotation_degrees=[-BEDS[owner][2][0], 0, 0], size=[width, height, depth])]
             if part["carry"] == "trolley":
                 spec.update(support_required=True, source_supports=["parts_trolley"])
             if part["carry"] == "pocket":
