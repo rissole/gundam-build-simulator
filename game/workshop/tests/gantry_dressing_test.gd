@@ -91,7 +91,7 @@ func run() -> void:
 	for node in dressing.additions:
 		if not _within(node.mesh,node.get_parent().mesh.get_aabb()):outside.append(String(node.name))
 		triangles+=_triangles(node.mesh)
-	expect(runs==51 and decks==28,"47 runs, four folding guards and 28 generated slabs, plus four kit thresholds and two cars checked separately: %d %d"%[runs,decks])
+	expect(runs==53 and decks==28,"49 runs, four folding guards and 28 generated slabs, plus four kit thresholds and two cars checked separately: %d %d"%[runs,decks])
 	expect(outside.is_empty(),"every replacement respects its slab or rail envelope, including recessed fasteners: "+str(outside))
 	expect(bad_faces.is_empty(),"all generated faces have clockwise front winding, nonzero area and outward normals: "+str(bad_faces))
 	# The 39 retired sections used 11 x 28 and 28 x 44 triangles.
@@ -336,12 +336,12 @@ func _check_selective_motion(world) -> void:
 		var actual: Transform3D = PhysicsServer3D.body_get_state(piece.body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
 		if not actual.is_equal_approx(piece.body.global_transform):stale.append(piece.spec.id)
 	expect(stale.is_empty(),"moving a parent publishes all descendant colliders in the same tick: "+str(stale))
-	var insert = "bulky_insert_chest"
+	var insert = "bulky_insert_backpack"
 	world.enable_group(insert,false)
 	expect(world.shapes_at([insert],{}).is_empty(),"indexed sweeps omit disabled inserts")
 	world.enable_group(insert,true)
 	var enabled: Array = world.shapes_at([insert],{})
-	expect(enabled.size()==world.group_pieces[insert].size(),"indexed sweeps see re-enabled inserts without rebuilding membership")
+	expect(not enabled.is_empty() and enabled.size()==world.group_pieces[insert].size(),"indexed sweeps see re-enabled inserts without rebuilding membership")
 	world.enable_group(insert,true)
 	expect(world.shapes_at([insert],{}).size()==enabled.size(),"repeated insert selection preserves enabled collision shapes")
 

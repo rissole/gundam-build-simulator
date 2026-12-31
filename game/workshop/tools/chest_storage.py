@@ -123,7 +123,7 @@ ADDITIONS = {
     ('core_shell', 'east', -19.45, 'w'): "- CH-685 - - - CH-779-C CH-937-A-R - CH-937-A-L CH-960-R",
     ('core_shell', 'east', -20.25, 'w'): "CH-960-L - CH-978-F - CH-978-D - CH-936-A - - -",
     ('core_shell', 'back', 0.875, 'L'): "CH-992-L CH-906-E",
-    ('legs', 'west', -19.45, 'L'): "CH-601-R -",
+    ('legs', 'west', -14.65, 'L'): "- CH-601-R",
     ('legs', 'east', -18.65, 'L'): "- CH-924",
     ('chest', 'east', -17.05, 'h'): "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - P-02012 - - - - - H-08012 - - - - - D-08050 CH-760 OR-016 CH-753 CH-754 CH-761 CH-755",
     ('booster_engines', 'west', -11.45, 'm'): "- - - - - - - - - - - - - - - - - CH-954 CH-955 CH-956 CH-957-R CH-957-L CH-958",
@@ -287,6 +287,9 @@ def shelved():
     for family, mm in {"551": -3.7, "842": -6.6}.items():
         rail = poses["CH-"+family]["rail"]
         rail[1] = round(rail[1]+mm/1000, 4)
+    # The lower bar rests on the rail at the back of the sloping flange.
+    from leg_engine_storage import bearing
+    poses["CH-282"]["rail"] = bearing("CH-282", poses["CH-282"], data())
     stand = core_storage.shelved(head, rows, families)
     # The arch foot sets the box depth. At rail height the web sits
     # 16 mm farther forward, so bring the rubber up to the web.

@@ -1496,6 +1496,10 @@ def contract():
                 box("rope_davit_"+outer["id"],[x,1.2,-sign*.80],[.10,.10,.30],"yellow",root)
                 box("rope_davit_arm_"+outer["id"],[x-.275,1.2,-sign*.60],[.65,.10,.10],"yellow",root)
                 box(root+"_outer_pier",[x-.55,.575,-sign*.60],[.10,1.15,.10],"yellow",root)
+                # Like the inner piers, recess only the drawing where it
+                # meets the jamb. Keep the head flush against the arm.
+                data["solids"][-1]["visual_size"] = [.10,1.14,.10]
+                data["solids"][-1]["visual_offset"] = [0,.005,0]
                 box(root+"_mast",[.30,.825,-sign*.50],[.12,1.65,.12],parent=root)
                 tie=group(root+"_tie",parent=root,at=[3.90,1.40,-sign*.50],rotation=[0,0,math.degrees(math.atan2(-.50,7.2))])
                 box(root+"_tie_member",[0,0,0],[math.hypot(7.2,.50),.08,.08],parent=tie)

@@ -29,6 +29,7 @@ func fetch() -> void:
 	await aim("push",bar,behind())
 	driver.key(KEY_E)
 	await frames(4)
+	expect(hoist._place.owner==BASE,"the hoist aims at the rim on the trestles")
 	var home: Vector3=hoist._place.to.origin
 	var feet: Vector3=game.player.global_position
 	game.player.global_position=home+Vector3.LEFT*2

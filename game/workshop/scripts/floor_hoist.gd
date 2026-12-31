@@ -1122,13 +1122,19 @@ func _find_place() -> void:
 		# Its screws draw it in, and the hook's hold on it goes along.
 		_place = _placed(_hold.at[0],_hold.at[1],_home_in(_hold.at[0],_hold.at[1],load_uid));_bob = _place.to.origin
 		laid[load_uid] = Transform3D(laid[load_uid].basis,_bob);return
+	# A matching rim still in storage can be nearer than the rim on
+	# the trestles. Keep a blocked seat only to explain its refusal
+	# when none of the matching seats is ready.
 	var least := INF
+	var blocked := true
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
 		var to: Variant = _home_in(entry[0],entry[1],load_uid)
 		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
-		if away < least:
+		var gated: bool = not game.equipment.slot_state_error(entry[0],entry[1]).is_empty()
+		if (blocked and not gated) or (blocked==gated and away<least):
+			blocked = gated
 			least = away;_place = _placed(entry[0],entry[1],to)
 	if was.get("sid","") != _place.get("sid",""):_came_out = true
 	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < TURN_BY:game.components.hung_body = bodies.get(load_uid)
