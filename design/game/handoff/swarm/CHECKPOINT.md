@@ -5,7 +5,7 @@ the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md
 
 ## Where the chest is
 
-Branch `swarm/chest-ride` (worktree `ST1`), **on this Mac only, not on GitHub.** It holds everything from the chest's other
+Branch `swarm/chest-ride` (worktree `ST1`), being pushed to GitHub for its full run. It holds everything from the chest's other
 branches, the core's way in (`core-way`), the red cases (`chest-reds`) and main. In main, chest, backpack, both arms and
 head are still blocks; on the branch the chest and the core are the player's own build, on the robot.
 
@@ -20,19 +20,25 @@ Shown on that branch, each by its own case or staged run on the Mac:
 - By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
   strap that pulls the belly down, both service plugs, the core all the way in, its bolts and plug.
 
-**Not finished: some pages can't be done by hand yet.** The review (31 December, 21:50: "can't merge as it stands") and the
-manual's own walks found places no player can see or reach. Known: three waist washers and bolts from the ropes, one rail
-washer, two collar bolts, the cockpit hinges' last page. `AC1-packet.md` and `AC2-packet.md` on the branch list every page to
-walk, how, and what is known. AC2 is with Astra (worktree `AC2`, `swarm/chest-pages-b`); the coordinator does AC1's pages in ST1.
+**Pages walked by the manual's own keys (31 December, night), on the branch at `36db73498`:**
 
-**Not shown:** one full run. Fresh saves: the newest folder in `game/workshop/verification/stage-fixtures/`.
+- Astra (AC2): 136 of 136 pages in 26 stages, the front, top, hatch, belly, backs, cockpit and left shoulder; 25 were mended.
+  Table: `AC2-handoff.md` on the branch. The coordinator (AC1): every page of the "on" stages and of Chest delivery, then core,
+  backpack, both arms and pauldrons, and one crane page of each other chest stage.
+- Real dead ends mended on the way: loads the crane refused to lift or land, bolts nobody could see, the hoist with no room at
+  a shelf, a side plate whose arrows led 9 degrees short of upright, no way shown from the floor to the waist's ropes.
+- Not walked since the join: the other pages of the stages from "Chest base" to "Screens". The full run walks them.
+
+**Fresh saves:** `stage-fixtures/4c115b85e1cfe472`, all 45 groups pass, every crane load judged from the lift off to the seat.
+
+**Running:** the one full run, on GitHub, branch `swarm/chest-ride` (`gh run list --branch swarm/chest-ride`).
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Finish AC1 and AC2, merge AC2 into `swarm/chest-ride`, fresh saves, the affected cases, then **one** full run, and main (batch 70). After any merge regenerate in
-   this order, with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
-3. Then the wider plan on the [board](board.md): second booster engine (`BPI5-handoff.md`), cables from a coil
+2. Mend what the full run finds, run only those cases again, then main (batch 70). After any merge regenerate in this order,
+   with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
+3. Then the wider plan on the [board](board.md): second booster engine (`BE2-packet.md` on the branch, worktree `BE2`, `swarm/second-engine`; the launch waits for the user's yes), cables from a coil
    ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
 
 ## Worth knowing
@@ -47,5 +53,5 @@ walk, how, and what is known. AC2 is with Astra (worktree `AC2`, `swarm/chest-pa
 ## Limits
 
 Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra may run to 0%
-(user, 31 December: "I authorise you to completely send astra to 0"); it had 9% at 22:00 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
+(user, 31 December: "I authorise you to completely send astra to 0"); it had 8% at 23:20 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?
