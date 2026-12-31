@@ -6,6 +6,7 @@ const OPENER := "hatch_opener"
 const FRAME := "hatch_frame"
 const Bands = preload("res://scripts/load_straps.gd")
 var bands: Bands
+var bearers: Node3D
 const Layout = preload("res://scripts/hangar_layout.gd")
 var sling: Node3D
 var recipes := {}
@@ -24,6 +25,12 @@ func setup(workshop: Node) -> void:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 
 	if recipes.has(FRAME):
+		# A loose pair of bearers bridges the two beams until the
+		# crane lifts the tied frame. Every loose rib rests on both.
+		bearers = Node3D.new()
+		add_child(bearers)
+		for side in [-1,1]:
+			game.primitives.box(bearers,Vector3(-5.5+.39*side,1.035,19.6),Vector3(.065,.07,1.58),game.material(Color("695644"),.88))
 		bands = Bands.new()
 		bands.setup(game,2)
 		game.runtime.node(FRAME).add_child(bands)
@@ -35,6 +42,7 @@ func setup(workshop: Node) -> void:
 
 func _lay() -> void:
 	var at: String = game.model.assemblies[FRAME].location
+	bearers.visible = at=="support:hatch_front" and game.model.milestone("chest_gear","ready") and game.model.assemblies.chest_neck.parent=="chest_base"
 	if not at in ["support:hatch_front","support:hatch_back"]:return
 	var body: AnimatableBody3D = game.runtime.node(FRAME)
 	if not is_instance_valid(body):return
@@ -55,7 +63,7 @@ func _wrap() -> void:
 	var length := stroke if turning=="hatch_armour" else 1.0
 	for i in 2:
 		var path := PackedVector3Array()
-		for corner in [Vector2(-.86,-.131),Vector2(.86,-.131),Vector2(.86,.091),Vector2(-.86,.091),Vector2(-.86,-.131)]:
+		for corner in [Vector2(-.86,-.081),Vector2(.86,-.081),Vector2(.86,.091),Vector2(-.86,.091),Vector2(-.86,-.081)]:
 			path.append(Vector3(-.32+.64*i,corner.x,corner.y-.0706*corner.x))
 		bands.lay(i,path,Vector3.RIGHT,Bands.length(path)*length)
 

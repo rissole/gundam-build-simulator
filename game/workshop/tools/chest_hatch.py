@@ -5,8 +5,8 @@ CATCH, OPENER, FRAME = "hatch_catch", "hatch_opener", "hatch_frame"
 FLIP = "hatch_over"
 CENTRE = [0, 13.703, -2.14]
 # Account for the four-degree rake in the design. The rear faces up on landing.
-START, END = [-5.5, 1.071, 19.6], [-5.5, 1.118, 19.6]
-UP, DOWN = [86, 0, 0], [-94, 0, 0]
+START, END = [-5.5, 1.0805, 19.6], [-5.5, 1.0765, 19.6]
+UP, DOWN = [94, 0, 0], [-86, 0, 0]
 CHAPTERS = [(CATCH, "Hatch catch", 0, 2), (OPENER, "Hatch opener", 2, 8),
             (FRAME, "Hatch frame and armour", 8, 15), ("hatch_works", "Hatch mechanisms", 15, 25)]
 
@@ -27,6 +27,7 @@ PAGES = {
     "armour": ("Set the three armour plates down and draw both straps tight.", "Strap", "strap", ""),
     "recess": ("Press the ochre recesses into the plates.", "Press", "press", ""),
     "armour-bolts": ("Turn the hatch over with the crane. Tighten the twelve bolts from behind and release the straps.", "Tighten", "wrench", ""),
+    "catch-in": ("Lower the catch arms through the slots and tighten the block bolts with the long wrench.", "Tighten", "long", ""),
 }
 
 def build(chest, steps, builds, trip):
@@ -65,6 +66,9 @@ def build(chest, steps, builds, trip):
             for uid in ids:
                 kind = sources[uid]["family"].lower()
                 slot = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
+                if key == "armour-bolts" and uid == ids[0]:
+                    slot.update(requires_state=dict(machine="service_crane", task=FLIP, phase="released"),
+                                state_refusal="Turn the hatch over", fitting_only=True)
                 if frame and not before:
                     slot.update(requires_state={"owner": "chest_base", "slot": "chest_neck"},
                                 state_refusal="Fit the neck first")
@@ -73,7 +77,10 @@ def build(chest, steps, builds, trip):
                 if uid != root:
                     x, y, z = [round(a-b, 5) for a, b in zip(sources[uid]["position"], origin)]
                     # Pick from the exposed face, clear of the receiver.
-                    slot["target"] = [x, y, (-.17 if index < 14 else .22) - .07*y] if frame else [x, y, max(.085,z)]
+                    slot["target"] = [x, y, (-.105 if index < 14 else .125) - .07*y] if frame else [x, y, max(.085,z)]
+                    if key == "handles" and kind.startswith("ch-893-"):
+                        # Reach under the free ends, beyond the trestles.
+                        slot["target"] = [x, y, -.09 - .07*y]
                     slot["collision_shapes"] = []
                     if frame and kind in ("ch-890-a", "ch-890-d", "ch-899-r", "ch-899-l", "ch-892-a", "ch-892-b", "ch-892-c", "ch-895-a"):
                         slot.pop("collision_shapes")
