@@ -45,3 +45,8 @@ def build(rows, slots, gate, page):
     rail, a, b, back, comb, left, right, *screws = rows["bars"]
     install("Copper bars", "Screw in the breaker rail. Fit the return bar and comb, then screw both feed bars to the contacts.",
             [[rail], [a, b], [back], [comb], [left, right], screws], "box", {})
+
+    # Insert ends, waist and combs here once the loose coils can feed the box.
+    install("Breakers", "Press each breaker onto the rail under the comb.",
+            [[uid] for uid in rows["breakers"]], "bars",
+            {uid: ("press", "Press in", [0, 0, -1], .068, 0, .028) for uid in rows["breakers"]})
