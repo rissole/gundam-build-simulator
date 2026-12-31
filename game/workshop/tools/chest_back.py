@@ -56,6 +56,7 @@ PAGES = [
     ('belly_bottom', 'bar', 'Fit the bar, strap, ears and springs. Pull the strap and let the bar spring back.', 'Pull', ''),
     ('belly_panel', 'pan', 'Bolt the bearers and stiffener to the skin. Fit the pegs and turn studs. Snap both rings into place.', 'Snap', 'R-14'),
     ('cover_right', 'cribs_right', 'Fit the knee strip and screw the spring studs into the right ribs.', 'Screw in', 'CH-978-E'),
+    ('cover_right', 'cover_right', 'Lay the two dark sheets over the ribs. Tighten eight screws from inside.', 'Tighten', 'H-06010'),
 ]
 
 
