@@ -7088,6 +7088,10 @@ Load **Core delivery** (`./play.command -- --stage=core`). The old store pickup 
 - [ ] At load, Core delivery · STEP 1 OF 2, “Deliver and guide the core”, can you line up the crane with both pads on the rig?
 - [ ] Core delivery · STEP 1 OF 2, “Deliver and guide the core”, after flying to the chest, can you find the guide from the right lift?
 - [ ] Core delivery · STEP 2 OF 2, “Retain and connect the core”, can you reach the four captive bolts around the door?
+- [ ] Core delivery · STEP 1 OF 2, “Deliver and guide the core”, with the core at the chest: hold C to drive it in, let go part-way, hold Space to bring it back. Does Space for “back out” feel right? (new, 2026-12-31)
+- [ ] The same place: the three yellow buttons hanging behind the chest (Next, Stop, Back) can't be reached from the crane platform, and C and Space now do their work. Should they go?
+
+A core with something in its way now says so while C is held. The words are the shared ones; no new text.
 
 New delivery goal “Crane the core into the chest's rear dock.” New refusals include “Power core first”, “Throw the door lever”, “Press lid and park clamps”, “Take off the backpack” and “Unhook the crane”. The backpack waits for the lever, bolts and connection.
 

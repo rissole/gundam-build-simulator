@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+TRAVEL, CAPTURE = 2.20, .85  # the guide's whole way in, and its first stop
 
 
 def r(value):return round(value,4)
@@ -96,7 +97,7 @@ def extend(trial, chest, layout, diagram):
     trial["robot"]["controlled_mount_slots"].append("chest.core")
     # An unsecured core keeps the chest's rear work area open; a seated
     # backpack covers it (author_backpack.py).
-    trial["equipment"]["core_guide"]=dict(owner="chest",uid="power_core",crane_task="core",slot="core",support="core_guide",travel=2.20,capture=.85,
+    trial["equipment"]["core_guide"]=dict(owner="chest",uid="power_core",crane_task="core",slot="core",support="core_guide",travel=TRAVEL,capture=CAPTURE,
         requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest")],
         passes=json.loads((ASSETS/"power-core/core-passage.json").read_text())["passes"],
         clear_zones=[dict(zone="chest_rear_work",error="Blocked by the backpack")],

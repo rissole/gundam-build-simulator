@@ -61,18 +61,24 @@ func _ridden() -> bool:
 func _seated() -> bool:return active and is_equal_approx(travel,spec.travel) and _record().parent==spec.owner
 ## Whether held C from the crane platform still has guide travel to drive.
 func ride_drives() -> bool:return active and _ridden() and not _seated()
-## Held C advances, released C stops. At the captured stop the forward magnet
-## lets go and the rig folds aft, as the guide's own sequence did.
-func ride_drive(held: bool) -> String:
-	if not held:
-		if moving:moving=false;_pose()
-		return hold_reason()
-	if moving:return hold_reason()
-	if travel>=spec.capture-.0001 and has_point(spec.front_point):
-		var crane=_crane()
-		crane.endpoints[crane.config.spec.point_ends[spec.front_point]]={"state":"stowed","point":""}
-		crane._refresh()
-	return request("advance")
+## Held C (`way` below 0) drives it in, held Space brings it back as far as the crane
+## set it down, and letting go stops it. At the captured stop the forward magnet lets go
+## and the rig folds aft, as the guide's own sequence did; on the way back it unfolds and takes hold.
+func ride_drive(way: float) -> String:
+	var still := way==0 or way>0 and is_zero_approx(travel)
+	if moving and (still or (goal>travel)!=(way<0)):moving=false;_pose()
+	if still or moving:return hold_reason()
+	if way<0 and travel>=spec.capture-.0001:_hold_front(false)
+	elif way>0 and travel<=spec.capture+.0001 and rig==0:_hold_front(true)
+	# A blocked core tries again each tick: what stopped it stays said until it moves.
+	var stopped := hold_reason()
+	var error := request("advance" if way<0 else "return")
+	return error if not error.is_empty() else stopped
+func _hold_front(on: bool) -> void:
+	if has_point(spec.front_point)==on:return
+	var crane=_crane()
+	crane.endpoints[crane.config.spec.point_ends[spec.front_point]]={"state":"attached" if on else "stowed","point":spec.front_point if on else ""}
+	crane._refresh()
 ## The seat the crane is driving the core toward, for the ride's ghost.
 func ride_target() -> Variant:return load_pose(spec.travel) if active and not _seated() else null
 func load_pose(value: float=-1) -> Transform3D:
