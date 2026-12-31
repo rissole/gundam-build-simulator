@@ -3,6 +3,11 @@ extends "res://tests/kit/stage_section.gd"
 ## the brace and drives clear each other, the arm and the chest. No walking or aiming sweep.
 const Sweep=preload("res://scripts/motion_sweep.gd")
 const Solids=preload("res://tests/kit/chest_solids.gd")
+## Known fault of the ready-made arms, drawn for the old chest (RD3-handoff.md): their four ring bolts stand in the cup's
+## petals and their three drives in the turning part. The arm the player builds brings its own shoulder and replaces them.
+## Exactly these may touch: any other piece fails here, and so does one of these once it is clear, to come off the list.
+const STAND_IN_BOLTS := ["CH-811","CH-812","CH-813"]
+const STAND_IN_DRIVES := ["CH-836","CH-837","CH-840"]
 var fixture: Node3D
 ## From where the arms are laid out to the chest.
 var built: Transform3D
@@ -38,7 +43,8 @@ func run() -> void:
 			var hit=space.intersect_ray(PhysicsRayQueryParameters3D.create(frame*(p-Vector3.BACK*.2),frame*(p+Vector3.BACK*.2),1<<18))
 			expect(hit.is_empty(),id+" ring/cup M24 through bore "+str(theta)+": "+str(hit.get("collider","")))
 			var bolt=CylinderShape3D.new();bolt.radius=.012;bolt.height=.4
-			expect(in_chest(bolt,frame*Transform3D(Basis(Vector3.RIGHT,PI/2),p)).is_empty(),id+" M24 "+str(theta)+" clears the chest: "+in_chest(bolt,frame*Transform3D(Basis(Vector3.RIGHT,PI/2),p)))
+			var cup:=in_chest(bolt,frame*Transform3D(Basis(Vector3.RIGHT,PI/2),p))
+			expect(known(cup,STAND_IN_BOLTS),id+" stand-in M24 "+str(theta)+" is in the cup's petal and nothing else: "+cup)
 		for theta in [100,180,260]:
 			var a=deg_to_rad(theta);var b=deg_to_rad(theta+45)
 			for entry in [["A",Vector3(sign_f*.46*sin(a),.46*cos(a),.64)],["B",Vector3(sign_f*.34*sin(b),.34*cos(b),1.5)]]:
@@ -66,13 +72,17 @@ func run() -> void:
 				if not hit.is_empty():
 					var col=hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape))
 					contact=str(hit.collider.name)+" primitive "+str(col.get_meta("primitive"))+" at "+str(primitive.center);break
-			expect(contact.is_empty(),id+" "+suffix+" source clears other installed solids at neutral: "+contact)
+			if suffix=="brace":expect(contact.is_empty(),id+" brace source clears other installed solids at neutral: "+contact)
+			else:expect(contact.begins_with("chest ") and known(contact,STAND_IN_DRIVES),id+" stand-in "+suffix+" is in the turning part and nothing else: "+contact)
 	finish()
 
 ## The first of the chest's pieces a shape is in, or "".
 func in_chest(shape: Shape3D, at: Transform3D) -> String:
 	var hit:=Sweep.overlap(game.get_world_3d().direct_space_state,shape,built*at,Solids.LAYER,[],-.0005)
 	return "" if hit.is_empty() else str(hit.collider.name)
+
+func known(piece: String, numbers: Array) -> bool:
+	return numbers.any(func(number):return piece.get_slice(" ",piece.get_slice_count(" ")-1).begins_with(number+"__"))
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)
