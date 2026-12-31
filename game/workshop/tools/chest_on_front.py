@@ -197,3 +197,9 @@ def build(chest, doc, steps, trip, down, up):
     close = motion("close_hatch", hatch, "Pull", "Handle", previous[:], grip="CH-893-B__002")
     page("Pull it shut", "Pull the lower ochre handle down through both teeth.", [],
          [close], ["CH-893-B__002","CH-892-C__001"])["completed_by"] = close["completed_by"]
+
+    chapter("chest_top_on", "Chest top on")
+    fly(TOP, "Over the neck", "Lower the top on four ring pins. Guide the posts through the rings until the buffers bear.",
+        {"ring_"+str(i): [x,.23,z] for i,(x,z) in enumerate(((-1.15,-.20),(1.15,-.20),(-1.15,1.10),(1.15,1.10)))},
+        [[0,1.9,0],[0,0,0]], True)
+    drive["gates"][TOP] = "close_hatch"

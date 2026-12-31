@@ -738,6 +738,13 @@
       "you_do": "Hang the hatch level and pull the handle down."
     },
     {
+      "id": "chest_top_on",
+      "title": "Chest top on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Guide the rings over the posts and bolt the feet down."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

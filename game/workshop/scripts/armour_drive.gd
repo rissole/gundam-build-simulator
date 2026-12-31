@@ -371,6 +371,7 @@ func source_error(uid: String = "") -> String:
 		for sid in game.runtime.definition(BASE).slots[uid].requires:
 			if game.model.assemblies[BASE].slots[sid]=="":return "Fit the bolts"
 			if game.equipment.get_equipment("thread_wind").home.get(BASE+"."+sid,1.0)<1:return "Tighten the bolts"
+	if uid==TOP and not made.has("close_hatch"):return "Close the hatch"
 	if recipes.has(uid) and _next(uid)!="":return "Finish the armour"
 	return ""
 
@@ -576,3 +577,10 @@ func _slide(pose: Transform3D, sid: String, recipe: Dictionary) -> Transform3D:
 		pose.origin = pivot+turn*(pose.origin-pivot)
 		pose.basis = turn*pose.basis
 	return pose
+
+func release_error(uid: String = "") -> String:
+	if uid==TOP and game.model.assemblies[TOP].parent==BASE:
+		var wind: Node = game.equipment.get_equipment("thread_wind")
+		for sid in game.runtime.definition(BASE).milestones.get("roof_secured",[]):
+			if wind.home[BASE+"."+sid]<1:return "Tighten the bolts"
+	return ""
