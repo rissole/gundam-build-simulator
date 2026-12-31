@@ -1,0 +1,23 @@
+{
+  "frame_side_l": [220, 2.6],
+  "header_1": [340, 3.4],
+  "header_2": [310, 3.2],
+  "lift_intake_right": [30, 2.6],
+  "mount_belly_bottom": [40, 2.6],
+  "mount_belly_middle": [70, 2.6],
+  "mount_chest_front": [280, 3.4],
+  "mount_chest_top": [10, 3.4],
+  "mount_cover_left": [150, 3.4],
+  "mount_cover_right": [50, 2.6],
+  "panel_ch_901_001": [80, 2.6],
+  "panel_ch_901_002": [90, 2.6],
+  "panel_ch_903_001": [80, 2.6],
+  "panel_ch_903_002": [80, 2.6],
+  "panel_ch_905_001": [70, 3.0],
+  "panel_ch_905_002": [160, 2.6],
+  "panel_ch_917_l_001": [190, 2.6],
+  "panel_ch_917_r_001": [140, 3.4],
+  "pilot_door": [120, 2.6],
+  "socket_ball": [0, 2.6],
+  "spine_foot": [290, 3.4]
+}

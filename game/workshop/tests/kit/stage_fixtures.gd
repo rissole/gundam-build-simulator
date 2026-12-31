@@ -45,7 +45,7 @@ func run() -> void:
 			var blocked: Array[String] = []
 			var watched := {"on":false}
 			var seen := {}
-			# FIND_SIDES names a file: a blocked platform's clear side goes there for the layout (tools/rider_sides.json).
+			# FIND_SIDES names a file: a blocked platform's clear side goes there for the layout (tools/rider_sides.json, by hand).
 			var sides := {}
 			stages.judge = func(trip: String):
 				if not watched.on:return
@@ -86,12 +86,13 @@ func run() -> void:
 					if boundaries.is_empty():break
 				seen.clear()
 				watched.on = stage in judged(stages.stages())
+				stages.listed = stage_trips([stage]) if watched.on else []
 				var error: String = stages.complete(stage)
 				expect(error.is_empty(),stage+" completes: "+error)
 				expect(blocked.is_empty(),stage+": the platform and its rider come in clear with every load: "+"; ".join(blocked))
 				blocked.clear()
 				if watched.on:
-					var expected := stage_trips([stage])
+					var expected: Array = stages.listed
 					print("PLATFORM ",stage," expected=",expected.size()," judged=",seen.size()," trips=",seen.keys())
 					var missed: Array = expected.filter(func(trip):return not seen.has(trip))
 					expect(missed.is_empty(),stage+": every ridden trip was judged as it went; missed "+str(missed))

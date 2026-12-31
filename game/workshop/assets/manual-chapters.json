@@ -698,7 +698,7 @@
     {"id": "chest_air_test", "title": "Intakes and hatch", "after": ["chest_top_on"],
      "steps": [["chest_base", 163], ["chest_base", 164]]},
     {"id": "chest_belly_on", "title": "Belly on", "after": ["chest_air_test"],
-     "steps": [["chest_base", 165], ["chest_base", 166], ["chest_base", 167], ["chest_base", 168], ["chest_base", 169], ["chest_base", 170], ["chest_base", 171], ["chest_base", 172], ["chest_base", 173], ["chest_base", 174], ["chest_base", 175], ["chest_base", 176], ["chest_base", 177], ["chest_base", 178], ["chest_base", 179]]},
+     "steps": [["chest_base", 165], ["chest_base", 166], ["chest_base", 167], ["chest_base", 168], ["chest_base", 169], ["chest_base", 170], ["chest_base", 171], ["chest_base", 172], ["chest_base", 173], ["chest_base", 174], ["chest_base", 175], ["chest_base", 176], ["chest_base", 177], ["chest_base", 178], ["chest_base", 179], ["chest_base", 180]]},
     {"id": "chest", "title": "Chest delivery", "after": ["chest_belly_on"],
      "steps": [["pelvis", 26], ["pelvis", 27], ["pelvis", 25], ["pelvis", 28]]},
     {"id": "chest_corners", "title": "Core frame corners", "after": ["chest"],

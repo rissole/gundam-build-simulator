@@ -107,6 +107,7 @@ ROUTINE = (
     'belly_pull_input_test',
     'front_join_input_test',
     'intake_push_input_test',
+    'belly_push_input_test',  # A belly piece on its rolling fork: one push takes both in, from the front and from the side.
     'hatch_seal_input_test',
     'hatch_input_test',
     'intake_input_test',
@@ -334,6 +335,7 @@ STAGED = {
     'hatch_seal_input_test': 'hatch_works',
     'front_join_input_test': 'front_join',
     'intake_push_input_test': 'chest_intakes_on',
+    'belly_push_input_test': 'chest_belly_on',
     'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',

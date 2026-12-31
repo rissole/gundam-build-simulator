@@ -44,7 +44,7 @@ PAGES = {
     "guard": ("Give the guard a quarter turn to hook the arms.", "Twist", "guard"),
     "wiring": ("Fit the cable pipe, wires and plug. Twist the plug home.", "Twist", "turn"),
     "drawer": ("Fit the mesh, filter and spring wire. Slide the drawer into the runs.", "Slide", "drawer"),
-    "seal": ("Press the seal into the groove and send the intake to the rack.", "Send", "store"),
+    "seal": ("Press the seal into the groove and send the intake to the intake stand.", "Send", "store"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
@@ -68,6 +68,13 @@ def approach(source, origin, page):
         y = .97
         lip = .32
     return [round(x, 5), round(y, 5), round(max(z, lip), 5)]
+
+
+# Both finished intakes wait upright on one low stand at the east end of the chamber bed: the crane takes them
+# straight up. BED is that stand on the floor (x0, x1, z0, z1).
+BED = (4.82, 6.72, 1.85, 2.67)
+REST = dict(right=[5.22, .3716, 1.95], left=[6.32, .3716, 1.95])
+REST_TURN = [0, 0, 0]
 
 
 def build(chest, steps, builds):
@@ -125,7 +132,8 @@ def build(chest, steps, builds):
             root_slot=root, frame_source=root, work_locations=["station"], bench_span=True,
             only_station="bench_2_span", station_hold=dict(rotation_degrees=[65, 0, -90+sign*8.4],
             position=[-.49, .28, -.14], turns=False), handling=dict(distance=.8), slots=slots, manual=manual,
-            milestones=dict(ready=list(slots)), intake=dict(sign=sign, trials=trials, gates=gates))
+            milestones=dict(ready=list(slots)), intake=dict(sign=sign, trials=trials, gates=gates,
+            rest=dict(position=REST[side], rotation_degrees=REST_TURN)))
         builds.append(dict(id=owner, definition=owner, label=title, base=root, home=[0]*3,
                            home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
         start = 0

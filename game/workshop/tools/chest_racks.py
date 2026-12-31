@@ -315,15 +315,18 @@ def halves():
 ARMOUR_ROWS = {
     "armour_strips": [-2.09, 2.0, 38.455, 38.85],
     "armour_backs": [35.18, 38.83, 2.11, 3.26],
-    "armour_belly": [-11.65, -9.01, 34.20, 34.98],
-    "armour_covers": [35.83, 38.845, 9.86, 10.915],
+    # These two stand against the west wall by the entrance, from the crane column on. South of row A they stood where the crane's rider
+    # hangs for every load of that row, and hid the rear lifting posts.
+    "armour_belly": [4.45, 7.09, 13.05, 13.83],
+    "armour_covers": [1.43, 4.445, 12.775, 13.83],
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
     "armour_front": [23.71, 26.91, 2.12, 4.16],
     "armour_roof": [34.20, 38.83, 3.28, 4.99],
 }
 RACKS.update(ARMOUR_ROWS)
 TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
-TURN["armour_strips"] = TURN["armour_belly"] = 0
+TURN["armour_strips"] = 0
+ZONE = {"armour_belly": "entrance", "armour_covers": "entrance"}  # the others stand in the assembly stores
 
 
 def armour_rows():
@@ -383,7 +386,7 @@ def armour_rows():
     # share the existing slot beds. Keep the tags along the accessible edge.
     for rack, names, face in (("armour_strips", armour_stock.STRIPS + armour_stock.BELLY[-2:] + armour_stock.BACKS[:1], "front"),
                               ("armour_backs", armour_stock.BACKS[1:] + ["CH-686", "CH-687"], "front"),
-                              ("armour_belly", armour_stock.BELLY[:8], "back"),
+                              ("armour_belly", armour_stock.BELLY[:8], "front"),
                               ("armour_covers", armour_stock.BELLY[8:-2] + ["CH-605", "CH-606", "CH-622"], "front")):
         x, end, near, far = RACKS[rack]
         x += .025

@@ -19,15 +19,34 @@ func setup(workshop: Node) -> void:
 		if not game.model.assemblies.has(id):continue
 		var recipe: Dictionary = game.runtime.definition(id).intake
 		recipes[id] = recipe
-		# The two decks of the empty double bay at the back of aisle three.
-		var sign_x := float(recipe.sign)
-		var basis := Basis(Vector3.BACK,deg_to_rad(-90+8.4*sign_x))
-		var pos := Vector3(1.185,.7013 if sign_x>0 else 1.492,-21.48)
-		resting_place(id+"_rack",id,Transform3D(basis,pos),Vector3(1.59,.76,.56),_rack_error)
+		var at := Transform3D(Basis.from_euler(AssemblyRuntime.vec(recipe.rest.rotation_degrees)*PI/180),AssemblyRuntime.vec(recipe.rest.position))
+		_stand(at.origin,float(recipe.sign))
+		resting_place(id+"_rack",id,at,Vector3(1.0,1.4,1.0),_rack_error)
 		var index := 0
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid,index)
 			if sid.begins_with("CH-858"):index += 1
+
+## The half of the low waiting stand under one intake: two rails on four feet (chest_intake.py BED).
+func _stand(at: Vector3, side_x: float) -> void:
+	var steel: Material = game.material(Color("495766"),.48)
+	var pad: Material = game.material(Color("c28a35"),.52)
+	var middle := Vector3(at.x+.075*side_x,0,at.z+.31)
+	for side in [-1,1]:
+		var rail := middle+Vector3(0,.20,.30*side)
+		game.primitives.box(self,rail,Vector3(.95,.08,.09),steel)
+		game.primitives.box(self,rail+Vector3.UP*.045,Vector3(.74,.01,.09),pad)
+		for end in [-1,1]:game.primitives.box(self,rail+Vector3(.36*end,-.12,0),Vector3(.08,.16,.08),steel)
+	for end in [-1,1]:game.primitives.box(self,middle+Vector3(.36*end,.19,0),Vector3(.06,.06,.6),steel)
+	var body := StaticBody3D.new()
+	body.set_meta("player_name","Intake stand")
+	var solid := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(.95,.25,.69)
+	solid.shape = box
+	body.add_child(solid)
+	body.position = middle+Vector3.UP*.125
+	add_child(body)
 
 func _rack_error(_id: String) -> String:return "Use the bench"
 

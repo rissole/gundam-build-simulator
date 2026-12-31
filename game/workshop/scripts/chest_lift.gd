@@ -177,6 +177,8 @@ func source_rests() -> Array[RID]:return [head.get_rid()]
 func source_error(uid: String = "") -> String:
 	if uid != BASE:return Refusal.WRONG_LOAD
 	if not game.model.milestone(BASE,"flight"):return "Finish the chest"
+	var piece: String = game.equipment.get_equipment("armour_drive").waiting()
+	if piece != "":return piece
 	return start_error(BASE)
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)

@@ -142,6 +142,8 @@ func hall() -> AABB:
 class Flown extends "res://scripts/build_stages.gd":
 	var crane: Node
 	var judge: Callable
+	## The trips on the pages of the stage at hand.
+	var listed: Array=[]
 	func command(controller: Node, action: String) -> String:
 		if controller==crane and action=="up" and crane.ride.ridden(crane.task) and crane.station=="source":judge.call(crane.task)
 		return super(controller,action)
@@ -155,11 +157,14 @@ class Flown extends "res://scripts/build_stages.gd":
 				if index>0:super(owner,permitted.slice(0,index))
 				judge.call(key)
 		super(owner,permitted)
-	## A load supplied without the crane's flight: judged on the trip the player would fly it by.
+	## A load supplied without the crane's flight: judged on the trip the player would fly it by. The trial ball
+	## leaves one cradle for either shoulder: then the stage's own page says which.
 	func _carry(id: String, from: String, to: String, station: bool = false) -> String:
-		for key in crane.tasks:
+		var flown: Array=crane.tasks.keys().filter(func(key):
 			var spec: Dictionary=crane.tasks[key]
-			if spec.get("load_uid","")==id and spec.get("source_support","")==from and crane.ride.ridden(key):judge.call(key)
+			return spec.get("load_uid","")==id and spec.get("source_support","")==from and crane.ride.ridden(key))
+		var own: Array=flown.filter(func(key):return key in listed)
+		for key in (flown if own.is_empty() else own):judge.call(key)
 		return super(id,from,to,station)
 
 ## What is in the way of the hanger, the rider and the platform on a trip, in the world as it stands: at the

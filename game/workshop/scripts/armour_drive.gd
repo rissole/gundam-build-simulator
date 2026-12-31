@@ -191,6 +191,8 @@ func _lay() -> void:
 			PhysicsServer3D.body_set_state(frame.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,frame.global_transform)
 
 	if game.model.assemblies[FRONT].parent!=BASE:return
+	for sid in game.runtime.definition(BASE).slots:
+		if game.model.slot_definition(BASE,sid).has("start_offset"):_fork(sid)
 	for id in ["intake_right","intake_left"]:
 		if not game.model.assemblies[BASE].slots.has(id):continue
 		var side := 1 if id=="intake_right" else -1
@@ -206,6 +208,63 @@ func _lay() -> void:
 		if at=="support:"+id+"_forks":
 			seat.origin.z -= offset-.75*_amount("push_"+id)
 			game.runtime.node(id).global_transform = seat
+
+## The rolling fork under a piece the crane has set down outside the chest: posts and wheels on the
+## player's side, two arms reaching in under the piece. Gone once the piece is on.
+func _fork(sid: String) -> void:
+	var key := sid+"_fork"
+	var under: bool = game.model.assemblies[BASE].slots.get(sid,"")!="" and not made.has("seat_"+sid)
+	if not under:
+		if stands.has(key):
+			stands[key].visible = false
+			stands[key].collision_layer = 0
+		return
+	# From where the piece belongs: its body moves there only after this runs.
+	var pose: Transform3D = game.runtime.mount_pose(BASE,sid,sid)
+	if not stands.has(key):
+		var away := AssemblyRuntime.vec(game.model.slot_definition(BASE,sid).start_offset)*Vector3(1,0,1)
+		var turn := Basis(Vector3.UP,atan2(-away.x,-away.z))
+		var box := AABB()
+		for mesh in game.runtime.node(sid).get_children():
+			if not mesh is MeshInstance3D:continue
+			var own: AABB = Transform3D(turn.inverse(),Vector3.ZERO)*Transform3D(pose.basis,Vector3.ZERO)*mesh.transform*mesh.get_aabb()
+			box = own if box.size==Vector3.ZERO else box.merge(own)
+		var frame := AnimatableBody3D.new()
+		frame.sync_to_physics = false
+		frame.set_meta("player_name","Rolling fork")
+		add_child(frame)
+		hardware.append(frame.get_rid())
+		stands[key] = frame
+		var steel: Material = game.material(Color("495766"),.48)
+		var pad: Material = game.material(Color("c28a35"),.52)
+		var rubber: Material = game.material(Color("262a32"),.83)
+		var low: float = pose.origin.y+box.position.y
+		var side := minf(.62,box.size.x*.36)
+		var post := box.size.z/2+.07
+		for x in [-side,side]:
+			game.primitives.box(frame,Vector3(x,low/2+.20,-post),Vector3(.07,low+.20,.07),steel)
+			game.primitives.box(frame,Vector3(x,low-.045,-.03),Vector3(.07,.07,box.size.z+.10),steel)
+			game.primitives.box(frame,Vector3(x,low-.005,0),Vector3(.09,.01,box.size.z*.8),pad)
+			game.primitives.box(frame,Vector3(x,.14,-post-.35),Vector3(.07,.07,.76),steel)
+			for z in [-post-.66,-post-.02]:
+				game.primitives.box(frame,Vector3(x,.06,z),Vector3(.05,.12,.12),rubber)
+		for at in [Vector3(0,.14,-post-.70),Vector3(0,low+.26,-post)]:
+			game.primitives.box(frame,at,Vector3(side*2+.07,.06,.06),steel)
+		_solid(frame,Vector3(0,.12,-post-.35),Vector3(side*2+.10,.24,.80))
+		frame.basis = turn
+		frame.set_meta("under",turn*Vector3(box.get_center().x,0,box.get_center().z))
+	var fork: AnimatableBody3D = stands[key]
+	fork.visible = true
+	fork.collision_layer = PhysicsLayers.WORLD
+	fork.global_position = (pose.origin+fork.get_meta("under"))*Vector3(1,0,1)
+
+## Why the chest can't leave yet: a piece still stands on its fork.
+func waiting() -> String:
+	for sid in game.runtime.definition(BASE).slots:
+		var slot: Dictionary = game.model.slot_definition(BASE,sid)
+		if slot.has("start_offset") and game.model.assemblies[BASE].slots.get(sid,"")!="" and not made.has("seat_"+sid):
+			return "Push in the "+str(slot.label).to_lower()
+	return ""
 
 func _amount(key: String) -> float:
 	return 1.0 if made.has(key) else smoothstep(0,1,stroke) if turning==key else 0.0
@@ -289,6 +348,7 @@ func _ready_for(id: String, key: String) -> bool:
 	if trial.get("forks",false):
 		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
 		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
+	if trial.has("released") and not game.equipment.get_equipment("service_crane").manual_proves({"task":trial.released,"phase":"released"}):return false
 	if trial.has("after") and not game.model.milestone(trial.after.owner,trial.after.milestone):return false
 	for sid in trial.requires:
 		if game.model.assemblies[id].slots[sid]=="":return false
@@ -306,8 +366,13 @@ func controls() -> Array[Dictionary]:
 				if not grip is MeshInstance3D:continue
 				var sid: String = grip.get_meta("slot_id","")
 				if not sid.begins_with(trial.get("grip","CH-981")):continue
+				var clear: Array = trial.get("through",[trial.target]).map(game.runtime.node)
+				if stands.has(str(trial.target)+"_fork"):
+					# The chest's one collision body holds the piece as plain boxes: judge what the player sees.
+					grip.set_meta("sight_build",BASE)
+					clear = [grip,stands[trial.target+"_fork"]]
 				result.append(control_entry(grip,key,trial.label,.12,{"point":grip.global_position,
-					"allowed":trial.get("through",[trial.target]).map(game.runtime.node),"allow_body_hit":true,"on_build":id,"on_work":true,
+					"allowed":clear,"allow_body_hit":true,"on_build":id,"on_work":true,
 					"outline":true,"input":"drag","drag_verb":trial.verb}))
 			continue
 		if trial.verb=="Raise":continue
@@ -367,7 +432,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		if _next(id)!=action:continue
 		turning = action
 		var distance := 440 if action in [JOIN,"plate_pull0"] else 115
-		if id==BASE:distance = 640 if action.begins_with("push_") or action=="belly_down" else 360
+		if id==BASE:distance = 640 if action.begins_with("push_") or action.begins_with("seat_") or action=="belly_down" else 360
 		stroke = minf(1,stroke+motion.length()/distance)
 		if stroke>=1:work(id,action)
 		elif action=="pair_backs":_lay()
@@ -390,6 +455,7 @@ func work(id: String, key: String) -> void:
 	_sync_hook()
 	_show(id)
 	_lay()
+	if key.begins_with("seat_"):game.refresh_assembly_collision(id)
 	game.components.invalidate_candidate_geometry()
 
 func source_error(uid: String = "") -> String:
@@ -400,6 +466,8 @@ func source_error(uid: String = "") -> String:
 			if game.model.assemblies[BASE].slots[sid]=="":return "Fit the bolts"
 			if game.equipment.get_equipment("thread_wind").home.get(BASE+"."+sid,1.0)<1:return "Tighten the bolts"
 	if uid==TOP and not made.has("close_hatch"):return "Close the hatch"
+	var first: String = recipes[BASE].gates.get(uid,"")
+	if first!="" and not made.has(first):return ask(first,command_label(first))
 	if recipes.has(uid) and _next(uid)!="":return "Finish the armour"
 	return ""
 
@@ -477,6 +545,7 @@ func apply(data: Dictionary) -> void:
 	stroke = data.stroke
 	_sync_hook()
 	_lay()
+	_lay.call_deferred()  # the chest lift may still move the chest
 	for id in recipes:
 		_show(id)
 		game.refresh_assembly_collision(id)
@@ -608,9 +677,6 @@ func _drop(lot: int, amount: float) -> float:
 	return .8*amount if lot==2 else maxf(0,.8*amount-.4) if lot==1 else 0.0
 
 func release_error(uid: String = "") -> String:
-	if game.model.assemblies[uid].parent==BASE:
-		var latch: String = game.model.slot_definition(BASE,uid).get("latch","")
-		if latch!="" and not made.has(latch):return "Seat the cover" if uid.begins_with("cover_") else "Seat the panel"
 	if uid==TOP and game.model.assemblies[TOP].parent==BASE:
 		var wind: Node = game.equipment.get_equipment("thread_wind")
 		for sid in game.runtime.definition(BASE).milestones.get("roof_secured",[]):
@@ -621,7 +687,10 @@ func _landing(sid: String) -> Transform3D:
 	var spec: Dictionary = game.model.slot_definition(BASE,sid)
 	var offset := AssemblyRuntime.vec(spec.start_offset)
 	var amount := _amount("seat_"+sid)
-	if sid.begins_with("belly_") and sid!="belly_panel":
+	if sid=="belly_rails":
+		# In above the floor edge, a little past it, then down over it.
+		offset = Vector3(0,offset.y,lerpf(offset.z,.01125,minf(1,amount/.9))) if amount<.9 else Vector3(0,offset.y,.01125)*(1-amount)/.1
+	elif sid.begins_with("belly_") and sid!="belly_panel":
 		var lip := Vector3(0,.015,-.005625)
 		offset = offset.lerp(lip,minf(1,amount/.85)) if amount<.85 else lip*(1-amount)/.15
 		var down := 1.0 if made.has("belly_down") else stroke if turning=="belly_down" else 0.0

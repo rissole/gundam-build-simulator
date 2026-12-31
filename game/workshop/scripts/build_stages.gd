@@ -1162,7 +1162,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 				"fit":_fill(owner,action.slots)
 				"seat":
 					var error: String
-					if action.get("via",{}).get("command")=="pair_backs":continue
+					if action.get("via",{}).get("command")=="pair_backs" or game.model.assemblies[action.slot].parent==owner:continue
 					if action.has("task"):
 						var at: String = game.model.assemblies[action.slot].location
 						if at.begins_with("station:"):

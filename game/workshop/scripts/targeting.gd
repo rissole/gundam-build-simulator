@@ -516,7 +516,8 @@ func _straight_ahead() -> Dictionary:
 			var stock: MeshInstance3D = bin.get_node("ShelfPart")
 			var met: Dictionary = pickup_surfaces.ray_hit(stock,game.camera.global_position,-game.camera.global_basis.z,game.SNAP_DISCOVERY_RANGE)
 			var box := stock.mesh.get_aabb()
-			thin = box.size[box.size.min_axis_index()] < .01
+			# A spring wire (CH-879-J) is only looked at along the wire: through its loop the part beside it is meant.
+			thin = box.size[box.size.min_axis_index()] < .01 and kind != "ch-879-j"
 			if not met.is_empty():at = met.distance
 			# A thin ring on edge is looked at through its middle as well.
 			elif thin:

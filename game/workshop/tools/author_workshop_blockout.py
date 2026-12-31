@@ -31,6 +31,8 @@ from robot_datums import SHOULDER_X  # noqa: E402
 from workshop_zones import at  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+# {trip: [bearing in degrees, distance]} of the crane rider's platform from its load.
+RIDER_SIDES = json.loads((Path(__file__).resolve().parent / "rider_sides.json").read_text())
 PATH = ASSETS / "workshop-layout.json"
 
 # Places the crane serves, each defined once (X, Z on the floor). A place's rig,
@@ -454,6 +456,11 @@ def aisle_furniture(hall):
             c["levels"] = [.21, hall["decks"][1]]
         if c["type"] == "R":
             c["arms"] = True
+        # A bay with levels of its own may have fewer than its kind: what is planned past them has no place.
+        rows = c.get("levels", hall["furniture"]["shelves"].get(c["type"]))
+        if rows is not None:
+            lost = [f for f in c["families"][len(rows)*len(hall["furniture"]["across"].get(c["type"], [0])):] if f]
+            assert not lost, ("no shelf for", lost, c["section"])
         if c["type"] in hall["furniture"]["shelves"] and c["type"] not in fresh["shelves"]:
             before = hall["shelves" if c["type"] == "s" else "decks"]
             after = c.get("levels", hall["furniture"]["shelves"][c["type"]])
@@ -2469,6 +2476,8 @@ def chest_base_tasks(layout, data, park):
         if "entry" in spec:beside = (2.6,0) if spec["entry"]>0 else (0,-2.6)
         if "armour_entry" in spec:beside = (0,-2.65)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
+        # Where that place is taken when the load goes: one the platform check found clear (stage_fixtures.gd, FIND_SIDES).
+        turn, offset = RIDER_SIDES.get(key, (turn, offset))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
         if key == "neck_spoke":wait = [.27,.035,2.14]

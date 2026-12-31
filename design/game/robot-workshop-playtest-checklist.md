@@ -8702,22 +8702,31 @@ Go to the **Belly on** chapter. Step 1 shows on load.
 
 | Step | Page | New goal | Judge |
 | --- | --- | --- | --- |
-| STEP 1 OF 15 | Hang the rails | Hook the rails over the front edge of the floor. | Can you see the hooks clear the floor edge? |
-| STEP 2 OF 15 | Floor jaws | Push both jaws up and tighten the long screws from below. | Can you aim at both screws from below? |
-| STEP 3 OF 15 | Cover hangers | Turn the four T-bolts across the slots. Fit the hangers, nuts and rubber rings. | Can you tell when the T-bolts turn across the slots? |
-| STEP 4 OF 15 | Right cover | Lower the right cover beside the hangers. | Can you line up the right cover with the hangers? |
-| STEP 5 OF 15 | Right studs | Push the right cover until both studs catch. Release the hook. | Does the right cover stop firmly? |
-| STEP 6 OF 15 | Left cover | Lower the left cover beside the hangers. | Does the left cover clear the side of the lift? |
-| STEP 7 OF 15 | Left studs | Push the left cover until both studs catch. Release the hook. | Can you tell when both left studs hold? |
-| STEP 8 OF 15 | Under-chest panel | Bring the panel level with both peg sockets. | Can you see the two peg sockets? |
-| STEP 9 OF 15 | Turn studs | Push both pegs in and turn both studs a quarter turn. Release the sling. | Can you see the quarter turn? |
-| STEP 10 OF 15 | Bottom plate | Bring the bottom plate to the four studs. | Is the bottom plate easy to identify? |
-| STEP 11 OF 15 | Seat the bottom plate | Push the bottom plate onto the studs and lower the plate until the leaves catch. Release the sling. | Can you see the short drop onto the studs? |
-| STEP 12 OF 15 | Middle plate | Bring the middle plate to the four studs. | Does the middle plate clear the bottom plate? |
-| STEP 13 OF 15 | Seat the middle plate | Push the middle plate onto the studs and lower the plate until the leaves catch. Release the sling. | Is the snap into place clear? |
-| STEP 14 OF 15 | Top plate | Bring the top plate to the four studs. | Can you see the top plate’s studs past the panel? |
-| STEP 15 OF 15 | Seat the top plate | Push the top plate onto the studs and lower the plate until the leaves catch. Release the sling. | Does the finished belly look tucked up? |
+| STEP 1 OF 16 | Belly rails | Lower the belly rails onto the rolling fork. | Is it clear the rails go on the rolling fork, not on the chest? |
+| STEP 2 OF 16 | Hang the rails | Push the rails in until both hooks drop over the floor edge. | Do you grab the cross tie without looking for a handle? |
+| STEP 3 OF 16 | Floor jaws | Push both jaws up and tighten the long screws from below. | Can you aim at both screws from below? |
+| STEP 4 OF 16 | Cover hangers | Turn the four T-bolts across the slots. Fit the hangers, nuts and rubber rings. | Can you tell when the T-bolts turn across the slots? |
+| STEP 5 OF 16 | Right cover | Lower the right cover onto the rolling fork. | Can you see the fork's arms while the cover comes down? |
+| STEP 6 OF 16 | Right studs | Push the right cover in until both studs catch. | Does the right cover stop firmly? |
+| STEP 7 OF 16 | Left cover | Lower the left cover onto the rolling fork. | Is there room to work between the left cover and the parts racks? |
+| STEP 8 OF 16 | Left studs | Push the left cover in until both studs catch. | Can you tell when both left studs hold? |
+| STEP 9 OF 16 | Under-chest panel | Lower the panel onto the rolling fork. | Does the panel feel like a crane job, or would you rather carry the panel? |
+| STEP 10 OF 16 | Seat the panel | Push the panel in until both studs turn home. | Can you see the quarter turn at the end? |
+| STEP 11 OF 16 | Bottom plate | Lower the bottom plate onto the rolling fork. | Is the bottom plate easy to identify? |
+| STEP 12 OF 16 | Seat the bottom plate | Push the bottom plate onto the studs until the leaves catch. | Can you see the short drop onto the studs? |
+| STEP 13 OF 16 | Middle plate | Lower the middle plate onto the rolling fork. | Does the middle plate clear the bottom plate? |
+| STEP 14 OF 16 | Seat the middle plate | Push the middle plate onto the studs until the leaves catch. | Is the snap into place clear? |
+| STEP 15 OF 16 | Top plate | Lower the top plate onto the rolling fork. | Are three plates in a row one too many? |
+| STEP 16 OF 16 | Seat the top plate | Push the top plate onto the studs until the leaves catch. | Does the finished belly look tucked up? |
 
-New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The panel uses Turn. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
+The crane can't hang anything under the standing front, so each piece now comes down on a rolling fork outside the
+chest and goes in with one push. The design puts the panel and the three plates on by hand; they stay on the crane
+as built (question at STEP 9).
 
-New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, “Ease the strap”, “Seat the cover” and “Seat the panel”.
+New text, 31 December: "Rolling fork" and "Intake stand" (names), "Push in the belly rails" (and each other piece, when the
+crane is asked for the chest too early), "Turn studs" → "Seat the panel", "Cover right" → "Right cover", "Belly bottom" →
+"Bottom plate" (and the other plates), "send the intake to the rack" → "send the intake to the intake stand".
+
+New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
+
+New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, and “Ease the strap”.

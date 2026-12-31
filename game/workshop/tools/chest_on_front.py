@@ -1,6 +1,7 @@
 """Fit the finished armour to the chest lift. Coordinates use the chest source frame."""
 import math
 import chest_hatch
+import chest_intake
 from chest_armour import HOME, CENTRE, FRONT, TOP
 from chest_back import BEDS
 from chest_core_frame import stroke
@@ -141,7 +142,7 @@ def build(chest, doc, steps, trip, down, up):
 
     chapter("chest_intakes_on", "Intakes on")
 
-    def cartridge(side, sign, height):
+    def cartridge(side, sign):
         owner = "intake_"+side
         task, bed = "lift_"+owner, owner+"_forks"
         unit = doc["assemblies"][owner]
@@ -157,14 +158,14 @@ def build(chest, doc, steps, trip, down, up):
             doc["crane_rigging"][key].append(owner)
         doc["cranes"].append(dict(task=task, title=unit["title"], owner=owner, slot="",
             payload="assembly", load_uid=owner, support=owner+"_rack", station=True,
-            position=[1.185,height,-21.48], rotation=[0,0,-90+sign*8.4],
+            position=chest_intake.REST[side], rotation=chest_intake.REST_TURN,
             seat=at, seat_rotation=[0,0,0], source="armour_drive", secured="",
             receiver_support=bed, armour_entry=[[0,.30,0],[0,0,0]],
             points=dict(strap_a=[-.20*sign,1.16,.18],strap_b=[.36*sign,1.08,.18])))
         page(side.title()+" intake stand", "Crane the "+side+" intake onto the empty outer stand.",
              [], trip(task), list(unit["slots"]), task=task)
 
-    cartridge("right", 1, .7013)
+    cartridge("right", 1)
 
     def roll(side):
         owner = "intake_"+side
@@ -182,7 +183,7 @@ def build(chest, doc, steps, trip, down, up):
              [owner], [action], list(doc["assemblies"][owner]["slots"]))
         previous[:] = [owner]
     push("right")
-    cartridge("left", -1, 1.492)
+    cartridge("left", -1)
     roll("left")
     push("left")
 
@@ -226,9 +227,31 @@ def build(chest, doc, steps, trip, down, up):
          [], test, ["CH-894-B__001","CH-981-R__001","CH-981-L__001"])["completed_by"] = test[-1]["completed_by"]
 
     chapter("chest_belly_on", "Belly on")
-    fly("belly_rails", "Hang the rails", "Hook the rails over the front edge of the floor.",
-        dict(left=[-.72,.25,0], right=[.72,.25,0]),
-        [[0,.03,-.38875],[0,.03,.01125],[0,0,0]])
+    # The crane can't hang anything under the standing front or under the shoulders. It sets each piece down on
+    # a rolling fork outside them, and the player pushes the fork in (armour_drive.gd _fork()).
+    pushed = ""
+
+    def bring(owner, title, offset, points):
+        nonlocal pushed
+        name = "Panel" if owner == "belly_panel" else title
+        fly(owner, title, "Lower the "+name.lower()+" onto the rolling fork.", points)
+        doc["assemblies"][owner]["title"] = slots[owner]["label"] = title
+        route = doc["cranes"][-1]
+        route["seat"] = add(route["seat"], offset)
+        slots[owner]["start_offset"] = offset
+        if pushed:
+            drive["gates"][owner] = pushed
+        pushed = "seat_"+owner
+
+    def finish(owner, title, goal, verb, grip):
+        action = motion("seat_"+owner, owner, verb, doc["assemblies"][owner]["title"], [owner], grip=grip,
+                        released="mount_"+owner)
+        page(title, goal, [], [action], list(doc["assemblies"][owner]["slots"]))["completed_by"] = action["completed_by"]
+
+    bring("belly_rails", "Belly rails", [0,.03,-2.25], dict(left=[-.72,.25,0], right=[.72,.25,0]))
+    finish("belly_rails", "Hang the rails", "Push the rails in until both hooks drop over the floor edge.", "Push", "CH-967__002")
+    drive["gates"][design["belly","jaw"][0]] = pushed
+    pushed = ""
     hardware("belly", "jaw", "Floor jaws", "Push both jaws up and tighten the long screws from below.",
              ["CH-974-A__001","CH-974-A__002"])
     hangers = hardware("belly", "chang", "Cover hangers",
@@ -236,49 +259,12 @@ def build(chest, doc, steps, trip, down, up):
         ["CH-974-A__001","CH-974-A__002"])
     for uid in design["belly","chang"][:4]:
         stroke(hangers, BASE, base, uid, "quarter", "Turn", [0,1,0], .004, .25, .016, [0,-.05])
-
-    def lower(owner, title, goal, offset, points):
-        fly(owner, title, goal, points, [[0,.5,0],[0,0,0]], True)
-        route = doc["cranes"][-1]
-        route["seat"] = add(route["seat"], offset)
-        slots[owner]["start_offset"] = offset
-
-    def finish(owner, title, goal, verb, grip):
-        key = "seat_"+owner
-        task = "mount_"+owner
-        action = motion(key, owner, verb, doc["assemblies"][owner]["title"], [owner], grip=grip)
-        step = page(title, goal, [], [action, trip(task)[-1]],
-                    list(doc["assemblies"][owner]["slots"]), task=task)
-        step["completed_by"]["all"].append(action["completed_by"])
-        slots[owner]["latch"] = key
-
-    def cover(side, sign):
-        lower("cover_"+side, side.title()+" cover", "Lower the "+side+" cover beside the hangers.",
-              [.60*sign,0,0], dict(front=[0,.86,-.36],rear=[0,.86,.36]))
-
-    def catch(side):
-        finish("cover_"+side, side.title()+" studs", "Push the "+side+" cover until both studs catch. Release the hook.",
-               "Push", "CH-978-A")
-    cover("right", 1)
-    catch("right")
-    cover("left", -1)
-    catch("left")
-    lower("belly_panel", "Under-chest panel", "Bring the panel level with both peg sockets.",
-          [0,0,-.50], dict(left=[-.54,0,0],right=[.54,0,0]))
-    finish("belly_panel", "Turn studs", "Push both pegs in and turn both studs a quarter turn. Release the sling.",
-           "Turn", "CH-977-G")
-
-    def tray(level):
-        lower("belly_"+level, level.title()+" plate", "Bring the "+level+" plate to the four studs.",
-              [0,.015,-.495], dict(left=[-.55,.22,0],right=[.55,.22,0]))
-
-    def tuck(level):
-        finish("belly_"+level, "Seat the "+level+" plate",
-               "Push the "+level+" plate onto the studs and lower the plate until the leaves catch. Release the sling.",
+    for side, sign in (("right",1),("left",-1)):
+        bring("cover_"+side, side.title()+" cover", [2.10*sign,0,0], dict(front=[0,.86,-.36],rear=[0,.86,.36]))
+        finish("cover_"+side, side.title()+" studs", "Push the "+side+" cover in until both studs catch.", "Push", "CH-978-A")
+    bring("belly_panel", "Under-chest panel", [0,0,-1.80], dict(left=[-.54,0,0],right=[.54,0,0]))
+    finish("belly_panel", "Seat the panel", "Push the panel in until both studs turn home.", "Push", "CH-977-A")
+    for level in ("bottom","middle","top"):
+        bring("belly_"+level, level.title()+" plate", [0,.015,-2.25], dict(left=[-.55,.22,0],right=[.55,.22,0]))
+        finish("belly_"+level, "Seat the "+level+" plate", "Push the "+level+" plate onto the studs until the leaves catch.",
                "Push", "CH-951")
-    tray("bottom")
-    tuck("bottom")
-    tray("middle")
-    tuck("middle")
-    tray("top")
-    tuck("top")

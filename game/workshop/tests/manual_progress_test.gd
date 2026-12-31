@@ -105,7 +105,8 @@ func run() -> void:
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	var progress = Progress.new(game)
 	taken_first(game,progress)
-	var registry=JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json")).procedures
+	# As loaded: the pages after the chest's own are counted on from its last one.
+	var registry: Dictionary=progress._data.procedures.duplicate(true)
 	var registered: Dictionary={}
 	for chapter in progress.chapters():
 		for step in chapter.steps:
@@ -172,7 +173,7 @@ func run() -> void:
 		seen[key] = true
 		var manual: Array = game.model.definitions.assemblies[game.model.assemblies[owner].definition].get("manual",[])
 		if page < 0 or page >= manual.size() or manual[page] != step.definition:bad.append(key+" "+str(step.title))
-	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
+	var raw: Dictionary = progress._data
 	var unresolved: Array[String] = []
 	for entry in authored_entries(raw):
 		var key := str(entry[0])+":"+str(int(entry[1]))
