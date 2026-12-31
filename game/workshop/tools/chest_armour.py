@@ -62,6 +62,7 @@ PAGES = [
     ('c3', 'Tighten the ten bolts through the ring and roof from below.', 'Tighten', 'H-12080'),
     ('n4', 'Hold the back plate against the spacers and pull both rubber feet through.', 'Pull', 'CH-934-A'),
     ('n5', 'Tighten the four long bolts through the spacers.', 'Tighten', 'H-12150'),
+    ('n1', 'Slide both sides and the stiffener together.', 'Slide', 'CH-933-C'),
 ]
 
 
