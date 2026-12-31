@@ -7664,6 +7664,9 @@ New stage description and manual goals
 - Plain wheel — Fit the tyre on G. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.
 - Second plain wheel — Fit the tyre on H. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.
 
+The first drive now takes individual drags. The second drive keeps its shorter fitting sequence.
+New actions include Press the bearing, Press the seal, Slide the layshaft, Slide the pinion, Fit the tooth ring, Push the key, Slide the axle, Fit the washer, Turn the nut, Fit the ring, Fit the release ring, Fit the seal, Fit the cover and Snap the hood.
+
 New actions include Turn the pinion, Rock the wheel, Turn the wheel, Squeeze the springs, Try the braked wheel, Pull the ring, Tap the tyre, Flick the wheel.
 
 Load **Cockpit floor** (`./play.command -- --stage=cockpit_floor`).
@@ -7682,7 +7685,7 @@ New stage description and manual goals
 - Side rails and cross beams — Tap the four rail pins home. Hook both cross beams into the rails and tighten the screws.
 - First ear — Set the ear across workbench 2. Fit both studs, washers and nuts.
 - Second ear — Set the other ear across workbench 1 and tighten both stud nuts.
-- Ears on — Carry each ear to the matching rail and bolt the ear down.
+- Ears on — Carry each ear to the matching rail and bolt the ear down. → Pocket the washers and bolts. Hold each ear against the rail until two bolts bite.
 - Front wheels — Slide the brackets into the front corners and drop in both pairs of pins.
 - Drives — Lower each drive into a rear corner and tighten the four screws.
 - Onto its wheels — Knock out the wedges and pull both stands forward.
@@ -7692,6 +7695,10 @@ New stage description and manual goals
 - First roll — Pull the red handle and push the floor. Let go to stop.
 - Floor plates — Lay the three plates and turn each stud a quarter turn.
 - Floor hatch — Fit the pedal socket and seal. Snap the lid shut and fit both latches.
+
+The front brackets now need both pairs of bolts before the rear beam can occupy the track. A hand stays on each ear until two bolts bite. The wedge and handle follow their screen direction. The floor lands after the last wedge clears and both ears stay upright during the roll. The lit stud takes the drag with the stud pocket still selected.
+
+New refusals include “Fit the front brackets”, “Pocket M16 washers”, “Pocket M16 bolts” and “Start two ear bolts”. “Can't see from here” → “Crouch” where crouching clears the view.
 
 New actions include Tap the pins, Knock out the wedge, Pull the stand, Pull and push, Turn the stud, Snap the lid shut.
 

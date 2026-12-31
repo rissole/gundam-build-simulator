@@ -111,6 +111,13 @@ func physics(delta: float) -> void:
 	else:game.player.velocity.y = -0.1
 	# Airborne presses expire immediately; they cannot turn into a landing jump.
 	game.jump_requested = false
+	# A hand steadying loose work can move along it, but cannot leave it.
+	var holder = game.hands.payload_holder() if game.get("hands") != null else null
+	if holder != null and holder.has_method("brace_point"):
+		var away: Vector3 = game.player.global_position-holder.brace_point()
+		away.y = 0
+		if away.length()>1.45 and game.player.velocity.dot(away)>0:
+			game.player.velocity = game.player.velocity.slide(away.normalized())
 	game.player.move_and_slide()
 
 func look(relative: Vector2) -> void:

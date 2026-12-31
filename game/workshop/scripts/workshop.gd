@@ -817,6 +817,10 @@ func _place_at_bin(item: WorkshopPart) -> void:
 	item.global_transform = bins[item.kind].global_transform*Transform3D(Basis.IDENTITY,center-bounds.get_center())
 
 func deposit() -> void:
+	var holder: Node = hands.payload_holder()
+	if holder != null and holder.has_method("brace_point"):
+		hud.toast(holder.drop().error)
+		return
 	# The pocket bar shows the pieces go; an empty pocket offers nothing. No toast
 	# either way (AGENTS.md "Player-facing text", rules 4 and 5).
 	model.clear_pocket()

@@ -16,6 +16,8 @@ var track: Node3D
 var distance_rolled := 0.0
 var lamps: Array[MeshInstance3D] = []
 var blink := 0.0
+var landing := 0.0
+var ears := {}
 
 func setup(workshop: Node, lift: Node = null) -> void:
 	game = workshop
@@ -29,6 +31,7 @@ func setup(workshop: Node, lift: Node = null) -> void:
 			jobs[key] = spec.cockpit_actions[key].duplicate()
 			jobs[key].owner = owner
 		for sid in spec.slots:
+			if spec.slots[sid].has("hand_hold"):ears[sid] = spec.slots[sid].hand_hold
 			if spec.slots[sid].has("accepts"):
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
 	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),_track_error)
@@ -78,7 +81,14 @@ func _update_track() -> void:
 	for i in lamps.size():
 		var slots: Dictionary = game.model.assemblies[FRAME].slots
 		lamps[i].visible = active and blink<.45 and not slots["CH-467__00"+str(i+1)].is_empty() and slots["CH-472__001"].is_empty()
-	var at := rest + Vector3.UP*.02*(1-_progress("wedge3")) + Vector3.BACK*_roll()
+	# The last wedge supports the beam until it clears the stand. A short
+	# free fall and tyre rebound make the moment of contact distinct.
+	var height := 0.0 if made.has("wedge3") else .02
+	if landing>0:
+		var elapsed := .19-landing
+		height = maxf(0,.02-4.905*elapsed*elapsed)
+		if elapsed>.064:height = .004*sin(PI*(elapsed-.064)/.126)
+	var at := rest + Vector3.UP*height + Vector3.BACK*_roll()
 	track.global_position = at
 	for key in fixtures:
 		var mesh: MeshInstance3D = fixtures[key]
@@ -141,13 +151,44 @@ func action_error(action: String) -> String:
 	return "" if jobs.has(action) and _available(action) else "Already there"
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner==FRAME and ears.has(sid) and game.model.assemblies[sid].location=="held":return _stock_error(sid)
 	var key: String = gates.get(owner,{}).get(sid,"")
 	if not key.is_empty() and not made.has(key):return ask(key,jobs[key].verb)
 	return ""
 
+# One hand braces the ear, the other uses pocket hardware. Derive the
+# hold from the fitted bolts so a reload resumes at the same bite.
+func _stock_error(ear: String) -> String:
+	var slots: Dictionary = game.model.assemblies[FRAME].slots
+	var hold: Dictionary = ears[ear]
+	var empty := func(s):return slots[s].is_empty()
+	if game.model.count_at("w-16","pocket")<hold.washers.filter(empty).size():return "Pocket M16 washers"
+	if game.model.count_at("h-16040","pocket")<hold.bolts.filter(empty).size()-2:return "Pocket M16 bolts"
+	return ""
+
+func hand_payload() -> String:
+	if ears.is_empty():return ""
+	var slots: Dictionary = game.model.assemblies[FRAME].slots
+	if not slots["plain_1"].is_empty():return ""
+	for ear in ears:
+		if slots[ear].is_empty():continue
+		if ears[ear].bolts.filter(func(s):return not slots[s].is_empty()).size()>=2:continue
+		# Older saves may still need a trip to the drawers.
+		if _stock_error(ear).is_empty():return ear
+	return ""
+
+func drop() -> Dictionary:
+	if hand_payload().is_empty():return super()
+	return {"handled":true,"error":"Start two ear bolts"}
+
+func brace_point() -> Vector3:
+	return game.runtime.node(hand_payload()).global_position
+
 func busy_reason(subject: String) -> String:
 	var owner := subject.trim_prefix("build:")
 	if not subject.begins_with("build:") or not gates.has(owner):return ""
+	if ears.has(owner) and game.model.milestone(owner,"ready") and game.model.assemblies[owner].location.begins_with("station:"):
+		return _stock_error(owner)
 	if owner==FRAME and game.model.assemblies[owner].location=="station:"+TRACK:return "On the track"
 	for key in game.runtime.definition(owner).cockpit_actions:
 		if _available(key):return ask(key,jobs[key].verb)
@@ -170,8 +211,13 @@ func _direction(key: String) -> Vector2:
 		var start := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		return stroke_direction(start,game.runtime.node(job.owner).global_basis*(-AssemblyRuntime.vec(job.linear)))
 	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
-	if key.begins_with("pull") or key.begins_with("stand"):return Vector2.UP
-	if key=="roll":return Vector2.DOWN if stroke<.2 else Vector2.UP
+	if key.begins_with("pull"):return Vector2.UP
+	if key.begins_with("wedge") or key.begins_with("stand"):
+		return stroke_direction(fixtures[key].global_position,Vector3.FORWARD*.05)
+	if key=="roll":
+		var handle := _mesh(FRAME,"CH-468")
+		var point := handle.global_transform*handle.mesh.get_aabb().get_center()
+		return stroke_direction(point,Vector3.UP*.026 if stroke<.2 else Vector3.BACK*.15)
 	return Vector2.RIGHT
 
 func refresh_ghost() -> void:
@@ -191,7 +237,9 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var limit := .2 if action=="roll" and stroke<.2 else 1.0
 	stroke = linear_stroke(stroke,motion,_direction(action),85.0 if jobs[action].has("linear") else distance,limit)
 	_draw()
-	if stroke>=1.0 and action!="roll":work(jobs[action].owner,action)
+	if stroke>=1.0 and action!="roll":
+		if action=="wedge3":landing = .19
+		work(jobs[action].owner,action)
 
 func work(owner: String, command: String) -> void:
 	if not jobs.has(command) or owner!=jobs[command].owner or not _available(command):return
@@ -203,6 +251,7 @@ func work(owner: String, command: String) -> void:
 
 func physics(delta: float) -> void:
 	if game.paused or track==null:return
+	landing = maxf(0,landing-delta)
 	if game.model.assemblies[FRAME].location=="station:"+TRACK:blink = fmod(blink+delta,1.0)
 	if not grip.is_empty():
 		var held: Dictionary = game.desktop_input.dragged()
@@ -316,5 +365,6 @@ func apply(data: Dictionary) -> void:
 	grip = data.grip
 	stroke = data.stroke
 	distance_rolled = data.distance
+	landing = 0
 	coast.clear()
 	_draw()

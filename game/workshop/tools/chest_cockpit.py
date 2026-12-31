@@ -169,7 +169,10 @@ def build(chest, chapters, builds, used, base_manual):
          ("pin", "D-20100", "Tap the pins"), rows["f3"])
     page("ear_1", "First ear", "Set the ear across workbench 2. Fit both studs, washers and nuts.", side(1, "f4"))
     page("ear_2", "Second ear", "Set the other ear across workbench 1 and tighten both stud nuts.", side(2, "f4"))
-    page(TRACK, "Ears on", "Carry each ear to the matching rail and bolt the ear down.", "ear_1", side(1, "f5"), "ear_2", side(2, "f5"))
+    page(TRACK, "Ears on", "Pocket the washers and bolts. Hold each ear against the rail until two bolts bite.", "ear_1", side(1, "f5"), "ear_2", side(2, "f5"))
+    for n, ear in enumerate(EARS, 1):
+        washers, bolts = side(n, "f5")[:4], side(n, "f5")[4:]
+        definitions[TRACK]["slots"][ear]["hand_hold"] = dict(washers=washers, bolts=bolts)
     page(TRACK, "Front wheels", "Slide the brackets into the front corners and drop in both pairs of pins.", "plain_1", side(1, "f6"), "plain_2", side(2, "f6"))
     page(TRACK, "Drives", "Lower each drive into a rear corner and tighten the four screws.", "drive_1", side(1, "f7"), "drive_2", side(2, "f7"))
     page(TRACK, "Onto its wheels", "Knock out the wedges and pull both stands forward.",

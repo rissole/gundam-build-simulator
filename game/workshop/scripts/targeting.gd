@@ -934,7 +934,7 @@ func crouch_first(words: String) -> String:
 	# Some are held by the side that faces the eye, wherever that is.
 	var sees: Callable = game.target.get("seen_from",func(from):return can_see(game.target.point,receivers,through,depth,from))
 	if not sees.call(eye):return words
-	if _pace_shows(game.target.point,sees):return words
+	if words==Refusal.CLOSER and _pace_shows(game.target.point,sees):return words
 	return Refusal.STAND_UP if low else Refusal.CROUCH
 
 ## Whether the player goes where their feet take them: C lowers them on ropes and driven platforms.
