@@ -123,6 +123,7 @@
       "mount_hatch_frame",
       "mount_chest_top",
       "mount_belly_rails",
+      "mount_cover_right",
       "core",
       "wedge_1",
       "wedge_2",
@@ -1413,19 +1414,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              -1.13,
-              -0.15,
-              0.58
-            ],
-            [
-              -0.53,
-              -0.15,
-              0.58
-            ]
-          ]
+          }
         },
         "side_beam_2": {
           "side": [
@@ -1447,19 +1436,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              0.53,
-              -0.15,
-              0.58
-            ],
-            [
-              1.13,
-              -0.15,
-              0.58
-            ]
-          ]
+          }
         },
         "cross_beam_1": {
           "side": [
@@ -1481,19 +1458,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              -0.3,
-              -0.15,
-              1.15
-            ],
-            [
-              0.3,
-              -0.15,
-              1.15
-            ]
-          ]
+          }
         },
         "cross_beam_2": {
           "side": [
@@ -1515,8 +1480,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_block_1": {
           "side": [
@@ -1538,8 +1502,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.35
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_block_2": {
           "side": [
@@ -1561,8 +1524,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.35
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_block_3": {
           "side": [
@@ -1584,8 +1546,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.35
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_block_4": {
           "side": [
@@ -1607,8 +1568,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.35
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_head_1": {
           "side": [
@@ -1630,8 +1590,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.25
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_head_2": {
           "side": [
@@ -1653,8 +1612,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.25
-          },
-          "lamp_offsets": []
+          }
         },
         "front_floor": {
           "side": [
@@ -1676,8 +1634,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "upper_engine": {
           "side": [
@@ -1838,8 +1795,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "header_2": {
           "side": [
@@ -1861,8 +1817,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "rear_fork_1": {
           "side": [
@@ -1884,8 +1839,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "rear_fork_2": {
           "side": [
@@ -1907,8 +1861,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "spine_foot": {
           "side": [
@@ -1935,8 +1888,7 @@
             -3.4,
             1.975,
             11.36
-          ],
-          "lamp_offsets": []
+          ]
         },
         "front_plate": {
           "side": [
@@ -1981,8 +1933,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "shoulder_beam": {
           "side": [
@@ -2004,8 +1955,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.95
-          },
-          "lamp_offsets": []
+          }
         },
         "front_rib_1": {
           "side": [
@@ -2027,8 +1977,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "front_rib_2": {
           "side": [
@@ -2050,8 +1999,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "chamber_over_1": {
           "side": [
@@ -2259,8 +2207,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "band_floor_2": {
           "side": [
@@ -2282,8 +2229,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "band_rack_r": {
           "side": [
@@ -2305,8 +2251,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "band_rack_l": {
           "side": [
@@ -2328,8 +2273,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "band_r": {
           "side": [
@@ -2351,8 +2295,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "band_l": {
           "side": [
@@ -2379,8 +2322,7 @@
             -3.4,
             2.42,
             11.36
-          ],
-          "lamp_offsets": []
+          ]
         },
         "front_rail": {
           "side": [
@@ -2402,8 +2344,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "post_1": {
           "side": [
@@ -2425,8 +2366,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "post_2": {
           "side": [
@@ -2448,8 +2388,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "post_3": {
           "side": [
@@ -2471,8 +2410,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "post_4": {
           "side": [
@@ -2494,8 +2432,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "axle_1": {
           "side": [
@@ -2594,8 +2531,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "neck_flange": {
           "side": [
@@ -2617,8 +2553,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "neck_spoke": {
           "side": [
@@ -2640,8 +2575,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 1.15
-          },
-          "lamp_offsets": []
+          }
         },
         "neck_nest": {
           "side": [
@@ -2663,8 +2597,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "service_1": {
           "side": [
@@ -2736,8 +2669,7 @@
             "height": 0.65
           },
           "lift_through": 2,
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "neck_on": {
           "side": [
@@ -2760,8 +2692,7 @@
             "radius": 0.4,
             "height": 0.95
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "socket_rim": {
           "side": [
@@ -2783,8 +2714,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "socket_saddle": {
           "side": [
@@ -2807,8 +2737,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "socket_crown": {
           "side": [
@@ -2831,8 +2760,7 @@
             "radius": 0.4,
             "height": 1.0
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "cradle_front": {
           "side": [
@@ -2855,8 +2783,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "cradle_rear": {
           "side": [
@@ -2879,8 +2806,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "hang_ring": {
           "side": [
@@ -2903,8 +2829,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "socket_ball": {
           "side": [
@@ -2926,8 +2851,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.8
-          },
-          "lamp_offsets": []
+          }
         },
         "hatch_over": {
           "side": [
@@ -2950,8 +2874,7 @@
             "radius": 0.4,
             "height": 0.65
           },
-          "lift_through": 2,
-          "lamp_offsets": []
+          "lift_through": 2
         },
         "socket_half_1": {
           "side": [
@@ -2973,8 +2896,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "socket_half_2": {
           "side": [
@@ -2996,8 +2918,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_901_001": {
           "side": [
@@ -3019,8 +2940,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_903_001": {
           "side": [
@@ -3042,8 +2962,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_905_001": {
           "side": [
@@ -3065,8 +2984,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_917_r_001": {
           "side": [
@@ -3088,8 +3006,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_901_002": {
           "side": [
@@ -3111,8 +3028,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_903_002": {
           "side": [
@@ -3134,8 +3050,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_905_002": {
           "side": [
@@ -3157,8 +3072,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_917_l_001": {
           "side": [
@@ -3180,8 +3094,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_922_001": {
           "side": [
@@ -3203,8 +3116,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "panel_ch_932_a_001": {
           "side": [
@@ -3226,8 +3138,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.67
-          },
-          "lamp_offsets": []
+          }
         },
         "trial_lower_first": {
           "side": [
@@ -3249,8 +3160,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "trial_lower_second": {
           "side": [
@@ -3272,8 +3182,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "trial_pull": {
           "side": [
@@ -3295,8 +3204,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.8
-          },
-          "lamp_offsets": []
+          }
         },
         "left_socket_rim": {
           "side": [
@@ -3318,8 +3226,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "left_socket_saddle": {
           "side": [
@@ -3342,8 +3249,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "left_socket_crown": {
           "side": [
@@ -3366,8 +3272,7 @@
             "radius": 0.4,
             "height": 1.0
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "left_socket_ball": {
           "side": [
@@ -3389,8 +3294,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.8
-          },
-          "lamp_offsets": []
+          }
         },
         "left_socket_half_1": {
           "side": [
@@ -3412,8 +3316,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "left_socket_half_2": {
           "side": [
@@ -3435,8 +3338,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "left_trial_lower_first": {
           "side": [
@@ -3458,8 +3360,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "left_trial_lower_second": {
           "side": [
@@ -3481,8 +3382,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "left_trial_pull": {
           "side": [
@@ -3504,8 +3404,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.8
-          },
-          "lamp_offsets": []
+          }
         },
         "pilot_door": {
           "side": [
@@ -3533,8 +3432,7 @@
             -5,
             2.154,
             4
-          ],
-          "lamp_offsets": []
+          ]
         },
         "frame_side_r": {
           "side": [
@@ -3558,8 +3456,7 @@
             "height": 0.85
           },
           "lift_through": 2,
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "frame_side_l": {
           "side": [
@@ -3583,8 +3480,7 @@
             "height": 0.85
           },
           "lift_through": 2,
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "mount_chest_front": {
           "side": [
@@ -3606,8 +3502,7 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
-          },
-          "lamp_offsets": []
+          }
         },
         "lift_intake_right": {
           "side": [
@@ -3630,8 +3525,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "lift_through": 2,
-          "lamp_offsets": []
+          "lift_through": 2
         },
         "lift_intake_left": {
           "side": [
@@ -3654,8 +3548,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "lift_through": 2,
-          "lamp_offsets": []
+          "lift_through": 2
         },
         "mount_hatch_frame": {
           "side": [
@@ -3678,8 +3571,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "mount_chest_top": {
           "side": [
@@ -3702,8 +3594,7 @@
             "radius": 0.4,
             "height": 0.85
           },
-          "seat_holds": false,
-          "lamp_offsets": []
+          "seat_holds": false
         },
         "mount_belly_rails": {
           "side": [
@@ -3725,8 +3616,30 @@
           "landing_capture": {
             "radius": 0.4,
             "height": 0.85
+          }
+        },
+        "mount_cover_right": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.64,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
           },
-          "lamp_offsets": []
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false
         }
       }
     },
@@ -4017,7 +3930,8 @@
           "intake_left_rack",
           "hatch_back",
           "chest_top_stand",
-          "belly_rails_stand"
+          "belly_rails_stand",
+          "cover_right_stand"
         ]
       },
       "chest_lift": {
@@ -22067,6 +21981,110 @@
           ]
         ],
         "source_equipment": "armour_drive"
+      },
+      "mount_cover_right": {
+        "title": "Right cover",
+        "payload": "assembly",
+        "load_uid": "cover_right",
+        "owner": "chest_base",
+        "slot": "cover_right",
+        "source_support": "cover_right_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_cover_right"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "front": [
+            0,
+            0.86,
+            -0.36
+          ],
+          "rear": [
+            0,
+            0.86,
+            0.36
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -2.86,
+            1.16,
+            19.39
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.21,
+            2.02,
+            10.26
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -2.86,
+            1.16,
+            19.39
+          ],
+          [
+            -2.86,
+            5.0,
+            19.39
+          ],
+          [
+            -5.21,
+            5.0,
+            10.26
+          ],
+          [
+            -5.21,
+            2.52,
+            10.26
+          ],
+          [
+            -5.21,
+            2.02,
+            10.26
+          ]
+        ],
+        "source_equipment": "armour_drive"
       }
     },
     "aside": [
@@ -22147,7 +22165,8 @@
       "lift_intake_left",
       "mount_hatch_frame",
       "mount_chest_top",
-      "mount_belly_rails"
+      "mount_belly_rails",
+      "mount_cover_right"
     ]
   },
   "foot_carrier": {

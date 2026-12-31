@@ -229,3 +229,27 @@ def build(chest, doc, steps, trip, down, up):
         ["CH-974-A__001","CH-974-A__002"])
     for uid in design["belly","chang"][:4]:
         stroke(hangers, BASE, base, uid, "quarter", "Turn", [0,1,0], .004, .25, .016, [0,-.05])
+
+    def lower(owner, title, goal, offset, points):
+        fly(owner, title, goal, points, [[0,.5,0],[0,0,0]], True)
+        route = doc["cranes"][-1]
+        route["seat"] = add(route["seat"], offset)
+        slots[owner]["start_offset"] = offset
+
+    def finish(owner, title, goal, verb, grip):
+        key = "seat_"+owner
+        task = "mount_"+owner
+        action = motion(key, owner, verb, doc["assemblies"][owner]["title"], [owner], grip=grip)
+        step = page(title, goal, [], [action, trip(task)[-1]],
+                    list(doc["assemblies"][owner]["slots"]), task=task)
+        step["completed_by"]["all"].append(action["completed_by"])
+        slots[owner]["latch"] = key
+
+    def cover(side, sign):
+        lower("cover_"+side, side.title()+" cover", "Lower the "+side+" cover beside the hangers.",
+              [.60*sign,0,0], dict(front=[0,.86,-.36],rear=[0,.86,.36]))
+
+    def catch(side):
+        finish("cover_"+side, side.title()+" studs", "Push the "+side+" cover until both studs catch. Release the hook.",
+               "Push", "CH-978-A")
+    cover("right", 1)

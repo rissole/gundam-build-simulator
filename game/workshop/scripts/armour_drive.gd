@@ -20,6 +20,9 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 	recipes[BASE] = game.runtime.definition(BASE).facing
+	for sid in game.runtime.definition(BASE).slots:
+		if game.model.slot_definition(BASE,sid).has("start_offset"):
+			game.runtime.mounted_poses[BASE+"."+sid] = _landing.bind(sid)
 	hoist = floor_hoist
 	add_child(straps)
 	straps.setup(game,2)
@@ -232,6 +235,9 @@ func _show(id: String) -> void:
 	if id==BASE:
 		if game.model.assemblies.hatch_frame.parent==BASE:
 			game.equipment.get_equipment("hatch_drive").close_to(_amount("close_hatch"))
+		for sid in game.runtime.assembly_slots(BASE):
+			if game.model.assemblies[BASE].slots[sid]=="" or not game.model.slot_definition(BASE,sid).has("start_offset"):continue
+			game.runtime.node(sid).global_transform = game.runtime.mount_pose(BASE,sid,sid)
 		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
 		_lay()
 		return
@@ -579,8 +585,21 @@ func _slide(pose: Transform3D, sid: String, recipe: Dictionary) -> Transform3D:
 	return pose
 
 func release_error(uid: String = "") -> String:
+	if game.model.assemblies[uid].parent==BASE:
+		var latch: String = game.model.slot_definition(BASE,uid).get("latch","")
+		if latch!="" and not made.has(latch):return "Seat the cover" if uid.begins_with("cover_") else "Seat the panel"
 	if uid==TOP and game.model.assemblies[TOP].parent==BASE:
 		var wind: Node = game.equipment.get_equipment("thread_wind")
 		for sid in game.runtime.definition(BASE).milestones.get("roof_secured",[]):
 			if wind.home[BASE+"."+sid]<1:return "Tighten the bolts"
 	return ""
+
+func _landing(sid: String) -> Transform3D:
+	var spec: Dictionary = game.model.slot_definition(BASE,sid)
+	var offset := AssemblyRuntime.vec(spec.start_offset)
+	var amount := _amount("seat_"+sid)
+	if sid.begins_with("belly_") and sid!="belly_panel":
+		var lip := Vector3(0,.015,.005625)
+		offset = offset.lerp(lip,minf(1,amount/.85)) if amount<.85 else lip*(1-amount)/.15
+	else:offset *= 1-amount
+	return game.runtime.local_slot_pose(BASE,sid,false).translated(offset)
