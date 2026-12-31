@@ -14,7 +14,7 @@ kit.PALETTE["wood"] = ("c49662", 0, .62, 0)
 kit.reset()
 p = kit.Part()
 p.lathe("wood", (0,0,0), (0,1,0), [(-.34*cos(i*pi/40), max(.015,.34*sin(i*pi/40))) for i in range(41)], 56)
-p.rod("steel", (0,-.34,0), (0,.609,0), .015, 24)
+p.rod("steel", (0,-.337,0), (0,.609,0), .015, 24)
 # Recess the lower plate to stay inside the spherical running surface.
 p.rod("steel", (0,-.339,0), (0,-.325,0), .049, 32)
 p.rod("steel", (0,.335,0), (0,.343,0), .046, 32)
