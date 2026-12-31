@@ -625,6 +625,8 @@ func off_aim(point: Vector3) -> float:
 ## `from` defaults to the camera; rope guidance judges a predicted hanging eye.
 func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065, from: Variant = null) -> bool:
 	var eye: Vector3 = game.camera.global_position if from == null else from
+	var lift = game.equipment.get_equipment("chest_lift") if game.get("equipment")!=null else null
+	if lift!=null and lift.fork_blocks(eye,point):return false
 	var query = PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
 	var excluded := _own_bodies()
 	if allow_body_hit:

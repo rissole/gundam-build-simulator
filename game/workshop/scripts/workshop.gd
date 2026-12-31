@@ -790,7 +790,10 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	item.collision_layer = PhysicsLayers.LOOSE_PARTS
 	item.collision_mask = WORLD_MASK
 	add_child(item)
-	item.add_child(_mesh(source_uid(uid)))
+	var visual := _mesh(source_uid(uid))
+	if model.definitions.parts[item.kind].has("rolled"):
+		visual.mesh = preload("res://scripts/dock_line.gd").rolled(model.definitions.parts[item.kind].rolled)
+	item.add_child(visual)
 	var profile: Array = model.definitions.parts[item.kind].get("collision_shapes",[])
 	var shape_index = 0
 	for entry in SolidHandling.authored_shapes(profile,source[source_uid(uid)].mesh.get_aabb()):

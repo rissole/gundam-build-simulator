@@ -793,6 +793,69 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Core dock rails — 2026-12-31
+
+**Load** "Core dock rails" (`./play.command -- --stage=chest_dock_rails`). Player feedback is open.
+
+- [ ] **Go to** CORE DOCK RAILS · STEP 1 OF 11, "Rail chairs" as soon as the stage loads. **Judge** Can you find the three seats on each side of the cage?
+- [ ] **Go to** CORE DOCK RAILS · STEP 2 OF 11, "Narrow rail". **Judge** Can you turn the rail to reach the lip screws?
+- [ ] **Go to** CORE DOCK RAILS · STEP 3 OF 11, "Wide rail". **Judge** Does fitting pairs of screws make the second rail feel quicker?
+- [ ] **Go to** CORE DOCK RAILS · STEP 4 OF 11, "Rails in". **Judge** Can you see the leading end enter the chairs from behind?
+- [ ] **Go to** CORE DOCK RAILS · STEP 5 OF 11, "Contacts". **Judge** Can you tell which way the copper pins face?
+- [ ] **Go to** CORE DOCK RAILS · STEP 6 OF 11, "Shutter". **Judge** Can you see the four tips appear and disappear when you release the shutter?
+- [ ] **Go to** CORE DOCK RAILS · STEP 7 OF 11, "Nose arms". **Judge** Can you see the screw heads from in front of the lift?
+- [ ] **Go to** CORE DOCK RAILS · STEP 8 OF 11, "Nose socket". **Judge** Does the socket settle visibly between all four arms?
+- [ ] **Go to** CORE DOCK RAILS · STEP 9 OF 11, "The round gauge". **Judge** When the gauge drags, is it clear how to free the keys?
+- [ ] **Go to** CORE DOCK RAILS · STEP 10 OF 11, "Tighten by the gauge". **Judge** Can you tell which screws to tighten at each stop?
+- [ ] **Go to** CORE DOCK RAILS · STEP 11 OF 11, "Wear strips". **Judge** Do the bronze strips cover the rail screws all the way to the stops?
+
+New picker text includes “Core dock rails” and “Build the rails and nose socket. Align the rails with the round gauge.” The new titles above and step instructions come from `tools/chest_rails.py`. New part cards follow the parts list. New prompts and refusals include “Push the shutter”, “Round gauge”, “Pull back”, “Push the gauge”, “Draw the gauge back”, “Tighten the screw”, “Slide the rail in”, “Tighten the arm screws”, “Finish gauging” and “Slide the strips in”.
+
+Picture slots for review cover the rails in place, the shutter released and pressed, the gauge binding and seated, and the finished strips.
+
+## Core dock cage — 2026-12-31
+
+**Load** "Core dock cage" (`./play.command -- --stage=chest_dock_cage`). Player feedback is open.
+
+- [ ] **Go to** CORE DOCK CAGE · STEP 1 OF 9, "Shoes" as soon as the stage loads. **Judge** Can you find the lift pendant from the starting position?
+- [ ] **Go to** CORE DOCK CAGE · STEP 2 OF 9, "Cradles". **Judge** Can you see both cradle feet enter the ears from the rider deck?
+- [ ] **Go to** CORE DOCK CAGE · STEP 3 OF 9, "Bows". **Judge** Can you judge where to park the trolley to slide each bow in?
+- [ ] **Go to** CORE DOCK CAGE · STEP 4 OF 9, "Tie rods". **Judge** Does pushing the rod feel like threading both hoops?
+- [ ] **Go to** CORE DOCK CAGE · STEP 5 OF 9, "Short tubes". **Judge** Can you distinguish the short sleeves from the long tubes on the shelf?
+- [ ] **Go to** CORE DOCK CAGE · STEP 6 OF 9, "Rear ring". **Judge** Can you see which lap takes the next screw?
+- [ ] **Go to** CORE DOCK CAGE · STEP 7 OF 9, "Bosses". **Judge** Is the front of the ring clear when you take a boss?
+- [ ] **Go to** CORE DOCK CAGE · STEP 8 OF 9, "Bumpers and seal". **Judge** Can you follow the seal groove past the bumpers?
+- [ ] **Go to** CORE DOCK CAGE · STEP 9 OF 9, "Hang the ring". **Judge** Can you see and feel the ring pull tight before you release the magnets?
+
+- [ ] **Go to** CORE DOCK CAGE · STEP 9 OF 9, "Hang the ring". **Judge** When the fork hides the upper nuts, does the arrow lead to a clear side view?
+
+The reviewer found the pendant easily, cleared the hoist at height and carried both bows together. The bearer fitted once present. The short tubes now slide in with a shorter push and the bearer comes up with the stands. The crane can offer “Go over the floor hoist” when the sweep clears. The review found the bosses and pins felt alike and the seal press was hard to see. The deck showed the approach better than the individual rod entries. The closing gap is still small.
+
+New stage text includes “Core dock cage” and “Raise the chest, close the hoops and hang the rear ring on four rods.” The nine new page titles and instructions are in `tools/chest_cage.py`. New drawer names follow the parts list. New controls and refusals include “Drive”, “Slide on”, “Push through”, “Press in”, “Wait for the fork”, “Drive the pins”, “Finish the rear ring” and “Tighten the nuts”.
+
+## Core dock cables — 2026-12-31
+
+**Load** "Core dock cables" (`./play.command -- --stage=chest_dock_cables`). These eight questions still need player feedback.
+
+- [ ] **Go to** CORE DOCK CABLES · STEP 1 OF 8, "Neck cable" as soon as the stage loads. **Judge** Can you follow the bare end as you pull it up through the spine?
+- [ ] **Go to** CORE DOCK CABLES · STEP 2 OF 8, "The first plug". **Judge** Can you tell when the contact has bitten and the collar is ready to turn?
+- [ ] **Go to** CORE DOCK CABLES · STEP 3 OF 8, "Backpack sockets". **Judge** Does fitting the second plug feel quick enough?
+- [ ] **Go to** CORE DOCK CABLES · STEP 4 OF 8, "Shoulder cables". **Judge** Do the arrows show which way to pull on each side?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets". **Judge** Can you find a clear view of the magnetic feet from the mobile deck?
+- [ ] **Go to** CORE DOCK CABLES · STEP 6 OF 8, "Front cables". **Judge** Can you see which end goes into the front socket from under the band?
+- [ ] **Go to** CORE DOCK CABLES · STEP 7 OF 8, "Branches". **Judge** Can you see the teeth close on both cables before you turn the knob?
+- [ ] **Go to** CORE DOCK CABLES · STEP 8 OF 8, "Cockpit coils". **Judge** Can you see the cable wind onto the clip?
+
+RVK1 reached Back hoop with all 88 pieces. The sideways pull, winding, sight refusal and recovery of a dropped coil worked. Crouching helped on the last plugs. The small contact, the dead aisle, the hidden magnet, repeated pocket selections, one-pixel strokes and the gap between the grip and cable need another look after the changes.
+
+- [ ] **Go to** CORE DOCK CABLES · STEP 1 OF 8, "Neck cable" at load. **Judge** Does the arrow lead through the cross-aisle to the drawer?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets" after both inner magnets. **Judge** Can you follow Operate around the back of the heavy module rig?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets" after tightening the first socket. **Judge** Can you reverse clear of the pit and turn before the stairs?
+
+“Screw it in” → “Screw the collar up” on the first plug. Removed the repeated last sentence from its goal. “Press two magnets into each foot. Fit the rubber feet and spring contacts, then screw the front sockets down.” → “Fit both inner magnets. Drive the mobile platform behind the heavy module rig. Raise the deck and finish one socket at a time.”
+
+New text includes the stage title and description, the eight titles and goals in `tools/chest_dock.py`, the matching drawer names, and the control verbs “Pull”, “Pull up”, “Pull out”, “Press on”, “Screw up”, “Slide in”, “Turn”, “Screw down”, “Plug in”, “Squeeze”, “Tighten” and “Wind”. The lift says “Hang both cockpit coils first”. Unfinished connections use the control verb and part name.
+
 ## Neck on — 2026-12-30
 
 The neck goes onto the chest: its foot is keyed upside down on the empty trestles, turns over in its straps on the way up and is screwed to the
@@ -7852,3 +7915,64 @@ Load **Shoulder plugs** (`./play.command -- --stage=chest_plugs`). Stay in **Sho
 | STEP 3 OF 3 · Arm plug | Can you tell when the yellow collar locks? | Slide the bracket over the cable. Tighten the screws and turn the plug collar. |
 
 New control “Trial hoist”, load dial in kg and refusals “Finish the ring”, “Sling the outer half”, “Outer half first”, “Saddle locked”, “Lock the rack” and “Use the trial hoist”.
+### DK6 · Rail review
+
+Load **Core dock rails** (`./play.command -- --stage=chest_dock_rails`). In **Core dock rails** judge each in order.
+
+- STEP 9 OF 11 · The round gauge — Can you tell when to pull and when to push again while holding E?
+- STEP 10 OF 11 · Tighten by the gauge — Does the floor cue lead to a visible head at each frame?
+- STEP 11 OF 11 · Wear strips — Is the change from sliding to pressing clear? “Slide both bronze strips into the grooves.” → “Slide each bronze strip in and press down into the groove.” New grip action “Press down”.
+
+The reviewer found the shutter tips clear and the bench roll useful. Keep the turn arc and “Wrong side”. The second lip needs the roll earlier than expected.
+
+### DK6 · Core dock power
+
+Load **Core dock power** (`./play.command -- --stage=chest_dock_power`). Follow **Core dock power**. The coil terminations, waist leads and combs are still pending between steps 3 and 4.
+
+- STEP 1 OF 6 · Switch, lamp and earth (on load) — Can you find both ends of the earth strap from the rear?
+- STEP 2 OF 6 · Junction box — Does the post visibly take the weight before you tighten the ears?
+- STEP 3 OF 6 · Copper bars — Can you distinguish the comb from the return bar?
+- STEP 4 OF 6 · Breakers — Can you feel each breaker reach the rail?
+- STEP 5 OF 6 · Box lid — Is it clear which two screws hold the lid first?
+- STEP 6 OF 6 · First light — Can you tell when all three breakers are on and the gauge can come out?
+
+New goals in order
+
+1. Screw the switch and lamp to the rear ring. Fasten the earth strap to the cradle and shoe.
+2. Screw in the post. Slide the box onto the post and bolt both ears and the lower edge.
+3. Screw in the breaker rail. Fit the return bar and comb, then screw both feed bars to the contacts.
+4. Press each breaker onto the rail under the comb.
+5. Set the lid over the buttons. Tighten both top screws before the bottom pair.
+6. Push the powered gauge in. Press the three breakers at the front, then pull the gauge out.
+
+New picker description “Fit the junction box and test the breakers with the round gauge.” New actions and refusals include “Fit the rails”, “Screw in the post”, “Slide the box on”, “Tighten the screw”, “Press the breaker in”, “Press the breakers in”, “Push the gauge in”, “Push the breaker”, “Pull the gauge out”. Grips use “Screw in”, “Slide on”, “Tighten”, “Press in”, “Push” and “Pull back”.
+
+### DK6 · Core frame sides
+
+Load **Core frame sides** (`./play.command -- --stage=chest_frame_sides`). Follow **Core frame sides**.
+
+- STEP 1 OF 10 · Right side skin — Does the pedal lead you to the correct pad for the first skin?
+- STEP 2 OF 10 · Right ribs and posts — Can you see the rib seats against the rubber?
+- STEP 3 OF 10 · Right side plate screws — Can you reach the inner screws without losing the head behind a post?
+- STEP 4 OF 10 · Right hanger and foot — Does the foot pad have a clear seat?
+- STEP 5 OF 10 · Right corner buffer — Does rolling the plate expose all three dark screws?
+- STEP 6 OF 10 · Left side skin — Can you lay the left skin down with the right plate still parked?
+- STEP 7 OF 10 · Left ribs and posts — Are the inner and outer posts easy to distinguish on the left?
+- STEP 8 OF 10 · Left side plate screws — Can you reach the screws nearest the other stand?
+- STEP 9 OF 10 · Left hanger and foot — Can you see both hanger bolts from the aisle?
+- STEP 10 OF 10 · Left corner buffer — Can you roll the left plate clear of the right one?
+
+New goals in order
+
+1. Raise the floor stands. Lay the right skin face down on the floor stand. Press on the four rubber strips.
+2. Lay the four ribs on the rubber strips. Fit the inner and outer posts.
+3. Screw the posts and ribs to the skin from inside.
+4. Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.
+5. Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.
+6. Lay the left skin face down on the floor stand. Press on the four rubber strips.
+7. Lay the four ribs on the rubber strips. Fit the inner and outer posts.
+8. Screw the posts and ribs to the skin from inside.
+9. Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.
+10. Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.
+
+New picker description “Build both side plates on the floor stands behind the lift.” New station and control text includes “Floor stand”, “Raise the floor stands”, “Hang the ring”, “Pull the gauge out” and “Lift the side plate”.

@@ -40,6 +40,9 @@ var rate := 0.0
 var way := 0
 var moving: bool:
 	get:return way != 0
+const DOCK_RING := "chest_dock_ring"
+var bearer := MeshInstance3D.new()
+var bearer_shape := CollisionShape3D.new()
 var sling: Node3D
 var _pressed := 0.0
 var _pedal_home: Transform3D
@@ -63,6 +66,19 @@ func setup(workshop: Node3D, layout: Node) -> void:
 		solid.shape.size = Vector3(box[1]-box[0],box[3]-box[2],box[5]-box[4])
 		solid.position = Vector3(box[0]+box[1],box[2]+box[3],box[4]+box[5])/2
 		stands.add_child(solid)
+	# Removable crossbar supplied with the ring. Its flat rests at .93 m.
+	var bar := BoxMesh.new()
+	bar.size = Vector3(1.68,.08,.21)
+	bearer.mesh = bar
+	bearer.material_override = game.material(Color("505d63"),.3)
+	bearer.position = Vector3(0,.89,0)
+	bearer.visible = false
+	stands.add_child(bearer)
+	bearer_shape.shape = BoxShape3D.new()
+	bearer_shape.shape.size = bar.size
+	bearer_shape.position = bearer.position
+	bearer_shape.disabled = true
+	stands.add_child(bearer_shape)
 	_pedal_home = RigKit.at(MODEL,"Pedal")
 	pedal = RigKit.add(self,MODEL,"Pedal",_pedal_home,[],PAINTS)
 	hardware = [stands.get_rid()]
@@ -90,6 +106,12 @@ func _taken(id: String) -> String:
 ## Each build lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
 func _sync() -> void:
 	for id in data.builds:_lay(id,data.builds[id])
+	var waiting:=false
+	if data.builds.has(DOCK_RING) and not _begun(game.model,DOCK_RING):
+		var wind: Node=game.equipment.get_equipment("thread_wind")
+		waiting=wind!=null and range(1,5).all(func(i):return wind.home.get("chest_base.CH-156__%03d"%i)==1.0)
+	bearer.visible = waiting or _on(DOCK_RING)
+	bearer_shape.set_deferred("disabled",not bearer.visible)
 
 func _lay(id: String, build: Dictionary) -> void:
 	var at := _at(id)
@@ -117,6 +139,10 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	return start_error(uid) if data.builds.has(uid) else Refusal.WRONG_LOAD
 func seat_holds(_uid: String = "") -> bool:return true
 func source_error(uid: String = "") -> String:
+	if uid==DOCK_RING:
+		var wind: Node = game.equipment.get_equipment("thread_wind")
+		for key in wind.home:
+			if key.begins_with(uid+".") and wind.home[key]<1:return "Finish the rear ring"
 	return FINISH_FIRST%data.builds[uid].name if data.builds.has(uid) and not game.model.milestone(uid,"ready") else ""
 
 # How the finished beam hangs: in two straps under the lifting bar.
@@ -187,6 +213,8 @@ func _obstruction(run: int) -> String:
 	motion_obstruction = {}
 	if run > 0 and _up() or run < 0 and _down():return ""
 	if run < 0:
+		for id in ["frame_side_r","frame_side_l"]:
+			if _at(id)=="station:"+id+"_pad":return "Lift the side plate"
 		# On the floor hoist's hook still, home here: it isn't fitted yet.
 		var hoist: Node = game.equipment.get_equipment("floor_hoist")
 		for id in data.builds:

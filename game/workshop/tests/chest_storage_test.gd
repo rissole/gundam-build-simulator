@@ -23,7 +23,7 @@ func run() -> void:
 	straight_looks()
 	await past_a_build()
 	for kind in chest:
-		if not kind in ["h-06016","w-16","h-20060"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit"]:continue
+		if not kind in ["h-06016","w-16","h-20060","n-24"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit"]:continue
 		taken(kind)
 		if chest.find(kind)%20==0:await frames(1)
 	var passed := checks.all(func(c):return c.passed)

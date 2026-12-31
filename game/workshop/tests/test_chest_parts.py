@@ -78,7 +78,7 @@ class ChestParts(unittest.TestCase):
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
                 inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
-                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck"]}
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -147,6 +147,9 @@ class ChestParts(unittest.TestCase):
             self.assertCountEqual(pieces, expected)
             apart.extend(pieces)
         # The neck's own builds, beside the chest.
+        dock_bench = [name for name in ("dock_narrow","dock_wide","dock_nose") if name in data["assemblies"]]
+        apart += [piece for ident in ("frame_side_r", "frame_side_l") for piece in data["assemblies"][ident]["slots"]]
+        apart += [piece for ident in dock_bench for piece in data["assemblies"][ident]["slots"]]
         apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
         for item in data["items"]:
@@ -212,7 +215,23 @@ class ChestParts(unittest.TestCase):
             # What goes on under a lifting post waits until that post is wound down.
             under = next((page["slots"][0] for page in base["manual"] if slot in page["slots"][1:] and "wind" in base["slots"][page["slots"][0]]), None)
             self.assertEqual(more, [{"machine": "thread_wind", "state": {f"wound:chest_base.{under}": True}}] if under else [], slot)
-        flown = [sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in page["slots"]) for page in base["manual"]]
+        # The two cradle trips share a page. Each must end with its own
+        # pair of driven pins and release before the next pickup.
+        flown = []
+        for page in base["manual"]:
+            groups = [page["slots"]]
+            if page["title"] == "Cradles":
+                groups = [page["slots"][:3], page["slots"][3:]]
+                self.assertEqual([group[0] for group in groups], ["CH-152__001", "CH-152__002"])
+                expected = []
+                for task, group in zip(("cradle_front", "cradle_rear"), groups):
+                    self.assertEqual(len(group), 3)
+                    expected.extend((task, op) for op in ("ride_call", "ride_pickup", "ride_engage", "ride_carry", "seat"))
+                    expected.extend([("", "fit"), ("", "drive")] * 2)
+                    expected.append((task, "ride_release"))
+                self.assertEqual([(o.get("task", ""), o.get("command", o["op"])) for o in page["objectives"]], expected)
+            for group in groups:
+                flown.append(sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in group))
         self.assertLessEqual(max(flown), 1)
 
     def test_the_hoist_keeps_what_its_screws_hold(self):
@@ -270,7 +289,8 @@ class ChestParts(unittest.TestCase):
             self.assertCountEqual(whole["milestones"]["ready"], fitted)
             self.assertEqual((base["slots"][ident]["assembly"], base["slots"][ident]["milestone"]), (ident, "ready"))
             pieces += fitted
-        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"])
+        ring = [u for page in self.data["order"] if page["sub"] == "dock" and page["page"] in ("ring","bosses","seal") for u in page["slots"]]
+        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"] + ring)
 
     def mount_pieces(self, data):
         """The design's pieces of the four cockpit mounts that go together on the bench, sorted."""
@@ -298,7 +318,10 @@ class ChestParts(unittest.TestCase):
 
     def test_base_parallel_pages_and_joins(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
-        pages = {page["title"]: page for page in base["manual"]}
+        # The later dock chapter also has a Tie rods page.
+        end = next(i for i, page in enumerate(base["manual"]) if page["title"] == "Gap strips")
+        pages = {page["title"]: page for page in base["manual"][:end+1]}
+        self.assertIn("CH-130__001", pages["Tie rods"]["slots"])
         top = ("Spine dowels", "Ledge treads", "Gap strips")
         # Each branch starts at the same point and both sides must finish before the join.
         for title, needed in {
@@ -390,7 +413,19 @@ class ChestParts(unittest.TestCase):
                 if owner not in build["assemblies"]: continue
                 task = build["assemblies"][owner]["manual"][page].get("machine_scope", {}).get("service_crane", {}).get("task", "")
                 if task in trips: asked.append(task)
+                # A single manual page can send the crane out twice.
+                for objective in build["assemblies"][owner]["manual"][page]["objectives"]:
+                    if objective.get("command") == "ride_call" and objective["task"] in trips:
+                        asked.append(objective["task"])
         self.assertEqual(trips, list(dict.fromkeys(asked)))
+
+    def test_laid_cables_fit_the_chest(self):
+        from chest_assembly_check import Chest, run
+        lengths = {uid for uid, src in self.data["sources"].items() if src.get("line")}
+        self.assertEqual(len(lengths), 9)
+        findings, checked = run(Chest(self.data), lambda job: job["uid"] in lengths)
+        self.assertEqual(checked, len(lengths))
+        self.assertEqual(findings, [])
 
     def test_the_neck_cables_way_stays_open(self):
         """The cable comes last of all, at the core dock: from the spine header's front hole up the spine and out on top of the beam (dock.py, CH-194)."""
@@ -403,7 +438,13 @@ class ChestParts(unittest.TestCase):
                 points += [[p + (q - p) * i * .02 / long + .02 * (math.cos(t) * s + math.sin(t) * w) for p, q, s, w in zip(a, b, side, up)] for t in (0, 1.57, 3.14, 4.71)]
         build = json.loads((GAME / "assets/chest/chest-build.json").read_text()); crossed, shut = set(), {}
         files = {model: read(GAME / path.removeprefix("res://")) for model, path in self.data["models"].items()}
-        for uid, source in build["sources"].items():
+        standing = set()
+        for page in self.data["order"]:
+            if page["sub"] == "dock":
+                break
+            standing.update(page["slots"])
+        for uid in standing:
+            source = build["sources"][uid]
             at, q = source["position"], source["quaternion"]
             near = [p for p in points if math.dist(p, at) < 1.7]
             if not near: continue

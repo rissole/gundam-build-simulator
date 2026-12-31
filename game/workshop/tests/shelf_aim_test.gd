@@ -12,7 +12,8 @@ extends "res://tests/parts_hall_test.gd"
 ## on the east side. Add the loom, window covers, armour arcs and seam pins, less two oblique seal views.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343+64+42+132,18,364+84+56+140],"booster_engines":[840,24,924],
+	# Two lips, five socket parts and the nose arms add 198 right looks across eight shelves.
+	"core_shell":[343+64+42+56+198,18,364+84+56+84+8*28],"booster_engines":[840,24,924],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
 	"legs":[444,0,476],
@@ -66,7 +67,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":83+6+29,"legs":0,"cockpit":69+61+55,"chest":125+77+42+5+10,"head_stand":161,"fasteners":45,"booster_engines":76+13+26}
+		"leg_drives":83,"core_works":70,"core_shell":83+6+29+7+4+8,"legs":0,"cockpit":69+61+55,"chest":125+77+42+5+10+15+9+8,"head_stand":161,"fasteners":45,"booster_engines":76+13+26}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

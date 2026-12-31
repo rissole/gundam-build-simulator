@@ -21,21 +21,46 @@ var loaded: Node
 var _there: RefCounted
 var _loads: Dictionary={}
 var saves:=0
-var first_row := 0
 
 static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
 
-func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void:
+func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_row: int = 0) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
 	# For a split cockpit walk, supply only the pages before the first one under
 	# test. Picture runs (from=9999) continue from their previous page.
+	if stage in ["chest_dock_rails","chest_dock_power","chest_frame_sides"] and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_rails(from-1,stage)
+		if not error.is_empty():faults.append(error);return
+		if stage=="chest_dock_rails" and from==10:
+			var gauge: Node=stages._equipment("dock_gauge")
+			for i in first_row:gauge.supplied_command(gauge.current)
+		await _ticks(3)
+		sync()
+	if stage=="chest_dock_cage" and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_cage(from-1)
+		if not error.is_empty():faults.append(error);return
+		# First cradle released, rods seated or first six bumpers pressed.
+		# Hanging is different: its prefix must leave the crane attached.
+		if first_row>0 and from in [2,4,8]:
+			var step: Dictionary=_steps()[from-1]
+			var prefix: Array=[]
+			for obj in step.definition.objectives.slice(0,first_row):
+				prefix.append_array(obj.get("slots",[]))
+			if from==2:prefix.push_front(step.definition.slots[0])
+			if not prefix.is_empty():stages._fill(step.owner,prefix)
+		await _ticks(3)
+		sync()
+	if stage=="chest_dock_cables" and from>1 and from<=to and _number(current())==1:
+		stages.supply_cables(from-1)
+		await _ticks(3)
+		sync()
 	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
 		sync()
-	elif first_row>0 and _number(current())==from:
+	elif stage.begins_with("cockpit_") and first_row>0 and _number(current())==from:
 		# A saved page already includes all the earlier pages.
 		var error: String=stages.supply_cockpit(stage,from-1,first_row,from-1)
 		if not error.is_empty():faults.append(error);return
@@ -50,7 +75,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 			break
 		var number:=_number(at)
 		if number>to or (number==to and int(at.index)>=row):break
-		looking=number>=from and number<=to
+		looking=number>=from and number<=to and (number!=from or int(at.index)>=first_row)
 		_met(at)
 		var was:=_key()
 		await _settled(at)
@@ -400,6 +425,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
+			return ""
+		"dock_gauge":
+			m.supplied_command(command)
 			return ""
 		"thread_wind":
 			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):

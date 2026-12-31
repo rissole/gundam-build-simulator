@@ -165,6 +165,8 @@ func _sync_base() -> void:
 # The crane's trips ----------------------------------------------------------
 ## A load goes on with the lift where its place needs it: the base's own up, the skeleton's down.
 func start_error(uid: String = "") -> String:
+	var gauge: Node=game.equipment.get_equipment("dock_gauge")
+	if gauge!=null and gauge.in_dock():return "Finish gauging"
 	var place: Dictionary = game.model.definitions.assemblies[BASE].slots.get(uid,{})
 	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
@@ -179,6 +181,14 @@ func seat_holds(_uid: String = "") -> bool:
 ## Side pins are worked from the floor. Keep the stock cue until a part fits.
 func platform_for(owner: String, places: Array) -> Array:
 	if owner != BASE or places.is_empty():return []
+	if places.all(func(place):return place.get("owner")==BASE and place.has("sid") and game.model.slot_definition(BASE,place.sid).get("mobile_deck",false)):
+		var platform: Node=game.equipment.get_equipment("mobile_platform")
+		if platform==null or platform.drive_controls.is_open:return []
+		var point: Vector3=game.components.slot_point(BASE,places[0].sid)
+		if platform.rider()!=null and game.camera.global_position.distance_to(point)<=game.REACH and game.targeting.can_see(point,[game.runtime.node(BASE)]):return []
+		var entry: Dictionary=platform.controls()[0]
+		entry.leads=true
+		return [entry]
 	var crane := _crane()
 	if crane == null or crane.ride == null or crane.attached_count() == 0 or crane.load_owner != BASE or not crane._installed() or crane.ride.rider() != null:return []
 	for place in places:
@@ -336,6 +346,7 @@ func _play(sound: String) -> void:
 
 # Motion ---------------------------------------------------------------------
 func physics(delta: float) -> void:
+	_retract_fork(delta)
 	if game.paused:return
 	rate = move_toward(rate,float(way),delta/(PICK_UP if way != 0 else BRAKE))
 	var run := int(signf(rate))
@@ -370,6 +381,8 @@ func _obstruction(run: int) -> String:
 	return Refusal.again(_asked[run].words,_asked[run].way)
 
 func _in_the_way(run: int) -> String:
+	var gauge: Node=game.equipment.get_equipment("dock_gauge")
+	if gauge!=null and gauge.in_dock():return "Finish gauging"
 	if _at_stop(run):return ""
 	# A seated load moves with the bed, even when the hook clears the sweep.
 	var crane := _crane()
@@ -377,6 +390,8 @@ func _in_the_way(run: int) -> String:
 		if not crane._seat_holds() and not crane.secured():return crane._retention_block(false)
 		return Refusal.crane(Refusal.MAGNETS_OFF)
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
+	if run > 0 and _base_at() == BED and game.model.milestone(BASE,"necked") and not game.model.milestone(BASE,"cabled"):
+		return "Hang both cockpit coils first"
 	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var hoist = game.equipment.get_equipment("floor_hoist")
 	var kept: String = hoist.keeps(BASE) if hoist != null else ""
@@ -615,3 +630,82 @@ func apply(saved: Dictionary) -> void:
 	_turn_boom(saved.boom)
 	pendant.transform = _rest
 	_pose()
+
+# The cage enters the open rear under the floor. The frame hangs from the
+# two falls outside the chest. Its two sliding arms reach the rear faces.
+var dock_arms: Array[MeshInstance3D] = []
+var extension := 0.0
+
+func cable_position(frame: Transform3D, index: int) -> Vector3:
+	var crane := _crane()
+	return frame*(crane.points[index]+Vector3.BACK*float(crane.config.spec.dock_fork))
+
+func end_transform(frame: Transform3D, index: int) -> Transform3D:
+	return frame*Transform3D(Basis(Vector3.RIGHT,PI/2),_crane().points[index]+Vector3.BACK*.045)
+
+func rig_solids(frame: Transform3D, _amount := 0.0) -> Array[Dictionary]:
+	var crane := _crane()
+	var parts: Array[Dictionary] = crane.rig_solids(frame)
+	for index in crane.required_ends:
+		parts.append(crane.line_solid(end_transform(frame,index).origin,cable_position(frame,index),.075))
+	parts.append(crane.line_solid(cable_position(frame,0),cable_position(frame,1),.09))
+	return parts
+
+func _arm(index: int, a: Vector3, b: Vector3, width: float) -> void:
+	if dock_arms.size() <= index:
+		var part := MeshInstance3D.new()
+		part.mesh = BoxMesh.new()
+		part.material_override = game.material(Color("cb9239" if index==0 else "535e64"),.3)
+		add_child(part)
+		dock_arms.append(part)
+	var arm := dock_arms[index]
+	arm.visible = true
+	arm.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,a.direction_to(b))).scaled_local(Vector3(width,a.distance_to(b),width)),(a+b)/2)
+
+func refresh_rig() -> void:
+	var crane := _crane()
+	if crane.attached_count()>0 or crane.station=="source" and not crane.raised and crane.motion.is_empty():extension = 1.0
+	var frame: Transform3D = crane.current_load_pose()
+	var crosspoint: Array[Vector3] = []
+	for i in crane.required_ends:
+		var end: Node3D = crane.end_nodes[crane.END_IDS[i]]
+		var tail: Vector3 = crane.beam.global_position+frame.basis*Vector3(crane.points[i].x,-1.5,0)
+		var nose: Vector3 = tail-frame.basis.z*lerpf(.16,float(crane.config.spec.dock_fork)-.045,extension)
+		if crane.task=="hang_ring" and crane._installed():
+			nose.z+=game.equipment.get_equipment("thread_wind").ring_gap()-.008
+		end.global_transform = Transform3D(frame.basis*Basis(Vector3.RIGHT,PI/2),nose)
+		var anchor: Vector3 = crane.beam.global_position+AssemblyRuntime.vec(crane.config.spec.spreader_points[i])
+		crane._line(crane.cables[crane.END_IDS[i]],anchor,tail,1)
+		crosspoint.append(tail)
+		_arm(i*2,tail,tail.lerp(nose,.52),.075)
+		_arm(i*2+1,tail.lerp(nose,.52),nose,.055)
+	_arm(4,crosspoint[0],crosspoint[1],.09)
+
+# The telescoping arms are visual boxes. Use the actual extension and
+# crossbar for sight, independently of the crane's swept travel envelope.
+func fork_blocks(eye: Vector3, spot: Vector3) -> bool:
+	for arm in dock_arms:
+		if not arm.visible:continue
+		var local: Transform3D=arm.global_transform.affine_inverse()
+		if arm.mesh.get_aabb().intersects_segment(local*eye,local*spot)!=null:return true
+	return false
+
+func _retract_fork(delta: float) -> void:
+	if dock_arms.is_empty():return
+	var crane := _crane()
+	if crane._adapter()!=self:
+		for arm in dock_arms:arm.visible = false
+		extension = 0.0
+	elif crane.attached_count()==0 and extension>0.0 and crane.station!="source":
+		extension = move_toward(extension,0,delta*1.25)
+		refresh_rig()
+
+func empty_hook_error() -> String:
+	return "Wait for the fork" if extension>0 else ""
+
+func detach_error(owner: String, milestone: String = "") -> String:
+	if owner!=BASE or not milestone.ends_with("_pinned"):return ""
+	var wind: Node = game.equipment.get_equipment("thread_wind")
+	for sid in game.runtime.definition(BASE).milestones[milestone].slice(1):
+		if wind.home[BASE+"."+sid]<1.0:return "Tighten the nuts" if milestone=="hang_ring_pinned" else "Drive the pins"
+	return ""

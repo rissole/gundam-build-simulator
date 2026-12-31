@@ -374,7 +374,13 @@ class Chest:
         for b in there:
             v = depth(a, b, (0, 0, 0), s.tol(a, b)[0])
             if v: seat[b.uid] = v; say("carried to its seat" if carry else "at the seat", b.uid, v)
-        if job["way"]:
+        # A length feeds along its centreline. Its mesh above already follows
+        # that entire path, so translating the whole laid shape is meaningless.
+        flexible = s.data["sources"][a.uid].get("line")
+        if flexible:
+            if len(flexible) < 2:
+                raise ValueError(f"{a.uid} has no feed path")
+        elif job["way"]:
             for uid, (v, o) in s.sweep(a, there, job["way"]).items():
                 if uid not in seat or v > 2 * seat[uid] + .001: say("on the carry" if carry else "on the way", uid, v, o)
         elif not carry and there:
@@ -384,7 +390,12 @@ class Chest:
             if not free and not getattr(s.designed.get(a.uid) and s.designed[a.uid].piece, "turned", ""):
                 say("no way in", note="no straight way in from any of the six sides")
         if not carry and there:
-            blockers = s.unseen(a, there)
+            # The arm screws are gripped at the start of the 32 mm wind.
+            # Keep the seated mesh for interference and subsequent pieces.
+            grip = a
+            if a.family == "H-12080" and a.sub == "dock":
+                grip = Inst(a.uid, a.family, a.sub, a.mesh, a.R, add(a.T, times(a.R, (0, .032, 0))))
+            blockers = s.unseen(grip, there)
             if blockers is not None: say("cannot be aimed at", note="hidden by " + ", ".join(f"{k} x{n}" for k, n in blockers.most_common(4)))
         return found
 

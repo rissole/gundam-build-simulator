@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None}
+STOCK = {"dock": None, "coreframe": None, "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -243,6 +243,14 @@ def author():
                     # The game's own washers keep their stock numbers: the chest's copies are __CH001.
                     uid = f'{number}__{"" if number.startswith("CH-") else "CH"}{count[number]:03}'; slots.append(uid)
                     mine["sources"][uid] = dict(family=number, model=mesh.model, node=mesh.node, position=flat(at), quaternion=to_quaternion(A), sub=sub); places[uid] = mesh
+                    if sub == "dock" and number in {"CH-194", "CH-192", "CH-193", "CH-193-F", "CH-191"}:
+                        # Same rods as models/chest/src/cables.py. Use the centre line
+                        # to order the vertices of the rounded, finished mesh.
+                        rods = [solid.rod for solid in piece.add if hasattr(solid, "rod")]
+                        o, d, length, _ = rods[-1]
+                        points = [r[0] for r in rods] + [[a + length*b for a, b in zip(o, d)]]
+                        side = -1 if at[0] < 0 else 1
+                        mine["sources"][uid]["line"] = [flat([side*x-at[0], z-at[1], -y-at[2]]) for x,y,z in points]
                     if way: mine["ways"][uid] = [flat(w) for w in way]
                     if number not in made: made[number] = kind(number, piece, mesh)
                     if number not in SHARED: mine["kinds"][number] = made[number]
@@ -296,7 +304,7 @@ def write(found, files, gear, game, places):
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
     # C1 now holds shoulder stock. Stand the thin panels in aisle four.
     plan.difference_update({"CH-552", "CH-557", "CH-559", "CH-573", "CH-574"})
-    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805", "CH-841", "CH-825", "R-732", "OR-754"})
+    plan.update({"CH-152", "CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805", "CH-841", "CH-825", "R-732", "OR-754"})
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())

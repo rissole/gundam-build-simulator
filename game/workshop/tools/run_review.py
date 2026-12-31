@@ -721,6 +721,27 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         title = page.get("title", "")
         by = {"First side plate": "chest_walls_hoist", "Second side plate": "chest_second_wall_hoist"}[title] if title.endswith("side plate") else "chest_neck_cover" if title == "Underside cover" else ""
         return ROUTINE + (by + "_input_test " if by else "") + ("chest_walls" if title in ("Cable tray", "First side plate", "Second side plate") else "chest_window") + "_hand_input_test"
+    if stage == "chest_frame_sides":
+        side, name = page["title"].split(" ",1)
+        i = ["side skin","ribs and posts","side plate screws","hanger and foot","corner buffer"].index(name)
+        return ROUTINE + f"chest_frame_side_{i+(1 if side=='Right' else 6)}_input_test"
+    if stage == "chest_dock_power":
+        case = {'Switch, lamp and earth': 'service', 'Junction box': 'box', 'Copper bars': 'bars', 'Breakers': 'breakers', 'Box lid': 'lid', 'First light': 'light'}[page["title"]]
+        return ROUTINE + "chest_power_" + case + "_input_test"
+    if stage == "chest_dock_rails":
+        cases = {'Rail chairs': ['chairs'], 'Narrow rail': ['narrow'], 'Wide rail': ['wide'], 'Rails in': ['insert', 'start_left', 'start_right'], 'Contacts': ['contacts'], 'Shutter': ['shutter'], 'Nose arms': ['arms', 'arm_screws'], 'Nose socket': ['nose'], 'The round gauge': ['gauge'], 'Tighten by the gauge': ['tight','tight_front','tight_rear','tight_ring'], 'Wear strips': ['wear']}[page["title"]]
+        return ROUTINE + " ".join("chest_rails_"+part+"_input_test" for part in cases)
+    if stage == "chest_dock_cage":
+        cases = {"Shoes":"shoes", "Cradles":"front rear", "Bows":"trolley bows bow_screws", "Tie rods":"rods push_rods nuts",
+                 "Short tubes":"tubes", "Rear ring":"ring laps", "Bosses":"bosses",
+                 "Bumpers and seal":"bumpers seal", "Hang the ring":"hang draw"}[page["title"]]
+        return ROUTINE + " ".join("chest_cage_"+part+"_input_test" for part in cases.split())
+    if stage == "chest_dock_cables":
+        part = {"Neck cable": "plug", "The first plug": "plug", "Backpack sockets": "sockets",
+                "Shoulder cables": "shoulder", "Front sockets": "front", "Front cables": "runs",
+                "Branches": "branches", "Cockpit coils": "coils"}[page["title"]]
+        extra = {"plug":"pull","front":"far route","branches":"jaws knobs","sockets":"sleeves","shoulder":"across","runs":"plugs front_ends"}
+        return ROUTINE + " ".join("chest_dock_"+name+"_input_test" for name in [part, *extra.get(part,"").split()])
     if stage == "chest_neck_on":
         by = {"Foot on": "chest_foot_crane_input_test ", "Neck on": "chest_neck_on_crane_input_test "}.get(page.get("title", ""), "")
         return ROUTINE + by + ("" if by.startswith("chest_foot") else "chest_foot_hand_input_test")

@@ -213,6 +213,41 @@
       "you_do": "Screw the neck's foot to the shoulder beam and bring the finished neck down over it. Four yellow pins hold it."
     },
     {
+      "id": "chest_dock_cables",
+      "title": "Core dock cables",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Pull the cables through the chest, fit the sockets and clamp the branches."
+    },
+    {
+      "id": "chest_dock_cage",
+      "title": "Core dock cage",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Raise the chest, close the hoops and hang the rear ring on four rods."
+    },
+    {
+      "id": "chest_dock_rails",
+      "title": "Core dock rails",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the rails and nose socket. Align the rails with the round gauge."
+    },
+    {
+      "id": "chest_dock_power",
+      "title": "Core dock power",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the junction box and test the breakers with the round gauge."
+    },
+    {
+      "id": "chest_frame_sides",
+      "title": "Core frame sides",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build both side plates on the floor stands behind the lift."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

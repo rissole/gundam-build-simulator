@@ -72,7 +72,7 @@ TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "c
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
          "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
          "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"],
-         "CH-354": ["top_plate"], "CH-355": ["neck_flange"], "CH-356": ["neck_spoke"]}
+         "CH-354": ["top_plate"], "CH-355": ["neck_flange"], "CH-356": ["neck_spoke"], "CH-152": ["cradle_front", "cradle_rear"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -270,6 +270,10 @@ def shoulder_row():
         if tilt:
             plate["size"] = [x, z, y]
         out.append(plate)
+    # Stand on the same two bearers as each shoulder plate, behind the plate.
+    if "CH-152" in parts():
+        out.append(place("CH-152", rack, "back", [[x, BED, 5.065] for x in (27.61, 28.87)],
+                         AS_BUILT, "bearers", bearers=[-.40, .40]))
     return out
 
 

@@ -955,6 +955,15 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 ## Not for what the floor hoist brings to its place ("ready"): nobody has to step there. Whoever pushes it from the
 ## wrong side is led to where it goes in from.
 func _walk_round(place: Dictionary) -> Variant:
+	# The cable drawers face the long aisle. Enter it at the cross-aisle
+	# instead of pointing diagonally through the closed shelf backs.
+	if place.get("for",{}).get("bin","") in ["ch-194","ch-192","ch-193","ch-193-f","ch-191","ch-197"]:
+		var feet: Vector3=game.player.global_position
+		if feet.z>1.0 and feet.x<1.6:
+			if feet.z>12.2 and feet.x< -5.65:return Vector3(-5,0,12.8)
+			return Vector3(-5,0,.3) if feet.x< -4.4 else Vector3(2.28,0,.3)
+		if feet.z>=-.5 and feet.x<1.6:return Vector3(2.28,0,.3)
+		if absf(feet.x-2.28)<1 and feet.z> -16:return Vector3(2.28,0,-19)
 	var targeting = game.get("targeting")
 	var hoist = game.equipment.get_equipment("floor_hoist") if game.equipment!=null else null
 	if hoist != null and hoist.gripped and not place.is_empty() and place["for"].has("sid") and place["for"].has("owner"):

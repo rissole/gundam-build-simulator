@@ -1,5 +1,5 @@
 extends "res://tests/kit/stage_section.gd"
-## A routine case a stage (CUE_WALKS in tools/test_inventory.py): `--walk=stage[:from:to[:state]]`
+## CUE_WALKS uses stage[:from:to[:state[:first_row:end_row]]]. Row intervals are zero-based, end exclusive. Each run
 ## walks the stage's manual pages (manual_walk.gd) from its staged save, or from the save of
 ## `state`, partway through it (stage_recipes.gd). Prints a line an objective (CUE); every
 ## fault fails the case.
@@ -15,13 +15,14 @@ func walk(part: PackedStringArray) -> void:
 	if not await start(part[3] if part.size()>3 else part[0]):return
 	var began:=Time.get_ticks_msec()
 	var walk_=Walk.new(game)
-	var stop := 9999
+	var stop := int(part[5]) if part.size()>5 else 9999
+	var start := int(part[4]) if part.size()>4 else 0
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--rows="):
 			var span := arg.trim_prefix("--rows=").split(":")
-			walk_.first_row = int(span[0])
+			start = int(span[0])
 			stop = int(span[1])
-	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999,stop)
+	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999,stop,start)
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
 	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded, %d parts taken first in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,walk_.others,Time.get_ticks_msec()-began])

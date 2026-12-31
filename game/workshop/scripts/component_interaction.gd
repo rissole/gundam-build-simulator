@@ -386,6 +386,14 @@ func attach() -> void:
 		game.hud.refresh();return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
 	if not result.ok:game.hud.toast(result.error);return
+	# Later plugs travel together if all three pieces are in the pockets.
+	# Keep the single-piece path for a partly stocked or restored plug.
+	var group: Array=game.model.slot_definition(t.owner,t.sid).get("pocket_group",[])
+	var stock:=group.map(func(sid):return game.model.find_item(game.model.slot_definition(t.owner,sid).accepts,"pocket"))
+	if not stock.has(""):
+		for i in group.size():
+			if not game.equipment.placement_error(t.owner,group[i]).is_empty():break
+			if not game.model.install(t.owner,group[i],stock[i]).ok:break
 	if is_instance_valid(held_body):held_body.queue_free();held_body = null
 	sync(t.owner)
 	if t.owner=="left_leg" and t.sid=="upper_feeds":

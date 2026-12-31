@@ -93,10 +93,36 @@ func setup(workshop: Node) -> void:
 		if bench.has("span"):
 			_hold(bench.span.id)
 			signs[bench.span.id] = {"named":bench.title,"pads":bench.stations.map(func(spec):return signs[spec.id].pads[0])}
+	# After the ring, each rising pad takes a side plate. Its long dimension
+	# lies across the pad, so the same single-axis roll clears the other plate.
+	var pads: Dictionary=preload("res://scripts/hangar_layout.gd").layout().workshop.chest_stands
+	for owner in ["frame_side_r","frame_side_l"]:
+		if not game.model.assemblies.has(owner):continue
+		var pad: Array=pads.solids[1 if owner=="frame_side_r" else 0]
+		var station:=Node3D.new()
+		var id: String=owner+"_pad"
+		station.name=id
+		station.position=AssemblyRuntime.vec(pads.origin)+Vector3((pad[0]+pad[1])*.5,pad[3]+.52,0)
+		station.basis=game.PREP_BASIS
+		station.set_meta("accepts_builds",[owner])
+		station.set_meta("player_name","Floor stand")
+		station.set_meta("work_axis",Vector3.RIGHT)
+		station.set_meta("work_length",1.48)
+		station.set_meta("work_radius",.51)
+		station.set_meta("station_error",_side_error)
+		add_child(station)
+		game.stations[id]=station
+		_hold(id)
 	outline = Outline.new()
 	outline.outline_material.set_shader_parameter("behind",BEHIND)
 	add_child(outline)
 	game.model.changed.connect(func():square.call_deferred())
+
+func _side_error(_build: String) -> String:
+	var pads: Node=game.equipment.get_equipment("chest_stands")
+	if not pads._up() or pads.moving:return "Raise the floor stands"
+	if game.model.assemblies.chest_dock_ring.parent!="chest_base":return "Hang the ring"
+	return ""
 
 func _hold(id: String) -> void:
 	stands[id] = {"pose":Basis.IDENTITY,"hand":Basis.IDENTITY,"snap":false}
