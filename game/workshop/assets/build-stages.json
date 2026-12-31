@@ -388,6 +388,13 @@
       "you_do": "Build the frame and lower it onto the skins."
     },
     {
+      "id": "back_left",
+      "title": "Left back plate",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Clamp the left skins and screw the frame down."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
