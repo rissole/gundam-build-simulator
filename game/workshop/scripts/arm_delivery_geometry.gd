@@ -5,15 +5,14 @@ const PAD_STATIONS=[.75,4.40]
 const HEAD_HEIGHT=1.35
 const Layout=preload("res://scripts/hangar_layout.gd")
 
-static func route(side: int, approach_distance: float=-1) -> Array[Transform3D]:
+static func route(side: int) -> Array[Transform3D]:
 	var spec: Dictionary=Layout.layout().workshop.arm_delivery
-	if approach_distance<0:approach_distance=spec.approach_distance
 	var source=AssemblyRuntime.vec(spec.source_shoulder)
 	var up=Basis(Vector3.RIGHT,PI/2)
 	var yaw=Basis(Vector3.UP,side*PI/2)*up
 	var final=Basis(Vector3.BACK,side*PI/12)*yaw
 	var center=AssemblyRuntime.vec(Layout.layout().workshop.robot.shoulders[0 if side<0 else 1])
-	var before=center+final.z*approach_distance
+	var before=center+Vector3(side*spec.approach[0],-spec.approach[1],0)
 	var lifted=Vector3(source.x,spec.upend_y,source.z)
 	return [Transform3D(Basis.IDENTITY,source),
 		Transform3D(Basis.IDENTITY,lifted),Transform3D(up,lifted),Transform3D(yaw,lifted),Transform3D(final,lifted),

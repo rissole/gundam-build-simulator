@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from copy import deepcopy
 
+from robot_datums import HEAD_Y
 from workshop_zones import at as _at
 
 
@@ -194,7 +195,7 @@ def extend(trial,chest,kinds,layout,diagram):
     # `target` aims a bolt at its exposed head; the shank's bounds centre lies
     # inside the part it passes through.
     def item(kind,uid,at,shapes,requires,target=None):
-        source(uid,[at[0],round(at[1]+4.10,6),at[2]],shapes)
+        source(uid,[at[0],round(at[1]+HEAD_Y,6),at[2]],shapes)
         trial["parts"].append(dict(instance_id=uid,source_id=uid,part_id=kinds[kind]["family"],kind=kind,location="bin"))
         sid=uid.lower().replace("__","/")
         slots[sid]=dict(accepts=kind,pose_source=uid,requires=requires,label=kinds[kind]["title"],access_policy="mounted")
@@ -312,7 +313,7 @@ def extend(trial,chest,kinds,layout,diagram):
         definitions[uid]=dict(title="Prepared "+title.lower(),carry_class="equipment",bounds=[2,2,1.8],work_locations=["support","parent"],interaction="components",
             context_sources=[context],slots={},supplied_milestones=["prepared"],milestones=dict(prepared=[]),
             manual=[dict(title=title+" preparation supplied",view="overview",slots=[],body="Supplied prepared. The chest manual covers mounting it.")])
-        seat="HD-"+uid.upper()+"-SEAT__001";source(seat,[0,4.10,0],[box([0,0,0],[.01,.01,.01])])
+        seat="HD-"+uid.upper()+"-SEAT__001";source(seat,[0,HEAD_Y,0],[box([0,0,0],[.01,.01,.01])])
         if uid=="head_crown":hand_pieces(trial,chest,kinds,diagram,source,page)
         requires=(["left_pauldron/front","left_pauldron/rear","right_pauldron/front","right_pauldron/rear"] if uid=="head_baseplate" else connected if uid in ["head_left","head_right"] else chest["milestones"]["head_mask_retained"] if uid=="head_crown" else retained["head_left"]+retained["head_right"])
         slots[uid]=dict(assembly=uid,milestone="prepared",requires=list(requires),pose_source=seat,label=title,support_required=True,source_supports=["crane_rigging"],secured_by=[],access_policy="mounted")
@@ -355,7 +356,7 @@ def extend(trial,chest,kinds,layout,diagram):
                 [dict(op="fit", slots=[loom])]+park(), dict(at=0, text="Clip the strain relief up the right portal."))
         receiver_requires=(["chest:head_mask_retained"] if uid=="head_crown" else ["chest:left_pauldron_closed","chest:right_pauldron_closed","chest:backpack_connected"] if uid=="head_baseplate" else ["chest:head_baseplate_connected"] if uid!="head_top" else ["chest:head_left_retained","chest:head_right_retained"])
         clear_zones=["head_top_rig"] if uid=="head_crown" else [] if uid=="head_baseplate" else ["head_baseplate_rig"] if uid!="head_top" else ["head_left_rig","head_right_rig"]
-        trial["equipment"]["receivers"][uid+"_receiver"]=dict(title=title,uid=uid,owner="chest",slot=uid,seat=pose([0,4.10,0]),crane_task=uid,
+        trial["equipment"]["receivers"][uid+"_receiver"]=dict(title=title,uid=uid,owner="chest",slot=uid,seat=pose([0,HEAD_Y,0]),crane_task=uid,
             keyed=uid in ["head_baseplate","head_crown"],requires=receiver_requires,clear_zones=clear_zones,rig_zone=uid+"_rig",retention_slots=hardware+([loom] if uid=="head_baseplate" else []),
             closure_slots=(["head_left","head_right"] if uid=="head_baseplate" else ["head_top"] if uid!="head_top" else []),rig=dict(normals=normals))
         trial["robot"]["controlled_mount_slots"].append("chest."+uid)
@@ -381,7 +382,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
         ("hd-m10-160","HD-M10160","M10 × 160 mask bolt","pocket")]:
         kinds[key]=dict(family=family,variant=key,title=family+" · "+title,short_title=title,carry_class=carry)
     def add(kind,uid,at,shapes,requires,sid=None,captive=False,target=None):
-        source(uid,[at[0],round(at[1]+4.10,6),at[2]],shapes)
+        source(uid,[at[0],round(at[1]+HEAD_Y,6),at[2]],shapes)
         support="captive_"+uid.lower()
         trial["parts"].append(dict(instance_id=uid,source_id=uid,part_id=kinds[kind]["family"],kind=kind,
             location="support:"+support if captive else "bin"))
@@ -424,7 +425,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     chest["milestones"]["head_sensors_retained"]=[sid]+screws
     chest["milestones"]["head_sensors_connected"]=[sid]+screws+[service]
     trial["equipment"]["receivers"]["head_sensors_receiver"]=dict(title="Sensor carrier",uid="HD-SENSORS__001",item=True,
-        owner="chest",slot=sid,seat=pose([0,4.10,0]),requires=["chest:head_top_retained"],
+        owner="chest",slot=sid,seat=pose([0,HEAD_Y,0]),requires=["chest:head_top_retained"],
         clear_zones=["head_top_rig"],retention_slots=screws+[service],captive_slots=screws,
         closure_slots=["head_faceplate"],keyed=True,approach_offsets=[[0,0,-1],[0,0,0]])
     # Guide lips stay outside X±.53. Four bolt ears and a rear stop belong to the frame.
@@ -455,7 +456,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     face_bolts=[bolt("hd-m10-80",f"HD-M10080__{n:03}",(x,.73,z),.08,[face_sid]) for n,(x,z) in enumerate([(x,z) for x in [-.55,.55] for z in [16.20,17.12]],1)]
     page("Front faceplate: retain", "Bolt the front faceplate down.", face_bolts, [dict(op="fit", slots=list(face_bolts))])
     chest["milestones"]["head_faceplate_retained"]=[face_sid]+face_bolts
-    trial["equipment"]["receivers"]["head_faceplate_receiver"]=dict(title="Front faceplate",uid="HD-FACE__001",item=True,owner="chest",slot=face_sid,seat=pose([0,4.10,0]),
+    trial["equipment"]["receivers"]["head_faceplate_receiver"]=dict(title="Front faceplate",uid="HD-FACE__001",item=True,owner="chest",slot=face_sid,seat=pose([0,HEAD_Y,0]),
         requires=["chest:head_sensors_connected"],retention_slots=face_bolts,closure_slots=["head_mask"],approach_offsets=[[0,0,-.18],[0,0,0]])
     mask=perforated(point(0,.84,16.34),[1.40,1.16,.08],[[x,.32,.36,.18] for x in [-.27,.27]]+[[x,-.36,.012,.012] for x in [-.56,.56]])
     mask+=perforated(point(0,.79,16.34),[1.40,1.16,.02],[[x,.32,.36,.18] for x in [-.27,.27]]+[[x,-.36,.012,.012] for x in [-.56,.56]]+[[x,.125,.05,.21] for x in [-.68,.68]])
@@ -470,7 +471,7 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
     mask_bolts=[bolt("hd-m10-160",f"HD-M10160__{n:03}",(x,.88,15.98),.16,[mask_sid]) for n,x in enumerate([-.56,.56],1)]
     page("Samurai mask: retain", "Bolt the samurai mask down.", mask_bolts, [dict(op="fit", slots=list(mask_bolts))])
     chest["milestones"]["head_mask_retained"]=[mask_sid]+mask_bolts
-    trial["equipment"]["receivers"]["head_mask_receiver"]=dict(title="Samurai mask",uid="HD-MASK__001",item=True,owner="chest",slot=mask_sid,seat=pose([0,4.10,0]),
+    trial["equipment"]["receivers"]["head_mask_receiver"]=dict(title="Samurai mask",uid="HD-MASK__001",item=True,owner="chest",slot=mask_sid,seat=pose([0,HEAD_Y,0]),
         requires=["chest:head_faceplate_retained"],retention_slots=mask_bolts,closure_slots=["head_crown"],seated_state="hooked",
         approach_offsets=[[0,.10,-.16],[0,.10,0],[0,0,0]])
     # The structural roof owns the downstream front closure, not a special controller.
