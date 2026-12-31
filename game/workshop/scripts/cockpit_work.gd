@@ -116,6 +116,7 @@ func _update_track() -> void:
 
 func _available(cmd: String) -> bool:
 	if made.has(cmd):return false
+	if cmd.begins_with("power_") and ride.sitting:return false
 	var job: Dictionary = jobs[cmd]
 	var owner: String = job.owner
 	var a: Dictionary = game.model.assemblies[owner]
@@ -138,7 +139,8 @@ func controls() -> Array[Dictionary]:
 	for key in jobs:
 		if not _available(key):continue
 		var job: Dictionary = jobs[key]
-		var mesh := _mesh("pilot_door" if key.begins_with("eye_") else job.owner,job.target)
+		var from: String = "pilot_door" if key.begins_with("eye_") else "chest_base" if key.begins_with("power_") else job.owner
+		var mesh := _mesh(from,job.target)
 		if key.begins_with("eye_"):
 			if game.model.assemblies.pilot_door.location!="station:pilot_door_rack":continue
 			_eyes()
@@ -152,6 +154,7 @@ func controls() -> Array[Dictionary]:
 		if key.begins_with("eye_"):
 			point = mesh.global_transform*Vector3(0,0,-.054)
 			allowed = [game.runtime.node("pilot_door")]
+		if key.begins_with("power_"):allowed.append(game.runtime.node("chest_base"))
 		if key=="plug":point = mesh.global_transform*Vector3(0,0,.078)
 		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
 		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
@@ -185,7 +188,8 @@ func action_error(action: String) -> String:
 		var reason := _track_error(FRAME)
 		if not reason.is_empty():return reason
 	if game.hands.occupied():return Refusal.HANDS_FULL
-	if action in ["door_shut","final_shut"]:
+	if rise>0:return "Wait for the door"
+	if action in ["door_shut","final_shut","door_open"]:
 		if _crane().uid=="pilot_door" and _crane().attached_count()>0:return Refusal.MAGNETS_OFF
 		var at := track.to_local(game.player.global_position)
 		if absf(at.x)<.75 and at.z<.2 and at.z> -3.25:return "Step aside"
@@ -193,6 +197,7 @@ func action_error(action: String) -> String:
 	return "" if jobs.has(action) and _available(action) else "Already there"
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner==FRAME and sid.begins_with("screen_") and rise>0:return "Wait for the door"
 	if owner==FRAME and ears.has(sid) and game.model.assemblies[sid].location=="held":return _stock_error(sid)
 	var key: String = gates.get(owner,{}).get(sid,"")
 	if not key.is_empty() and not made.has(key):return ask(key,jobs[key].verb)
@@ -253,6 +258,7 @@ func _direction(key: String) -> Vector2:
 		var start := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		return stroke_direction(start,game.runtime.node(job.owner).global_basis*(-AssemblyRuntime.vec(job.linear)))
 	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
+	if key.begins_with("power_"):return Vector2.UP
 	if key=="plug":
 		var mesh := _mesh(FRAME,"CH-798")
 		return stroke_direction(mesh.global_position,Vector3.BACK*.035)
@@ -294,6 +300,7 @@ func work(owner: String, command: String) -> void:
 	if not jobs.has(command) or owner!=jobs[command].owner or not _available(command):return
 	made[command] = true
 	if command=="ride":ride.distance = ride.TRAVEL
+	if command=="door_open" and grip==command:rise = 1.0
 	if command.begins_with("flick"):coast[owner] = 1.0
 	grip = ""
 	stroke = 0
@@ -302,6 +309,9 @@ func work(owner: String, command: String) -> void:
 func physics(delta: float) -> void:
 	if game.paused or track==null:return
 	ride.physics(delta)
+	if rise>0:
+		rise = maxf(0,rise-delta/1.25)
+		_draw()
 	landing = maxf(0,landing-delta)
 	if game.model.assemblies[FRAME].location=="station:"+TRACK:blink = fmod(blink+delta,1.0)
 	if not grip.is_empty():
@@ -406,7 +416,41 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 func retention_error(_uid: String = "") -> String:
 	return "Pin both springs"
 
+# The coiled run already belongs to the base. Free just the last metre
+# and carry the assembled three-piece plug to the outside of CH-522.
+var tails := {}
+func _power() -> void:
+	for i in [1,2]:
+		var key := "power_"+str(i)
+		var amount := _progress(key)
+		if tails.has(i):tails[i].visible = amount>0
+		var side := 1 if i==1 else -1
+		var root: Node3D = game.runtime.node("chest_base")
+		var turn := Basis(Vector3.UP,side*PI*.5*smoothstep(.55,1,amount))
+		var start := Vector3(side*1.03,12.70,.534)
+		var end := Vector3(side*.714,13.10,-.2)
+		var via := Vector3(side*.88,13.10,-.2)
+		var contact := start.lerp(via,smoothstep(0,.78,amount)).lerp(end,smoothstep(.78,1,amount))
+		var pose := Transform3D(turn,contact-turn*start)
+		var frame: Transform3D = game.runtime.source_to_local("chest_base")
+		for part in ["A","B","C"]:
+			var uid: String = "CH-199-"+part+"__00"+str(i+7)
+			var mesh := _mesh("chest_base",uid)
+			if mesh!=null:mesh.transform = frame*pose*game.runtime.sources[uid].transform
+		if amount<=0:continue
+		var route := []
+		var a := Vector3(side*1.03,12.70,.545)
+		var b := pose*a
+		for k in 17:
+			var t := k/16.0
+			route.append(frame*(a.lerp(b,t)+Vector3(.09*side,-.14,.07)*sin(PI*t)*amount))
+		var shape := Shape.new()
+		shape.tube(route,.011,"red")
+		if tails.has(i):tails[i].queue_free()
+		tails[i] = shape.commit(root,"CockpitLead"+str(i))
+
 func _draw() -> void:
+	if made.has("ride"):_power()
 	_door_parts()
 	for sid in ["stick_1","stick_2"]:
 		if game.model.assemblies.has(sid) and game.model.assemblies[sid].parent==FRAME:
@@ -531,6 +575,7 @@ func apply(data: Dictionary) -> void:
 	grip = data.grip
 	stroke = data.stroke
 	distance_rolled = data.distance
+	rise = 0
 	landing = 0
 	coast.clear()
 	_draw()

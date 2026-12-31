@@ -353,4 +353,11 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
          ("ride","CH-734__001","Sit in the seat"))
     frame["manual"][-1]["diagram_views"][0].update(sources=["CH-734__001","CH-774-A__001","CH-774-A__002"],
         context=["CH-501__001","CH-501__002","CH-581__001","CH-581__002"])
+    for i,side in enumerate(("Right","Left")):
+        plug = "CH-199-A__00"+str(i+8)
+        page(TRACK, side+" cockpit cable", "Pull the plug from the coil and push the plug into the side connector.",
+             ("power_"+str(i+1),plug,"Pull the plug"))
+        frame["manual"][-1]["diagram_views"][0].update(sources=["CH-191__00"+str(i+1),plug],context=["CH-522__00"+str(i+1)])
+    page(TRACK,"Open the door","Turn the handle and stand clear of the door.",("door_open","CH-620__002","Turn the handle"))
+    frame["manual"][-1]["diagram_views"][0].update(sources=list(interior["pilot_door"]["slots"]),context=[])
     return definitions

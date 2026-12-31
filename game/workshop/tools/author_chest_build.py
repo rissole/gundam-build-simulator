@@ -462,6 +462,9 @@ def document():
     used.extend(uid for intake in intakes.values() for uid in intake["slots"])
     assert len(used) == len(set(used)), "A piece goes on twice"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)
+    for uid in chest["sources"]:
+        if uid.startswith("CH-199-") and uid.endswith(("__008", "__009")):
+            slots[uid]["render"] = "separate"
     definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
                   "milestones": {"ready": floor, "mounted": list(deck), "beams": pages["first"]["slots"], **built, **{CRANES_SET % task: [uid] for uid, task in flown.items()}},
                   "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
