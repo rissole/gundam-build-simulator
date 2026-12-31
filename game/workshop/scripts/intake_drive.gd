@@ -58,7 +58,7 @@ func _pose(id: String, sid: String, index: int) -> Transform3D:
 			var pivot := Vector3(.006082*s,.04938,.043588)+Vector3(.969697*s,-.139037,.200891)*(.12*(index-1))
 			if index==3:pivot = Vector3(-.121152*s,.069815,.124328)
 			return Transform3D(turn,pivot-turn*pivot)*pose
-		if family in ["CH-864-R","CH-864-L","CH-879-L","P-02016"]:
+		if family in ["CH-864-R","CH-864-L","CH-879-F","P-02016"]:
 			var arm := Vector3(-.195881*s,.048970,.979404)*.08
 			return pose.translated(turn*arm-arm)
 	# The mesh, paper and wire ride the drawer along the inclined runs.

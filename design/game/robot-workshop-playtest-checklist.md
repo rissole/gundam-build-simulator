@@ -8093,3 +8093,5 @@ New manual titles, goals and controls
 New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
 
 - Wide rail instruction changed from “Clamp the wide rail on Workbench 4” to “Clamp the wide rail on Workbench 2” to leave the plain wheels on G and H.
+- Outer post stock numbers changed from CH-337-B-L/R to CH-337-L/R. The shared link pin changed from CH-879-L to CH-879-F. Drawing and model references retain the originals.
+- New staged-start error “Finish the cockpit” if the cockpit is incomplete when the supplied chest leaves the track.

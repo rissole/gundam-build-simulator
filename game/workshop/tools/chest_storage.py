@@ -51,7 +51,7 @@ def bays_for(*groups):
 WEST_2 = bays_for("P 895-C", "P 895-A", "P 891-A")
 EAST_2 = bays_for("P 335-R", "P 335-L", "P 323-R", "P 323-L", "L 892-A 892-B", "L 892-C 190",
                   "f 982-R 984-R 858 984-L 982-L")
-WEST_3 = bays_for("t 337-B-R", "t 337-B-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
+WEST_3 = bays_for("t 337-R", "t 337-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
                   "s 983-R 983-L 343-L", "k 172 173 171 174 175 176")
 # The finished intakes need two clear levels, away from the cockpit posts.
 EAST_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168")
@@ -202,7 +202,7 @@ def shelved():
     # The box corners miss the actual backs at the height of the pad.
     # Offset the rubber face to the web or flange that rests against it.
     for family, mm in {"551": -3.7, "895-C": 34.3, "895-A": 34.6, "892-A": -3.1,
-                       "337-B-R": 113.3, "337-B-L": 113.3, "842": -6.6,
+                       "337-R": 113.3, "337-L": 113.3, "842": -6.6,
                        "988-R": 106.6, "988-L": 39.2}.items():
         rail = poses["CH-"+family]["rail"]
         rail[1] = round(rail[1]+mm/1000, 4)
@@ -285,6 +285,8 @@ def shoulder_drawers():
     live = {piece["part_id"] for piece in data()["items"]} - moved
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
+            if row["part_no"] == "CH-879-L":
+                row["part_no"] = "CH-879-F"
             if row["aisle_side"] != "3E" or row["part_no"] not in live:
                 continue
             kind, places = rows[5 + round((-14.65 - float(row["front_z"])) / .8)]

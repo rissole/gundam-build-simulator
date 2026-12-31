@@ -187,7 +187,12 @@ class Seats:
             else:
                 mesh, A, at = s.drawn(number, q); there = q if go == (IDENTITY, [0, 0, 0]) else None
                 T, shift = go; A, at, way = mul(T, A), [a + b for a, b in zip(act(T, at), shift)], [act(T, w) for w in way]
-            if number in HANDED: number += "-R" if at[0] > 0 else "-L"
+            # Keep the drawing and mesh names. Stock has one suffix for
+            # handedness, and the common link pin has no handed variant.
+            if number in HANDED:
+                number = ("CH-337" if number == "CH-337-B" else number) + ("-R" if at[0] > 0 else "-L")
+            elif number == "CH-879-L":
+                number = "CH-879-F"
             out.append((number, mesh, A, at, there, way))
         return out
 
@@ -271,7 +276,8 @@ def author():
 
 
 # The spine's column plate, 45 kg: the front one goes on from the chest's own floor, where the parts trolley can't roll over the seat's runner.
-BY_HAND = {"CH-272": "two-hand"}
+# The fan harness spans half a metre even when coiled. It leaves its shelf in hand.
+BY_HAND = {"CH-272": "two-hand", "CH-879-D": "hand"}
 
 
 def kind(number, piece, mesh):

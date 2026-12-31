@@ -26,7 +26,10 @@ HALF = {"CH-675"}
 OTHER_SIZE = {"CH-605", "CH-879-B", "CH-171", "CH-340", "CH-862-R", "CH-862-L", "R-120", "CH-957-R", "CH-957-L"}
 
 
-def plain(number): return re.sub("-[RL]$", "", number) if re.sub("-[RL]$", "", number) in HANDED else number
+def plain(number):
+    if number in ("CH-337-R", "CH-337-L"): return "CH-337-B"
+    if number == "CH-879-F": return "CH-879-L"
+    return re.sub("-[RL]$", "", number) if re.sub("-[RL]$", "", number) in HANDED else number
 
 
 def cross(a, b): return [a[k - 2] * b[k - 1] - a[k - 1] * b[k - 2] for k in range(3)]
@@ -366,7 +369,8 @@ class ChestParts(unittest.TestCase):
         self.assertFalse(set(self.data["sources"]) & set(self.rest["sources"]), "no piece in both")
         self.assertFalse(set(self.data["parts"]) & set(self.rest["parts"]), "no kind in both")
         for number in HANDED:
-            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in (self.data if number in ("CH-571", "CH-337-B") else self.rest)["sources"].values()), number)
+            stem = "CH-337" if number == "CH-337-B" else number
+            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{stem}-{side}" for s in (self.data if number in ("CH-571", "CH-337-B") else self.rest)["sources"].values()), number)
 
     def test_every_piece_has_a_kind_a_model_and_one_seat(self):
         for data in (self.data, self.rest):
