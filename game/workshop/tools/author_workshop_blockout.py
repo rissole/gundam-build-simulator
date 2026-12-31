@@ -2394,6 +2394,8 @@ def chest_base_tasks(layout, data, park):
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if "fork" in spec:beside = (1.95,1.45) if key=="hang_ring" else (0,2.5)
+        # Keep the deck east of the pads and north of the neck trestles.
+        if spec.get("station"):beside = (1.95,1.45)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
