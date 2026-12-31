@@ -106,6 +106,7 @@ ROUTINE = (
     'cockpit_input_test',
     'belly_pull_input_test',
     'front_join_input_test',
+    'intake_push_input_test',
     'hatch_seal_input_test',
     'hatch_input_test',
     'intake_input_test',
@@ -340,6 +341,7 @@ STAGED = {
     'cockpit_input_test': 'foot',
     'hatch_seal_input_test': 'hatch_works',
     'front_join_input_test': 'front_join',
+    'intake_push_input_test': 'chest_intakes_on',
     'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',
@@ -478,7 +480,11 @@ INTAKE_CUES = {
     for page in range(1, length+1)
 }
 COCKPIT_PAGES = {'stick_1': 22, 'stick_2': 16, 'screen_1': 10, 'screen_2': 7, 'screen_3': 7, 'screen_4': 7, 'screen_main': 9, 'door_springs': 4, 'pilot_door': 22}
+FACING = {"chest_front_on":2, "chest_intakes_on":6, "chest_hatch_on":6,
+          "chest_top_on":2, "chest_air_test":2, "chest_belly_on":15}
 HATCH_WALKS = {
+    **{f"cue_{stage}_{n}": f"{stage}:{n}:{9999 if n==length else n}"
+       for stage,length in FACING.items() for n in range(1,length+1)},
     **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i == size else i}"
        for stage, size in COCKPIT_PAGES.items() for i in range(1, size+1)},
     **INTAKE_CUES,

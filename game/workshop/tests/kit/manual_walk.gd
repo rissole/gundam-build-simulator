@@ -53,7 +53,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 		await _ticks(3)
 		sync()
 		if _number(current())!=from:faults.append("Wrong intake page after setup");return
-	if stage in ["chest_dock_rails","chest_dock_power","chest_frame_sides","chest_frame_bench","chest_frame_on"] and from>1 and from<=to and _number(current())==1:
+	if stage in ["chest_dock_rails","chest_dock_power","chest_frame_sides","chest_frame_bench","chest_frame_on","chest_front_on","chest_intakes_on","chest_hatch_on","chest_top_on","chest_air_test","chest_belly_on"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_rails(from-1,stage)
 		if not error.is_empty():faults.append(error);return
 		if stage=="chest_dock_rails" and from==10:

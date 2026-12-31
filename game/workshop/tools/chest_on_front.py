@@ -46,6 +46,13 @@ def build(chest, doc, steps, trip, down, up):
                     requires_state=dict(machine="chest_lift", state={"raised" if raised else "lowered": True}),
                     state_refusal="Raise the chest lift" if raised else "Lower the chest lift")
 
+    def pieces(owner):
+        for sid, spec in doc["assemblies"][owner]["slots"].items():
+            if "assembly" in spec:
+                yield from pieces(spec["assembly"])
+            else:
+                yield sid
+
     def fly(owner, title, goal, points, approach=None, held=False):
         unit = doc["assemblies"][owner]
         if owner == chest_hatch.FRAME:
@@ -85,7 +92,7 @@ def build(chest, doc, steps, trip, down, up):
             for action in actions:
                 action["completed_by"]["phase"] = "delivered"
         previous[:] = [owner]
-        return page(title, goal, [owner], actions, [s for s in unit["slots"] if s in doc["sources"]], task=task)
+        return page(title, goal, [owner], actions, list(pieces(owner)), task=task)
 
     rows = []
     chapter("chest_front_on", "Chest front on")
