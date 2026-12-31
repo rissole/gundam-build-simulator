@@ -835,6 +835,7 @@ func _find_lean(delta: float) -> void:
 func _own(player := false) -> Array[RID]:
 	var own: Array[RID] = [body.get_rid()]
 	if gripped or player:own.append(game.player.get_rid())
+	if carrying_fixture() and fixture.has_method("frame_rid"):own.append(fixture.frame_rid())
 	if bodies.has(load_uid):own.append(bodies[load_uid].get_rid())
 	return own
 

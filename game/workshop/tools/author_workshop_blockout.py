@@ -19,6 +19,7 @@ import thrust_storage  # noqa: E402  its end wall
 import engine_stands  # noqa: E402  the bed the engines are built on
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import finger_storage as fingers
+import armour_stock
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import chest_neck  # noqa: E402  the neck's trestles and what is built on them
@@ -898,6 +899,21 @@ def floor_hoist():
              "ch-363": dict(normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
              "ch-367-l": dict(normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
              "ch-367-r": dict(normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])}
+    # A pair of temporary lifting eyes on each broad plate. The second
+    # shelf and clamp half lie inverted on the skid, as they go on.
+    for family in armour_stock.FLOOR:
+        part = stock[family.lower()]
+        if part["carry"] != "hoist":
+            continue
+        w, h, d = part["collision_shapes"][0]["size"]
+        # The upper shelf goes in at 2.375 m. Spread the sling to
+        # keep the hook below its stop through the horizontal slide.
+        span = .25 if family == "CH-902-C" else .18
+        def eyes(sign):
+            return dict(normal=[0, sign, 0], eyes=[[s*span if w>d else 0, sign*h/2, 0 if w>d else s*span] for s in (-1, 1)])
+        load = loads[family.lower()] = eyes(1)
+        if family in ("CH-902-C", "CH-929"):
+            load["copies"] = {family+"__002": eyes(-1)}
     # Their weight is the stock's own (chest-parts.json).
     for kind, load in loads.items():
         for row in (load, *load.get("copies", {}).values()):
@@ -2340,6 +2356,10 @@ def chest_base_tasks(layout, data, park):
     build = json.loads((ASSETS / "chest" / "chest-build.json").read_text())
     order = layout["crane"]["order"]
     for spec in build["cranes"]:
+        if spec.get("receiver") == "armour_drive":
+            number = spec["load_uid"].split("__")[0]
+            place = next(p for p in data["chest_racks"]["places"] if p["number"] == number)
+            place.setdefault("trips", []).append(spec["task"])
         key, source, seat = spec["task"], spec["position"], spec["seat"]
         assembly, straight = spec["load_uid"] == spec["owner"], spec.get("straight", .5)
         lift, turned = [up(r(5.0-source[1]))], {}
@@ -2394,6 +2414,7 @@ def chest_base_tasks(layout, data, park):
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if "fork" in spec:beside = (1.95,1.45) if key=="hang_ring" else (0,2.5)
+        if key.startswith("panel_"):beside = (0,-2.55)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.

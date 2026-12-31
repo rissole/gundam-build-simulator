@@ -42,6 +42,7 @@ ENGINE_SCREW = "H-08025"
 ENGINE_FILE = "res://assets/leg-engine/hardware.glb"
 SCREWS = ROOT / "models" / "hardware" / "output" / "chest.glb"
 sys.path[:0] = [str(HERE), str(DESIGN)]
+import armour_stock
 import author_chest_hardware as hardware  # noqa: E402
 from author_core_parts import IDENTITY, about, act, godot, mul, neat, text, to_quaternion, upright  # noqa: E402
 from parts_models import Mesh, flat, box_miss, publish, CARRY, POCKET_KG  # noqa: E402
@@ -57,7 +58,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"dock": None, "coreframe": None, "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None, "intake": None, "hatch": "seal", "sticks": None, "door": None, "screens": None}
+STOCK = {"dock": None, "coreframe": None, "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None, "intake": None, "hatch": "seal", "sticks": None, "door": None, "screens": None, "front": None, "top": None, "backs": None, "belly": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -271,7 +272,7 @@ def author():
 
 
 # The spine's column plate, 45 kg: the front one goes on from the chest's own floor, where the parts trolley can't roll over the seat's runner.
-BY_HAND = {"CH-272": "two-hand"}
+BY_HAND = {"CH-272": "two-hand", **dict.fromkeys(armour_stock.FLOWN, "crane"), "CH-919-A": "hoist"}
 
 
 def kind(number, piece, mesh):
@@ -317,6 +318,7 @@ def write(found, files, gear, game, places):
     plan.update({"CH-605", "CH-606", "CH-622", "CH-686", "CH-687"})
     plan.difference_update({"CH-552", "CH-557", "CH-559", "CH-573", "CH-574"})
     plan.update({"CH-152", "CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805", "CH-841", "CH-825", "R-732", "OR-754"})
+    plan.update(armour_stock.FLOOR)
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())

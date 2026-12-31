@@ -78,7 +78,7 @@ class ChestParts(unittest.TestCase):
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
                 inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
-                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], *(i for i in data["assemblies"] if i.startswith("frame_")), "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -167,11 +167,27 @@ class ChestParts(unittest.TestCase):
         cockpit = [u for u in data["assemblies"].values() if "cockpit" in u]
         self.assertEqual([len(u["manual"]) for u in cockpit], [22, 16, 10, 7, 7, 7, 9, 4, 22])
         bench = [s for u in cockpit for s in [u["root_slot"]] + [s for p in u["manual"] for s in p["slots"]]]
-        self.assertCountEqual(bench, [s for row in self.data["order"] if row["sub"] in ("sticks", "door", "screens") for s in row["slots"]])
-        apart.extend(bench)
+        frame = data["assemblies"]["cockpit_frame"]
+        installed = [sid for c in chapters if c["id"] in ("cockpit_controls","cockpit_hinges","cockpit_windows")
+                     for owner,index in c["steps"] for sid in frame["manual"][index]["slots"] if "accepts" in frame["slots"][sid]]
+        self.assertEqual((len(bench), len(installed)), (723,39))
+        self.assertCountEqual(bench + installed, [s for row in self.data["order"] if row["sub"] in ("sticks", "door", "screens") for s in row["slots"]])
+        apart.extend(bench + installed)
+        for owner, sub, count in (("chest_front", "front", 213), ("chest_top", "top", 106)):
+            unit = data["assemblies"][owner]
+            design = [s for p in self.data["order"] if p["sub"] == sub and p["page"] not in ("m1", "m2") for s in p["slots"]]
+            self.assertEqual(len(design), count)
+            self.assertEqual(list(unit["slots"]), design)
+            self.assertEqual([s for p in unit["manual"] for s in p["slots"]], design)
+            apart.extend(design)
+        plates = [u for u in data["assemblies"].values() if "bed" in u.get("armour", {})]
+        fitted_plates = [s for u in plates for s in u["slots"]]
+        self.assertCountEqual(fitted_plates, [s for u in plates for p in u["manual"] for s in p["slots"]])
+        self.assertEqual(len(fitted_plates), 314)
+        apart.extend(fitted_plates)
         # The neck's own builds, beside the chest.
         dock_bench = [name for name in ("dock_narrow","dock_wide","dock_nose") if name in data["assemblies"]]
-        apart += [piece for ident in ("frame_side_r", "frame_side_l") for piece in data["assemblies"][ident]["slots"]]
+        apart += [piece for ident in data["assemblies"] if ident.startswith("frame_") for piece in data["assemblies"][ident]["slots"]]
         apart += [piece for ident in dock_bench for piece in data["assemblies"][ident]["slots"]]
         apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
