@@ -2,8 +2,9 @@
 from crane_routes import plan, up
 
 BASE = "chest_base"
-# Extend here with the other lanes' installed milestones (belly.htop, covers, panel).
-BEFORE_FLIGHT = ("powered", "frame_side_r_bolted", "frame_side_l_bolted")
+BEFORE_FLIGHT = ("powered", "frame_side_r_bolted", "frame_side_l_bolted", "chest_turn_bolted", "left_chest_turn_bolted",
+                 "backs_hooked", "tie_right_bolted", "tie_left_bolted", "roof_secured",
+                 "mount_cover_right", "mount_cover_left", "mount_belly_panel", "mount_belly_top")
 # CH-101__001, relative to the underside of the flange.
 ROOT = [.83, .05, 0]
 
@@ -16,8 +17,12 @@ def build(doc, steps):
         milestone="ready", pose_source=cockpit["frame_source"], requires=[],
         support_required=True, source_supports=["cockpit_passed"])
     base["milestones"]["flight"] = list(dict.fromkeys(
-        [sid for key in BEFORE_FLIGHT for sid in base["milestones"][key]] + ["cockpit_frame"]))
-    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (25, 26, 27, 28)])
+        [sid for key in BEFORE_FLIGHT for sid in base["milestones"][key]] + ["cockpit_frame", "intake_right", "intake_left"]))
+    # The belly flies tucked up. Bolted down, it is pulled over the waist (belly.down).
+    base["facing"]["trials"]["belly_down"] = dict(target="belly_bottom", label="Belly", verb="Pull", grip="CH-951-A",
+        requires=["belly_top"], through=["belly_bottom", "belly_middle", "belly_top"],
+        after=dict(owner="pelvis", milestone="chest_secured"))
+    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (26, 27, 25, 28)])
 
 
 def flight(crane, robot, console, park):
@@ -56,12 +61,12 @@ def receivers(trial, chest, pelvis):
     """Keep downstream manuals numbered as authored. Bind every receiver to the same beam."""
     seat = pelvis["slots"]["chest"]
     seat.update(assembly=BASE, milestone="flight", snap_position=[.83,2.15,0], label="Chest")
-    lift, flight_page, bolts, plugs = pelvis["manual"][25:29]
-    lift.clear()
-    lift.update(title="Bring the chest up", view="components", slots=[], goal="Hold Up on the chest lift pendant.",
-                objectives=[dict(op="operate", machine="chest_lift", command="up")],
-                completed_by=dict(any=[dict(machine="chest_lift",state=dict(raised=True)),
-                                       dict(owner="pelvis",slot="chest")]))
+    belly, flight_page, bolts, plugs = pelvis["manual"][25:29]
+    down = dict(machine="armour_drive", owner=BASE, turned="belly_down")
+    belly.clear()
+    belly.update(title="Pull the belly down", view="components", slots=[], goal="Pull the belly plates down over the waist until they lock.",
+                 objectives=[dict(op="operate", machine="armour_drive", command="belly_down", completed_by=down)],
+                 completed_by=down)
     flight_page.update(title="Fly the chest to the waist", goal="Crane the raised chest onto the waist keys.")
     flight_page.pop("diagram_views")
     release = flight_page["objectives"].pop()

@@ -8,6 +8,8 @@ var recipes := {}
 var made := {}
 var stroke := 0.0
 var active := ""
+var powered := false
+var phase := 0.0
 var coast := 0.0
 
 func setup(workshop: Node) -> void:
@@ -42,17 +44,17 @@ func _ready_for(id: String, key: String) -> bool:
 
 func _pose(id: String, sid: String, index: int) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
-	if active.is_empty() or not recipes[id].trials.has(active):return pose
-	var trial: Dictionary = recipes[id].trials[active]
+	if not powered and (active.is_empty() or not recipes[id].trials.has(active)):return pose
+	var trial: Dictionary = {"motion":"vanes","target":""} if powered else recipes[id].trials[active]
 	var family := sid.get_slice("__",0)
 	var s := float(recipes[id].sign)
 	var centre := Vector3(.09*s,.6084,0)
-	if trial.motion=="spin" and family in ROTOR:
-		var turn := Basis(Vector3.BACK,TAU*(stroke+12*coast*(2-coast)))
+	if (powered or trial.motion=="spin") and family in ROTOR:
+		var turn := Basis(Vector3.BACK,TAU*(phase*5 if powered else stroke+12*coast*(2-coast)))
 		return Transform3D(turn,centre-turn*centre)*pose
 	if trial.motion=="vanes":
 		var axis := Vector3(.146011*s,.989076,-.020252).normalized()
-		var angle := deg_to_rad(35)*sin(TAU*stroke)*s
+		var angle := deg_to_rad(35)*sin(TAU*(phase if powered else stroke))*s
 		var turn := Basis(axis,angle)
 		if family in ["CH-857","CH-858"]:
 			var pivot := Vector3(.006082*s,.04938,.043588)+Vector3(.969697*s,-.139037,.200891)*(.12*(index-1))
@@ -146,6 +148,10 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		_show(id)
 
 func physics(delta: float) -> void:
+	if powered or phase!=0:
+		phase = fmod(phase+delta*.7,1.0) if powered else 0.0
+		for id in recipes:_show(id)
+		return
 	if coast==0 or game.paused:return
 	coast = minf(1,coast+delta/10)
 	for id in recipes:

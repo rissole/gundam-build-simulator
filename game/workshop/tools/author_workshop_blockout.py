@@ -2373,10 +2373,20 @@ def chest_base_tasks(layout, data, park):
             turned["rotations"]["lift"] = [spec["rotation"], spec["rolled"], spec["rolled"]]
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment=spec.get("receiver","chest_lift"),**(dict(receiver_support=spec.get("receiver_support","chest_lift_bed")) if assembly else {}),
-            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b","magnet_c"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
+            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if "armour_entry" in spec:
+            task = layout["crane"]["tasks"][key]
+            approach = spec["armour_entry"]
+            if spec["rotation"] != spec["seat_rotation"] and "sling" not in spec:
+                lift.insert(0, up(1.5))
+                turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"],spec["seat_rotation"]], carry=spec["seat_rotation"]))
+            lead = list(approach[0])
+            lead[1] = r(5.0-seat[1])
+            task.update(plan(source, seat, lift=lift, approach=([lead]+approach if len(approach)==2 else approach), **turned))
+            if spec.get("station"):task.update(source_station=True, follow_owner="chest_base")
         if key == "pilot_door":layout["crane"]["tasks"][key]["source_station"] = True
         if "fork" in spec:
             # The last two legs enter under the cockpit floor and lower the
@@ -2457,6 +2467,7 @@ def chest_base_tasks(layout, data, park):
         if spec.get("tie"):beside = (0,-2.6)
         if spec.get("roll_up"):beside = (0,2.65)
         if "entry" in spec:beside = (2.6,0) if spec["entry"]>0 else (0,-2.6)
+        if "armour_entry" in spec:beside = (0,-2.65)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.

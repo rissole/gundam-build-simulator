@@ -16,7 +16,7 @@ func run() -> void:
 	var middle := "CH-960-L__001"
 	var at: Vector3 = game.components.slot_point(build,inner)
 	var mid: Vector3 = game.components.slot_point(build,middle)
-	var feet := Vector3(-4.98,.025,15.33)
+	var feet := Vector3(-4.98,.025,16.28)
 	await aim("bottom strap",at+Vector3.LEFT*.051,feet)
 	expect(aimed("equipment","action","plate_pull0"),"pull from the bench "+told())
 	await driver.drag(Vector2(0,175),8)

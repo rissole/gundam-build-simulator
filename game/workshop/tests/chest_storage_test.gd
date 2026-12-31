@@ -27,7 +27,7 @@ func run() -> void:
 	straight_looks()
 	await past_a_build()
 	for kind in chest:
-		if not kind in ["h-06016","w-16","h-20060","n-24","ch-601-r","ch-924"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2"]:continue
+		if not kind in ["h-06016","w-16","h-20060","n-24","ch-896","ch-601-r","ch-924"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2"]:continue
 		taken(kind)
 		if chest.find(kind)%20==0:await frames(1)
 	var passed := checks.all(func(c):return c.passed)
@@ -39,7 +39,7 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
-	var assigned := {"ch-778-c":"hip_1","ch-628":"hip_1","ch-629":"hip_1","ch-630":"limbs_torso","h-16040":"leg_drives","ch-601-r":"legs","ch-924":"legs"}
+	var assigned := {"ch-778-c":"hip_1","ch-628":"hip_1","ch-629":"hip_1","ch-630":"limbs_torso","ch-896":"hip_1","ch-898":"leg_drives","ch-897":"booster_engines","h-16040":"leg_drives","ch-601-r":"legs","ch-924":"legs"}
 	var elsewhere := []
 	for kind in chest:
 		if not game.bins.has(kind):continue

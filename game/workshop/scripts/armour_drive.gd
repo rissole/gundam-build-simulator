@@ -1,6 +1,7 @@
 extends CraneParticipant
 ## The three rolling stands share a single chest frame. The outer stands
 ## carry their fitted parts inwards together. Their travel is saved mid-push.
+const BASE := "chest_base"
 const FRONT := "chest_front"
 const TOP := "chest_top"
 const JOIN := "front_t4"
@@ -18,6 +19,10 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 		recipes[id] = game.runtime.definition(id).armour
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
+	recipes[BASE] = game.runtime.definition(BASE).facing
+	for sid in game.runtime.definition(BASE).slots:
+		if game.model.slot_definition(BASE,sid).has("start_offset"):
+			game.runtime.mounted_poses[BASE+"."+sid] = _landing.bind(sid)
 	hoist = floor_hoist
 	straps = preload("res://scripts/load_straps.gd").new()
 	add_child(straps)
@@ -148,12 +153,16 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 
 func _lay() -> void:
 	for id in recipes:
+		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
 		if game.model.assemblies[id].location!="support:"+id+"_stand":
-			if id.begins_with("back_") and stands.has(id) and game.model.assemblies.back_right.location!="support:back_right_stand":
-				stands[id].visible=false
-				stands[id].collision_layer=0
+			# The joined left plate rests on its stand until the pair leaves.
+			if id=="back_left" and game.model.assemblies.back_right.location=="support:back_right_stand":continue
+			for side in ([-1,0,1] if id==FRONT else [2] if id==TOP else [id]):
+				if stands.has(side):
+					stands[side].visible = false
+					stands[side].collision_layer = 0
 			continue
 		if id.begins_with("back_"):
 			var spread: float = 1.0 if made.has("pair_backs") else stroke if turning=="pair_backs" else 0.0
@@ -181,6 +190,26 @@ func _lay() -> void:
 			frame.global_position = at
 			PhysicsServer3D.body_set_state(frame.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,frame.global_transform)
 
+	if game.model.assemblies[FRONT].parent!=BASE:return
+	for id in ["intake_right","intake_left"]:
+		if not game.model.assemblies[BASE].slots.has(id):continue
+		var side := 1 if id=="intake_right" else -1
+		var at: String = game.model.assemblies[id].location
+		if not at in ["station:"+id+"_rack","support:crane_rigging","support:"+id+"_forks"]:continue
+		if not stands.has(side):_stand(FRONT,side)
+		var stand: AnimatableBody3D = stands[side]
+		var seat: Transform3D = game.runtime.mount_pose(BASE,id,id)
+		var offset := 1.50-.75*_amount("roll_"+id)
+		stand.visible = true
+		stand.collision_layer = PhysicsLayers.WORLD
+		stand.global_position = Vector3(seat.origin.x+.25*side,0,seat.origin.z-offset+.18)
+		if at=="support:"+id+"_forks":
+			seat.origin.z -= offset-.75*_amount("push_"+id)
+			game.runtime.node(id).global_transform = seat
+
+func _amount(key: String) -> float:
+	return 1.0 if made.has(key) else smoothstep(0,1,stroke) if turning==key else 0.0
+
 func _spread() -> float:
 	return 0.0 if made.has(JOIN) else 1.02*(1.0-stroke) if turning==JOIN else 1.02
 
@@ -190,6 +219,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==slung and sid in recipe.sling.frame:pose.origin.z -= rise
 	pose.origin.x += float(recipe.sides.get(sid,0))*_spread()
 	if id=="belly_rails":pose = _slide(pose,sid,recipe)
+	if id=="belly_panel" and sid.begins_with("CH-977-G") and game.model.assemblies[id].parent==BASE:
+		var turn := smoothstep(.72,1,_amount("seat_belly_panel"))
+		pose.basis = Basis(Vector3.UP,PI*.5*turn)*pose.basis
 	if not recipe.moves.has(sid):return pose
 	var move: Array = recipe.moves[sid]
 	if made.has(move[0]):return pose
@@ -210,6 +242,20 @@ func _pose(id: String, sid: String) -> Transform3D:
 	return pose
 
 func _show(id: String) -> void:
+	if id==BASE:
+		if game.model.assemblies.hatch_frame.parent==BASE:
+			game.equipment.get_equipment("hatch_drive").close_to(_amount("close_hatch"))
+		for sid in game.runtime.assembly_slots(BASE):
+			if game.model.assemblies[BASE].slots[sid]=="" or not game.model.slot_definition(BASE,sid).has("start_offset"):continue
+			game.runtime.node(sid).global_transform = game.runtime.mount_pose(BASE,sid,sid)
+			if sid=="belly_panel":
+				for mesh in game.runtime.node(sid).get_children():
+					var pin: String = mesh.get_meta("slot_id","")
+					if mesh is MeshInstance3D and pin.begins_with("CH-977-G"):mesh.transform = _pose(sid,pin)
+		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
+		if turning=="belly_down" or made.has("belly_down"):_show("belly_rails")
+		_lay()
+		return
 	for mesh in game.runtime.node(id).get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
@@ -238,7 +284,13 @@ func _next(id: String) -> String:
 func _ready_for(id: String, key: String) -> bool:
 	if key=="pair_backs" and not made.has("plate_e3"):return false
 	if key.is_empty() or (turning!="" and turning!=key):return false
-	for sid in recipes[id].trials[key].requires:
+	var trial: Dictionary = recipes[id].trials[key]
+	if key=="close_hatch" and not game.equipment.get_equipment("service_crane").manual_proves({"task":"mount_hatch_frame","phase":"released"}):return false
+	if trial.get("forks",false):
+		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
+		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
+	if trial.has("after") and not game.model.milestone(trial.after.owner,trial.after.milestone):return false
+	for sid in trial.requires:
 		if game.model.assemblies[id].slots[sid]=="":return false
 	return true
 
@@ -248,6 +300,16 @@ func controls() -> Array[Dictionary]:
 		var key := _next(id)
 		if not _ready_for(id,key):continue
 		var trial: Dictionary = recipes[id].trials[key]
+		if id==BASE:
+			var body: Node3D = game.runtime.node(trial.target)
+			for grip in body.get_children():
+				if not grip is MeshInstance3D:continue
+				var sid: String = grip.get_meta("slot_id","")
+				if not sid.begins_with(trial.get("grip","CH-981")):continue
+				result.append(control_entry(grip,key,trial.label,.12,{"point":grip.global_position,
+					"allowed":trial.get("through",[trial.target]).map(game.runtime.node),"allow_body_hit":true,"on_build":id,"on_work":true,
+					"outline":true,"input":"drag","drag_verb":trial.verb}))
+			continue
 		if trial.verb=="Raise":continue
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
@@ -304,7 +366,9 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	for id in recipes:
 		if _next(id)!=action:continue
 		turning = action
-		stroke = minf(1,stroke+motion.length()/(440 if action in [JOIN,"plate_pull0"] else 115))
+		var distance := 440 if action in [JOIN,"plate_pull0"] else 115
+		if id==BASE:distance = 640 if action.begins_with("push_") or action=="belly_down" else 360
+		stroke = minf(1,stroke+motion.length()/distance)
 		if stroke>=1:work(id,action)
 		elif action=="pair_backs":_lay()
 		else:_show(id)
@@ -314,6 +378,12 @@ func work(id: String, key: String) -> void:
 	if key=="pair_backs":
 		if not game.model.install_supported(id,"back_left","back_left","back_left_stand").ok:return
 		game.runtime.mount(id,"back_left","back_left")
+	if key.begins_with("push_intake_"):
+		var owner := key.trim_prefix("push_")
+		var result: Dictionary = game.model.install_supported(BASE,owner,owner,owner+"_forks")
+		if not result.ok:return
+		game.runtime.mount(BASE,owner,owner)
+		game.refresh_assembly_collision(BASE)
 	made[key] = true
 	turning = ""
 	stroke = 0
@@ -323,7 +393,15 @@ func work(id: String, key: String) -> void:
 	game.components.invalidate_candidate_geometry()
 
 func source_error(uid: String = "") -> String:
-	return "Spread the plates" if uid=="back_right" and not made.has("pair_backs") else ""
+	if uid=="back_right" and not made.has("pair_backs"):return "Spread the plates"
+	if uid.begins_with("intake_"):
+		if game.model.assemblies[FRONT].parent!=BASE:return "Hang the front"
+		for sid in game.runtime.definition(BASE).slots[uid].requires:
+			if game.model.assemblies[BASE].slots[sid]=="":return "Fit the bolts"
+			if game.equipment.get_equipment("thread_wind").home.get(BASE+"."+sid,1.0)<1:return "Tighten the bolts"
+	if uid==TOP and not made.has("close_hatch"):return "Close the hatch"
+	if recipes.has(uid) and _next(uid)!="":return "Finish the armour"
+	return ""
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	for id in recipes:
@@ -349,6 +427,7 @@ func command_label(action: String, _task: String = "") -> String:
 	for id in recipes:
 		if recipes[id].trials.has(action):
 			var trial: Dictionary = recipes[id].trials[action]
+			if id==BASE:return trial.verb+" "+trial.label
 			return trial.verb+" "+game.runtime.definition(id).slots[trial.target].label
 	return ""
 
@@ -382,7 +461,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		for key in recipes[id].trials:
 			if data.made.has(key) or key==data.turning:
 				if pending:return bad
-				for sid in recipes[id].trials[key].requires:
+				var trial: Dictionary = recipes[id].trials[key]
+				for sid in trial.requires:
 					if model.assemblies[id].slots[sid]=="":return bad
 				count += 1
 			if not data.made.has(key):pending = true
@@ -504,9 +584,10 @@ func _slide(pose: Transform3D, sid: String, recipe: Dictionary) -> Transform3D:
 	if turning=="plate_pull0":amount = stroke
 	elif turning=="rail_return":amount = 1-stroke
 	elif made.has("plate_pull0") and not made.has("rail_return"):amount = 1
+	elif made.has("belly_down"):amount = 1
+	elif turning=="belly_down":amount = stroke
 	if amount<=0:return pose
-	var lot := int(recipe.slides.get(sid,0))
-	var travel := .8*amount if lot==2 else maxf(0,.8*amount-.4) if lot==1 else 0.0
+	var travel := _drop(int(recipe.slides.get(sid,0)),amount)
 	pose.origin += Vector3(0,-1,.375)*travel
 	if sid.begins_with("CH-965__"):
 		pose.basis = Basis(Vector3.RIGHT,travel/.0135)*pose.basis
@@ -521,3 +602,30 @@ func _slide(pose: Transform3D, sid: String, recipe: Dictionary) -> Transform3D:
 		pose.origin = pivot+turn*(pose.origin-pivot)
 		pose.basis = turn*pose.basis
 	return pose
+
+## How far a belly plate hangs down: the bottom one first, the middle one from halfway.
+func _drop(lot: int, amount: float) -> float:
+	return .8*amount if lot==2 else maxf(0,.8*amount-.4) if lot==1 else 0.0
+
+func release_error(uid: String = "") -> String:
+	if game.model.assemblies[uid].parent==BASE:
+		var latch: String = game.model.slot_definition(BASE,uid).get("latch","")
+		if latch!="" and not made.has(latch):return "Seat the cover" if uid.begins_with("cover_") else "Seat the panel"
+	if uid==TOP and game.model.assemblies[TOP].parent==BASE:
+		var wind: Node = game.equipment.get_equipment("thread_wind")
+		for sid in game.runtime.definition(BASE).milestones.get("roof_secured",[]):
+			if wind.home[BASE+"."+sid]<1:return "Tighten the bolts"
+	return ""
+
+func _landing(sid: String) -> Transform3D:
+	var spec: Dictionary = game.model.slot_definition(BASE,sid)
+	var offset := AssemblyRuntime.vec(spec.start_offset)
+	var amount := _amount("seat_"+sid)
+	if sid.begins_with("belly_") and sid!="belly_panel":
+		var lip := Vector3(0,.015,-.005625)
+		offset = offset.lerp(lip,minf(1,amount/.85)) if amount<.85 else lip*(1-amount)/.15
+		var down := 1.0 if made.has("belly_down") else stroke if turning=="belly_down" else 0.0
+		offset += Vector3(0,-1,.375)*_drop({"belly_bottom":2,"belly_middle":1}.get(sid,0),down)
+	elif sid=="belly_panel":offset *= 1-minf(1,amount/.72)
+	else:offset *= 1-amount
+	return game.runtime.local_slot_pose(BASE,sid,false).translated(offset)

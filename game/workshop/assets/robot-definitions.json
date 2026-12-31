@@ -7,6 +7,7 @@
       "title": "LG-140 · Shouldered knee axle",
       "short_title": "Shouldered knee axle",
       "carry_class": "two_hand",
+      "catalogue_image": "res://assets/part-images/lg-knee-axle.svg",
       "handling": {
         "rotation_degrees": [
           90,
@@ -877,7 +878,8 @@
             0.2
           ]
         }
-      ]
+      ],
+      "catalogue_image": "res://assets/part-images/lg-shin.svg"
     },
     "lg-thigh-spar": {
       "family": "LG-120-L",
@@ -1802,7 +1804,8 @@
           ],
           "radius": 0.45
         }
-      ]
+      ],
+      "catalogue_image": "res://assets/part-images/lg-thigh-spar.svg"
     },
     "pv-stop-half": {
       "family": "PV-130",
@@ -8864,30 +8867,26 @@
           "body": "Before fitting hip retention, hold Lower on the tower to take the leg off."
         },
         {
-          "title": "Bring the chest up",
+          "title": "Pull the belly down",
           "view": "components",
           "slots": [],
-          "goal": "Hold Up on the chest lift pendant.",
+          "goal": "Pull the belly plates down over the waist until they lock.",
           "objectives": [
             {
               "op": "operate",
-              "machine": "chest_lift",
-              "command": "up"
+              "machine": "armour_drive",
+              "command": "belly_down",
+              "completed_by": {
+                "machine": "armour_drive",
+                "owner": "chest_base",
+                "turned": "belly_down"
+              }
             }
           ],
           "completed_by": {
-            "any": [
-              {
-                "machine": "chest_lift",
-                "state": {
-                  "raised": true
-                }
-              },
-              {
-                "owner": "pelvis",
-                "slot": "chest"
-              }
-            ]
+            "machine": "armour_drive",
+            "owner": "chest_base",
+            "turned": "belly_down"
           }
         },
         {

@@ -55,7 +55,7 @@ def operate(key):
 
 
 def build(chest, steps, builds, trip):
-    pages = [p for p in chest["order"] if p["sub"] == "hatch"]
+    pages = [p for p in chest["order"] if p["sub"] == "hatch" and p["page"] in PAGES]
     assert [p["page"] for p in pages] == list(PAGES)
     chest["parts"]["ch-895-c"].update(collision_shapes=SEAL, handling=dict(distance=.47))
     raked = {"CH-899-R", "CH-899-L", "CH-891-A", "CH-892-A", "CH-892-B", "CH-892-C", "CH-893-A", "CH-895-A"}

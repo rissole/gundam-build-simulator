@@ -120,6 +120,18 @@
       "hatch_over",
       "panel_ch_922_001",
       "panel_ch_932_a_001",
+      "mount_chest_front",
+      "lift_intake_right",
+      "lift_intake_left",
+      "mount_hatch_frame",
+      "mount_chest_top",
+      "mount_belly_rails",
+      "mount_cover_right",
+      "mount_cover_left",
+      "mount_belly_panel",
+      "mount_belly_bottom",
+      "mount_belly_middle",
+      "mount_belly_top",
       "chest",
       "core",
       "wedge_1",
@@ -3674,6 +3686,292 @@
           "lift_through": 2,
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "mount_chest_front": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -3.05,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "lift_intake_right": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -0.9213,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lift_through": 2,
+          "lamp_offsets": []
+        },
+        "lift_intake_left": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -1.712,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lift_through": 2,
+          "lamp_offsets": []
+        },
+        "mount_hatch_frame": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -3.7065,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_chest_top": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.8,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_belly_rails": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.84,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "mount_cover_right": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.64,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_cover_left": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.64,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_belly_panel": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.4,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_belly_bottom": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.33,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_belly_middle": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.33,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "mount_belly_top": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.33,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
         }
       }
     },
@@ -3957,7 +4255,19 @@
           "panel_ch_917_l_001_rack",
           "hatch_front",
           "panel_ch_922_001_rack",
-          "panel_ch_932_a_001_rack"
+          "panel_ch_932_a_001_rack",
+          "chest_front_stand",
+          "intake_right_rack",
+          "intake_left_rack",
+          "hatch_back",
+          "chest_top_stand",
+          "belly_rails_stand",
+          "cover_right_stand",
+          "cover_left_stand",
+          "belly_panel_stand",
+          "belly_bottom_stand",
+          "belly_middle_stand",
+          "belly_top_stand"
         ]
       },
       "chest_lift": {
@@ -21759,6 +22069,1583 @@
           ]
         ],
         "source_equipment": "chest_stands"
+      },
+      "mount_chest_front": {
+        "title": "Onto the rail",
+        "payload": "assembly",
+        "load_uid": "chest_front",
+        "owner": "chest_base",
+        "slot": "chest_front",
+        "source_support": "chest_front_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_chest_front"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            -0.87,
+            1.215,
+            0.56
+          ],
+          "eye_1": [
+            0.87,
+            1.215,
+            0.56
+          ],
+          "eye_2": [
+            -1.49,
+            1.215,
+            0.56
+          ],
+          "eye_3": [
+            1.49,
+            1.215,
+            0.56
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            1.57,
+            14.25
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.565,
+            8.8
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            1.57,
+            14.25
+          ],
+          [
+            -7.1,
+            5.0,
+            14.25
+          ],
+          [
+            -7.4,
+            5.0,
+            8.5
+          ],
+          [
+            -7.4,
+            1.715,
+            8.5
+          ],
+          [
+            -7.4,
+            1.715,
+            8.8
+          ],
+          [
+            -7.4,
+            1.565,
+            8.8
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "lift_intake_right": {
+        "title": "Right intake",
+        "payload": "assembly",
+        "load_uid": "intake_right",
+        "owner": "intake_right",
+        "slot": "",
+        "source_support": "intake_right_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "receiver_support": "intake_right_forks",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_a": [
+            -0.2,
+            1.16,
+            0.18
+          ],
+          "strap_b": [
+            0.36,
+            1.08,
+            0.18
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            1.185,
+            0.7013,
+            -21.48
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -81.6
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.73,
+            1.2216,
+            6.8945
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            1.185,
+            0.7013,
+            -21.48
+          ],
+          [
+            1.185,
+            2.2013,
+            -21.48
+          ],
+          [
+            1.185,
+            5.0,
+            -21.48
+          ],
+          [
+            -5.73,
+            5.0,
+            6.8945
+          ],
+          [
+            -5.73,
+            1.5216,
+            6.8945
+          ],
+          [
+            -5.73,
+            1.2216,
+            6.8945
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            0,
+            -81.6
+          ],
+          [
+            0,
+            0,
+            -81.6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_station": true,
+        "follow_owner": "chest_base",
+        "source_equipment": "armour_drive"
+      },
+      "lift_intake_left": {
+        "title": "Left intake",
+        "payload": "assembly",
+        "load_uid": "intake_left",
+        "owner": "intake_left",
+        "slot": "",
+        "source_support": "intake_left_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "receiver_support": "intake_left_forks",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_a": [
+            0.2,
+            1.16,
+            0.18
+          ],
+          "strap_b": [
+            -0.36,
+            1.08,
+            0.18
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            1.185,
+            1.492,
+            -21.48
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -98.4
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.07,
+            1.2216,
+            6.8945
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            1.185,
+            1.492,
+            -21.48
+          ],
+          [
+            1.185,
+            2.992,
+            -21.48
+          ],
+          [
+            1.185,
+            5.0,
+            -21.48
+          ],
+          [
+            -9.07,
+            5.0,
+            6.8945
+          ],
+          [
+            -9.07,
+            1.5216,
+            6.8945
+          ],
+          [
+            -9.07,
+            1.2216,
+            6.8945
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            0,
+            -98.4
+          ],
+          [
+            0,
+            0,
+            -98.4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_station": true,
+        "follow_owner": "chest_base",
+        "source_equipment": "armour_drive"
+      },
+      "mount_hatch_frame": {
+        "title": "Hang the hatch",
+        "payload": "assembly",
+        "load_uid": "hatch_frame",
+        "owner": "chest_base",
+        "slot": "hatch_frame",
+        "source_support": "hatch_back",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_hatch_frame"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_left": [
+            -0.25,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.0765,
+            19.6
+          ],
+          "rotation_degrees": [
+            -86,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.282523,
+            7.38658
+          ],
+          "rotation_degrees": [
+            94,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.0765,
+            19.6
+          ],
+          [
+            -5.5,
+            1.9765,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -7.4,
+            5.0,
+            7.03658
+          ],
+          [
+            -7.4,
+            2.282523,
+            7.03658
+          ],
+          [
+            -7.4,
+            2.282523,
+            7.38658
+          ]
+        ],
+        "route_rotations": [
+          [
+            -86,
+            0,
+            0
+          ],
+          [
+            -86,
+            0,
+            0
+          ],
+          [
+            94,
+            0,
+            0
+          ],
+          [
+            94,
+            0,
+            0
+          ],
+          [
+            94,
+            0,
+            0
+          ],
+          [
+            94,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "hatch_drive",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.5,
+          "rests": []
+        },
+        "rig_adapter": "hatch_drive",
+        "handle_points": {
+          "strap_left": [
+            -0.5,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.5,
+            0,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
+      },
+      "mount_chest_top": {
+        "title": "Over the neck",
+        "payload": "assembly",
+        "load_uid": "chest_top",
+        "owner": "chest_base",
+        "slot": "chest_top",
+        "source_support": "chest_top_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_chest_top"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_points": {
+          "ring_0": [
+            -1.15,
+            0.23,
+            -0.2
+          ],
+          "ring_1": [
+            1.15,
+            0.23,
+            -0.2
+          ],
+          "ring_2": [
+            -1.15,
+            0.23,
+            1.1
+          ],
+          "ring_3": [
+            1.15,
+            0.23,
+            1.1
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -9.94,
+            1.32,
+            20.53
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.8,
+            9.95
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -9.94,
+            1.32,
+            20.53
+          ],
+          [
+            -9.94,
+            5.0,
+            20.53
+          ],
+          [
+            -7.4,
+            5.0,
+            9.95
+          ],
+          [
+            -7.4,
+            4.7,
+            9.95
+          ],
+          [
+            -7.4,
+            2.8,
+            9.95
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_belly_rails": {
+        "title": "Hang the rails",
+        "payload": "assembly",
+        "load_uid": "belly_rails",
+        "owner": "chest_base",
+        "slot": "belly_rails",
+        "source_support": "belly_rails_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_rails"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.72,
+            0.25,
+            0
+          ],
+          "right": [
+            0.72,
+            0.25,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.23,
+            1.36,
+            17.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.8,
+            9.16
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -4.23,
+            1.36,
+            17.55
+          ],
+          [
+            -4.23,
+            5.0,
+            17.55
+          ],
+          [
+            -7.4,
+            5.0,
+            8.77125
+          ],
+          [
+            -7.4,
+            1.83,
+            8.77125
+          ],
+          [
+            -7.4,
+            1.83,
+            9.17125
+          ],
+          [
+            -7.4,
+            1.8,
+            9.16
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_cover_right": {
+        "title": "Right cover",
+        "payload": "assembly",
+        "load_uid": "cover_right",
+        "owner": "chest_base",
+        "slot": "cover_right",
+        "source_support": "cover_right_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_cover_right"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "front": [
+            0,
+            0.86,
+            -0.36
+          ],
+          "rear": [
+            0,
+            0.86,
+            0.36
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -2.86,
+            1.16,
+            19.39
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.21,
+            2.02,
+            10.26
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -2.86,
+            1.16,
+            19.39
+          ],
+          [
+            -2.86,
+            5.0,
+            19.39
+          ],
+          [
+            -5.21,
+            5.0,
+            10.26
+          ],
+          [
+            -5.21,
+            2.52,
+            10.26
+          ],
+          [
+            -5.21,
+            2.02,
+            10.26
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_cover_left": {
+        "title": "Left cover",
+        "payload": "assembly",
+        "load_uid": "cover_left",
+        "owner": "chest_base",
+        "slot": "cover_left",
+        "source_support": "cover_left_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_cover_left"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "front": [
+            0,
+            0.86,
+            -0.36
+          ],
+          "rear": [
+            0,
+            0.86,
+            0.36
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -2.86,
+            1.16,
+            22.05
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.59,
+            2.02,
+            10.26
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -2.86,
+            1.16,
+            22.05
+          ],
+          [
+            -2.86,
+            5.0,
+            22.05
+          ],
+          [
+            -9.59,
+            5.0,
+            10.26
+          ],
+          [
+            -9.59,
+            2.52,
+            10.26
+          ],
+          [
+            -9.59,
+            2.02,
+            10.26
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_belly_panel": {
+        "title": "Under-chest panel",
+        "payload": "assembly",
+        "load_uid": "belly_panel",
+        "owner": "chest_base",
+        "slot": "belly_panel",
+        "source_support": "belly_panel_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_panel"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.54,
+            0,
+            0
+          ],
+          "right": [
+            0.54,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -3.69,
+            0.94,
+            13.34
+          ],
+          "rotation_degrees": [
+            -27.324,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.075,
+            8.2
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -3.69,
+            0.94,
+            13.34
+          ],
+          [
+            -3.69,
+            2.44,
+            13.34
+          ],
+          [
+            -3.69,
+            5.0,
+            13.34
+          ],
+          [
+            -7.4,
+            5.0,
+            8.2
+          ],
+          [
+            -7.4,
+            2.575,
+            8.2
+          ],
+          [
+            -7.4,
+            2.075,
+            8.2
+          ]
+        ],
+        "route_rotations": [
+          [
+            -27.324,
+            0,
+            0
+          ],
+          [
+            -27.324,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_belly_bottom": {
+        "title": "Bottom plate",
+        "payload": "assembly",
+        "load_uid": "belly_bottom",
+        "owner": "chest_base",
+        "slot": "belly_bottom",
+        "source_support": "belly_bottom_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_bottom"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.55,
+            0.22,
+            0
+          ],
+          "right": [
+            0.55,
+            0.22,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.89,
+            0.87,
+            22.69
+          ],
+          "rotation_degrees": [
+            -69.444,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.665,
+            8.65875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -4.89,
+            0.87,
+            22.69
+          ],
+          [
+            -4.89,
+            2.37,
+            22.69
+          ],
+          [
+            -4.89,
+            5.0,
+            22.69
+          ],
+          [
+            -7.4,
+            5.0,
+            8.65875
+          ],
+          [
+            -7.4,
+            2.165,
+            8.65875
+          ],
+          [
+            -7.4,
+            1.665,
+            8.65875
+          ]
+        ],
+        "route_rotations": [
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_belly_middle": {
+        "title": "Middle plate",
+        "payload": "assembly",
+        "load_uid": "belly_middle",
+        "owner": "chest_base",
+        "slot": "belly_middle",
+        "source_support": "belly_middle_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_middle"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.55,
+            0.22,
+            0
+          ],
+          "right": [
+            0.55,
+            0.22,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.44,
+            0.87,
+            22.69
+          ],
+          "rotation_degrees": [
+            -69.444,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.665,
+            8.62875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.44,
+            0.87,
+            22.69
+          ],
+          [
+            -7.44,
+            2.37,
+            22.69
+          ],
+          [
+            -7.44,
+            5.0,
+            22.69
+          ],
+          [
+            -7.4,
+            5.0,
+            8.62875
+          ],
+          [
+            -7.4,
+            2.165,
+            8.62875
+          ],
+          [
+            -7.4,
+            1.665,
+            8.62875
+          ]
+        ],
+        "route_rotations": [
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "armour_drive"
+      },
+      "mount_belly_top": {
+        "title": "Top plate",
+        "payload": "assembly",
+        "load_uid": "belly_top",
+        "owner": "chest_base",
+        "slot": "belly_top",
+        "source_support": "belly_top_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_top"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.55,
+            0.22,
+            0
+          ],
+          "right": [
+            0.55,
+            0.22,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.26,
+            0.87,
+            22.69
+          ],
+          "rotation_degrees": [
+            -69.444,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.665,
+            8.59875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.26,
+            0.87,
+            22.69
+          ],
+          [
+            -10.26,
+            2.37,
+            22.69
+          ],
+          [
+            -10.26,
+            5.0,
+            22.69
+          ],
+          [
+            -7.4,
+            5.0,
+            8.59875
+          ],
+          [
+            -7.4,
+            2.165,
+            8.59875
+          ],
+          [
+            -7.4,
+            1.665,
+            8.59875
+          ]
+        ],
+        "route_rotations": [
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "armour_drive"
       }
     },
     "aside": [
@@ -21838,7 +23725,19 @@
       "panel_ch_917_l_001",
       "hatch_over",
       "panel_ch_922_001",
-      "panel_ch_932_a_001"
+      "panel_ch_932_a_001",
+      "mount_chest_front",
+      "lift_intake_right",
+      "lift_intake_left",
+      "mount_hatch_frame",
+      "mount_chest_top",
+      "mount_belly_rails",
+      "mount_cover_right",
+      "mount_cover_left",
+      "mount_belly_panel",
+      "mount_belly_bottom",
+      "mount_belly_middle",
+      "mount_belly_top"
     ]
   },
   "foot_carrier": {
@@ -24590,7 +26489,7 @@
           "families": [
             "PV-502",
             "PV-511",
-            null
+            "CH-896"
           ],
           "label": null,
           "x0": 3.5,
@@ -26400,7 +28299,7 @@
           "families": [
             "LG-639",
             "LG-605",
-            null
+            "CH-898"
           ],
           "x0": 11.6,
           "x1": 12.2,
@@ -29201,7 +31100,7 @@
           "families": [
             "BP-237",
             "BP-238",
-            null
+            "CH-897"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -29992,6 +31891,21 @@
           -84.0,
           180.0,
           180.0
+        ],
+        "CH-896": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-898": [
+          0,
+          0,
+          0
+        ],
+        "CH-897": [
+          0,
+          0,
+          0
         ],
         "CH-688": [
           -84.0,
@@ -32347,6 +34261,10 @@
         }
       ],
       "rails": {
+        "CH-896": [
+          0.0778,
+          -0.0155
+        ],
         "CH-688": [
           0.0968,
           -0.0118

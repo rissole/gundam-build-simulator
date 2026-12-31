@@ -82,7 +82,7 @@ class ChestParts(unittest.TestCase):
                 # What was built on the floor stands: every piece of it.
                 inside = lambda ident: [piece for spec in data["assemblies"][ident]["slots"].values()
                                         for piece in (inside(spec["assembly"]) if "assembly" in spec else [spec["pose_source"]])]
-                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in ["chest_turn","left_chest_turn","back_right",*data["stands"], *(i for i in data["assemblies"] if i.startswith("frame_")), "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in ["chest_turn","left_chest_turn","back_right",*data["stands"], *(i for i in data["assemblies"] if i.startswith("frame_")), "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose", "chest_front", "chest_top", "intake_right", "intake_left", "hatch_frame", "belly_rails", "belly_bottom", "belly_middle", "belly_top", "belly_panel", "cover_right", "cover_left"] if ident in base["slots"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -167,7 +167,9 @@ class ChestParts(unittest.TestCase):
                              [s for p in design for s in p["slots"]])
             apart.extend(intake["slots"])
         hatch = [p for p in self.data["order"] if p["sub"] == "hatch"]
-        self.assertEqual((len(hatch), sum(len(p["slots"]) for p in hatch)), (25, 162))
+        self.assertEqual((len(hatch), sum(len(p["slots"]) for p in hatch)), (29, 176))
+        self.assertEqual([s for p in hatch[25:] for s in p["slots"]], [s for s in base["slots"] if s in self.data["sources"] and self.data["sources"][s]["sub"]=="hatch"])
+        hatch = hatch[:25]
         for owner, pages in (("hatch_catch", hatch[:2]), ("hatch_opener", hatch[2:8]), ("hatch_frame", hatch[8:])):
             unit = data["assemblies"][owner]
             self.assertEqual([p["title"] for p in unit["manual"]], [p["title"] for p in pages])

@@ -194,7 +194,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base","flight"),"Finish the chest")
-			_need(errors,_equipment("chest_lift").manual_state().lowered,"Lower the chest lift")
+			_need(errors,_equipment("chest_lift").manual_state().raised,"Raise the chest lift")
 		"chest_base":
 			for side in ["left","right"]:_leg_secured(errors,side)
 			_holder_home(errors)
@@ -338,6 +338,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the chest's skeleton.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+		"chest_front_on","chest_intakes_on","chest_hatch_on","chest_top_on","chest_air_test","chest_belly_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
 		"chest_corners":
 			for cover in ["frame_corner_r","frame_corner_l"]:_location(errors,cover,"loose")
 		"core_shell":
@@ -548,6 +550,7 @@ func complete(stage: String) -> String:
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":return supply_bench(stage)
+		"chest_front_on","chest_intakes_on","chest_hatch_on","chest_top_on","chest_air_test","chest_belly_on":return supply_rails(9999,stage)
 		"chest_corners":return supply_rails(9999,stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
@@ -1018,10 +1021,10 @@ func _chest_mounts() -> String:
 	return "" if game.model.milestone("chest_base","mounted") else "chest_base: the supplied cockpit mounts are incomplete."
 
 ## The skeleton as far as `milestone`, on the lowered base. The last of these stages passes the chest over.
-func _chest_grown(milestone: String, last := false) -> String:
+func _chest_grown(milestone: String) -> String:
 	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
 	if not game.model.milestone("chest_base",milestone):return "chest_base: the supplied skeleton is incomplete."
-	return _pass_base_over() if last else ""
+	return ""
 
 ## A build of the floor stands, finished there and flown onto the chest.
 func _flown_over(id: String) -> String:
@@ -1157,17 +1160,25 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					var error: String
 					if action.get("via",{}).get("command")=="pair_backs":continue
 					if action.has("task"):
-						var origin: String = game.model.assemblies[action.slot].location
-						if origin.begins_with("support:"):
-							error=game.model.transfer_supported_assembly(action.slot,origin.trim_prefix("support:"),"crane_rigging")
-						else:error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						var at: String = game.model.assemblies[action.slot].location
+						if at.begins_with("station:"):
+							error=game.model.station_to_support(action.slot,at.trim_prefix("station:"),"crane_rigging")
+						else:
+							error=game.model.transfer_supported_assembly(action.slot,at.trim_prefix("support:"),"crane_rigging")
 						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
 						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
 					else:error=_mount_cylinder(action.slot,owner,action.slot)
 					if not error.is_empty():return error
 				"operate":
 					var machine:=_equipment(action.machine)
-					if action.machine=="thread_wind":
+					if action.command=="ride_land" and action.task.begins_with("lift_intake_"):
+						var id: String = action.task.trim_prefix("lift_")
+						var error: String = game.model.station_to_support(id,id+"_rack",id+"_forks")
+						if error!="":return error
+						game.runtime.node(id).reparent(game)
+					elif action.machine=="chest_lift":supply_chest_height(machine,action.command)
+					elif action.machine=="armour_drive":machine.work(owner,action.command)
+					elif action.machine=="thread_wind":
 						for key in machine.manual_effect(action):
 							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
@@ -1279,15 +1290,6 @@ func supply_seat(count: int = 34) -> String:
 
 ## Park the frame between the side plate and cockpit stages only. The completed
 ## screen bench returns it to the bed for the cockpit ride and final flight.
-func _pass_base_over() -> String:
-	var error: String=game.model.transfer_supported_assembly("chest_base",str(game.model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
-	if not error.is_empty():return error
-	var lift:=_equipment("chest_lift")
-	var state: Dictionary=lift.capture()
-	state.height=lift.data.head[1]
-	lift.apply(state)
-	return ""
-
 ## Leave the tested motor on D until the stand takes it.
 func _shoulder_motor(side := "") -> String:
 	var id := side+"chest_hub_motor"
@@ -1425,9 +1427,6 @@ func supply_bench(id: String, count := 9999) -> String:
 			drive.work(id,row.command)
 			if not drive.made.has(row.command):return "Finish "+row.command
 	if id=="screen_main" and count>=game.runtime.definition(id).manual.size():
-		if game.model.assemblies.chest_base.location=="support:chest_passed":
-			error = game.model.transfer_supported_assembly("chest_base","chest_passed","chest_lift_bed")
-			if error!="":return error
 		supply_chest_height(_equipment("chest_lift"),"down")
 	return ""
 
@@ -2031,6 +2030,7 @@ func _chest() -> String:
 	_fill("pelvis",game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest"))
 	error=_park()
 	if not error.is_empty():return error
+	_equipment("armour_drive").work("chest_base","belly_down")
 	_fill("pelvis",["chest/service_1","chest/service_2"])
 	return ""
 

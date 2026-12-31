@@ -745,6 +745,48 @@
       "you_do": "Close both covers over the ribs."
     },
     {
+      "id": "chest_front_on",
+      "title": "Chest front on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower the four hooks onto the front rail."
+    },
+    {
+      "id": "chest_intakes_on",
+      "title": "Intakes on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Roll each stand to the rim and push the intake home."
+    },
+    {
+      "id": "chest_hatch_on",
+      "title": "Hatch on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Hang the hatch level and pull the handle down."
+    },
+    {
+      "id": "chest_top_on",
+      "title": "Chest top on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Guide the rings over the posts and bolt the feet down."
+    },
+    {
+      "id": "chest_air_test",
+      "title": "Intakes and hatch",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Raise the chest and try the round gauge."
+    },
+    {
+      "id": "chest_belly_on",
+      "title": "Belly on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Hang the rails, fit both covers and tuck the plates up."
+    },
+    {
       "id": "chest",
       "title": "Chest delivery",
       "group": "torso",

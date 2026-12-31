@@ -36,6 +36,7 @@ static func commands() -> Array[String]:
 		for j in 4:actions.append("tighten_"+str(actions.size()-1))
 		actions.append("back_"+str(i))
 	actions.append_array(POWER)
+	actions.append_array(["air_in","air_out"])
 	return actions
 
 func setup(workshop: Node) -> void:
@@ -116,7 +117,7 @@ func piece(parent: Node3D,mesh: Mesh,paint: String) -> MeshInstance3D:
 	return node
 
 func in_dock() -> bool:
-	return not current.is_empty() and (progress>0 or index>0 and current!="feed")
+	return not current.is_empty() and (progress>0 or index>0 and current not in ["feed","air_in"])
 
 func _screw(sid: String) -> MeshInstance3D:
 	for child in game.runtime.node(BASE).get_children():
@@ -125,8 +126,8 @@ func _screw(sid: String) -> MeshInstance3D:
 
 func depth() -> float:
 	if current.begins_with("breaker_"):return STOPS[1]
-	if current=="withdraw":return lerpf(STOPS[1],STOPS[0],progress)
-	if index==0 or current=="feed":return lerpf(STOPS[0],STOPS[1],progress)
+	if current in ["withdraw","air_out"]:return lerpf(STOPS[1],STOPS[0],progress)
+	if index==0 or current in ["feed","air_in"]:return lerpf(STOPS[0],STOPS[1],progress)
 	if current.is_empty():return STOPS[-1]
 	var frame:=1+int((index-1)/5.0)
 	return lerpf(STOPS[frame],STOPS[frame+1],progress if current.begins_with("back") else 0.0)
@@ -144,7 +145,7 @@ func _lit(node: MeshInstance3D,on: bool) -> void:
 	paint.albedo_color=Color("63f592" if on else "17342c")
 
 func power_pose() -> void:
-	var live:=POWER.find(current)
+	var live:=4 if current.begins_with("air_") else POWER.find(current)
 	var at:=Vector3(0,0,depth()+1.61)
 	for i in lead.size():
 		var section:=lead[i]
@@ -175,6 +176,8 @@ func refresh() -> void:
 		for slot in screws.values():
 			if game.model.assemblies[BASE].slots[slot].is_empty():ready=false;break
 	visible=ready and not current.is_empty()
+	if current=="air_in":
+		visible = ready and game.model.milestone(BASE,"roof_secured") and game.equipment.get_equipment("chest_lift").manual_state().raised
 	if ready and current=="feed":
 		visible=game.model.milestone(BASE,"powered")
 		if visible:
@@ -186,6 +189,10 @@ func refresh() -> void:
 	var at:=depth()
 	carriage.position.z=at
 	power_pose()
+	if game.model.assemblies.hatch_frame.parent==BASE:
+		var live := current=="air_out" and at<=-.51
+		game.equipment.get_equipment("intake_drive").powered = live
+		game.equipment.get_equipment("hatch_drive").light(live)
 	Shutter.press(game,clampf((-.465-at)/.065,0,1))
 	var shift:=.002*(0.0 if aligned else 1.0)
 	for id in ["dock_narrow","dock_wide"]:
@@ -200,6 +207,7 @@ func refresh() -> void:
 	base.set_meta("visual_revision",int(base.get_meta("visual_revision",0))+1)
 
 func physics(delta: float) -> void:
+	if current=="air_in" and not visible and game.model.assemblies.chest_top.parent==BASE and game.equipment.get_equipment("chest_lift").manual_state().raised:dirty=true
 	refresh()
 	if handle==null:return
 	var pulse:=.5+.5*sin(Time.get_ticks_msec()*.012)
@@ -217,8 +225,8 @@ func physics(delta: float) -> void:
 			rail.position.x+=kick*(-.013 if id=="dock_narrow" else .013)
 	if visible and current.begins_with("breaker_") and game.target.get("controller")==self:
 		show_arrows(buttons[POWER.find(current)-1].global_position,Vector2.DOWN,false,false)
-	elif visible and current in ["push","feed","withdraw"] and game.target.get("controller")==self:
-		show_arrows(handle.global_position,Vector2.DOWN if caught or current=="withdraw" else Vector2.UP,false,aligned)
+	elif visible and current in ["push","feed","withdraw","air_in","air_out"] and game.target.get("controller")==self:
+		show_arrows(handle.global_position,Vector2.DOWN if caught or current in ["withdraw","air_out"] else Vector2.UP,false,aligned)
 	else:clear_arrows()
 	if visible and not in_dock():
 		global_transform=game.runtime.frame_transform(BASE)*Transform3D(Basis.IDENTITY,Vector3(0,11.95,0))
@@ -238,7 +246,7 @@ func controls() -> Array[Dictionary]:
 	var part:=_screw(screws[current]) if turning else handle
 	if part==null:return result
 	GripButton.set_hold_handler(part,hold.bind(current))
-	var verb:="Tighten" if turning else "Pull back" if caught or current not in ["push","feed"] else "Push"
+	var verb:="Tighten" if turning else "Pull back" if caught or current not in ["push","feed","air_in"] else "Push"
 	var title: String=game.components.title(game.model.slot_definition(BASE,screws[current]).accepts) if turning else "Round gauge"
 	var rail_head:=turning and index>5
 	if rail_head:part.set_meta("sight_build",BASE)
@@ -276,9 +284,9 @@ func hold(on: bool,delta: float,key: String) -> void:
 			grip_eye=game.camera.global_position
 		progress=clampf(progress+nut.turns(delta,part.global_position),0,1)
 	else:
-		var input: float=-stroke/300.0 if key in ["push","feed"] else stroke/120.0
+		var input: float=-stroke/300.0 if key in ["push","feed","air_in"] else stroke/120.0
 		if key.begins_with("breaker_"):input=stroke/70.0
-		elif key=="withdraw":input=stroke/300.0
+		elif key in ["withdraw","air_out"]:input=stroke/300.0
 		stroke=0
 		# The first key binds. Back off 36 mm to let the loose seats centre.
 		if index==0 and not aligned:
@@ -305,8 +313,8 @@ func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_commands() -> Array:return order
 func command_label(action: String,_task: String="") -> String:
 	if action.begins_with("breaker_"):return "Push the breaker"
-	if action=="feed":return "Push the gauge in"
-	if action=="withdraw":return "Pull the gauge out"
+	if action in ["feed","air_in"]:return "Push the gauge in"
+	if action in ["withdraw","air_out"]:return "Pull the gauge out"
 	return "Push the gauge" if action=="push" else "Draw the gauge back" if action.begins_with("back") else "Tighten the screw"
 func manual_state() -> Dictionary:
 	var state:={}

@@ -38,7 +38,9 @@ import chest_socket
 import chest_halves
 import chest_trial
 import chest_left
+import chest_on_front
 import chest_on_shoulders
+import chest_on_waist
 import chest_racks
 import hoist_hold
 from author_core_build import CHAPTERS, text
@@ -109,7 +111,6 @@ WINDOW = {"lg-w36": [.05, .08], "n-36": [.03, .08]}
 LIFT, RIGGING = "chest_lift_bed", "crane_rigging"
 # A support nobody sees: a stage that starts later passed the base over (scripts/chest_lift.gd).
 # `kept_out` tells the manual and the crane why it isn't there.
-PASSED = "chest_passed"
 # A support holds one load, so each beam in the rack has its own.
 # With the lift raised, chest-parts.json's own frame stands here in the hall.
 STANDS = [-7.4, -10.3, 10.4]
@@ -464,7 +465,7 @@ def document():
     hatch = chest_hatch.build(chest, steps, builds, trip)
     used.extend(uid for tray in trays.values() for uid in tray["slots"])
     cockpit.update(trays)
-    used.extend(uid for page in chest["order"] if page["sub"] == "hatch" for uid in page["slots"])
+    used.extend(uid for page in chest["order"] if page["sub"] == "hatch" and page["page"] in chest_hatch.PAGES for uid in page["slots"])
     used.extend(uid for intake in intakes.values() for uid in intake["slots"])
     panels, lifts = chest_armour.build(chest, steps, trip, cockpit["cockpit_frame"])
     used.extend(uid for unit in panels.values() for uid in unit["slots"])
@@ -534,7 +535,7 @@ def document():
                             for support in (chest_socket.CRADLE, chest_socket.BOWL)},
                          "turn_stand": {"assemblies": [chest_turn.ID], "assembly_ids": [chest_turn.ID]},
                          "cockpit_passed": {"assemblies": ["cockpit_frame"], "assembly_ids": ["cockpit_frame"], "kept_out": "passed_over"},
-                         PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
+                         LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
@@ -551,14 +552,14 @@ def document():
                         *[{"id": ident, "definition": ident, "label": whole["title"], "location": "support:" + (whole["rack"] or whole["bed"]), **({"frame_offset": [-c for c in whole["frame"]]} if "frame" in whole else {"base": whole["root"]}),
                            "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in parents.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])], stand, rim, globe, *castings, *chest_neck.parents(), chest_hatch.parent(), *chest_armour.parents(panels)]}
     chest_left.build(chest, doc, steps)
-    import chest_on_waist
-    chest_on_waist.build(doc, steps)
     # Both shoulder trials precede the first web. Keep the two sets of trips together.
     left = [c for c in cranes if c.get("hand")]
     cranes[:] = [c for c in cranes if not c.get("hand")]
     at = next(i for i, c in enumerate(cranes) if c["task"] == "pilot_door")
     cranes[at:at] = left
     chest_on_shoulders.build(chest, doc, steps, trip, LOWERED, FLOOR_STANDS)
+    chest_on_front.build(chest, doc, steps, trip, LOWERED, STANDS)
+    chest_on_waist.build(doc, steps)
     # Use the picker order for the chapter chain and the staged build.
     stages = [row["id"] for row in json.loads(CHAPTERS.with_name("build-stages.json").read_text())["stages"]]
     order = stages[stages.index("chest_base"):stages.index("core_shell")]
