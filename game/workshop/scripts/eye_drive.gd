@@ -27,7 +27,10 @@ func _init() -> void:
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	equipment_id = "second_drive" if ID=="head_second" else "eye_drive"
+	if ID=="head_second":
+		equipment_id = "second_drive"
+	else:
+		equipment_id = "eye_drive"
 	setup_drive(workshop)
 	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
