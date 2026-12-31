@@ -86,3 +86,12 @@ def bench_work(chest, bench, page, definitions):
         spec["milestones"]["ready"].append(root)
         for uid in (long, short):
             stroke(step, owner, spec, uid, "slide", "Slide in", [0,0,-1], .09, 0, .009, [-.08,.08])
+        inner, nut, outer, other = rows["c2"][i::4]
+        nuts = page(owner, label+" nuts", "Slip a washer over each rod. Start both nuts and leave them loose.",
+                    [[inner,outer],[nut,other]], [long,short], (.35,.3,1))
+        for washer in (inner,outer):
+            spec["slots"][washer]["requires_state"] = {"all":[
+                dict(machine="thread_wind",state={"wound:"+owner+"."+uid:True},refusal="Slide the hooks in")
+                for uid in (long,short)]}
+        for uid in (nut,other):
+            stroke(nuts, owner, spec, uid, "wind", "Start", [0,-1,0], .006, .375, .014, [0,.01])
