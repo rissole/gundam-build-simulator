@@ -225,6 +225,9 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_lower":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base","frame_side_l_bolted"),"Bolt the left plate")
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -502,8 +505,10 @@ func complete(stage: String) -> String:
 		"chest_frame_bench":
 			return supply_rails(9999,"chest_frame_bench")
 		"chest_frame_on":
-			var error:=supply_rails(9999,"chest_frame_on")
-			return _pass_base_over() if error.is_empty() else error
+			return supply_rails(9999,"chest_frame_on")
+		"chest_lower":
+			supply_chest_height(_equipment("chest_lift"),"down")
+			return ""
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 

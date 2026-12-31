@@ -38,6 +38,7 @@ import chest_socket
 import chest_halves
 import chest_trial
 import chest_left
+import chest_on_shoulders
 import chest_racks
 import hoist_hold
 from author_core_build import CHAPTERS, text
@@ -555,6 +556,7 @@ def document():
     cranes[:] = [c for c in cranes if not c.get("hand")]
     at = next(i for i, c in enumerate(cranes) if c["task"] == "pilot_door")
     cranes[at:at] = left
+    chest_on_shoulders.build(chest, doc, steps, trip, LOWERED)
     # Use the picker order for the chapter chain and the staged build.
     stages = [row["id"] for row in json.loads(CHAPTERS.with_name("build-stages.json").read_text())["stages"]]
     order = stages[stages.index("chest_base"):stages.index("core_shell")]
