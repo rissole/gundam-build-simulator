@@ -26,6 +26,7 @@ PAGES = [
     ('r3', 'Seat the inner web on the shelves. Tighten the screws and push in four spacers.', 'Press', 'CH-918-E'),
     ('r4', 'Fit the yellow pins and press both rubber strips onto the frame.', 'Press', 'CH-918-D'),
     ('r5', 'Set both hooks on their bronze shoes and tighten the four bolts.', 'Tighten', 'H-16030'),
+    ('r5b', 'Drop the sleeve and pin into the outer hook. Clip in the lead, fit both plugs and snap the cover shut.', 'Snap shut', 'CH-906-F'),
 ]
 
 

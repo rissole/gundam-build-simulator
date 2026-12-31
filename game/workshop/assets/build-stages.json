@@ -318,6 +318,13 @@
       "you_do": "Wind the springs and test the catch."
     },
     {
+      "id": "front_frame",
+      "title": "Right front frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the right frame and clip in the intake lead."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
