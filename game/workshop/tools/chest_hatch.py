@@ -164,4 +164,4 @@ def flight():
                 support="hatch_front", receiver_support="hatch_back", position=START, rotation=UP,
                 seat=END, seat_rotation=DOWN, source="hatch_drive", receiver="hatch_drive", payload="assembly",
                 points={"strap_left":[-.25,0,0], "strap_right":[.25,0,0]},
-                handles={"strap_left":[-.5,0,0], "strap_right":[.5,0,0]}, sling=2.5, rolled=[0,0,0], straight=.3)
+                handles={"strap_left":[-.5,0,0], "strap_right":[.5,0,0]}, sling=2.7, rolled=[0,0,0], straight=.3)

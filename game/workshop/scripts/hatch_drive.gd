@@ -4,6 +4,7 @@ extends CraneParticipant
 const CATCH := "hatch_catch"
 const OPENER := "hatch_opener"
 const FRAME := "hatch_frame"
+const Sling = preload("res://scripts/hatch_sling.gd")
 const Bands = preload("res://scripts/load_straps.gd")
 var bands: Bands
 var bearers: Node3D
@@ -34,7 +35,7 @@ func setup(workshop: Node) -> void:
 		bands = Bands.new()
 		bands.setup(game,2)
 		game.runtime.node(FRAME).add_child(bands)
-		sling = preload("res://scripts/hatch_sling.gd").new()
+		sling = Sling.new()
 		add_child(sling)
 		sling.setup(self)
 		game.model.changed.connect(_lay)
@@ -63,8 +64,10 @@ func _wrap() -> void:
 	var length := stroke if turning=="hatch_armour" else 1.0
 	for i in 2:
 		var path := PackedVector3Array()
-		for corner in [Vector2(-.86,-.081),Vector2(.86,-.081),Vector2(.86,.091),Vector2(-.86,.091),Vector2(-.86,-.081)]:
-			path.append(Vector3(-.32+.64*i,corner.x,corner.y-.0706*corner.x))
+		var x := Sling.BAND_AT*(-1 if i==0 else 1)
+		var y := Sling.HALF_LENGTH
+		for corner in [Vector2(-y,Sling.FACE),Vector2(y,Sling.FACE),Vector2(y,Sling.BACK),Vector2(-y,Sling.BACK),Vector2(-y,Sling.FACE)]:
+			path.append(Vector3(x,corner.x,corner.y-Sling.SLOPE*corner.x))
 		bands.lay(i,path,Vector3.RIGHT,Bands.length(path)*length)
 
 func _next(id: String) -> String:

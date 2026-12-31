@@ -2404,6 +2404,9 @@ def chest_base_tasks(layout, data, park):
         # Keep the original drop for the raised rack pickups. The foot turns
         # in straps over fixed trestles, so shorten its drop by 50 mm instead.
         rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
+        # The hatch lands lower than it starts. Leave the same extra 50 mm
+        # under its hanger at the lower stop as for the neck foot.
+        if key == "hatch_over":rise = .05 + max(0, source[1]-seat[1])
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if "rolled" in spec:layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
