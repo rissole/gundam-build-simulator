@@ -80,7 +80,10 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 		await _ticks(3)
 		sync()
 	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_controls","cockpit_hinges","cockpit_ride","cockpit_windows","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
-		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
+		# Installing the door directly leaves the magnets empty, which already
+		# proves release. For the release page, ride the door in before pinning it.
+		var supply := 3 if stage=="cockpit_hinges" and from==8 else from-1
+		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,supply,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
 		sync()

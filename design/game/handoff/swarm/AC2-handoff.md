@@ -1,0 +1,42 @@
+# AC2 handoff
+
+Each number is a page within its stage. Prior passes come from the packet. Walked and passed count local single-page runs. Mended pages are included in passes. Earlier work is supplied from the shared fixtures. These headless checks do not establish player acceptance.
+
+| Stage | Prior passes | Walked | Passed | Mended | Failing | Still to walk |
+|---|---|---|---|---|---|---|
+| top_collar | 1–2 | 3 | — | — | 3 | — |
+| cockpit_hinges | 1–7, 9 | 7–8 | 7–8 | 8 | — | — |
+| top_frame | — | — | — | — | — | 1–4 |
+| top_roof | — | — | — | — | — | 1–4 |
+| top_nose | — | — | — | — | — | 1–5 |
+| front_frame | 1–2 | — | — | — | — | 3–6 |
+| front_left | 1–2 | — | — | — | — | 3–7 |
+| front_plates | — | — | — | — | — | 1–7 |
+| front_tunnel | — | — | — | — | — | 1–4 |
+| front_join | — | — | — | — | — | 1–4 |
+| hatch_catch | — | — | — | — | — | 1–2 |
+| hatch_opener | — | — | — | — | — | 1–6 |
+| hatch_frame | — | — | — | — | — | 1–7 |
+| hatch_works | — | — | — | — | — | 1–10 |
+| belly_rails | — | — | — | — | — | 1–13 |
+| belly_plates | — | — | — | — | — | 1–4 |
+| belly_panel | — | — | — | — | — | 1 |
+| belly_covers | — | — | — | — | — | 1–4 |
+| chest_ties | — | — | — | — | — | 1–5 |
+| cockpit_windows | — | — | — | — | — | 1–6 |
+| cockpit_ride | — | — | — | — | — | 1–4 |
+| back_right | — | — | — | — | — | 1–8 |
+| back_left | — | — | — | — | — | 1–5 |
+| chest_backs | — | — | — | — | — | 1–2 |
+| left_chest_shoulder | — | — | — | — | — | 1–4 |
+| left_chest_rack | — | — | — | — | — | 1–2 |
+
+## Findings
+
+- Cockpit hinges 8 skipped release because direct installation left no magnets attached. The split walk now supplies through the eyes and flies the door to the hinges before pinning. Pages 8 and 7 passed. The release cue named the magnets.
+- Collar 3 reproduced on CH017 and CH026. The roof collision boxes block views that clear the visible roof. Fix under test.
+- Crown test and targeted regressions pending.
+
+## Player-facing strings
+
+None changed.
