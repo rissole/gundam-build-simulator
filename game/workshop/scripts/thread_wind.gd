@@ -51,11 +51,18 @@ func setup(workshop: Node) -> void:
 			if spec.is_empty():continue
 			var key: String = owner+"."+sid
 			places[key] = {"owner":owner,"sid":sid,"spec":spec};home[key] = 0.0
+			# A hook slides through its bar on the bench, then turns on the leg.
+			# Each operation keeps its own progress, including during a partial save.
+			if slot.has("mounted_wind"):
+				places[key+"@leg"] = {"owner":owner,"sid":sid,"spec":slot.mounted_wind,"bench":key}
+				home[key+"@leg"] = 0.0
 			game.runtime.mounted_poses[key] = _pose.bind(key)
 	game.model.changed.connect(_emptied)
 
 func _in(key: String, model: AssemblyModel = null) -> bool:
-	return not str((game.model if model == null else model).assemblies[places[key].owner].slots[places[key].sid]).is_empty()
+	var build: Dictionary=(game.model if model == null else model).assemblies[places[key].owner]
+	if places[key].has("bench") and build.parent!="chest_base":return false
+	return not str(build.slots[places[key].sid]).is_empty()
 func _emptied() -> void:
 	_state={}
 	for key in home:
@@ -104,8 +111,16 @@ func _axis(key: String) -> Vector3:
 	return Vector3(axis[0],axis[1],axis[2])
 
 func _pose(key: String) -> Transform3D:
+	key = places[key].get("bench",key)
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
 	var seat := _drawn_pose(key) if place.sid in draw_nuts else _end_pose(key)
+	if places.has(key+"@leg"):
+		var final: Dictionary = places[key+"@leg"].spec
+		var remaining: float = 1.0-home[key+"@leg"]
+		var pivot:=AssemblyRuntime.vec(final.pivot)
+		var rotation:=Basis(_axis(key+"@leg"),remaining*float(final.turns)*TAU)
+		seat.origin+=seat.basis*(pivot-rotation*pivot+_axis(key+"@leg")*float(final.rise)*remaining)
+		seat.basis=seat.basis*rotation
 	if place.spec.has("press_offset"):
 		var slide:=minf(1,home[key]/.8)
 		var offset:=AssemblyRuntime.vec(place.spec.press_offset)*minf(1,left/.2)
@@ -114,7 +129,7 @@ func _pose(key: String) -> Transform3D:
 	return Transform3D(seat.basis*Basis(_axis(key),left*float(place.spec.turns)*TAU*_up(key)),seat.origin+seat.basis*_axis(key)*float(place.spec.rise)*left)
 
 ## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
-func _up(key: String) -> float:return signf(float(places[key].spec.rise))
+func _up(key: String) -> float:return -1.0 if places[key].spec.rise<0 else 1.0
 
 func _piece(key: String) -> Node3D:
 	var place: Dictionary=places[key]
@@ -166,6 +181,10 @@ func _draw(key: String) -> void:
 func _open(key: String) -> bool:
 	if key == "chest_base.CH-199-C__001" and game.model.assemblies.chest_base.slots["CH-199-A__001"].is_empty():return false
 	if home[key] == 1.0 and grip.held != key or not _in(key):return false
+	if places[key].has("bench"):
+		if home[places[key].bench]<1.0:return false
+		for before in places[key].spec.after:
+			if home[before]<1.0:return false
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	return crane == null or crane.attached_count() == 0 or crane.tasks[crane.task].load_uid != game.model.assemblies[places[key].owner].slots[places[key].sid]
 
@@ -199,7 +218,8 @@ func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.gl
 	if places[key].spec.has("line"):
 		var p: Array = places[key].spec.line.back()
 		return at*(Vector3(p[0],p[1],p[2])+_out(key))
-	var middle: Vector3 = at*(_axis(key)*lerpf(places[key].spec.at[0],places[key].spec.at[1],along))
+	var pivot:=AssemblyRuntime.vec(places[key].spec.get("pivot",[0,0,0]))
+	var middle: Vector3 = at*(pivot+_axis(key)*lerpf(places[key].spec.at[0],places[key].spec.at[1],along))
 	return middle+(eye-middle).slide((at.basis*_axis(key)).normalized()).normalized().rotated((at.basis*_axis(key)).normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 
 func pressing(key: String) -> bool:
@@ -213,7 +233,9 @@ func controls() -> Array[Dictionary]:
 		if piece == null:continue
 		_feed(key,piece)
 		var spot := _spot(key)
-		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
+		if piece.get_meta("wind_key","")!=key:
+			EquipmentButton.set_hold_handler(piece,_wind.bind(key))
+			piece.set_meta("wind_key",key)
 		result.append(control_entry(piece,"wind:"+key,game.model.slot_definition(places[key].owner,places[key].sid).label if game.model.slot_definition(places[key].owner,places[key].sid).has("assembly") else game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
 			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 		if pressing(key):result.back().verb="Press down"

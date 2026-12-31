@@ -413,7 +413,7 @@ def document():
         parents[chest_cage.RING] = chest_cage.WHOLE
         wholes[chest_cage.RING], whole_pieces[chest_cage.RING] = chest_cage.bench(chest, trip, steps)
         chest_cage.hang(chest, slots, manual, steps, built, GATES["kerb"], trip, whole_pieces[chest_cage.RING])
-    rail_defs, bench_parts = chest_rails.build(chest,slots,manual,steps,built,GATES["kerb"],builds)
+    rail_defs, bench_parts = chest_rails.build(chest,slots,manual,steps,built,GATES["kerb"],builds,trip)
     used = bench_parts + [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     for uid in used:
         line = chest["sources"][uid].get("line")

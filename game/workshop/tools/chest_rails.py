@@ -9,7 +9,7 @@ TITLE = "Core dock rails"
 NARROW, WIDE, NOSE = "dock_narrow", "dock_wide", "dock_nose"
 
 
-def build(chest, slots, manual, steps, built, gate, builds):
+def build(chest, slots, manual, steps, built, gate, builds, trip):
     rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "dock"}
     kinds = {i["instance_id"]:i["kind"] for i in chest["items"]}
     definitions = {BASE:dict(slots=slots, manual=manual)}
@@ -191,5 +191,8 @@ def build(chest, slots, manual, steps, built, gate, builds):
     chapter = []
     chest_core_frame.bench_work(chest, bench, page, definitions)
     steps[chest_core_frame.BENCH_STAGE]=[chest_core_frame.BENCH_TITLE,chapter]
+    chapter = []
+    chest_core_frame.mounting(chest, page, definitions, built, trip)
+    steps[chest_core_frame.MOUNT_STAGE]=[chest_core_frame.MOUNT_TITLE,chapter]
     del definitions[BASE]
     return definitions, used

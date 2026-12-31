@@ -123,3 +123,51 @@ def bench_work(chest, bench, page, definitions):
     page(SILL, "Sill", "Lay the bar across Workbench 4. Fit the pegs, rubber and skin. Roll the sill and screw the skin on from inside.",
          [[root],[a,b],[rubber],[skin],screws], direction=(.3,.4,-1))
     definitions[SILL]["milestones"]["ready"].append(root)
+
+
+MOUNT_STAGE = "chest_frame_on"
+MOUNT_TITLE = "Core frame on"
+
+
+def mounting(chest, page, definitions, built, trip):
+    from chest_cage import BASE
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"]=="coreframe"}
+    base = definitions[BASE]
+    slots = base["slots"]
+    # A skipped manual must still wait for the previous operation.
+    def wait(uid, keys, reason):
+        slot = slots[uid]
+        gate = slot["requires_state"]
+        gates = gate.get("all", [dict(gate, refusal=slot["state_refusal"])])
+        slot["requires_state"] = {"all":gates+[
+            dict(machine="thread_wind",state={"wound:"+key:True},refusal=reason) for key in keys]}
+
+    previous = built["powered"][-1:]
+    waiting = []
+    labels = ("Lower right","Lower left","Upper right","Upper left")
+    for i, owner in enumerate(CLAMPS):
+        clamp = definitions[owner]
+        step = page(BASE, labels[i]+" clamp", "Slide the clamp past the leg with the hooks up. Turn both hooks a quarter turn and tighten both nuts.",
+                    [[owner]], previous, (.45,.3,1))
+        hooks = rows["c1"][4+i::4]
+        nuts = rows["c2"][4+i::8]
+        wait(owner, [owner+"."+uid for uid in nuts], "Start both nuts")
+        wait(owner, waiting, "Tighten both nuts")
+        waiting = []
+        for j, uid in enumerate(hooks+nuts):
+            key = owner+"."+uid+"@leg"
+            if j<2:
+                sign = (1 if i%2==0 else -1)*(1 if j==0 else -1)
+                pivot = [-.0185 if j==0 else .021,0,0]
+                op = dict(command="quarter",verb="Turn",axis=[0,0,sign],turns=.25,rise=0,
+                          at=[sign*(.25 if j==0 else .156),sign*(.265 if j==0 else .17)],radius=.008,pivot=pivot)
+            else:
+                op = dict(command="wind",verb="Tighten",axis=[0,-1,0],turns=.5,rise=.003,
+                          at=[0,.008],radius=.014,pivot=[0,0,0])
+            op["after"] = waiting[:]
+            clamp["slots"][uid]["mounted_wind"] = op
+            done = dict(machine="thread_wind",state={"wound:"+key:True})
+            step["objectives"].append(dict(op="operate",machine="thread_wind",command=op["command"],completed_by=done))
+            step["completed_by"]["all"].append(done)
+            waiting.append(key)
+        previous = [owner]

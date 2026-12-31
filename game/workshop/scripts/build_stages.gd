@@ -1042,7 +1042,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					var machine:=_equipment(action.machine)
 					if action.machine=="thread_wind":
 						for key in machine.manual_effect(action):
-							machine.supplied(owner,key.get_slice(".",1))
+							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
 					elif action.machine=="chest_stands":continue
 					else:machine.supplied_command(action.command)

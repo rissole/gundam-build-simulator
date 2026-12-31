@@ -427,7 +427,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):
 				var error: String=game.equipment.control_error(m,"wind:"+key)
 				if not error.is_empty():return error
-				m.supplied(m.places[key].owner,m.places[key].sid)
+				m.supplied(m.places[key].owner,key.get_slice(".",1))
 			game.model.changed.emit()
 			return ""
 		"line_couplings":
