@@ -65,7 +65,6 @@
 "or-470":{"family":"OR-470","variant":"leg-engine","title":"OR-470 · Round seal Ø470","short_title":"Round seal Ø470","finish":"black rubber","carry_class":"pocket","carry":"pocket","kg":0.011,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.47304,0.0027,0.47304]}]},
 "or-536":{"family":"OR-536","variant":"leg-engine","title":"OR-536 · Round seal Ø536","short_title":"Round seal Ø536","finish":"black rubber","carry_class":"pocket","carry":"pocket","kg":0.013,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.53904,0.0027,0.53904]}]},
 "or-590":{"family":"OR-590","variant":"leg-engine","title":"OR-590 · Round seal Ø590","short_title":"Round seal Ø590","finish":"black rubber","carry_class":"hand","carry":"hand","kg":0.026,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.5958,0.004,0.5958]}]},
-"r-12":{"family":"R-12","variant":"leg-engine","title":"R-12 · Spring ring Ø12","short_title":"Spring ring Ø12","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.0019,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.019,0.0013,0.019]}]},
 "r-44":{"family":"R-44","variant":"leg-engine","title":"R-44 · Spring ring Ø44","short_title":"Spring ring Ø44","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.0085,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.051,0.0016,0.051]}]}},
 "assemblies":{
 "leg_engine":{

@@ -12,6 +12,7 @@
 "thruster-unit":"res://assets/leg-engine/thruster-unit.glb",
 "turned":"res://assets/leg-engine/turned.glb"},
 "shared_kinds":{
+"R-12":"r-12",
 "W-12":"w-12",
 "H-12030":"h-12030",
 "H-12040":"h-12040",
@@ -40,7 +41,6 @@
 "d-06018":{"family":"D-06018","variant":"leg-engine","title":"D-06018 · Ø6 × 18 pin","short_title":"Ø6 × 18 pin","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.0038,"collision_shapes":[{"type":"box","position":[0.0,0.009,0.0],"size":[0.006,0.018,0.006]}],"standard_hardware":{"form":"dowel_pin","diameter":6.0,"length":18.0,"material":"steel"}},
 "lg-610":{"family":"LG-610","variant":"leg-engine","title":"LG-610 · Connecting rod","short_title":"Connecting rod","finish":"machined steel","carry_class":"hand","carry":"hand","kg":0.14,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.05,0.058,0.016]}]},
 "lg-611":{"family":"LG-611","variant":"leg-engine","title":"LG-611 · Connecting rod pin","short_title":"Connecting rod pin","finish":"bright steel","carry_class":"pocket","carry":"pocket","kg":0.03,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.012,0.012,0.042]}]},
-"r-12":{"family":"R-12","variant":"leg-engine","title":"R-12 · Spring ring Ø12","short_title":"Spring ring Ø12","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.0019,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.019,0.0013,0.019]}]},
 "lg-612":{"family":"LG-612","variant":"leg-engine","title":"LG-612 · Crankshaft","short_title":"Crankshaft","finish":"machined steel","carry_class":"hand","carry":"hand","kg":0.39,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.044,0.044,0.118]}]},
 "b-20042":{"family":"B-20042","variant":"leg-engine","title":"B-20042 · Bearing 20 × 42","short_title":"Bearing 20 × 42","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.093,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.042,0.012,0.042]}]},
 "lg-613":{"family":"LG-613","variant":"leg-engine","title":"LG-613 · Bearing cap","short_title":"Bearing cap","finish":"dark steel","carry_class":"pocket","carry":"pocket","kg":0.078,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.084,0.027,0.018]}]},
