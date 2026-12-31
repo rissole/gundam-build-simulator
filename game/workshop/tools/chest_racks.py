@@ -298,8 +298,8 @@ def socket_row():
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
-    "armour_front": [23.64, 26.91, 2.14, 5.15],
-    "armour_roof": [34.20, 38.78, 3.28, 4.99],
+    "armour_front": [23.71, 26.91, 2.14, 5.15],
+    "armour_roof": [34.20, 38.83, 3.28, 4.99],
 }
 RACKS.update(ARMOUR_ROWS)
 TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
