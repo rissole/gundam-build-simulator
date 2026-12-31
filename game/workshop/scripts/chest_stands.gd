@@ -213,6 +213,8 @@ func _obstruction(run: int) -> String:
 	motion_obstruction = {}
 	if run > 0 and _up() or run < 0 and _down():return ""
 	if run < 0:
+		for id in ["frame_side_r","frame_side_l"]:
+			if _at(id)=="station:"+id+"_pad":return "Lift the side plate"
 		# On the floor hoist's hook still, home here: it isn't fitted yet.
 		var hoist: Node = game.equipment.get_equipment("floor_hoist")
 		for id in data.builds:

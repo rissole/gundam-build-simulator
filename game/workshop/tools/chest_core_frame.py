@@ -1,0 +1,33 @@
+"""Paired builds on the two free pads after the dock ring flies."""
+STAGE = "chest_frame_sides"
+TITLE = "Core frame sides"
+SIDES = ("frame_side_r", "frame_side_l")
+
+
+def build(chest, bench, page, definitions):
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "coreframe"}
+    for index, owner in enumerate(SIDES):
+        side = ("Right", "Left")[index]
+        root = rows["p1"][index]
+        bench(owner, side+" side plate", root, owner+"_pad", [0, 180, 90])
+        spec = definitions[owner]
+        spec["station_hold"]["turns"] = False
+        spec.update(crane_when_ready=True, own_bench="the floor stands")
+        spec["handling"]["distance"] = 1.3
+        spec["slots"][root] = dict(accepts=root.split("__")[0].lower(), pose_source=root, requires=[])
+        spec["milestones"]["ready"].append(root)
+        previous = [root]
+
+        def add(title, goal, groups):
+            nonlocal previous
+            step = page(owner, side+" "+title, goal, groups, previous, (.35, .4, -1))
+            previous = step["slots"]
+            return step
+
+        strips = rows["p1"][2+index::2]
+        step = add("side skin", "Lay the "+side.lower()+" skin face down on the floor stand. Press on the four rubber strips.", [strips])
+        if not index:
+            step["goal"] = "Raise the floor stands. "+step["goal"]
+            raised = dict(machine="chest_stands", state={"raised": True})
+            step["objectives"].insert(0, dict(op="operate", machine="chest_stands", command="up", completed_by=raised))
+            step["completed_by"]["all"].append(raised)

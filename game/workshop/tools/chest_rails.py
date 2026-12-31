@@ -1,5 +1,6 @@
 """The two handed grooves are built separately on the long stands."""
 import chest_power
+import chest_core_frame
 from chest_cage import BASE, hand
 from chest_mounts import fit, bare
 
@@ -178,5 +179,13 @@ def build(chest, slots, manual, steps, built, gate, builds):
     diagram.update(sources=rows["breakers"]+rows["lid"],context=rows["box"]+rows["bars"],direction=[.3,.4,-1])
     steps[chest_power.STAGE]=[chest_power.TITLE,chapter]
     built["powered"]=[s for o,n in chapter for s in manual[n]["slots"]]
+    chapter = []
+    chest_core_frame.build(chest, bench, page, definitions)
+    for owner in chest_core_frame.SIDES:
+        root = definitions[owner]["root_slot"]
+        used.append(root)
+        for step in definitions[owner]["manual"]:
+            step["diagram_views"][0]["context"].insert(0,root)
+    steps[chest_core_frame.STAGE]=[chest_core_frame.TITLE,chapter]
     del definitions[BASE]
     return definitions, used
