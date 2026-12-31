@@ -41,14 +41,16 @@ def head_places():
 RAIL_SLOTS = ["CH-163", "CH-165", None, "CH-166", "CH-164"]
 NOSE_SLOTS = ["CH-172", "CH-173", "CH-171", "CH-174", "CH-175", "CH-176"]
 DOCK_DRAWERS = {
+    48: "CH-179 CH-180 CH-189 CH-184",
     42: "CH-162 CH-169 CH-177 CH-178 CH-181 H-12080",
     10: "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E",
     1: "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156",
     38: "CH-159 CH-160 CH-161",
 }
-DOCK_SHOULDER = {8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
+DOCK_SHOULDER = {7: "CH-199 CH-185 CH-187 CH-186 CH-182 CH-188",
+                 8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
                  1: "CH-153 CH-170"}
-RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154 CH-155 CH-157 CH-158 CH-176"]).split())
+RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154 CH-155 CH-157 CH-158 CH-176 CH-183"]).split())
 
 
 def plan_with_eye():
@@ -215,4 +217,6 @@ def shoulder_bays():
     assert rows[3] == ("L", [None, None])
     rows[3:4] = [("f", ["CH-157", None, "CH-155", None, "CH-158"]),
                  ("f", ["CH-167", None, "CH-154", None, "CH-168"])]
+    assert rows[-1][1][3] is None
+    rows[-1][1][3] = "CH-183"
     return rows
