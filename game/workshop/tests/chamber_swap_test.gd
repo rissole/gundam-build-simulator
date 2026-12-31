@@ -66,7 +66,9 @@ func whole() -> void:
 	expect(game.runtime.node("booster_ring_2").global_transform.is_equal_approx(seat),"and they lie where the crane lays them: %s %s"%[game.runtime.node("booster_ring_2").global_transform,seat])
 	expect(game.equipment.get_equipment("chamber_build").controls().is_empty(),"it isn't offered again")
 	var crane: Node = game.equipment.get_equipment("service_crane")
-	expect(crane.next_route() not in ["chamber_over_2","rings_over_2"] and crane.validate(crane.capture()).is_empty(),"the crane has no trip left for it: "+crane.next_route())
+	expect(crane.next_route() not in ["chamber_over_2","rings_over_2"],"the crane has no trip left for it: "+crane.next_route())
+	var errors: Array = crane.validate(crane.capture())
+	expect(errors.is_empty(),"crane save after the swap: "+str(errors))
 
 ## The point aimed at is the neck's nearest to the player, so walk there first.
 func at_swap() -> void:
