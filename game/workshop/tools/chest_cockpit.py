@@ -271,4 +271,5 @@ def build(chest, chapters, builds, used, base_manual, interior):
     page(TRACK, "Pedal floor screws", "Fit the washers and tighten the four pedal screws.", install("pedals", "floor"))
     page(TRACK, "Plug in", "Push the pedal lead into the floor socket.", ("plug", "CH-798", "Push the plug"))
     frame["manual"][-1]["diagram_views"][0].update(sources=install("pedals", "lead"), context=["CH-478__001", "CH-781__001"])
+    page(TRACK, "Heel plate", "Lower the heel plate and tighten both screws.", install("pedals", "heel"))
     return definitions
