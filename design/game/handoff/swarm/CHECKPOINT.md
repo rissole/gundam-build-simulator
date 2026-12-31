@@ -1,15 +1,14 @@
-# Checkpoint, 31 December 2026, night
+# Checkpoint, 1 January 2027
 
 **The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
-the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). Main has none of the work below yet.
+the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70).**
 
 ## Where the chest is
 
-Branch `swarm/chest-ride` (worktree `ST1`), on GitHub up to `8d939202e`. It holds everything from the chest's other
-branches, the core's way in (`core-way`), the red cases (`chest-reds`) and main. In main, chest, backpack, both arms and
-head are still blocks; on the branch the chest and the core are the player's own build, on the robot.
+On main: the chest and the core are the player's own build, and they go onto the robot. Backpack, both arms and head are still blocks;
+they land on the built chest.
 
-Shown on that branch, each by its own case or staged run on the Mac:
+Shown before the merge, each by its own case or staged run on the Mac:
 
 - Every crane load of every chest stage was judged for platform, rider and hanger. **That check missed the lift off the
   pickup and the load itself:** the game refused to lift or land the intakes, the cockpit door, the collar, the chest top, the
@@ -54,14 +53,16 @@ Shown on that branch, each by its own case or staged run on the Mac:
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Full runs of the chest on GitHub: 142 red, then 94, then 12 (run 53016119958 on `a8c5e2743`, 1,503 pass). Of the 12, three were hoist
-   cases that leaned on where a save or a rider left things; nine ran out of time. Mended in `fa0fb8397`: the manual's refresh takes
-   63 ms late in the build instead of 98 (it runs after every action, so the player gains too), and a cue walk reloads once a kind of page.
-   **The fourth full run is on GitHub**, same branch. When it is clean: main (batch 70). After any merge regenerate in this order with
-   `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a
-   fault. `push.sh` takes the worktree's NAME (`push.sh ST1`) and scans for about nine minutes: check the remote commit before a run.
-3. Next batch (71) is merged in worktree BE2, branch `swarm/second-engine`: the chest branch with all those mends, the second engine and head
-   pages 70 to 98. All 49 save groups are made and its planned edit checks pass. Its first full run starts right after the chest's.
+2. **Batch 70, done.** Full runs of the chest on GitHub: 142 red, 94, 12, then 1 (run 53026255526 on `fa0fb8397`, 1,514 pass). The last was
+   `chest_beam_fixings_input_test`, out of time: it walked to spots with no view of the part. The hand cases ask a ray first now
+   (`kit/bed_input.gd`, `3912025f2`), and all 145 cases that use the helper pass on the Mac. There was no fifth full run; main's own next one
+   covers it.
+3. **Batch 71** in worktree BE2, branch `swarm/second-engine`: the second engine and head pages 70 to 98. First full run 53027261153 on
+   `69256dc4a`: 28 red. Causes found: the finger cases expect the range finder on its shelf, and the head has it by then; the engine cart
+   parked itself on a load; `manual_order` swapped the crane's load by halves; the plate rack has four tiers now; eight walks ran out of time.
+   Mends are in BE2. Then its second full run, then main. After any merge regenerate in this order with `GODOT_BIN` set:
+   `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a fault.
+   `push.sh` takes the worktree's NAME (`push.sh BE2`) and scans for about nine minutes: check the remote commit before a run.
 4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
    ([HEAD-resume.md](HEAD-resume.md)).
 

@@ -19,9 +19,9 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| Full run's reds | `swarm/chest-ride` | All 70 mended in RD1 to RD5 and merged; fresh saves and the second full run, then main |
+| Second engine and head pages 70 to 98 | `BE2`, `swarm/second-engine` | Batch 71: mends of its first full run, then the second run, then main ([CHECKPOINT.md](CHECKPOINT.md)) |
 | Head | `HD7`, `swarm/head-join` | Pages 70 to 98 done, 29 of 29 walked. Merges after the chest. Then pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)); fitting it to the robot stays parked |
-| Joined chest, coordinator | `ST1`, `swarm/chest-ride` | **Everything of the chest on one branch, on the robot.** It builds from the first stage to the last, staged. Now the pages a player can't finish by hand (AC1 here, AC2 with Astra), then one full run, batch 70 |
+| Joined chest and power core | main | **On main, batch 70 (1 January 2027).** The player builds both and they go onto the robot |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
 | Second engine | `BE2`, `swarm/second-engine` | Done, 27 of 27 steps walked. Merges after the chest |
 
