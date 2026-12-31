@@ -332,7 +332,9 @@ func _look_on_shelves() -> void:
 		var at := shown.global_transform*_slung(uid).affine_inverse()
 		if at.basis.y.y < .999:continue
 		# What lay on it of its own kind has gone: its solid is still there for a tick.
-		var up := _ray(at.origin+Vector3.UP*.02,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE),[game.bins[kind].get_rid()] as Array[RID])
+		# Thin interleaves leave only 3 mm of air. The old 20 mm
+		# start was already inside the plate above the lifting eyes.
+		var up := _ray(at.origin+Vector3.UP*.001,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE),[game.bins[kind].get_rid()] as Array[RID])
 		if up.is_empty():waiting[uid] = at;beyond.pop_back()
 	# And what lies on top on the parts trolley's deck, eyes up: from a shelf the arm can't get into.
 	var cart := _cart()

@@ -86,6 +86,7 @@ func run() -> void:
 				if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
 	for current_stage in selected:
 		stage=current_stage
+		stages.listed=by_stage.get(stage,[])
 		if stage=="chest_base":check_crane("side_beam_1")
 		var error: String=stages.complete(stage)
 		if not error.is_empty():
@@ -122,7 +123,8 @@ func run() -> void:
 
 func before_control(controller: Node, action: String) -> void:
 	if stage=="hatch_frame" and controller==crane and action=="ride_call":check_crane("hatch_over")
-	if action=="cup_up":check_crane("socket_crown")
+	if action=="cup_up":
+		check_crane("left_socket_crown" if controller==game.equipment.get_equipment("left_socket_fork") else "socket_crown")
 	if controller==crane and action=="down" and crane.station=="source":check_crane(crane.task)
 
 func fill(owner: String, permitted: Array) -> void:
@@ -220,7 +222,7 @@ func station_contacts(source: bool) -> Array[RID]:
 		var fixture_rids: Array=station.blockout.rids_for_groups([station.spec.source_support])
 		for rid in station.hardware:
 			if (rid in fixture_rids)==(support!=station.spec.receiver_support):result.append(rid)
-	elif station!=null:result.append_array(station.hardware)
+	elif station!=null:result.append_array(station.source_rests() if source else station.hardware)
 	return result
 
 ## Keep the ride test's sampling for rotations and articulated rigs. Fixed
@@ -291,7 +293,7 @@ func check_crane(key: String) -> void:
 	pad.collision_layer=PhysicsLayers.WORLD
 	ride.phase="dock"
 	var pickup: Transform3D=crane._station_beam("source",false)
-	if key in ["top_plate","neck_flange","neck_foot"]:
+	if key in ["top_plate","neck_flange","neck_foot","hang_ring","mount_hatch_frame","mount_belly_panel"]:
 		# The visible posts extend below the deck collision box.
 		var frame_at_pickup: Transform3D=ride._deck_transform(pickup)*ride.root.global_transform.affine_inverse()
 		for post in ride.root.get_node("Hanger/Header").get_children():
@@ -334,7 +336,14 @@ func check_hoist(owner: String, sid: String, title: String) -> void:
 	if sid.begins_with("CH-120"):direction=Paths.track_direction(at)
 	elif sid.begins_with("CH-111"):direction=Paths.post_direction(at)
 	elif stage=="chest_ribs":direction=Paths.rib_direction(at)
-	elif stage=="chest_cup":direction=Vector3.RIGHT
+	elif stage in ["chest_cup","left_chest_cup"]:direction=Vector3.RIGHT
+	elif owner=="chest_top":
+		# Work from the nearest aisle. The collar halves leave opposite
+		# ends of the roof. Back away from the left rear corner diagonally.
+		if sid.begins_with("CH-929"):direction=Vector3.RIGHT if sid.ends_with("001") else Vector3.LEFT
+		elif sid.begins_with("CH-930-R"):direction=Vector3.FORWARD.rotated(Vector3.UP,PI/12) # Beside the finished front.
+		elif sid.begins_with("CH-931"):direction=Vector3.BACK.rotated(Vector3.UP,PI/6 if "-L" in sid else 0.0)
+		else:direction=Vector3.FORWARD
 	elif stage=="chest_neck":
 		var trestles: Node=game.equipment.get_equipment("chest_trestles")
 		var offset:=at-AssemblyRuntime.vec(trestles.data.builds[owner].at)
@@ -358,7 +367,7 @@ func check_hoist(owner: String, sid: String, title: String) -> void:
 	var high: float=minf(way.y,hoist.data.hook[1]-reach-home.origin.y)
 	# As in the petal input cases, pump above the previous 370 mm petal
 	# before rolling in from the east. Probe the full descent from there.
-	if owner=="chest_cup":
+	if owner in ["chest_cup","left_chest_cup"]:
 		high=minf(.43,hoist.data.hook[1]-reach-home.origin.y)
 		expect(high>.42,label+" can rise above the fitted petals")
 	var entry:=home.translated(side+Vector3.UP*high)
@@ -402,7 +411,11 @@ func roll_paths(where: String, start: Transform3D, load_at: Variant=null) -> voi
 	var hits: Dictionary={}
 	var axle: Vector3=start*Vector3(0,0,hoist.AXLE)
 	var steps:=ceili(1.5/.04)
-	for degrees in range(-10,11):
+	# The wall behind the west collar leaves room for a quarter turn
+	# about the axle but no straight exit. Sweep the turn one degree at a time.
+	var angles:=range(-10,11)
+	if current_trip=="chest_top/CH-929__002":angles.append_array([-90,-75,-60,-45,45,60,75,90])
+	for degrees in angles:
 		var clear:=true
 		for i in range(-absi(degrees),steps+1):
 			var yaw:=deg_to_rad(degrees+mini(i,0)*signi(degrees))

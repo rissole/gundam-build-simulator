@@ -17,10 +17,15 @@ func run() -> void:
 	body.free()
 	var tasks: Dictionary=game.equipment.get_equipment("service_crane").tasks
 	for key in tasks:
-		# What the lift itself receives (the chest's base) belongs on its frame.
-		for end in ["source_pose"] if tasks[key].get("receiver_equipment","")=="chest_lift" else ["source_pose","receiver_pose"]:
-			var at: Vector3=AssemblyRuntime.vec(tasks[key][end].position)
-			expect(not (at.x>LiftGround.X.x and at.x<LiftGround.X.y and at.z>LiftGround.Z.x and at.z<LiftGround.Z.y),key+" is neither fetched from the lift's ground nor set down there: "+str(at))
+		# The joined chest leaves from the same bed that received its first beam.
+		var task: Dictionary=tasks[key]
+		for end in ["source","receiver"]:
+			var at: Vector3=AssemblyRuntime.vec(task[end+"_pose"].position)
+			var inside:=at.x>LiftGround.X.x and at.x<LiftGround.X.y and at.z>LiftGround.Z.x and at.z<LiftGround.Z.y
+			if end=="source" and task.get("source_equipment","")=="chest_lift":
+				expect(inside and task.source_support=="chest_lift_bed" and task.load_uid=="chest_base" and task.source_pose==tasks.side_beam_1.receiver_pose,key+" takes the joined chest from its bed")
+			elif task.get(end+"_equipment","")!="chest_lift":
+				expect(not inside,key+" "+end+" is off the lift's ground: "+str(at))
 	finish()
 
 func finish() -> void:

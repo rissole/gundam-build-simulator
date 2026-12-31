@@ -6,7 +6,7 @@ from chest_mounts import bare, fit
 FRONT, TOP = "chest_front", "chest_top"
 # Floor stands have sunk before the rolling stands take their place.
 # The right side edge must drop west of the web shoe at x -8.45.
-HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-10.09, 1.32, 20.53]}
+HOME = {FRONT: [-7.1, 1.57, 17.58], TOP: [-10.09, 1.32, 20.53]}
 CENTRE = {FRONT: [0, 13.965, -1.60], TOP: [0, 15.2, -.45]}
 SPREAD = 1.02
 CHAPTERS = [
@@ -99,6 +99,12 @@ def flight(owner, uid, source, part, side, index):
     at = [at[0], round(at[1]+.003, 6), at[2]]  # off its bearers by a hair, or the lift counts them as in the way
     points = {"magnet_"+k: [sign*w*.24 if along else 0, h/2, 0 if along else sign*d*.24]
               for k, sign in (("a", -1), ("b", 1))}
+    # The forward ends of the webs step down below their bounding boxes.
+    # Put the first magnet on the flat ledge of each cutout.
+    if part["family"] == "CH-901":
+        points["magnet_a"] = [0, .7945, -.23]
+    elif part["family"] == "CH-905":
+        points["magnet_a"] = [0, .5755, -.441]
     return dict(task=task, title=part["short_title"], load_uid=uid, owner=owner, slot=uid,
                 secured=task, support=task+"_rack", position=at, rotation=[0, yaw, 0], seat=seat,
                 seat_rotation=[0, 180 if abs(source["quaternion"][1]) > .99 else 0, 0],
@@ -158,9 +164,14 @@ def build(chest, steps, trip, frame):
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
                             if family in ("CH-908-R", "CH-908-L"):
+                                # Line up before the turned-up rear edge reaches
+                                # the webs. The outer skin is over a metre deep.
+                                spec["way"] = [0, 0, -1.15]
                                 spec["stood"] = [.55*side, 0, -.83]  # Outside the lift, facing the rim.
-                            if uid == "CH-902-C__002":
-                                spec["stood"] = [-.7, 0, -.7]  # The chest on its lift stands straight behind this one.
+                            if family == "CH-933-D":
+                                # Follow the rake from above the roof, leaving
+                                # the folded return clear as the hoist rolls in.
+                                spec["way"] = [round(v*3.4, 6) for v in spec["way"]]
                     fit(actions, uid, kind)
                 # Keep the screw heads and press fits clear for working from inside.
                 if carry == "pocket":

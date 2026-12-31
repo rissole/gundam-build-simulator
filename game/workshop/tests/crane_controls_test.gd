@@ -117,10 +117,27 @@ func covered(points: PackedVector3Array) -> float:
 		if not covering(point).is_empty():count+=1
 	return float(count)/maxi(1,points.size())
 
+## The later chest builds are still loose stock in the foot world. Assemble
+## their profiles in the pickup frame, including the anchored child builds.
+func built_shapes(owner: String, parent := Transform3D.IDENTITY) -> Array:
+	var result: Array=[]
+	for sid in game.runtime.definition(owner).slots:
+		var slot: Dictionary=game.model.slot_definition(owner,sid)
+		var local: Transform3D=parent*game.runtime.local_slot_pose(owner,sid,false)
+		if slot.has("assembly"):
+			if slot.has("child_anchor_slot"):local=local*game.runtime.local_slot_pose(slot.assembly,slot.child_anchor_slot,false).affine_inverse()
+			result.append_array(built_shapes(slot.assembly,local))
+			continue
+		var profile: Array=slot.get("collision_shapes",game.model.definitions.parts[slot.accepts].get("collision_shapes",[]))
+		for entry in SolidHandling.authored_shapes(profile,game.runtime.sources[slot.pose_source].mesh.get_aabb()):
+			entry.transform=local*entry.transform
+			result.append(entry)
+	return result
+
 ## Points over the load's faces, in its own frame.
-func surface(spacing := .25) -> PackedVector3Array:
+func surface(shapes: Array, spacing := .25) -> PackedVector3Array:
 	var cells := {}
-	for entry in crane.load_geometry().shapes:
+	for entry in shapes:
 		var faces: PackedVector3Array=entry.shape.get_debug_mesh().get_faces() if entry.shape is ConvexPolygonShape3D or entry.shape is ConcavePolygonShape3D else PackedVector3Array()
 		if entry.shape is BoxShape3D:
 			var box:=BoxMesh.new();box.size=entry.shape.size;faces=box.get_faces()
@@ -139,9 +156,12 @@ func clear_view(key: String) -> void:
 	for bar in crane.rig_bar.get_children():
 		expect(frame_bounds.encloses(bar.transform*bar.mesh.get_aabb()),key+" spreader keeps "+str(bar.name)+" within its sweep")
 	expect(is_same(data,ride.spec.routes[key]),key+" is judged by its own ride data")
-	var points:=surface()
+	var shapes: Array=crane.load_geometry().shapes
+	if key in ["pilot_door","chest_turn","left_chest_turn","back_right","tie_right","tie_left"] or key.begins_with("mount_"):
+		shapes=built_shapes(crane.uid)
+	var points:=surface(shapes)
 	# A spine block is barely a cell across. Resample small loads at a finer spacing.
-	if points.size()<=10:points=surface(.0625)
+	if points.size()<=10:points=surface(shapes,.0625)
 	expect(points.size()>10,key+" has a load to look at: "+str(points.size()))
 	var deck:=Transform3D(Basis.IDENTITY,ride._deck_local(data))
 	var seen_from := func(beam: Transform3D) -> Transform3D:return (ride._deck_transform(beam,data)*deck).affine_inverse()
