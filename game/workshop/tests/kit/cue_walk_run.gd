@@ -15,7 +15,8 @@ func walk(part: PackedStringArray) -> void:
 	if not await start(part[3] if part.size()>3 else part[0]):return
 	var began:=Time.get_ticks_msec()
 	var walk_=Walk.new(game)
-	walk_.drive_hands = part[0] in ["chest_neck","chest_neck_walls","cockpit_seat","cockpit_pedals"]
+	# Not "chest_neck_walls": its cover is wound from below, where the walk finds no footing yet; chest_neck_cover_input_test does it by hand.
+	walk_.drive_hands = part[0] in ["chest_neck","cockpit_seat","cockpit_pedals"]
 	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
