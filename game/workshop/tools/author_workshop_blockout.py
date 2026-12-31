@@ -620,7 +620,8 @@ def parts_hall():
     # across the height of the rubber, clear of the outer envelope.
     for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L",
                    "CH-337-R", "CH-337-L", "CH-895-A", "CH-895-C",
-                   "CH-892-A", "CH-892-C", "CH-988-R", "CH-988-L"):
+                   "CH-892-A", "CH-892-C", "CH-988-R", "CH-988-L",
+                   "CH-688", "CH-904", "CH-906-E"):
         shelved[family]["rail"] = leg_engine_storage.bearing(family, shelved[family], chest_storage.data())
     # The open fork bears on its web, inside the overall bounding box.
     if "HD-573" in shelved:
