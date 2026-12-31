@@ -7302,7 +7302,7 @@
 {"id":"pedal_dampers","definition":"pedal_dampers","label":"Pedal dampers","base":"CH-790__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0},
 {"id":"pedal_plate","definition":"pedal_plate","label":"Pilot's pedals","base":"CH-781__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0},
 {"id":"pedal_pair","definition":"pedal_pair","label":"Pedals","base":"CH-786__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0},
-{"id":"left_chest_hub_motor","definition":"left_chest_hub_motor","label":"Shoulder motor","base":"CH-480__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0}],
+{"id":"left_chest_hub_motor","definition":"left_chest_hub_motor","label":"Shoulder motor","base":"CH-480__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0,"behind":"chest_hub_motor"}],
 "items":[
 {"instance_id":"CH-163__001","source_id":"CH-163__001","part_id":"CH-163","kind":"ch-163","location":"bin"},
 {"instance_id":"CH-165__001","source_id":"CH-165__001","part_id":"CH-165","kind":"ch-165","location":"bin"},
