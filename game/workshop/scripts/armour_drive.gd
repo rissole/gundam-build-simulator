@@ -347,6 +347,12 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func work(id: String, key: String) -> void:
 	if key!=_next(id) or not _ready_for(id,key):return
+	if key.begins_with("push_intake_"):
+		var owner := key.trim_prefix("push_")
+		var result: Dictionary = game.model.install_supported(BASE,owner,owner,owner+"_forks")
+		if not result.ok:return
+		game.runtime.mount(BASE,owner,owner)
+		game.refresh_assembly_collision(BASE)
 	made[key] = true
 	turning = ""
 	stroke = 0

@@ -154,3 +154,12 @@ def build(chest, doc, steps, trip, down, up):
                     list(doc["assemblies"][owner]["slots"]))
         step["completed_by"] = action["completed_by"]
     roll("right")
+
+    def push(side):
+        owner = "intake_"+side
+        action = motion("push_"+owner, owner, "Push", "Intake", previous[:], forks=True)
+        action["slots"] = [owner]
+        page("Push the "+side+" intake", "Push the "+side+" intake off the forks until all four noses catch.",
+             [owner], [action], list(doc["assemblies"][owner]["slots"]))
+        previous[:] = [owner]
+    push("right")
