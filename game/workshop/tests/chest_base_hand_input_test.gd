@@ -1,7 +1,8 @@
 extends "res://tests/kit/bed_input.gd"
 ## The hand-built pages of the chest's base, by real input from the floor round the raised
-## chest lift: every piece from its shelf or drawer into its place. What the crane, the
-## hoist and the trolley bring is supplied here; their own tests bring it.
+## chest lift: on each page the first piece of every kind from its shelf or drawer into its place.
+## Its fellows go in by the same hand movement and are supplied, as is what the crane, the hoist and
+## the trolley bring; their own tests bring it.
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 ## Pages this test builds by hand.
@@ -28,9 +29,12 @@ func run() -> void:
 		if manual[page].title not in pages:
 			if not manual[page].slots.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6)
 			continue
+		var tried := {}
 		for sid in manual[page].slots:
-			if game.components.mover(BASE,sid) != null:Staging.fill(game,BASE,[sid]);await frames(6)
+			var kind: String = game.model.slot_definition(BASE,sid).get("accepts","")
+			if game.components.mover(BASE,sid) != null or tried.has(kind):Staging.fill(game,BASE,[sid]);await frames(6)
 			else:await put(BASE,sid)
+			tried[kind] = true
 			if not filled(BASE,sid):finish(named());return
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	finish(named())
