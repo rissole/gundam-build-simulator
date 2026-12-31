@@ -256,3 +256,5 @@ def build(chest, doc, steps, trip, down, up):
     catch("right")
     cover("left", -1)
     catch("left")
+    lower("belly_panel", "Under-chest panel", "Bring the panel level with both peg sockets.",
+          [0,0,-.50], dict(left=[-.54,0,0],right=[.54,0,0]))
