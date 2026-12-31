@@ -5,7 +5,7 @@ the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md
 
 ## Where the chest is
 
-Branch `swarm/chest-ride` (worktree `ST1`), being pushed to GitHub for its full run. It holds everything from the chest's other
+Branch `swarm/chest-ride` (worktree `ST1`), on GitHub up to `8d939202e`. It holds everything from the chest's other
 branches, the core's way in (`core-way`), the red cases (`chest-reds`) and main. In main, chest, backpack, both arms and
 head are still blocks; on the branch the chest and the core are the player's own build, on the robot.
 
@@ -31,15 +31,24 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 **Fresh saves:** `stage-fixtures/4c115b85e1cfe472`, all 45 groups pass, every crane load judged from the lift off to the seat.
 
-**Running:** the one full run, on GitHub, branch `swarm/chest-ride` (`gh run list --branch swarm/chest-ride`).
+**The full run** (GitHub 52966831892, on `8d939202e`): 1,369 of 1,511 cases pass, 142 fail.
+
+- **72 ran into the 180 s limit, one cause:** every frame worked out every empty hole on a moving part in the whole hall, so all
+  tests took 1.46 times as long and the game was slower for the player as well. Mended on the branch: aiming takes 9 ms a frame
+  instead of 29 (main: 13.5), with the same list of holes in 54 views. Not yet shown on GitHub.
+- **70 are real, by cause in four lanes** (packets `RD1` to `RD4` on the branch, each its own worktree and branch `swarm/reds-N`):
+  RD1 crane trips and loads (the intake stand blocks the foot's way to the leg), RD2 what blocks machines in the hall (arm bench,
+  parts trolley), both Astra; RD3 cases that still describe the old block, RD4 hand movements that fail, both Claude agents.
+  Every failed case's log: `~/.local/share/christmas-swarm/red-logs`.
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Mend what the full run finds, run only those cases again, then main (batch 70). After any merge regenerate in this order,
-   with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
-3. Then the wider plan on the [board](board.md): second booster engine (`BE2-packet.md` on the branch, worktree `BE2`, `swarm/second-engine`; with Astra since midnight), cables from a coil
-   ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
+2. Merge `swarm/reds-1` to `-4`, regenerate in this order with `GODOT_BIN` set: `author_chest_build.py`,
+   `author_workshop_blockout.py`, `author_leg_prototype.py`; fresh saves; then main (batch 70).
+3. Next batch, both finished and waiting: the second booster engine (`swarm/second-engine`, `BE2-handoff.md`: 27 steps, walked)
+   and the head's pages 70 to 98 (`swarm/head-join`, `HD7-handoff.md`: 29 pages, walked). Then the wider plan on the
+   [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)).
 
 ## Worth knowing
 
@@ -52,7 +61,7 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 ## Limits
 
-Claude stops at 90% of the week (82% on 31 December, 22:33; resets 4 January). Astra always may run
+Claude stops at 90% of the week (82% on 1 January, 00:30; resets 4 January). Astra always may run
 without its sandbox on this project (user, 31 December), and to 0%
-(user, 31 December: "I authorise you to completely send astra to 0"); it had 8% at 23:20 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
+(user, 31 December: "I authorise you to completely send astra to 0"); it had 5% at 00:25 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?
