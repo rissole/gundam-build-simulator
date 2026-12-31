@@ -112,7 +112,13 @@ func _moving_point(owner: String, record: Dictionary, pose: Transform3D) -> Vect
 ## no machine carries one across FAR_MARGIN in that time, and a change to the model clears them all.
 const FAR_MARGIN = 3.0
 const FAR_CALLS = 16
+const NEAR_MARGIN = 0.6
+const NEAR_CALLS = 8
 var _far_call := 0
+
+## How far a point is from the aim ray; behind the eye, from the eye itself.
+static func _off_ray(offset: Vector3, forward: Vector3) -> float:
+	return (offset-forward*maxf(0.0,offset.dot(forward))).length()
 
 ## Static connection points grouped in owner-local cells, so a view can skip
 ## every point of a cell the aim cone cannot reach.
@@ -236,7 +242,13 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 				var child_target: String = record.child_target
 				if not child_target.is_empty() and a.slots.get(child_target,"").is_empty():continue
 				turn += 1
-				if turn%FAR_CALLS != 0 and record.has("last") and eye.distance_squared_to(pose*record.last) > far_squared:continue
+				if record.has("last"):
+					var last: Vector3 = pose*record.last
+					if turn%FAR_CALLS != 0 and eye.distance_squared_to(last) > far_squared:continue
+					# Close by, but well off the aim on work the aim ray misses.
+					if cull and turn%NEAR_CALLS != 0 and _off_ray(last-eye,-axis) > record.radius+NEAR_MARGIN:
+						if discovered < 0:discovered = 1 if view.discovered(owner) else 0
+						if discovered == 0:continue
 				point = _moving_point(owner,record,pose)
 				record.last = pose.affine_inverse()*point
 			else:
