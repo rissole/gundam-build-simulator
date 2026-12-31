@@ -12,6 +12,7 @@ func run() -> void:
 	too_low="";BASE="chest_base";part="lifting bracket";first=pair()=="Front brackets"
 	var manual: Array=game.runtime.definition(BASE).manual
 	await banded()
+	if first:expect(game.station_error("floor_track","cockpit_frame")=="Fit the front brackets","keep the approach clear")
 	for title in ["Front brackets","Rear brackets"]:
 		if title!=pair():
 			if title=="Front brackets":await supplied(BASE,manual[manual.find_custom(func(row):return row.title==title)].slots)
@@ -23,8 +24,10 @@ func run() -> void:
 		var heavy: Array=manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid)==hoist)
 		for sid in heavy:
 			if not await swung(sid,sid==heavy.back()):finish(named());return
+			if title=="Front brackets":expect(not game.station_error("floor_track","cockpit_frame").is_empty(),"secure both brackets before parking")
 			for screwed_in in manual[page].slots.slice(manual[page].slots.find(sid)+1,manual[page].slots.find(sid)+3):await supplied(BASE,[screwed_in])
 		expect(game.manual_progress.status(BASE,page)=="done",title+" is done")
+	expect(game.station_error("floor_track","cockpit_frame").is_empty(),"release the track after the front bolts")
 	expect(game.model.integrity_errors().is_empty(),"the model holds")
 	finish(named())
 

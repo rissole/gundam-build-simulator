@@ -1896,7 +1896,7 @@
  "bench_span":false,
  "handling":{"distance":0.8},
  "slots":{
-  "CH-453__001":{"accepts":"ch-453","label":"CH-453 · Rear beam","pose_source":"CH-453__001","requires":[]},
+  "CH-453__001":{"accepts":"ch-453","label":"CH-453 · Rear beam","pose_source":"CH-453__001","requires":[],"requires_state":{"all":[{"owner":"chest_base","slot":"CH-243__001"},{"owner":"chest_base","slot":"H-16100__CH001"},{"owner":"chest_base","slot":"H-16100__CH005"},{"owner":"chest_base","slot":"CH-243__002"},{"owner":"chest_base","slot":"H-16100__CH002"},{"owner":"chest_base","slot":"H-16100__CH006"}]},"state_refusal":"Fit the front brackets","fitting_only":true},
   "CH-454__001":{"accepts":"ch-454","label":"CH-454 · Front beam","pose_source":"CH-454__001","requires":["CH-453__001"],"target_offset":[0.0,0.076,0.0]},
   "CH-455__001":{"accepts":"ch-455","label":"CH-455 · Rear corner","pose_source":"CH-455__001","requires":["CH-454__001"],"target_offset":[0.0,0.076,0.0]},
   "CH-455__002":{"accepts":"ch-455","label":"CH-455 · Rear corner","pose_source":"CH-455__002","requires":["CH-454__001"],"target_offset":[0.0,0.076,0.0]},

@@ -27,7 +27,7 @@ def offset(source, axis, reach):
     return [round(a*reach, 6) for a in row]
 
 
-def build(chest, chapters, builds, used):
+def build(chest, chapters, builds, used, base_manual):
     rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels")}
     kinds = {item["instance_id"]: item["kind"] for item in chest["items"]}
     definitions = {}
@@ -138,6 +138,11 @@ def build(chest, chapters, builds, used):
     steps = []
     chapters[FLOOR] = ["Cockpit floor", steps]
     page(TRACK, "Ends of the floor", "Set both beams on the stands in front of the lift. Drop the corners over the ends and bolt them down.", rows["f1"])
+    # The beam already occupies the loaded hoist's approach before the drop.
+    brackets = next(row["slots"] for row in base_manual if row["title"] == "Front brackets")
+    definitions[TRACK]["slots"][rows["f1"][0]].update(
+        requires_state={"all": [{"owner": "chest_base", "slot": sid} for sid in brackets]},
+        state_refusal="Fit the front brackets", fitting_only=True)
     page(TRACK, "Side rails and cross beams", "Tap the four rail pins home. Hook both cross beams into the rails and tighten the screws.", rows["f2"],
          ("pin", "D-20100", "Tap the pins"), rows["f3"])
     page("ear_1", "First ear", "Set the ear across workbench 2. Fit both studs, washers and nuts.", side(1, "f4"))

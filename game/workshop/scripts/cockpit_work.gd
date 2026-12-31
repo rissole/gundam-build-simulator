@@ -31,7 +31,7 @@ func setup(workshop: Node, lift: Node = null) -> void:
 		for sid in spec.slots:
 			if spec.slots[sid].has("accepts"):
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
-	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),func(_id):return "")
+	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),_track_error)
 	track = game.stations[TRACK]
 	lift.dock_track(track)
 	rest = track.global_position-Vector3.UP*.02
@@ -130,7 +130,13 @@ func controls() -> Array[Dictionary]:
 			"point":point,"on_build":job.owner,"on_work":job.owner!=FRAME,"allowed":allowed,"outline":true}))
 	return entries
 
+func _track_error(_id: String) -> String:
+	return EquipmentRegistry.gate_error(game,FRAME,game.runtime.definition(FRAME).root_slot)
+
 func action_error(action: String) -> String:
+	if action.begins_with("wedge"):
+		var reason := _track_error(FRAME)
+		if not reason.is_empty():return reason
 	if game.hands.occupied():return Refusal.HANDS_FULL
 	return "" if jobs.has(action) and _available(action) else "Already there"
 

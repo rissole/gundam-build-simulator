@@ -410,7 +410,7 @@ def document():
     chest_cup.on_stand(chest, joint, steps, trip)
     used.extend(uid for uid in joint["slots"] if uid in items)
     used.extend(cup["slots"])
-    cockpit = chest_cockpit.build(chest, steps, builds, used)
+    cockpit = chest_cockpit.build(chest, steps, builds, used, manual)
     assert len(used) == len(set(used)), "A piece goes on twice"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)
     definition = {"title": "Chest base", "root_slot": ROOT_UID, "frame_source": ROOT_UID, "carry_class": "equipment",
