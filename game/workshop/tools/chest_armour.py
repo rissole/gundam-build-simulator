@@ -164,7 +164,14 @@ def build(chest, steps, trip, frame):
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
                             if family in ("CH-908-R", "CH-908-L"):
+                                # Line up before the turned-up rear edge reaches
+                                # the webs. The outer skin is over a metre deep.
+                                spec["way"] = [0, 0, -1.15]
                                 spec["stood"] = [.55*side, 0, -.83]  # Outside the lift, facing the rim.
+                            if family == "CH-933-D":
+                                # Follow the rake from above the roof, leaving
+                                # the folded return clear as the hoist rolls in.
+                                spec["way"] = [round(v*2.8, 6) for v in spec["way"]]
                             if uid == "CH-902-C__002":
                                 spec["stood"] = [-.7, 0, -.7]  # The chest on its lift stands straight behind this one.
                     fit(actions, uid, kind)
