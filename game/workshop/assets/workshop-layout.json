@@ -54070,7 +54070,17 @@
           0.1
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "visual_size": [
+          0.1,
+          1.14,
+          0.1
+        ],
+        "visual_offset": [
+          0,
+          0.005,
+          0
+        ]
       },
       {
         "id": "wing_left_20.6_mast",
@@ -55473,7 +55483,17 @@
           0.1
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "visual_size": [
+          0.1,
+          1.14,
+          0.1
+        ],
+        "visual_offset": [
+          0,
+          0.005,
+          0
+        ]
       },
       {
         "id": "wing_right_20.6_mast",
