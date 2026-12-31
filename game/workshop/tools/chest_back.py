@@ -24,6 +24,7 @@ PAGES = [
     ('back_left', 'e1', 'Lay out the left posts and ribs. Tighten the seven screws.', 'Tighten', 'H-10080'),
     ('back_left', 'e2', 'Press the strip and rubber sheets onto the left frame.', 'Press', 'CH-945-C'),
     ('back_left', 'e4', 'Bring the hook arm on the trolley. Bolt on the arm, tooth and crown.', 'Tighten', 'H-12120'),
+    ('back_left', 'e5', 'Fit the foot arm and rubber foot. Pull the buffer through the left post.', 'Pull', 'CH-948'),
 ]
 
 
