@@ -400,7 +400,7 @@ func attach() -> void:
 		game.equipment.get_equipment("line_couplings").engine.guide_upper(game)
 	if definition(t.owner).has("pump"):
 		game.equipment.get_equipment("pump_drive").fitted(t.owner,t.sid)
-	if definition(t.owner).has("engine"):
+	if definition(t.owner).has("engine") or definition(t.owner).has("screw_stars"):
 		game.equipment.get_equipment("engine_cart").fitted(t.owner,t.sid)
 	# The fitted part is its own confirmation: no success toast.
 	game.hud.refresh()

@@ -1,4 +1,5 @@
 ROUTINE = (
+    'engine_star_test',
     'engine_swap_test',
     'frame_pump_test',
     'chamber_ports_test',
@@ -64,6 +65,7 @@ ROUTINE = (
 )
 
 STAGED = {
+    'engine_star_test': 'booster_axles_second',
     'engine_swap_test': 'booster_covers',
     'crane_ride_crown_test': 'head_sensors',
     'turbine_way_test': 'booster_armoured',
@@ -110,6 +112,10 @@ STAGED = {
 }
 
 CUE_WALKS = {
+    'cue_booster_axles_second': 'booster_axles_second',
+    'cue_booster_frame_second': 'booster_frame_second:1:3',
+    'cue_booster_frame_second_later': 'booster_frame_second:4:5',
+    'cue_booster_beams_second': 'booster_beams_second',
     'cue_booster_pumps_3_end': 'booster_pumps:19:21',
     'cue_booster_covers': 'booster_covers',
     'cue_booster_engine_chamber_2': 'booster_engine_chamber:4:9999:booster_met',

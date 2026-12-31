@@ -273,6 +273,9 @@ func sweep(where: String, part: String, a: Transform3D, b: Transform3D, contacts
 func check_crane(key: String) -> void:
 	if seen.has(key):return
 	trip(key)
+	if crane.tasks[key].get("rig_adapter") == "engine_head":
+		var faults := rider_faults(key)
+		expect(faults.is_empty(),label+" load, rider and platform: "+"; ".join(faults))
 	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
 	crane._select_route(key);crane.station="source";ride._configure_route()
 	var data: Dictionary=ride.spec.routes[key]

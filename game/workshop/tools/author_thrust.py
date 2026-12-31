@@ -572,6 +572,22 @@ def engine(reg, sources, parts, number):
                         milestones=dict(made, ready=ready), slots=slots, manual=manual, engine=dict(ring=ring, moves=moves, waits=dict.fromkeys(halves, "screws")))
 
 
+def screw_stars(build, patterns):
+    """One pocket sweep per group. Indices are in the drawing's fit order."""
+    stars = []
+    for step in build["manual"]:
+        if step["title"] not in patterns:
+            continue
+        order = patterns[step["title"]]
+        holes, = [row["slots"] for row in step["objectives"] if row["op"] == "fit"
+                  and len(row["slots"]) == len(order) and row["slots"][0].startswith("H-")]
+        assert sorted(order) == list(range(len(holes)))
+        assert len({build["slots"][sid]["accepts"] for sid in holes}) == 1
+        stars.append([holes[i] for i in order])
+    assert len(stars) == len(patterns)
+    build["screw_stars"] = stars
+
+
 def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
@@ -608,11 +624,18 @@ def generate():
             name = f"booster_axle_{unit}"
             axles.extend([[name, 0], [name, 1]])
             assemblies[name] = axle(reg, sources, parts, number, unit)
+            if number == 2:
+                screw_stars(assemblies[name], {"Axle nut": [0, 2, 4, 1, 3]})
             builds.append(dict(id=name, definition=name, label="Axle", base=page(reg, number, "t1")["slots"][side-1], home=[0, 0, 0], home_rotation_degrees=[0, 0, 0],
                                home_shelf=True, home_aside=round(.35*(unit-2.5), 3)))
         fuel = f"booster_fuel_plug_{number}"
         builds.append(dict(id=fuel, definition=plug_name(number), label="Fuel plug", base=page(reg, number, "t3")["slots"][0],
                            home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=-.11*(number-1)))
+        if number == 2:
+            screw_stars(frame, {
+                "First axle": [0, 3, 1, 2], "Second axle": [0, 3, 1, 2],
+                "Beam dowels": [0, 3, 1, 2], "Rear socket": [0, 3, 1, 2],
+            })
         assemblies[parent["id"]] = frame
         cuts = [0, BEAMS, BASE, PUMP, JOINED, COVERS, len(frame["manual"])]
         sections = [axles+[[fuel, 0]]] + [[[parent["id"], i] for i in range(lo, hi)] for lo, hi in zip(cuts, cuts[1:])]

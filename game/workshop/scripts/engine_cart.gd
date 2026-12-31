@@ -37,6 +37,9 @@ var pins := 0.0
 const SPRINGING := .27
 const DROPS := .05
 var ring_left := 0.0
+var star: Array = []
+var driver_owner := ""
+var next_screw := 0.0
 
 func setup(workshop: Node, layout: Node) -> void:
 	head = 1.9
@@ -103,6 +106,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	return []
 
 func apply(saved: Dictionary) -> void:
+	star.clear()
 	travel = saved.get("travel",PARK if game.model.assemblies.has(NEXT) and game.model.assemblies[NEXT].location != "support:plate_rack_3" else 0.0)
 	_restore()
 
@@ -162,6 +166,7 @@ func physics(delta: float) -> void:
 	var previous := way
 	super(delta)
 	if way != previous:_position_carts()
+	_drive(delta)
 	if ring_left > 0.0:
 		ring_left = maxf(0.0,ring_left-delta)
 		_show_ring()
@@ -170,7 +175,37 @@ func physics(delta: float) -> void:
 	pins = move_toward(pins,goal,PIN_SPEED*delta/PINS)
 	_show_pins()
 
+## A click starts at the chosen hole and takes the remaining screws from the same pocket.
+## Only installed identities persist. Another click resumes a short or interrupted sweep.
+func _drive(delta: float) -> void:
+	if star.is_empty():return
+	next_screw -= delta
+	if next_screw > 0.0:return
+	var sid: String = star.pop_front()
+	var kind: String = game.model.slot_definition(driver_owner,sid).accepts
+	var uid: String = game.model.find_item(kind,"pocket")
+	if uid.is_empty() or game.selected_kind != kind or not game.equipment.placement_error(driver_owner,sid).is_empty():
+		star.clear()
+		return
+	var result: Dictionary = game.model.install(driver_owner,sid,uid)
+	if not result.ok:
+		star.clear()
+		game.hud.toast(result.error)
+		return
+	game.components.sync(driver_owner)
+	next_screw = .075
+
 func fitted(id: String, sid: String) -> void:
+	star.clear()
+	for holes in game.runtime.definition(id).get("screw_stars",[]):
+		var start: int = holes.find(sid)
+		if start < 0:continue
+		driver_owner = id
+		for i in range(1,holes.size()):
+			var hole: String = holes[(start+i)%holes.size()]
+			if game.model.assemblies[id].slots[hole].is_empty():star.append(hole)
+		next_screw = .075
+		return
 	if id != engine or sid != _ring():return
 	ring_left = SPRINGING
 	_show_ring()

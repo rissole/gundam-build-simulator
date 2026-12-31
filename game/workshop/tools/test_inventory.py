@@ -430,7 +430,8 @@ TRIP_RANGES = (
     ("hatch_frame", "top_nose"),
     ("chest_front_on", "chest"),
     ("core", "booster_chamber_second"),
-    ("booster_frame", "backpack"),
+    ("booster_frame", "booster_axles_second"),
+    ("booster_frame_second", "backpack"),
     ("left_arm", "head_sensors"),
 )
 
