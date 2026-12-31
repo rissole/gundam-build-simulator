@@ -56,9 +56,9 @@ import engine  # noqa: E402
 OUT = HERE.parent / "assets" / "leg-engine"
 PATH = OUT / "engine-parts.json"
 ENGINES = "AB"                                       # the two in one calf
-# Numbers whose kind the game has already: the leg's own three, and the chest's seven.
-SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025", "H-16040", "H-10050", "H-06050", "R-12")}
-CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025", "H-16040", "H-10050", "H-06050"}          # drawn with the chest's own model
+# Shared stock includes turned rings. Only steel drawn from chest/hardware.glb belongs in CHEST.
+SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025", "H-16040", "H-10050", "H-06050", "R-12", "OR-026")}
+CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025", "H-16040", "H-10050", "H-06050", "W-10", "H-10030"}          # drawn with the chest's own model
 # "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}
 POCKET = {"H-24050", "LG-638"}                       # by hand in the design; eight and six on a page, and lighter than the M24 screws the game pockets
