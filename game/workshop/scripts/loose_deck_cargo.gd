@@ -3,6 +3,8 @@ extends RefCounted
 ## the registry, and returns to dynamic physics as soon as it leaves its support.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CONTACT = .008
+## How far over a deck a part may lie and still ride: on the lift's shelf, or on another part.
+const STACK = 1.2
 var _cargo: Dictionary = {}
 var _observed: Dictionary = {}
 ## One reusable deck probe; refresh() runs every physics tick.
@@ -37,14 +39,26 @@ func refresh(game: Node, items: Array) -> void:
 		for surface in equipment.cargo_decks():
 			var support: CollisionObject3D = surface.body
 			var bounds: AABB = surface.bounds
+			bounds.size.y += STACK
 			if _probe.size != bounds.size:_probe.size = bounds.size
 			var query := _deck_query
 			query.shape = _probe;query.transform = support.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center());query.collision_mask = PhysicsLayers.LOOSE_PARTS
+			# What each part lies against. One that only touches what rides, rides too.
+			var resting: Dictionary = {}
 			for hit in support.get_world_3d().direct_space_state.intersect_shape(query,256):
 				var body = hit.collider as WorkshopPart
-				if body == null or support.is_ancestor_of(body) or next.has(body.get_instance_id()) or not _is_loose(game,body):continue
+				if body == null or support.is_ancestor_of(body) or next.has(body.get_instance_id()) or resting.has(body) or not _is_loose(game,body):continue
+				var touched := _touched(body)
+				if not touched.is_empty():resting[body] = touched
+			for left in resting.size():
+				var before: int = resting.size()
+				for body in resting.keys():
+					if resting[body].any(func(other):return other != support and not support.is_ancestor_of(other) and not resting.has(other)):resting.erase(body)
+				if resting.size() == before:break
+			# A ring of parts that only touch each other lies on nothing.
+			if not resting.values().any(func(touched):return touched.any(func(other):return other == support or support.is_ancestor_of(other))):continue
+			for body in resting:
 				var id = body.get_instance_id()
-				if not _contact(body,support):continue
 				var local = support.global_transform.affine_inverse()*body.global_transform
 				observed[id] = {"support":support,"pose":local}
 				var previous: Dictionary = _observed.get(id,{})
@@ -63,27 +77,19 @@ func refresh(game: Node, items: Array) -> void:
 func _stable(from: Transform3D, to: Transform3D) -> bool:
 	return from.origin.distance_to(to.origin) < .008 and from.basis.get_rotation_quaternion().angle_to(to.basis.get_rotation_quaternion()) < .015
 
-func _contact(body: WorkshopPart, support: CollisionObject3D) -> bool:
+## The bodies `body` lies on or leans against.
+func _touched(body: WorkshopPart) -> Array:
 	var space = body.get_world_3d().direct_space_state
-	var bounds = body.global_transform*SolidHandling.bounds(body)
-	var centre = Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)
 	var excluded: Array[RID] = [];Sweep.collect_rids(body,excluded)
-	# Stable support needs the load's centre over a real upward-facing surface.
-	# A neighbouring rail, hovering load or mere deck-volume overlap cannot claim it.
-	var ray = PhysicsRayQueryParameters3D.create(centre+Vector3.UP*.012,centre-Vector3.UP*CONTACT,PhysicsLayers.WORLD,excluded)
-	var below = space.intersect_ray(ray)
-	if below.get("collider") != support or below.normal.y < .85:return false
 	var shapes: Array[Dictionary] = [];Sweep.collect_shapes(body,Transform3D.IDENTITY,shapes)
-	var contact = false
+	var found := []
 	for entry in shapes:
 		var query = PhysicsShapeQueryParameters3D.new()
 		query.shape = entry.shape;query.transform = entry.transform.translated(Vector3.DOWN*CONTACT)
-		query.collision_mask = PhysicsLayers.WORLD;query.exclude = excluded;query.margin = 0.0
+		query.collision_mask = PhysicsLayers.WORLD|PhysicsLayers.LOOSE_PARTS;query.exclude = excluded;query.margin = 0.0
 		for hit in space.intersect_shape(query,64):
-			# A part bridging the deck and a fixed landing stays an obstruction.
-			if hit.collider != support:return false
-			contact = true
-	return contact
+			if hit.collider not in found:found.append(hit.collider)
+	return found
 
 func move_cargo(game: Node) -> void:
 	for entry in _cargo.values():

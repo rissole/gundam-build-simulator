@@ -960,11 +960,7 @@ def robot_documents(check=False):
             if step["view"] == "components":
                 physical = [definition["slots"][sid]["pose_source"] for sid in step["slots"]]
                 step["diagram_views"] = [diagram(step["title"], physical, step.get("context_sources", []))]
-    hand_kinds = {kind for kind, spec in parts.items() if spec.get("carry_class") in ("hand", "two_hand")} | {"pv-ring-half"}
-    for asset in ("assembly-definitions.json", "pitch-actuator-definitions.json"):
-        for kind, spec in json.loads((ASSETS / asset).read_text())["parts"].items():
-            if spec.get("carry_class") in ("hand", "two_hand"): hand_kinds.add(kind)
-    shelf_support = dict(parts=sorted(hand_kinds))
+    shelf_support = dict(hands=True)  # whatever hands can carry
     added_supports = {rail: dict(assemblies=["left_leg"], assembly_ids=["left_leg"]), crane: {}}
     for lift in workshop_layout["workshop"]["elevators"].values():
         for support_id in lift["shelf"]["supports"]:
