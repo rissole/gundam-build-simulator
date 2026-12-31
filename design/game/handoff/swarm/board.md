@@ -21,9 +21,9 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | JN4, Astra | `JT1`, `swarm/chest-join-2` | Joins the rest onto the joined chest: sticks, screens, door (`e8a43505e`), front, top, back plates, belly (`76f18c156`), then core frame and second shoulder |
 | HX2, Astra | `CS1`, `swarm/join-hatch` | On the joined chest: the one cause behind "Wrong side" on the hatch and the core frame's sides, the stuck magnets, the hatch's crane ride (`HATCH-reds.md`) |
 | JF1, Astra | `RV3`, `swarm/chest-join`, `970417f1d` | **On its way into main:** every other fault of `JOIN-reds.md`. One GitHub job now makes all staged saves for the 32 parts; third full run 52897277394. Before main: HX2, a review, green runs |
-| DK8, Astra | `CP6`, `swarm/chest-dock` | Core frame finished on the bench (from the checkpoint `57f8b6062`) |
+| Core frame | `swarm/chest-dock`, `764fdc12b` | Bench (17 pages) and onto the skeleton (11) finished; k and m wait for the chest on the waist (`DK8-handoff.md`). Goes into JN4's join |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
-| SK4, Astra | `CK1`, `swarm/shoulder-sockets` | Second shoulder finished: jaw side, one island too many (from the checkpoint `3cc378400`) |
+| Shoulders | `swarm/shoulder-sockets`, `78e98a77e` | Both finished through page 37; 38 to 41 per side wait for the standing skeleton (`SK4-handoff.md`). Goes into JN4's join |
 | ST1, Astra | `ST1`, `swarm/chest-ride` | **The chest's assembly begins:** the cockpit rides in on the pilot's sticks; then sticks, door, cables, screens |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
