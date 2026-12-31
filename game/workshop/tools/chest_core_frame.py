@@ -106,3 +106,5 @@ def bench_work(chest, bench, page, definitions):
         page(owner, side+" frame edges", "Lay the "+side.lower()+" half on stand "+"EF"[i]+". Fit the three edge strips inside the opening.",
              [[root],strips], direction=(.3,.4,-1))
         spec["milestones"]["ready"].append(root)
+        screws = rows["h2"][i::2]
+        page(owner, side+" edge screws", "Fasten the three strips from the inside.", [screws], strips, (.3,.4,-1))
