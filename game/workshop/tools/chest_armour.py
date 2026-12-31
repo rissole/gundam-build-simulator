@@ -99,6 +99,12 @@ def flight(owner, uid, source, part, side, index):
     at = [at[0], round(at[1]+.003, 6), at[2]]  # off its bearers by a hair, or the lift counts them as in the way
     points = {"magnet_"+k: [sign*w*.24 if along else 0, h/2, 0 if along else sign*d*.24]
               for k, sign in (("a", -1), ("b", 1))}
+    # The forward ends of the webs step down below their bounding boxes.
+    # Put the first magnet on the flat ledge of each cutout.
+    if part["family"] == "CH-901":
+        points["magnet_a"] = [0, .7945, -.23]
+    elif part["family"] == "CH-905":
+        points["magnet_a"] = [0, .5755, -.441]
     return dict(task=task, title=part["short_title"], load_uid=uid, owner=owner, slot=uid,
                 secured=task, support=task+"_rack", position=at, rotation=[0, yaw, 0], seat=seat,
                 seat_rotation=[0, 180 if abs(source["quaternion"][1]) > .99 else 0, 0],
