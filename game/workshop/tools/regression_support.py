@@ -146,6 +146,7 @@ FIXTURE_HANDOVERS = {
     "chest_neck": FIXTURE_JOB + "_neck",
     "chest_frame_sides": FIXTURE_JOB + "_sides",
     "cockpit_cage": FIXTURE_JOB + "_cockpit",
+    "cockpit_ride": FIXTURE_JOB + "_ride",
     "core_shell": FIXTURE_JOB + "_core",
     "booster_bands": FIXTURE_JOB + "_boosters",
     "booster_turnover": FIXTURE_JOB + "_turnover",

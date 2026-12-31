@@ -27,9 +27,19 @@ func _init(workshop: Node) -> void:
 	game = workshop
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
 	if parsed is Dictionary:_data = parsed
+	if game.model.assemblies.has("chest_base"):
+		var start: int = game.runtime.definition("chest_base").delivery_start
+		for chapter in _data.chapters:
+			for entry in chapter.get("steps",[]):_bind_delivery(entry,start)
+		for procedure in _data.procedures.values():_bind_delivery(procedure.first,start)
 	refresh()
 	game.model.changed.connect(mark_dirty)
 	if game.equipment.has_signal("manual_state_changed"):game.equipment.manual_state_changed.connect(mark_dirty)
+
+func _bind_delivery(entry: Array, start: int) -> void:
+	if entry[0]=="chest":
+		entry[0] = "chest_base"
+		entry[1] += start
 
 ## Several changes in one frame recompute once, at the end of that frame.
 func mark_dirty() -> void:

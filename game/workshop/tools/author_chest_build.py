@@ -550,6 +550,8 @@ def document():
                         *[{"id": ident, "definition": ident, "label": whole["title"], "location": "support:" + (whole["rack"] or whole["bed"]), **({"frame_offset": [-c for c in whole["frame"]]} if "frame" in whole else {"base": whole["root"]}),
                            "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in parents.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])], stand, rim, globe, *castings, *chest_neck.parents(), chest_hatch.parent(), *chest_armour.parents(panels)]}
     chest_left.build(chest, doc, steps)
+    import chest_on_waist
+    chest_on_waist.build(doc, steps)
     # Both shoulder trials precede the first web. Keep the two sets of trips together.
     left = [c for c in cranes if c.get("hand")]
     cranes[:] = [c for c in cranes if not c.get("hand")]
@@ -571,7 +573,7 @@ def chapters(steps):
         if at is not None:
             del lines[at:at + 2]
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core_shell"'))
-    made, after = [], "chest"
+    made, after = [], "right_leg_dock"
     for stage, (title, pages) in steps.items():
         made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (stage, title, after), '     "steps": ' + json.dumps(pages) + "},"]
         after = stage

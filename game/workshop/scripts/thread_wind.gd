@@ -23,6 +23,7 @@ var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
 var ends := {}
 var jaws := {}
+var followers := {}
 var draw_nuts: Array = []
 var drawn_slots: Array = []
 var places := {}
@@ -48,6 +49,10 @@ func setup(workshop: Node) -> void:
 				if not jaws.has(lead):jaws[lead] = []
 				jaws[lead].append(sid)
 				game.runtime.mounted_poses[owner+"."+sid] = _jaw_pose.bind(owner,sid,lead)
+			if slot.has("key_follower"):
+				var key_id: String = owner+"."+slot.key_follower
+				followers.get_or_add(key_id,[]).append(sid)
+				game.runtime.mounted_poses[owner+"."+sid] = _follower.bind(key_id,sid)
 			if slot.get("wind",{}).is_empty():continue
 			var key := register_thread(owner,sid,slot)
 			game.runtime.mounted_poses[key] = _pose.bind(key)
@@ -115,6 +120,19 @@ func _axis(key: String) -> Vector3:
 	var axis: Array = places[key].spec.get("axis",[0,1,0])
 	return Vector3(axis[0],axis[1],axis[2])
 
+# The cross pin travels with the key. The spring stays on the guide and
+# expands from its modelled 6 mm compressed length as the key backs out.
+func _follower(key: String, sid: String) -> Transform3D:
+	var owner: String = places[key].owner
+	var seat: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+	var datum := _end_pose(key)
+	var current := _pose(key)
+	if not game.model.slot_definition(owner,sid).spring:return current*datum.affine_inverse()*seat
+	var extension: float = current.origin.z-datum.origin.z
+	seat.origin.z += extension*.5
+	seat.basis.z *= 1.0+extension/.006
+	return seat
+
 func _pose(key: String) -> Transform3D:
 	key = places[key].get("bench",key)
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
@@ -126,6 +144,19 @@ func _pose(key: String) -> Transform3D:
 		var rotation:=Basis(_axis(key+"@leg"),remaining*float(final.turns)*TAU)
 		seat.origin+=seat.basis*(pivot-rotation*pivot+_axis(key+"@leg")*float(final.rise)*remaining)
 		seat.basis=seat.basis*rotation
+	if place.spec.has("after_hook"):
+		# First compress the spring, then turn the pin behind the lock plate.
+		seat.origin += _axis(key)*float(place.spec.rise)*maxf(0,1-home[key]*3)
+		seat.basis *= Basis(_axis(key),minf(1,left*1.5)*PI/2)
+		return seat
+	if place.spec.has("path") and home[key]<.8:
+		var path: Array = place.spec.path
+		var t := float(home[key])/.8
+		var segment := 0 if t<.7 else 1 if t<.9 else 2
+		var stops := [0.0,.7,.9,1.0]
+		var offset := AssemblyRuntime.vec(path[segment]).lerp(AssemblyRuntime.vec(path[segment+1]),inverse_lerp(stops[segment],stops[segment+1],t))
+		seat.origin += seat.basis*offset
+		return seat
 	if place.spec.has("press_offset"):
 		var slide:=minf(1,home[key]/.8)
 		var offset:=AssemblyRuntime.vec(place.spec.press_offset)*minf(1,left/.2)
@@ -176,6 +207,10 @@ func _draw(key: String) -> void:
 				if part.get_meta("slot_id","") != sid:continue
 				part.transform = _pose(other) if places.has(other) else _end_pose(other)
 				if ends[other].has("length"):_feed(other,part)
+	if followers.has(key):
+		for child in owner.get_children():
+			var follower: String = child.get_meta("slot_id","")
+			if child is MeshInstance3D and follower in followers[key]:child.transform = _follower(key,follower)
 	if jaws.has(key):
 		for child in owner.get_children():
 			var sid: String = child.get_meta("slot_id","")
@@ -185,6 +220,7 @@ func _draw(key: String) -> void:
 ## Standing in its thread, the crane's hook off it.
 func _open(key: String) -> bool:
 	if key == "chest_base.CH-199-C__001" and game.model.assemblies.chest_base.slots["CH-199-A__001"].is_empty():return false
+	if places[key].spec.has("after_hook") and home[places[key].spec.after_hook]<1.0:return false
 	if home[key] == 1.0 and grip.held != key or not _in(key):return false
 	if places[key].has("bench"):
 		if home[places[key].bench]<1.0:return false

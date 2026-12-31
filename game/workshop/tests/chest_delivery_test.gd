@@ -7,24 +7,9 @@ func run() -> void:
 	finish()
 
 func deliver_chest() -> bool:
-	var fixture=game.equipment.get_equipment("module_supports")
 	var crane=game.equipment.get_equipment("service_crane")
-	if not command(fixture,"template:chest"):return false
-	if not command(crane,"task:chest_store") or not command(crane,"go:source") or not command(crane,"down"):return false
-	supply_rig(crane,true)
-	if not command(crane,"up") or not command(crane,"go:receiver"):return false
-	crane.request("down");crane.physics(4.7);crane.request("stop")
-	var pelvis_body: AnimatableBody3D=game.assembly_node("pelvis")
-	var pelvis_physics: Transform3D=PhysicsServer3D.body_get_state(pelvis_body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
-	print("PELVIS_AT_CHEST node=",pelvis_body.global_position," physics=",pelvis_physics.origin)
-	expect(fixture.source_release>0 and fixture.source_release<1,"fixture clamps close after chest seat contact")
-	if not command(crane,"resume"):return false
-	expect(game.model.assemblies.chest.location=="support:bulky_fixture" and fixture.support_secured("chest"),"same physical chest transfers to closed fixture")
-	supply_rig(crane,false)
-	if not command(crane,"up") or not command(crane,"go:park"):return false
-	expect(not fixture.request("template:pelvis").is_empty(),"occupied chest prevents insert exchange")
-	fixture.request("advance");fixture.physics(1);fixture.request("stop")
-	if not command(fixture,"return"):return false
+	stages.supply_chest_height(game.equipment.get_equipment("chest_lift"),"up")
+	expect(game.model.assemblies.chest_base.location=="support:chest_lift_bed","the lift carries the full chest")
 	if not command(crane,"task:chest") or not command(crane,"go:source") or not command(crane,"down"):return false
 	supply_rig(crane,true)
 	if not command(crane,"up"):return false
@@ -33,11 +18,12 @@ func deliver_chest() -> bool:
 	if not traverse_error.is_empty():return false
 	crane.physics(2);crane.request("stop")
 	if not command(crane,"resume") or not command(crane,"down"):return false
-	expect(game.model.assemblies.chest.parent=="pelvis","waist seat mounts the existing chest hierarchy")
+	expect(game.model.assemblies.chest_base.parent=="pelvis","waist seat mounts the existing chest hierarchy")
 	expect(not crane.secured() and crane.action_error("detach:"+crane.END_IDS[0]).contains("retaining"),"seating alone cannot release the four lifting shoes")
 	if not command(crane,"up"):return false
-	expect(game.model.assemblies.chest.location=="support:crane_rigging" and game.model.assemblies.chest.parent.is_empty(),"An unfastened chest can lift off")
+	expect(game.model.assemblies.chest_base.location=="support:crane_rigging" and game.model.assemblies.chest_base.parent.is_empty(),"An unfastened chest can lift off")
 	if not command(crane,"down"):return false
+	if not gantry_front("upper",false):return false
 	var washers: Array=game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest")
 	game.model.transfer("ch-w36","bin","pocket","CH-W36__004")
 	expect(game.model.install("pelvis","chest/washer_1","CH-W36__004").ok,"interchangeable fourth washer fits first waist corner")

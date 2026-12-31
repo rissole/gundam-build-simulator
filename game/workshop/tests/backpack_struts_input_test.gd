@@ -4,7 +4,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## controls for that reason): clipped in at the upper walkway, lowered, each
 ## strut run out, pinned and locked by real aim, clicks and keys, and climbed
 ## back up between them. Supplied: the crane's delivery up to its landing and the hinge pins.
-const OWNER="chest"
+const OWNER="chest_base"
 const TITLE="Attach the backpack struts"
 ## Each strut's outer rear rope.
 const ROPES=["rear_11.0","rear_15.0"]

@@ -304,6 +304,15 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func work(owner: String, command: String) -> void:
 	if not jobs.has(command) or owner!=jobs[command].owner or not _available(command):return
+	if command=="final_shut" and game.model.assemblies[FRAME].location=="station:"+TRACK:
+		var error: String = game.model.station_to_support(FRAME,TRACK,"cockpit_passed")
+		if error.is_empty():
+			error = game.model.install_supported("chest_base",FRAME,FRAME,"cockpit_passed").get("error","")
+			if not error.is_empty():game.model.support_to_station(FRAME,"cockpit_passed",TRACK)
+		if not error.is_empty():
+			game.hud.toast(error)
+			return
+		game.mount_build(FRAME)
 	made[command] = true
 	if command=="ride":ride.distance = ride.TRAVEL
 	if command=="door_open" and grip==command:rise = 1.0

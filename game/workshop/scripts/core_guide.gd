@@ -122,6 +122,7 @@ func controls() -> Array[Dictionary]:
 			var bolt := _bolt(i)
 			if bolt:
 				result.append(control_entry(bolt,"bolt:"+str(i),"Core bolt",.065,{"verb":"Loosen" if bolts[i] else "Fasten","point":bolt.to_global(Vector3(0,.045,0)),"allowed":[game.runtime.node(QUARTERS[i])],"allow_body_hit":true}))
+	if not _seated():return result
 	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Rear plug",.08,{"verb":"Connect" if key=="connection" else "Disconnect","point":connection_nodes[key].global_position}))
 	return result
 
@@ -361,6 +362,7 @@ func _pose() -> void:
 		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 	if game.equipment!=null and game.equipment.get_equipment("core_controls")!=null:
 		game.equipment.get_equipment("core_controls")._queue()
+	for node in connection_nodes.values():node.visible=_seated()
 	if panel!=null:panel.visible=active and not bolts.any(func(value):return value)
 	if _crane()!=null:_crane()._refresh()
 	refresh_rig()

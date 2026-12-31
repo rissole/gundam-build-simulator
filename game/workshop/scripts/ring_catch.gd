@@ -73,7 +73,7 @@ func _show(id: String) -> void:
 # The engine work keeps both pairs parked. Once the crown is retained,
 # the next workbench build may clear a completed pair by hand.
 func _released(model: AssemblyModel, id: String) -> bool:
-	return model.milestone(id,"ready") and model.milestone("chest","head_crown_retained")
+	return model.milestone(id,"ready") and model.milestone("chest_base","head_crown_retained")
 
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")

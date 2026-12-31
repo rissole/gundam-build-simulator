@@ -7,7 +7,6 @@
       "title": "LG-140 · Shouldered knee axle",
       "short_title": "Shouldered knee axle",
       "carry_class": "two_hand",
-      "catalogue_image": "res://assets/part-images/lg-knee-axle.svg",
       "handling": {
         "rotation_degrees": [
           90,
@@ -878,8 +877,7 @@
             0.2
           ]
         }
-      ],
-      "catalogue_image": "res://assets/part-images/lg-shin.svg"
+      ]
     },
     "lg-thigh-spar": {
       "family": "LG-120-L",
@@ -1804,8 +1802,7 @@
           ],
           "radius": 0.45
         }
-      ],
-      "catalogue_image": "res://assets/part-images/lg-thigh-spar.svg"
+      ]
     },
     "pv-stop-half": {
       "family": "PV-130",
@@ -6722,16 +6719,16 @@
           ]
         },
         "chest": {
-          "assembly": "chest",
-          "milestone": "prepared",
+          "assembly": "chest_base",
+          "milestone": "flight",
           "requires": [],
           "pose_source": "CH-SEAT__001",
           "snap_position": [
-            0,
-            2.1,
+            0.83,
+            2.15,
             0
           ],
-          "label": "Prepared chest and cockpit",
+          "label": "Chest",
           "support_required": true,
           "source_supports": [
             "crane_rigging"
@@ -6743,7 +6740,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_1": {
           "accepts": "ch-m36-160",
@@ -6756,7 +6761,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_2": {
           "accepts": "ch-w36",
@@ -6764,7 +6777,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_2": {
           "accepts": "ch-m36-160",
@@ -6777,7 +6798,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_3": {
           "accepts": "ch-w36",
@@ -6785,7 +6814,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_3": {
           "accepts": "ch-m36-160",
@@ -6798,7 +6835,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_4": {
           "accepts": "ch-w36",
@@ -6806,7 +6851,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_4": {
           "accepts": "ch-m36-160",
@@ -6819,7 +6872,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/service_1": {
           "accepts": "ch-service",
@@ -6835,7 +6896,15 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest"
+          "requires_crane_clear": "chest_base",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/service_2": {
           "accepts": "ch-service",
@@ -6851,7 +6920,15 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest"
+          "requires_crane_clear": "chest_base",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         }
       },
       "milestones": {
@@ -8082,7 +8159,7 @@
                   },
                   {
                     "machine": "service_crane",
-                    "task": "chest_store",
+                    "task": "chest",
                     "phase": "delivered"
                   },
                   {
@@ -8787,110 +8864,39 @@
           "body": "Before fitting hip retention, hold Lower on the tower to take the leg off."
         },
         {
-          "title": "Bring the chest to the heavy module rig",
+          "title": "Bring the chest up",
           "view": "components",
           "slots": [],
-          "goal": "Fit the matching inserts, then crane it onto the rig.",
+          "goal": "Hold Up on the chest lift pendant.",
           "objectives": [
             {
               "op": "operate",
-              "machine": "module_supports",
-              "command": "template:chest"
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_call",
-              "task": "chest_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_pickup",
-              "task": "chest_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_engage",
-              "task": "chest_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_carry",
-              "task": "chest_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_land",
-              "task": "chest_store",
-              "requires_state": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "arrived"
-              },
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "chest_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
-              }
+              "machine": "chest_lift",
+              "command": "up"
             }
           ],
-          "machine_scope": {
-            "service_crane": {
-              "task": "chest_store"
-            }
-          },
           "completed_by": {
-            "all": [
+            "any": [
               {
-                "machine": "service_crane",
-                "task": "chest_store",
-                "phase": "released"
+                "machine": "chest_lift",
+                "state": {
+                  "raised": true
+                }
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest"
               }
             ]
           }
         },
         {
-          "title": "Seat the prepared chest",
+          "title": "Fly the chest to the waist",
           "view": "components",
           "slots": [
             "chest"
           ],
-          "goal": "Crane the chest onto the waist.",
+          "goal": "Crane the raised chest onto the waist keys.",
           "objectives": [
             {
               "op": "operate",
@@ -8898,9 +8904,8 @@
               "command": "ride_call",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8909,9 +8914,8 @@
               "command": "ride_pickup",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8920,9 +8924,8 @@
               "command": "ride_engage",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8930,9 +8933,8 @@
               "machine": "workshop_access",
               "command": "upper_open",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8941,9 +8943,8 @@
               "command": "ride_carry",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8960,10 +8961,63 @@
                 "phase": "arrived"
               },
               "completed_by": {
+                "owner": "pelvis",
+                "slot": "chest"
+              }
+            }
+          ],
+          "machine_scope": {
+            "service_crane": {
+              "task": "chest"
+            }
+          },
+          "completed_by": {
+            "all": [
+              {
+                "owner": "pelvis",
+                "slot": "chest"
+              }
+            ]
+          },
+          "procedure": "upper_delivery"
+        },
+        {
+          "title": "Four waist bolts",
+          "view": "components",
+          "slots": [
+            "chest/washer_1",
+            "chest/bolt_1",
+            "chest/washer_2",
+            "chest/bolt_2",
+            "chest/washer_3",
+            "chest/bolt_3",
+            "chest/washer_4",
+            "chest/bolt_4"
+          ],
+          "goal": "Close the upper gantry. Fit a washer and bolt at each corner from the ropes. Release the magnets.",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "workshop_access",
+              "command": "upper_close",
+              "completed_by": {
                 "machine": "service_crane",
                 "task": "chest",
                 "phase": "released"
               }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "chest/washer_1",
+                "chest/bolt_1",
+                "chest/washer_2",
+                "chest/bolt_2",
+                "chest/washer_3",
+                "chest/bolt_3",
+                "chest/washer_4",
+                "chest/bolt_4"
+              ]
             },
             {
               "op": "operate",
@@ -8979,170 +9033,14 @@
           ],
           "diagram_views": [
             {
-              "title": "Prepared chest onto the locked waist",
-              "sources": [
-                "CH-FLANGE__001",
-                "CH-FRAME__001",
-                "CH-COCKPIT__001",
-                "CH-LIFT__001",
-                "CH-REAR-ROOTS__001",
-                "CH-NECK__001",
-                "CH-LEFT-CUP__001",
-                "CH-LEFT-ROOT__001",
-                "CH-RIGHT-CUP__001",
-                "CH-RIGHT-ROOT__001",
-                "CH-TAIL__001",
-                "CH-TAIL__002"
-              ],
-              "context": [
-                "PV-320__001"
-              ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-FRAME__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-COCKPIT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LIFT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-REAR-ROOTS__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-NECK__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LEFT-CUP__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LEFT-ROOT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-RIGHT-CUP__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-RIGHT-ROOT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-TAIL__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-TAIL__002": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
-              "direction": [
-                1,
-                1,
-                1
-              ],
-              "up": [
-                0,
-                1,
-                0
-              ],
-              "context_padding": 0.08
-            }
-          ],
-          "machine_scope": {
-            "service_crane": {
-              "task": "chest"
-            }
-          },
-          "completed_by": {
-            "all": [
-              {
-                "owner": "pelvis",
-                "slot": "chest"
-              },
-              {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
-              }
-            ]
-          },
-          "procedure": "upper_delivery"
-        },
-        {
-          "title": "Retain the chest on the waist",
-          "view": "components",
-          "slots": [
-            "chest/washer_1",
-            "chest/bolt_1",
-            "chest/washer_2",
-            "chest/bolt_2",
-            "chest/washer_3",
-            "chest/bolt_3",
-            "chest/washer_4",
-            "chest/bolt_4"
-          ],
-          "goal": "Bolt the chest to the waist.",
-          "objectives": [
-            {
-              "op": "fit",
-              "slots": [
-                "chest/washer_1",
-                "chest/bolt_1",
-                "chest/washer_2",
-                "chest/bolt_2",
-                "chest/washer_3",
-                "chest/bolt_3",
-                "chest/washer_4",
-                "chest/bolt_4"
-              ]
-            }
-          ],
-          "note": {
-            "at": 0,
-            "text": "Insert the hardware downward from just above the waist flange."
-          },
-          "diagram_views": [
-            {
               "title": "Waist corner 1",
               "sources": [
                 "CH-W36__001",
                 "CH-H36160__001"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9162,16 +9060,8 @@
                 "CH-H36160__002"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9191,16 +9081,8 @@
                 "CH-H36160__003"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9220,16 +9102,8 @@
                 "CH-H36160__004"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9254,18 +9128,50 @@
                 "machine": "service_crane",
                 "task": "chest",
                 "phase": "released"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_1"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_1"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_2"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_2"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_3"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_3"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_4"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_4"
               }
             ]
           }
         },
         {
-          "title": "Connect chest services",
+          "title": "Two service plugs",
           "view": "components",
           "slots": [
             "chest/service_1",
             "chest/service_2"
           ],
-          "goal": "Plug both chest service lines into the waist.",
+          "goal": "Plug both service lines into the waist from the outer front ropes.",
           "objectives": [
             {
               "op": "fit",
@@ -9275,10 +9181,6 @@
               ]
             }
           ],
-          "note": {
-            "at": 0,
-            "text": "Keep both waist lock pins in."
-          },
           "diagram_views": [
             {
               "title": "Chest service coupling",
@@ -9286,16 +9188,8 @@
                 "CH-SERVICE__001"
               ],
               "context": [
-                "PV-C-SERVICE__001",
-                "CH-TAIL__001"
+                "PV-C-SERVICE__001"
               ],
-              "offsets": {
-                "CH-TAIL__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9314,16 +9208,8 @@
                 "CH-SERVICE__002"
               ],
               "context": [
-                "PV-C-SERVICE__002",
-                "CH-TAIL__002"
+                "PV-C-SERVICE__002"
               ],
-              "offsets": {
-                "CH-TAIL__002": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9342,7 +9228,7 @@
       "carry_class": "equipment"
     },
     "chest": {
-      "title": "Prepared chest and cockpit",
+      "title": "Chest connections",
       "carry_class": "equipment",
       "bounds": [
         5.98,
@@ -9354,31 +9240,7 @@
         "parent"
       ],
       "interaction": "components",
-      "context_sources": [
-        "CH-FLANGE__001",
-        "CH-FRAME__001",
-        "CH-COCKPIT__001",
-        "CH-LIFT__001",
-        "CH-REAR-ROOTS__001",
-        "CH-NECK__001",
-        "CH-LEFT-CUP__001",
-        "CH-LEFT-ROOT__001",
-        "CH-RIGHT-CUP__001",
-        "CH-RIGHT-ROOT__001",
-        "CH-TAIL__001",
-        "CH-TAIL__002",
-        "CH-CORE-GUIDE__001",
-        "CH-CORE-GUIDE__002",
-        "CH-CORE-DOCK__001",
-        "CH-BACKPACK-ROOT__001",
-        "CH-BACKPACK-ROOT__002",
-        "CH-BACKPACK-SERVICE__001",
-        "CH-BACKPACK-SERVICE__002",
-        "CH-LEFT-DRIVE-BRIDGE__001",
-        "CH-RIGHT-DRIVE-BRIDGE__001",
-        "SH-LEFT-SERVICE-PORT__001",
-        "SH-RIGHT-SERVICE-PORT__001"
-      ],
+      "context_sources": [],
       "slots": {
         "core": {
           "assembly": "power_core",
@@ -9387,8 +9249,8 @@
           "label": "Power core",
           "pose_source": "CH-CORE-DOCK__001",
           "snap_position": [
-            0,
-            0.65,
+            -0.83,
+            0.6,
             0
           ],
           "support_required": true,
@@ -9405,8 +9267,8 @@
           "label": "Prepared open backpack",
           "pose_source": "BP-FRAME__001",
           "snap_position": [
-            0,
-            2.8,
+            -0.83,
+            2.75,
             1.2
           ],
           "support_required": true,
@@ -9429,6 +9291,16 @@
             -0.008,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.85,
+            2.75,
+            1.2
           ]
         },
         "backpack/hinge_keeper_1": {
@@ -9443,6 +9315,16 @@
             0,
             -0.025,
             0.027
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.63,
+            2.75,
+            1.2
           ]
         },
         "backpack/strut_pin_1": {
@@ -9460,6 +9342,16 @@
             -0.008,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -2.01,
+            2.1,
+            1.27
           ]
         },
         "backpack/strut_keeper_1": {
@@ -9469,7 +9361,17 @@
             "backpack/strut_pin_1"
           ],
           "label": "BP-K40 · 40 mm strut-pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.83,
+            2.1,
+            1.27
+          ]
         },
         "backpack/hinge_pin_2": {
           "accepts": "bp-hinge-pin",
@@ -9483,6 +9385,16 @@
             0.008,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            0.19,
+            2.75,
+            1.2
           ]
         },
         "backpack/hinge_keeper_2": {
@@ -9497,6 +9409,16 @@
             0,
             -0.025,
             0.027
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.03,
+            2.75,
+            1.2
           ]
         },
         "backpack/strut_pin_2": {
@@ -9514,6 +9436,16 @@
             0.008,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            0.35,
+            2.1,
+            1.27
           ]
         },
         "backpack/strut_keeper_2": {
@@ -9523,7 +9455,17 @@
             "backpack/strut_pin_2"
           ],
           "label": "BP-K40 · 40 mm strut-pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            0.17,
+            2.1,
+            1.27
+          ]
         },
         "backpack/service_1": {
           "accepts": "bp-service",
@@ -9539,7 +9481,17 @@
             "backpack/strut_keeper_2"
           ],
           "label": "BP-100 · Protected backpack service run",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.4,
+            2.53,
+            1.24
+          ]
         },
         "backpack/service_2": {
           "accepts": "bp-service",
@@ -9555,7 +9507,17 @@
             "backpack/strut_keeper_2"
           ],
           "label": "BP-100 · Protected backpack service run",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.26,
+            2.53,
+            1.24
+          ]
         },
         "left_arm": {
           "assembly": "left_arm",
@@ -9567,7 +9529,17 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.28,
+            3.05,
+            0
+          ]
         },
         "left_arm/ring_front": {
           "accepts": "sh-ring-front",
@@ -9580,6 +9552,16 @@
           "target_offset": [
             -0.5,
             0,
+            0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.323999,
+            2.885793,
             0
           ]
         },
@@ -9594,6 +9576,16 @@
           "target_offset": [
             0.5,
             0,
+            0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.323999,
+            2.885793,
             0
           ]
         },
@@ -9610,6 +9602,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.609678,
+            2.926105,
+            -0.286378
           ]
         },
         "left_arm/bolt_1": {
@@ -9624,6 +9626,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.610455,
+            2.923208,
+            -0.286378
           ]
         },
         "left_arm/washer_2": {
@@ -9639,6 +9651,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.056438,
+            2.777865,
+            -0.286378
           ]
         },
         "left_arm/bolt_2": {
@@ -9653,6 +9675,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.057214,
+            2.774967,
+            -0.286378
           ]
         },
         "left_arm/washer_3": {
@@ -9668,6 +9700,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.056438,
+            2.777865,
+            0.286378
           ]
         },
         "left_arm/bolt_3": {
@@ -9682,6 +9724,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.057214,
+            2.774967,
+            0.286378
           ]
         },
         "left_arm/washer_4": {
@@ -9697,6 +9749,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.609678,
+            2.926105,
+            0.286378
           ]
         },
         "left_arm/bolt_4": {
@@ -9711,6 +9773,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.610455,
+            2.923208,
+            0.286378
           ]
         },
         "left_arm/brace": {
@@ -11141,6 +11213,16 @@
                 ]
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.499996,
+            2.228963,
+            0
           ]
         },
         "left_arm/brace_1_pin": {
@@ -11155,6 +11237,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.600056,
+            2.048719,
+            -0.35
           ]
         },
         "left_arm/brace_1_keeper": {
@@ -11164,7 +11256,17 @@
             "left_arm/brace_1_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.600056,
+            2.048719,
+            -0.145
+          ]
         },
         "left_arm/brace_2_pin": {
           "accepts": "sh-pin",
@@ -11178,6 +11280,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.406871,
+            1.996955,
+            0.35
           ]
         },
         "left_arm/brace_2_keeper": {
@@ -11187,7 +11299,17 @@
             "left_arm/brace_2_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.406871,
+            1.996955,
+            0.145
+          ]
         },
         "left_arm/drive_1": {
           "accepts": "sh-drive",
@@ -11823,6 +11945,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.383847,
+            1.97008,
+            -0.324014
           ]
         },
         "left_arm/drive_1_a_pin": {
@@ -11837,6 +11969,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.368488,
+            2.411133,
+            -0.553012
           ]
         },
         "left_arm/drive_1_a_keeper": {
@@ -11846,7 +11988,17 @@
             "left_arm/drive_1_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.368488,
+            2.411133,
+            -0.348012
+          ]
         },
         "left_arm/drive_1_b_pin": {
           "accepts": "sh-pin",
@@ -11860,6 +12012,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.399207,
+            1.529027,
+            -0.315016
           ]
         },
         "left_arm/drive_1_b_keeper": {
@@ -11874,6 +12036,16 @@
             0.004,
             0.025,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.399207,
+            1.529027,
+            -0.110016
           ]
         },
         "left_arm/drive_2": {
@@ -12510,6 +12682,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.218661,
+            1.925819,
+            0.120208
           ]
         },
         "left_arm/drive_2_a_pin": {
@@ -12524,6 +12706,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.001318,
+            2.312751,
+            -0.1
           ]
         },
         "left_arm/drive_2_a_keeper": {
@@ -12533,7 +12725,17 @@
             "left_arm/drive_2_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.001318,
+            2.312751,
+            0.105
+          ]
         },
         "left_arm/drive_2_b_pin": {
           "accepts": "sh-pin",
@@ -12547,6 +12749,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.436004,
+            1.538887,
+            0.360416
           ]
         },
         "left_arm/drive_2_b_keeper": {
@@ -12556,7 +12768,17 @@
             "left_arm/drive_2_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.436004,
+            1.538887,
+            0.155416
+          ]
         },
         "left_arm/drive_3": {
           "accepts": "sh-drive",
@@ -13192,6 +13414,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.612544,
+            2.031359,
+            0.365762
           ]
         },
         "left_arm/drive_3_a_pin": {
@@ -13206,6 +13438,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.368488,
+            2.411133,
+            0.553012
           ]
         },
         "left_arm/drive_3_a_keeper": {
@@ -13215,7 +13457,17 @@
             "left_arm/drive_3_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.368488,
+            2.411133,
+            0.348012
+          ]
         },
         "left_arm/drive_3_b_pin": {
           "accepts": "sh-pin",
@@ -13229,6 +13481,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.8566,
+            1.651585,
+            0.398512
           ]
         },
         "left_arm/drive_3_b_keeper": {
@@ -13238,7 +13500,17 @@
             "left_arm/drive_3_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.8566,
+            1.651585,
+            0.193512
+          ]
         },
         "left_arm/service": {
           "accepts": "sh-service",
@@ -14433,6 +14705,16 @@
                 ]
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            -90,
+            0
+          ],
+          "snap_position": [
+            -3.08,
+            3.11,
+            -0.56
           ]
         },
         "right_arm": {
@@ -14445,7 +14727,17 @@
           "source_supports": [
             "crane_rigging"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.62,
+            3.05,
+            0
+          ]
         },
         "right_arm/ring_front": {
           "accepts": "sh-ring-front",
@@ -14458,6 +14750,16 @@
           "target_offset": [
             0.5,
             0,
+            0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.663999,
+            2.885793,
             0
           ]
         },
@@ -14472,6 +14774,16 @@
           "target_offset": [
             -0.5,
             0,
+            0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.663999,
+            2.885793,
             0
           ]
         },
@@ -14488,6 +14800,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.949678,
+            2.926105,
+            -0.286378
           ]
         },
         "right_arm/bolt_1": {
@@ -14502,6 +14824,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.950455,
+            2.923208,
+            -0.286378
           ]
         },
         "right_arm/washer_2": {
@@ -14517,6 +14849,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.396438,
+            2.777865,
+            -0.286378
           ]
         },
         "right_arm/bolt_2": {
@@ -14531,6 +14873,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.397214,
+            2.774967,
+            -0.286378
           ]
         },
         "right_arm/washer_3": {
@@ -14546,6 +14898,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.396438,
+            2.777865,
+            0.286378
           ]
         },
         "right_arm/bolt_3": {
@@ -14560,6 +14922,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.397214,
+            2.774967,
+            0.286378
           ]
         },
         "right_arm/washer_4": {
@@ -14575,6 +14947,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.949678,
+            2.926105,
+            0.286378
           ]
         },
         "right_arm/bolt_4": {
@@ -14589,6 +14971,16 @@
             0,
             0,
             0.1
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.950455,
+            2.923208,
+            0.286378
           ]
         },
         "right_arm/brace": {
@@ -16019,6 +16411,16 @@
                 ]
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.839996,
+            2.228963,
+            0
           ]
         },
         "right_arm/brace_1_pin": {
@@ -16033,6 +16435,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.940056,
+            2.048719,
+            -0.35
           ]
         },
         "right_arm/brace_1_keeper": {
@@ -16042,7 +16454,17 @@
             "right_arm/brace_1_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.940056,
+            2.048719,
+            -0.145
+          ]
         },
         "right_arm/brace_2_pin": {
           "accepts": "sh-pin",
@@ -16056,6 +16478,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.746871,
+            1.996955,
+            0.35
           ]
         },
         "right_arm/brace_2_keeper": {
@@ -16065,7 +16497,17 @@
             "right_arm/brace_2_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.746871,
+            1.996955,
+            0.145
+          ]
         },
         "right_arm/drive_1": {
           "accepts": "sh-drive",
@@ -16701,6 +17143,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.723847,
+            1.97008,
+            -0.324014
           ]
         },
         "right_arm/drive_1_a_pin": {
@@ -16715,6 +17167,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.708488,
+            2.411133,
+            -0.553012
           ]
         },
         "right_arm/drive_1_a_keeper": {
@@ -16724,7 +17186,17 @@
             "right_arm/drive_1_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.708488,
+            2.411133,
+            -0.348012
+          ]
         },
         "right_arm/drive_1_b_pin": {
           "accepts": "sh-pin",
@@ -16738,6 +17210,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.739207,
+            1.529027,
+            -0.315016
           ]
         },
         "right_arm/drive_1_b_keeper": {
@@ -16752,6 +17234,16 @@
             -0.004,
             0.025,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.739207,
+            1.529027,
+            -0.110016
           ]
         },
         "right_arm/drive_2": {
@@ -17388,6 +17880,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.558661,
+            1.925819,
+            0.120208
           ]
         },
         "right_arm/drive_2_a_pin": {
@@ -17402,6 +17904,16 @@
             0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.341318,
+            2.312751,
+            -0.1
           ]
         },
         "right_arm/drive_2_a_keeper": {
@@ -17411,7 +17923,17 @@
             "right_arm/drive_2_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.341318,
+            2.312751,
+            0.105
+          ]
         },
         "right_arm/drive_2_b_pin": {
           "accepts": "sh-pin",
@@ -17425,6 +17947,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.776004,
+            1.538887,
+            0.360416
           ]
         },
         "right_arm/drive_2_b_keeper": {
@@ -17434,7 +17966,17 @@
             "right_arm/drive_2_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.776004,
+            1.538887,
+            0.155416
+          ]
         },
         "right_arm/drive_3": {
           "accepts": "sh-drive",
@@ -18070,6 +18612,16 @@
                 0.08
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.952544,
+            2.031359,
+            0.365762
           ]
         },
         "right_arm/drive_3_a_pin": {
@@ -18084,6 +18636,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.708488,
+            2.411133,
+            0.553012
           ]
         },
         "right_arm/drive_3_a_keeper": {
@@ -18093,7 +18655,17 @@
             "right_arm/drive_3_a_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.708488,
+            2.411133,
+            0.348012
+          ]
         },
         "right_arm/drive_3_b_pin": {
           "accepts": "sh-pin",
@@ -18107,6 +18679,16 @@
             -0.09,
             0,
             0
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            2.1966,
+            1.651585,
+            0.398512
           ]
         },
         "right_arm/drive_3_b_keeper": {
@@ -18116,7 +18698,17 @@
             "right_arm/drive_3_b_pin"
           ],
           "label": "SH-K40 · Ø40 pin keeper",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            2.1966,
+            1.651585,
+            0.193512
+          ]
         },
         "right_arm/service": {
           "accepts": "sh-service",
@@ -19311,6 +19903,16 @@
                 ]
               ]
             }
+          ],
+          "snap_rotation_degrees": [
+            75,
+            90,
+            0
+          ],
+          "snap_position": [
+            1.42,
+            3.11,
+            -0.56
           ]
         },
         "left_pauldron": {
@@ -19331,7 +19933,17 @@
             "left_pauldron/bolt_3",
             "left_pauldron/bolt_4"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.29,
+            3.0,
+            0
+          ]
         },
         "left_pauldron/bolt_1": {
           "accepts": "pd-bolt-long",
@@ -19345,6 +19957,16 @@
             0,
             0,
             -0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.802343,
+            2.568796,
+            -0.11
           ]
         },
         "left_pauldron/bolt_2": {
@@ -19359,6 +19981,16 @@
             0,
             0,
             0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.802343,
+            2.568796,
+            0.11
           ]
         },
         "left_pauldron/bolt_3": {
@@ -19373,6 +20005,16 @@
             0,
             0,
             -0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.841166,
+            2.423907,
+            -0.11
           ]
         },
         "left_pauldron/bolt_4": {
@@ -19387,6 +20029,16 @@
             0,
             0,
             0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.841166,
+            2.423907,
+            0.11
           ]
         },
         "left_pauldron/front": {
@@ -19399,7 +20051,17 @@
             "left_pauldron/bolt_4"
           ],
           "label": "PD-100-A · Front upper closure panel",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.275,
+            3.26,
+            -0.635
+          ]
         },
         "left_pauldron/rear": {
           "accepts": "pd-rear",
@@ -19411,7 +20073,17 @@
             "left_pauldron/bolt_4"
           ],
           "label": "PD-100-B · Rear upper closure panel",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -3.275,
+            3.56,
+            0.635
+          ]
         },
         "right_pauldron": {
           "assembly": "right_pauldron",
@@ -19431,7 +20103,17 @@
             "right_pauldron/bolt_3",
             "right_pauldron/bolt_4"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            1.63,
+            3.0,
+            0
+          ]
         },
         "right_pauldron/bolt_1": {
           "accepts": "pd-bolt-long",
@@ -19445,6 +20127,16 @@
             0,
             0,
             0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            2.142343,
+            2.568796,
+            0.11
           ]
         },
         "right_pauldron/bolt_2": {
@@ -19459,6 +20151,16 @@
             0,
             0,
             -0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            2.142343,
+            2.568796,
+            -0.11
           ]
         },
         "right_pauldron/bolt_3": {
@@ -19473,6 +20175,16 @@
             0,
             0,
             0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            2.181166,
+            2.423907,
+            0.11
           ]
         },
         "right_pauldron/bolt_4": {
@@ -19487,6 +20199,16 @@
             0,
             0,
             -0.02
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            2.181166,
+            2.423907,
+            -0.11
           ]
         },
         "right_pauldron/front": {
@@ -19499,7 +20221,17 @@
             "right_pauldron/bolt_4"
           ],
           "label": "PD-100-A · Front upper closure panel",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            1.615,
+            3.26,
+            -0.635
+          ]
         },
         "right_pauldron/rear": {
           "accepts": "pd-rear",
@@ -19511,7 +20243,17 @@
             "right_pauldron/bolt_4"
           ],
           "label": "PD-100-B · Rear upper closure panel",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            1.615,
+            3.56,
+            0.635
+          ]
         },
         "head_baseplate": {
           "assembly": "head_baseplate",
@@ -19538,7 +20280,17 @@
             "hd-w24/004",
             "hd-m24160/004"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-w24/001": {
           "accepts": "hd-w24",
@@ -19547,7 +20299,17 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.1,
+            4.172,
+            0.27
+          ]
         },
         "hd-m24160/001": {
           "accepts": "hd-m24-160",
@@ -19561,6 +20323,16 @@
             0,
             0.04,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.1,
+            4.176,
+            0.27
           ]
         },
         "hd-w24/002": {
@@ -19570,7 +20342,17 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.1,
+            4.172,
+            -0.27
+          ]
         },
         "hd-m24160/002": {
           "accepts": "hd-m24-160",
@@ -19584,6 +20366,16 @@
             0,
             0.04,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.1,
+            4.176,
+            -0.27
           ]
         },
         "hd-w24/003": {
@@ -19593,7 +20385,17 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.56,
+            4.172,
+            0.27
+          ]
         },
         "hd-m24160/003": {
           "accepts": "hd-m24-160",
@@ -19607,6 +20409,16 @@
             0,
             0.04,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.56,
+            4.176,
+            0.27
           ]
         },
         "hd-w24/004": {
@@ -19616,7 +20428,17 @@
             "head_baseplate"
           ],
           "label": "HD-W24 · M24 / 4 mm washer",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.56,
+            4.172,
+            -0.27
+          ]
         },
         "hd-m24160/004": {
           "accepts": "hd-m24-160",
@@ -19630,6 +20452,16 @@
             0,
             0.04,
             0
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.56,
+            4.176,
+            -0.27
           ]
         },
         "hd-loom/001": {
@@ -19646,7 +20478,17 @@
             "hd-m24160/004"
           ],
           "label": "HD-130 · Central power/data loom",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.73,
+            4.34,
+            -0.25
+          ]
         },
         "head_left": {
           "assembly": "head_left",
@@ -19673,7 +20515,17 @@
             "hd-m12100/001",
             "hd-m12100/002"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m12100/001": {
           "accepts": "hd-m12-100",
@@ -19687,6 +20539,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.49,
+            4.45,
+            -0.52
           ]
         },
         "hd-m12100/002": {
@@ -19701,6 +20563,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.49,
+            4.83,
+            -0.52
           ]
         },
         "head_right": {
@@ -19728,7 +20600,17 @@
             "hd-m12100/003",
             "hd-m12100/004"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m12100/003": {
           "accepts": "hd-m12-100",
@@ -19742,6 +20624,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.17,
+            4.45,
+            -0.52
           ]
         },
         "hd-m12100/004": {
@@ -19756,6 +20648,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.17,
+            4.83,
+            -0.52
           ]
         },
         "head_top": {
@@ -19781,7 +20683,17 @@
             "hd-m12160/003",
             "hd-m12160/004"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m12160/001": {
           "accepts": "hd-m12-160",
@@ -19795,6 +20707,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.49,
+            5.67,
+            -0.68
           ]
         },
         "hd-m12160/002": {
@@ -19809,6 +20731,16 @@
             0,
             0,
             0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.49,
+            5.67,
+            0.9
           ]
         },
         "hd-m12160/003": {
@@ -19823,6 +20755,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.17,
+            5.67,
+            -0.68
           ]
         },
         "hd-m12160/004": {
@@ -19837,6 +20779,16 @@
             0,
             0,
             0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.17,
+            5.67,
+            0.9
           ]
         },
         "head_sensors": {
@@ -19850,7 +20802,17 @@
             "hd-m12160/004"
           ],
           "label": "HD-120 · Prepared two-camera / range-sensor carrier",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m8/001": {
           "accepts": "hd-m8",
@@ -19868,6 +20830,16 @@
           "support_required": true,
           "source_supports": [
             "captive_hd-m8__001"
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.32,
+            5.17,
+            -0.5
           ]
         },
         "hd-m8/002": {
@@ -19886,6 +20858,16 @@
           "support_required": true,
           "source_supports": [
             "captive_hd-m8__002"
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.32,
+            5.73,
+            -0.5
           ]
         },
         "hd-m8/003": {
@@ -19904,6 +20886,16 @@
           "support_required": true,
           "source_supports": [
             "captive_hd-m8__003"
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.34,
+            5.17,
+            -0.5
           ]
         },
         "hd-m8/004": {
@@ -19922,6 +20914,16 @@
           "support_required": true,
           "source_supports": [
             "captive_hd-m8__004"
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.34,
+            5.73,
+            -0.5
           ]
         },
         "hd-service/001": {
@@ -19934,7 +20936,17 @@
             "hd-m8/004"
           ],
           "label": "HD-140 · Sensor power/data plug",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.4,
+            5.11,
+            -0.57
+          ]
         },
         "head_faceplate": {
           "accepts": "hd-faceplate",
@@ -19948,7 +20960,17 @@
             "hd-service/001"
           ],
           "label": "HD-100 · Front faceplate",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m10080/001": {
           "accepts": "hd-m10-80",
@@ -19962,6 +20984,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.38,
+            4.85,
+            -0.73
           ]
         },
         "hd-m10080/002": {
@@ -19976,6 +21008,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.38,
+            5.77,
+            -0.73
           ]
         },
         "hd-m10080/003": {
@@ -19990,6 +21032,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.28,
+            4.85,
+            -0.73
           ]
         },
         "hd-m10080/004": {
@@ -20004,6 +21056,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.28,
+            5.77,
+            -0.73
           ]
         },
         "head_mask": {
@@ -20017,7 +21079,17 @@
             "hd-m10080/004"
           ],
           "label": "HD-110 · Samurai mask",
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m10160/001": {
           "accepts": "hd-m10-160",
@@ -20031,6 +21103,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.39,
+            4.63,
+            -0.88
           ]
         },
         "hd-m10160/002": {
@@ -20045,6 +21127,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.27,
+            4.63,
+            -0.88
           ]
         },
         "head_crown": {
@@ -20065,7 +21157,17 @@
             "hd-m12100/005",
             "hd-m12100/006"
           ],
-          "access_policy": "mounted"
+          "access_policy": "mounted",
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.83,
+            4.05,
+            0
+          ]
         },
         "hd-m12100/005": {
           "accepts": "hd-m12-100",
@@ -20079,6 +21181,16 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -1.03,
+            5.93,
+            -0.66
           ]
         },
         "hd-m12100/006": {
@@ -20093,14 +21205,21 @@
             0,
             0,
             -0.03
+          ],
+          "snap_rotation_degrees": [
+            0,
+            0,
+            0
+          ],
+          "snap_position": [
+            -0.63,
+            5.93,
+            -0.66
           ]
         }
       },
-      "supplied_milestones": [
-        "prepared"
-      ],
+      "supplied_milestones": [],
       "milestones": {
-        "prepared": [],
         "core_seated": [
           "core"
         ],
@@ -20377,10 +21496,9 @@
       },
       "manual": [
         {
-          "title": "Prepared chest and cockpit",
+          "title": "Chest connections",
           "view": "overview",
-          "slots": [],
-          "body": "Supplied assembled. The hip assembly manual covers mounting it."
+          "slots": []
         },
         {
           "title": "Deliver and guide the core",
@@ -20512,7 +21630,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "core"
               },
               {
@@ -20794,10 +21912,7 @@
                 "BP-SERVICE-TAIL__001",
                 "BP-SERVICE-TAIL__002"
               ],
-              "context": [
-                "CH-BACKPACK-ROOT__001",
-                "CH-BACKPACK-ROOT__002"
-              ],
+              "context": [],
               "offsets": {
                 "BP-FRAME__001": [
                   0,
@@ -20941,7 +22056,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "backpack"
               },
               {
@@ -21022,47 +22137,47 @@
                   {
                     "all": [
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_pin_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_keeper_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_pin_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_keeper_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_pin_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_keeper_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_pin_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_keeper_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/service_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/service_2"
                       }
                     ]
@@ -21081,47 +22196,47 @@
                   {
                     "all": [
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_pin_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_keeper_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_pin_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/hinge_keeper_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_pin_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_keeper_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_pin_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/strut_keeper_2"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/service_1"
                       },
                       {
-                        "owner": "chest",
+                        "owner": "chest_base",
                         "slot": "backpack/service_2"
                       }
                     ]
@@ -21447,7 +22562,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "left_arm"
               },
               {
@@ -22060,7 +23175,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "right_arm"
               },
               {
@@ -22570,7 +23685,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "left_pauldron"
               },
               {
@@ -22856,7 +23971,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "right_pauldron"
               },
               {
@@ -23244,7 +24359,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "head_baseplate"
               },
               {
@@ -23597,7 +24712,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "head_left"
               },
               {
@@ -23891,7 +25006,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "head_right"
               },
               {
@@ -24185,7 +25300,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "head_top"
               },
               {
@@ -24797,7 +25912,7 @@
           "completed_by": {
             "all": [
               {
-                "owner": "chest",
+                "owner": "chest_base",
                 "slot": "head_crown"
               },
               {

@@ -606,7 +606,7 @@ def chapters(doc):
         shell_steps.append([SHELL, i])
     close = [["core_panel_near", i] for i in range(3)] + [[SHELL, 19]]
     close += [["core_lid", i] for i in range(4)] + [[SHELL, 20], ["core_pad_far", 0], ["core_pad_near", 0], [SHELL, 21]]
-    lines[at:at] = [text for chapter, name, after, order in (("core_shell", "Power core shell", "belly_covers", shell_steps), ("core_coils", "Power core coils", "core_shell", steps(doc)), ("core_door", "Power core door", "core_coils", core_door.order()), ("core_heart", "Power core heart", "core_door", core_heart.order()), ("core_close", "Power core lid", "core_heart", close))
+    lines[at:at] = [text for chapter, name, after, order in (("core_shell", "Power core shell", "chest_corners", shell_steps), ("core_coils", "Power core coils", "core_shell", steps(doc)), ("core_door", "Power core door", "core_coils", core_door.order()), ("core_heart", "Power core heart", "core_door", core_heart.order()), ("core_close", "Power core lid", "core_heart", close))
                     for text in ('    {"id": "%s", "title": "%s", "after": ["%s"],' % (chapter, name, after), '     "steps": ' + json.dumps(order) + "},")]
     return "\n".join(lines)
 

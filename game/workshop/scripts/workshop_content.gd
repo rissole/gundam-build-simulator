@@ -216,6 +216,16 @@ static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUIL
 static func _apply_chest(data: Dictionary, content: Dictionary) -> void:
 	var chest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHEST_BUILD))
 	apply_definitions(data,chest)
+	# The downstream manuals retain their page numbers within the connection section.
+	var base: Dictionary = data.assemblies.chest_base
+	var connections: Dictionary = data.assemblies.chest
+	base.work_locations.append("parent")
+	base.interaction = "components"
+	base.delivery_start = base.manual.size()
+	base.manual.append_array(connections.manual)
+	base.slots.merge(connections.slots)
+	base.milestones.merge(connections.milestones)
+	data.assemblies.erase("chest")
 	content.core_sources.merge(chest.sources)
 	content.supports.merge(chest.supports)
 	for field in chest.crane_rigging:

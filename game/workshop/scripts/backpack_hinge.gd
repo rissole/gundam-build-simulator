@@ -334,6 +334,7 @@ func _pose_signature() -> Array:
 
 func _pose() -> void:
 	_sync_claims()
+	drive_node.visible=active
 	_pose_key = _pose_signature().duplicate(true)
 	var body=game.runtime.node(spec.uid)
 	if active and _record().parent==spec.owner:body.global_transform=load_pose()

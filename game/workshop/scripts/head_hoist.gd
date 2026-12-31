@@ -51,7 +51,7 @@ func setup(workshop: Node) -> void:
 	_unpack()
 
 func _on_stand() -> bool:
-	return not strokes.is_empty() and game.model.milestone("chest","head_crown_retained")
+	return not strokes.is_empty() and game.model.milestone("chest_base","head_crown_retained")
 
 func _unpack() -> void:
 	if not _on_stand():return

@@ -630,6 +630,7 @@ CUE_WALKS = {
     'cue_chest_neck_2': 'chest_neck:7:9999',
     'cue_chest_neck_1': 'chest_neck:1:6',
     'cue_chest': 'chest',
+    'cue_chest_corners': 'chest_corners',
     'cue_chest_base': 'chest_base',
     'cue_chest_base_legs_1': 'chest_base_legs:1:9',
     'cue_chest_base_legs_2': 'chest_base_legs:10:15',

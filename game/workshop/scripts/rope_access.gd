@@ -98,7 +98,7 @@ func deck_direction(id: String) -> Vector3:
 	return (blockout.groups[record.parent].global_basis*local).normalized()
 
 func gate_point(id: String) -> Vector3:
-	return anchor(id)+deck_direction(id)*(2.03 if stations[id].edge=="rear" else .18)-Vector3.UP*.65
+	return anchor(id)+deck_direction(id)*(2.03 if stations[id].edge=="rear" else absf(stations[id].anchor[2])-.57)-Vector3.UP*.65
 
 func end_point(id: String) -> Vector3:
 	return anchor(id)-Vector3.UP*float(ropes[id].length)
