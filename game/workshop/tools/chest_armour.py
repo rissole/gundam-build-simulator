@@ -171,7 +171,7 @@ def build(chest, steps, trip, frame):
                             if family == "CH-933-D":
                                 # Follow the rake from above the roof, leaving
                                 # the folded return clear as the hoist rolls in.
-                                spec["way"] = [round(v*2.8, 6) for v in spec["way"]]
+                                spec["way"] = [round(v*3.4, 6) for v in spec["way"]]
                     fit(actions, uid, kind)
                 # Keep the screw heads and press fits clear for working from inside.
                 if carry == "pocket":

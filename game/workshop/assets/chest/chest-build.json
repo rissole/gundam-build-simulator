@@ -6343,7 +6343,7 @@
   "CH-995-R__001":{"accepts":"ch-995-r","label":"CH-995-R · Nose side plate","pose_source":"CH-995-R__001","requires":["H-12150__CH004"]},
   "CH-995-L__001":{"accepts":"ch-995-l","label":"CH-995-L · Nose side plate","pose_source":"CH-995-L__001","requires":["CH-995-R__001"]},
   "CH-933-C__001":{"accepts":"ch-933-c","label":"CH-933-C · Nose stiffener","pose_source":"CH-933-C__001","requires":["CH-995-L__001"]},
-  "CH-933-D__001":{"accepts":"ch-933-d","label":"CH-933-D · Nose plate","pose_source":"CH-933-D__001","requires":["CH-933-C__001"],"support_required":true,"source_supports":["floor_hoist"],"way":[0.0,0.563735,-0.414971]},
+  "CH-933-D__001":{"accepts":"ch-933-d","label":"CH-933-D · Nose plate","pose_source":"CH-933-D__001","requires":["CH-933-C__001"],"support_required":true,"source_supports":["floor_hoist"],"way":[0.0,0.684536,-0.503894]},
   "H-08020__CH043":{"accepts":"h-08020","label":"H-08020 · M8 × 20 screw","pose_source":"H-08020__CH043","requires":["CH-933-D__001"],"collision_shapes":[]},
   "H-08020__CH044":{"accepts":"h-08020","label":"H-08020 · M8 × 20 screw","pose_source":"H-08020__CH044","requires":["H-08020__CH043"],"collision_shapes":[]},
   "H-08020__CH045":{"accepts":"h-08020","label":"H-08020 · M8 × 20 screw","pose_source":"H-08020__CH045","requires":["H-08020__CH044"],"collision_shapes":[]},
