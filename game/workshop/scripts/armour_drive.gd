@@ -18,6 +18,10 @@ func setup(workshop: Node) -> void:
 		recipes[id] = game.runtime.definition(id).armour
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
+	hoist = game.equipment.get_equipment("floor_hoist")
+	add_child(straps)
+	straps.setup(game,2)
+	straps.hide()
 	game.model.changed.connect(_lay)
 	_lay.call_deferred()
 
@@ -159,6 +163,7 @@ func _spread() -> float:
 func _pose(id: String, sid: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
 	var recipe: Dictionary = recipes[id]
+	if id==slung and sid in recipe.sling.frame:pose.origin.z -= rise
 	pose.origin.x += float(recipe.sides.get(sid,0))*_spread()
 	if not recipe.moves.has(sid):return pose
 	var move: Array = recipe.moves[sid]
@@ -215,6 +220,7 @@ func controls() -> Array[Dictionary]:
 		var key := _next(id)
 		if not _ready_for(id,key):continue
 		var trial: Dictionary = recipes[id].trials[key]
+		if trial.verb=="Raise":continue
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
@@ -222,6 +228,12 @@ func controls() -> Array[Dictionary]:
 			# The four folded plates are gripped at the upper lip.
 			if key=="roof_r1":point.y += .125
 			if key=="roof_n2":point.y += .33
+			if trial.verb in ["Hook on","Unhook"]:
+				point = hoist.hook() if id==slung else _apex(id)
+				result.append(control_entry(straps,key,"Straps",.12,{"point":point,"outline":true,
+					"allowed":[hoist.body,game.assembly_node(id)],"allow_body_hit":true,
+					"on_build":id,"on_work":true,"input":"drag","drag_verb":trial.verb}))
+				continue
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],
 				"outline":true,"input":"drag","drag_verb":trial.verb}
 			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.065,extra))
@@ -231,6 +243,9 @@ func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
 	if guide!=null and guide.machine==self:
 		for entry in manual_control_entries(guide.objective):
+			if not entry.has("on_build"):
+				clear_arrows()
+				return
 			var verb: String = recipes[entry.on_build].trials[entry.action].verb
 			show_arrows(entry.point,Vector2.DOWN if verb in ["Tap","Drive","Press"] else Vector2.RIGHT,
 				verb in ["Turn","Tighten","Screw in"],false)
@@ -239,7 +254,8 @@ func refresh_ghost() -> void:
 
 func action_error(action: String) -> String:
 	for id in recipes:
-		if _next(id)==action and _ready_for(id,action):return ""
+		if _next(id)!=action or not _ready_for(id,action):continue
+		return _hook_error(id,action)
 	return "Finish the fittings"
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
@@ -256,6 +272,7 @@ func work(id: String, key: String) -> void:
 	made[key] = true
 	turning = ""
 	stroke = 0
+	_sync_hook()
 	_show(id)
 	_lay()
 	game.components.invalidate_candidate_geometry()
@@ -294,7 +311,16 @@ func manual_proves(condition: Dictionary) -> bool:
 	return recipes.has(id) and recipes[id].trials.has(key) and made.has(key)
 func manual_state() -> Dictionary:return made.duplicate()
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
-	return controls().filter(func(entry):return entry.action==objective.get("command",""))
+	var key: String = objective.get("command","")
+	for id in recipes:
+		if not recipes[id].has("sling") or _next(id)!=key:continue
+		var rig: Dictionary = recipes[id].sling
+		if key==rig.raised:return [_hoist_entry("pump")]
+		var error := _hook_error(id,key)
+		if error=="Align the hook":return [_hoist_entry("push")]
+		if error=="Raise the hook":return [_hoist_entry("pump")]
+		if error=="Lower the hook":return [_hoist_entry("lower")]
+	return controls().filter(func(entry):return entry.action==key)
 func capture() -> Dictionary:return {"made":made.duplicate(),"turning":turning,"stroke":stroke}
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid armour state."]
@@ -321,8 +347,97 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	turning = data.turning
 	stroke = data.stroke
+	_sync_hook()
 	_lay()
 	for id in recipes:
 		_show(id)
 		game.refresh_assembly_collision(id)
 	game.components.invalidate_candidate_geometry()
+
+# Two webbing loops support the frame while the skins go underneath.
+# The pump and valve remain the floor hoist's. The straps only allow a
+# vertical lift at this stand. Attachment follows the saved manual strokes.
+var hoist: Node
+var previous_fixture: Node
+var straps := preload("res://scripts/load_straps.gd").new()
+var slung := ""
+var rise := 0.0
+
+func _apex(id: String) -> Vector3:
+	return game.assembly_node(id).global_position+Vector3(0,1.02,.65)
+
+func _hook_error(id: String, key: String) -> String:
+	if not recipes[id].has("sling"):return ""
+	var rig: Dictionary = recipes[id].sling
+	if key==rig.hook:
+		if hoist.load_uid!="" or hoist.carrying_fixture():return "Hook occupied"
+		var off: Vector3 = hoist.hook()-_apex(id)
+		if Vector2(off.x,off.z).length()>.09:return "Align the hook"
+		if off.y<-.13:return "Raise the hook"
+		if off.y>.002:return "Lower the hook"
+	if key==rig.release and rise>.001:return "Lower the hook"
+	return ""
+
+func _hoist_entry(action: String) -> Dictionary:
+	if action=="push":return hoist.entry_for("bar")
+	var node: Node3D = hoist.parts.Handle if action=="pump" else hoist.parts.Knob
+	return hoist.control_entry(node,action,"Floor hoist",.09,{"outline":true,"allowed":[hoist.body],
+		"point":node.to_global(Vector3.UP*.47) if action=="pump" else node.global_position})
+
+func _sync_hook() -> void:
+	var waiting := ""
+	var load := ""
+	for id in recipes:
+		if not recipes[id].has("sling"):continue
+		var rig: Dictionary = recipes[id].sling
+		if _next(id)==rig.hook:waiting = id
+		if made.has(rig.hook) and not made.has(rig.release):load = id
+	if load!=slung:
+		if load=="":
+			hoist.fixture = previous_fixture
+			rise = 0
+		elif slung=="":
+			previous_fixture = hoist.fixture
+			hoist.fixture = self
+		slung = load
+	straps.visible = waiting!="" or attached()
+	if attached():pose_load()
+	elif waiting!="":_loops(waiting,_apex(waiting))
+
+func _loops(id: String, top: Vector3) -> void:
+	var side: float = recipes[id].sling.side
+	for i in 2:
+		var base: Vector3 = game.assembly_node(id).global_position+Vector3((-.475 if i==0 else .47)*side,rise+.048,.65)
+		var span := .16 if i==0 else .025
+		var way := PackedVector3Array([top])
+		for pair in [Vector2(-span,.08),Vector2(-span,-.025),Vector2(span,-.025),Vector2(span,.08)]:
+			way.append(base+Vector3(pair.x,pair.y,0))
+		way.append(top)
+		straps.lay(i,way,Vector3.BACK)
+
+func transferring() -> bool:return attached()
+func attached() -> bool:return slung!=""
+func mass() -> float:return 229.0
+func frame_rid() -> RID:return game.assembly_node(slung).get_rid()
+func hoist_error(action: String) -> String:
+	if action=="push":return "Unhook the straps"
+	if action=="lower" and made.has(recipes[slung].sling.raised) and not _ready_for(slung,recipes[slung].sling.release):
+		return "Fit the skins"
+	return ""
+
+func drop_room() -> float:return rise
+func lower_error() -> String:return "Unhook the straps"
+
+func add_load_hulls(hulls: Array, _at: Transform3D, change: float) -> void:
+	var centre: Vector3 = game.assembly_node(slung).global_position+Vector3.UP*(rise+change+.40)
+	var pose := Transform3D(Basis.IDENTITY,centre)
+	hulls.append([Vector3(1.38,.74,2.41),pose,pose])
+
+func pose_load() -> void:
+	var next := maxf(0,hoist.height-_apex(slung).y)
+	_loops(slung,hoist.hook())
+	if is_equal_approx(next,rise):return
+	rise = next
+	_show(slung)
+	var key: String = recipes[slung].sling.raised
+	if rise>=.49 and _next(slung)==key:work(slung,key)

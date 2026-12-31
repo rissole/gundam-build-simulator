@@ -19,6 +19,7 @@ PAGES = [
     ('back_right', 'b3', 'Bring the hook arm on the trolley. Tighten both bolts.', 'Tighten', 'H-12060'),
     ('back_right', 'b8', 'Screw in the foot arm, fit the rubber foot and pull the buffer through the post.', 'Pull', 'CH-948'),
     ('back_right', 'b4', 'Bolt the bronze tooth and crown to the frame.', 'Tighten', 'H-12120'),
+    ('back_right', 'b6', 'Hook both straps to the floor hoist. Pump the frame up, lay the skins face down and lower the frame. Unhook the straps.', 'Unhook', ''),
 ]
 
 
@@ -47,7 +48,21 @@ def build(chest, steps, units):
         actions = []
         ids = page["slots"]
         command = "plate_"+key
-        for uid in ids:
+        skins = key in ("b6", "e3")
+        if skins:
+            hook = command+"_hook"
+            raised = command+"_up"
+            release = command+"_off"
+            arm = next(s for s in shown if s.startswith("CH-938__"))
+            drive["sling"] = dict(hook=hook, raised=raised, release=release, frame=shown,
+                                   side=1 if key=="b6" else -1)
+            for code, action in ((hook,"Hook on"), (raised,"Raise")):
+                drive["trials"][code] = dict(target=arm, requires=before, verb=action)
+                actions.append(operate(code))
+            prior = raised
+        for index, uid in enumerate(ids):
+            if skins and index == 3:
+                prior = release
             family = chest["sources"][uid]["family"]
             part = chest["parts"][family.lower()]
             spec = dict(accepts=family.lower(), label=part["title"], pose_source=uid, requires=before)
@@ -59,13 +74,20 @@ def build(chest, steps, units):
             slots[uid] = spec
             fit(actions, uid, family.lower())
             before = [uid]
+            if skins and index == 2:
+                drive["trials"][release] = dict(target=arm, requires=before, verb="Unhook")
+                actions.append(operate(release))
         group = [s for s in ids if s.startswith(grip+"__")] if grip else before
         assert group, key
-        drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
+        if key != "b6":
+            drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
+            actions.append(operate(command))
+        else:
+            command = release
+            group = []
         for uid in group:
             way = (chest["ways"].get(uid) or [[0,0,-.08]])[-1]
             drive["moves"][uid] = [command, way if any(way) else [0,0,-.08]]
-        actions.append(operate(command))
         view = dict(title=page["title"], sources=ids or shown, context=shown if ids else [], offsets={},
                     direction=[.38,.32,-1], up=[0,1,0], context_padding=.025)
         rows.append([owner, len(unit["manual"])])
