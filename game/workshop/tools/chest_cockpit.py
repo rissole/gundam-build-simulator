@@ -225,4 +225,6 @@ def build(chest, chapters, builds, used, base_manual):
          *slide(rows["c4"][-1:], "Lower the lintel"))
     page(TRACK, "Roof bows", "Lay the bows across the top rails and bolt down both ends.", rows["c5"])
     page(TRACK, "Seats and strikers", "Screw on the hinge seats, door strikers and window strikers.", rows["c6"])
+    page(TRACK, "Side connectors", "Bolt on the brackets. Fit the connectors and ring nuts, then plug in the suit socket, window sockets and wall leads.",
+         rows["c7"][:6], *slide(rows["c7"][6:8], "Push the connector"), rows["c7"][8:])
     return definitions
