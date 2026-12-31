@@ -49,10 +49,15 @@ func by_hand(page: int) -> bool:
 	var row: Dictionary = game.runtime.definition(on).manual[page]
 	var heavy: Array = row.slots.filter(func(sid):return not game.model.slot_definition(on,sid).get("source_supports",[]).is_empty())
 	expect(heavy.size() < row.slots.size(),row.title+": %d come by machine, %d by hand"%[heavy.size(),row.slots.size()-heavy.size()])
+	# The first and the last of each part by hand; the same click puts in those between them, which are supplied.
+	var ends := {}
+	for sid in row.slots:
+		var kind: String = str(game.model.slot_definition(on,sid).get("accepts",sid))
+		ends[kind] = [ends.get(kind,[sid])[0],sid]
 	for sid in row.slots:
 		if not filled(on,sid):
 			# A machine's piece in its turn: the second bracket waits for the first one's screws.
-			if sid in heavy:Staging.fill(game,on,[sid]);await frames(6)
+			if sid in heavy or sid not in ends[str(game.model.slot_definition(on,sid).get("accepts",sid))]:Staging.fill(game,on,[sid]);await frames(6)
 			else:await put(on,sid)
 		if not filled(on,sid):return false
 	expect(page_done(on,page),row.title+" is done")
