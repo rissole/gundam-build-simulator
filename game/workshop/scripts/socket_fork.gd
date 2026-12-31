@@ -43,10 +43,11 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"draw_inner":"Draw the inner half onto the rack",
 	"lock_near":"Lock the outer saddle",
 	"rack_ring":"Snap the spring ring onto the rack",
-	"stow":"Park the rack"}
-const PART = {"peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"stow":"Park the rack",
+	"shoe_screws":"Tighten the spine shoe"}
+const PART = {"shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
@@ -66,7 +67,7 @@ var moving_solids := {}
 var jaws: Array[MeshInstance3D] = []
 var body: Node3D
 var film: MeshInstance3D
-var trial = preload("res://scripts/socket_trial.gd").new()
+var trial: Node
 var fill := -1.0
 
 
@@ -78,6 +79,7 @@ func setup(workshop: Node) -> void:
 	body = game.runtime.node(ID)
 	for sid in recipe.moving:game.runtime.mounted_poses[ID+"."+sid] = _pose.bind(sid)
 	position = CENTER
+	trial = preload("res://scripts/socket_trial.gd").new()
 	add_child(trial)
 	trial.setup(self)
 	fixed = StaticBody3D.new()
@@ -326,7 +328,7 @@ func action_error(action: String) -> String:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	if _done("glide") and action not in WHEEL:
-		var next := RigControls.linear(stroke,motion,trial.direction(action),300.0 if action=="pull" else 180.0)
+		var next: float = RigControls.linear(stroke,motion,trial.direction(action),300.0 if action=="pull" else 180.0)
 		if next<=stroke:return
 		if next<1 and not trial.load_path(action,next):return
 		stroke = next

@@ -71,7 +71,7 @@ func pose(id: String, place: String) -> Transform3D:
 	var route: Dictionary = Layout.layout().crane.tasks[id]
 	if place.ends_with("_peg") or place.ends_with("_saddle"):
 		var outer := (id==B) != place.ends_with("_saddle")
-		var seat := stand.body.global_transform*Transform3D(Basis.IDENTITY,Vector3(.2103,-.4574,-.632 if outer else -.442))
+		var seat: Transform3D = stand.body.global_transform*Transform3D(Basis.IDENTITY,Vector3(.2103,-.4574,-.632 if outer else -.442))
 		if place.ends_with("_saddle"):seat.origin += rack.position
 		return seat
 	if place.ends_with("_rim"):
@@ -184,6 +184,7 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
+	if key=="shoe_screws":return Vector2.RIGHT
 	if key in ["slack","press_cap"]:return Vector2.DOWN
 	if key=="undo_ring":return Vector2.LEFT
 	if key in ["drive_ring","park_pairs"]:return Vector2.RIGHT

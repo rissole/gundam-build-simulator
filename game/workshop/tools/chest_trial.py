@@ -3,7 +3,7 @@ from itertools import groupby
 from chest_turn import ID
 from chest_halves import HALVES
 
-STAGES = {"peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
+STAGES = {"shoe": ("chest_spine", "Shoulder spine"), "peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
 PAGES = {
     "trial": ("Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope.",
               ["washer:lower_first,lower_second"], ["drive_ring", "hook_ball", "pull", "slack"]),
@@ -11,6 +11,7 @@ PAGES = {
     "dustcap": ("Press the dust cap into the mouth.", [], ['press_cap']),
     "peg": ("Turn the wheel to bring the socket upright. Fit the yellow peg and tighten both screws.", ['ch-845:upright'], ['peg_screws']),
     "hang": ("Hang both halves and snap the ring onto the peg. Clamp the rack. Sling the outer half first and lock each saddle before releasing the sling. Refit the ring on the rack.", ['r-40:hang_inner,hang_outer'], ['clamp_rack', 'stop_half', 'sling_outer', 'tray_ring', 'draw_outer', 'lock_deep', 'clear_slide', 'sling_inner', 'retract', 'draw_inner', 'lock_near', 'rack_ring', 'stow']),
+    "shoe": ("Seat the spine shoe and tighten the four screws.", [], ['shoe_screws']),
 }
 
 
@@ -53,6 +54,8 @@ def build(chest, joint, steps, rests, items):
                     slot["label"] = chest["parts"][kind]["title"]
                 if uid in chest["ways"]:
                     slot["way"] = chest["ways"][uid][-1]
+                if name in ("shoe","spine","foot","bridge","clevis","bushes","pins","plugs","armplug"):
+                    slot["target_offset"] = [round(.7*v,6) for v in slot["way"]]
                 if kind == "or-754":
                     slot["target_offset"] = [0,0,-.38]
                 if kind.startswith(("h-","c-")) and name!="trial":
