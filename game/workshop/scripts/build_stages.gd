@@ -338,6 +338,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 		"chest_intakes_on":
 			_location(errors,"chest_base","support:chest_lift_bed")
+		"chest_hatch_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -538,6 +540,9 @@ func complete(stage: String) -> String:
 			var error:=supply_rails(9999,stage)
 			return error
 		"chest_intakes_on":
+			var error:=supply_rails(9999,stage)
+			return error
+		"chest_hatch_on":
 			var error:=supply_rails(9999,stage)
 			return _pass_base_over() if error.is_empty() else error
 		"core_shell":return _core_shell()

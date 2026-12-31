@@ -166,3 +166,7 @@ def build(chest, doc, steps, trip, down, up):
     cartridge("left", -1, 1.492)
     roll("left")
     push("left")
+
+    chapter("chest_hatch_on", "Hatch on")
+    hardware("hatch", "gear", "The fixed gear", "Tighten four M8 screws through the gear into the right hinge lug.",
+             ["CH-920-R__001"])

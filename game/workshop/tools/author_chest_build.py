@@ -463,7 +463,7 @@ def document():
     hatch = chest_hatch.build(chest, steps, builds, trip)
     used.extend(uid for tray in trays.values() for uid in tray["slots"])
     cockpit.update(trays)
-    used.extend(uid for page in chest["order"] if page["sub"] == "hatch" for uid in page["slots"])
+    used.extend(uid for page in chest["order"] if page["sub"] == "hatch" and page["page"] in chest_hatch.PAGES for uid in page["slots"])
     used.extend(uid for intake in intakes.values() for uid in intake["slots"])
     panels, lifts = chest_armour.build(chest, steps, trip, cockpit["cockpit_frame"])
     used.extend(uid for unit in panels.values() for uid in unit["slots"])

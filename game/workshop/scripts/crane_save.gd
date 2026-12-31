@@ -178,7 +178,7 @@ static func declared_assembly_support(crane, identity: String, model: AssemblyMo
 			continue
 		# The pilot door travels from its own bench to the vertical rack
 		# before the crane is allowed to take it. The bench validates Send.
-		if identity=="pilot_door":
+		if identity in ["pilot_door","intake_right","intake_left"]:
 			var bench: String = model.definitions.assemblies[record.definition].only_station
 			if record.location in ["loose","held","station:"+bench,"station:"+entry.source_support]:return true
 		# A bench-built assembly begins as hand stock before the crane takes it.
