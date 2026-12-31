@@ -48,17 +48,21 @@ func setup(workshop: Node) -> void:
 				if not jaws.has(lead):jaws[lead] = []
 				jaws[lead].append(sid)
 				game.runtime.mounted_poses[owner+"."+sid] = _jaw_pose.bind(owner,sid,lead)
-			var spec: Dictionary = slot.get("wind",{})
-			if spec.is_empty():continue
-			var key: String = owner+"."+sid
-			places[key] = {"owner":owner,"sid":sid,"spec":spec};home[key] = 0.0
-			# A hook slides through its bar on the bench, then turns on the leg.
-			# Each operation keeps its own progress, including during a partial save.
-			if slot.has("mounted_wind"):
-				places[key+"@leg"] = {"owner":owner,"sid":sid,"spec":slot.mounted_wind,"bench":key}
-				home[key+"@leg"] = 0.0
+			if slot.get("wind",{}).is_empty():continue
+			var key := register_thread(owner,sid,slot)
 			game.runtime.mounted_poses[key] = _pose.bind(key)
 	game.model.changed.connect(_emptied)
+
+func register_thread(owner: String, sid: String, slot: Dictionary) -> String:
+	var key := owner+"."+sid
+	places[key] = {"owner":owner,"sid":sid,"spec":slot.wind}
+	home[key] = 0.0
+	# A hook slides through its bar on the bench, then turns on the leg.
+	# Each operation keeps its own progress, including during a partial save.
+	if slot.has("mounted_wind"):
+		places[key+"@leg"] = {"owner":owner,"sid":sid,"spec":slot.mounted_wind,"bench":key}
+		home[key+"@leg"] = 0.0
+	return key
 
 func _in(key: String, model: AssemblyModel = null) -> bool:
 	var build: Dictionary=(game.model if model == null else model).assemblies[places[key].owner]

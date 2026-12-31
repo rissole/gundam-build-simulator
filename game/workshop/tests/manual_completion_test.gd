@@ -221,8 +221,13 @@ func run() -> void:
 	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
 	for owner in game.model.assemblies:
 		for sid in game.model.assemblies[owner].slots:
-			if not game.model.slot_definition(owner,sid).has("wind"):continue
-			threads.places[owner+"."+sid]={"owner":owner,"sid":sid};threads.home[owner+"."+sid]=1.0
+			var slot: Dictionary=game.model.slot_definition(owner,sid)
+			if not slot.has("wind"):continue
+			threads.register_thread(owner,sid,slot)
+			if slot.has("mounted_wind"):
+				expect(game.model.assemblies.chest_base.slots[owner]==owner,"the clamp is seated before its second stroke")
+				game.model.assemblies[owner].parent="chest_base"
+	for key in threads.places:threads.home[key]=1.0
 	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	for owner in game.model.assemblies:
 		for step in game.runtime.definition(owner).get("manual",[]):
