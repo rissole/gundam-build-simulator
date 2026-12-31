@@ -32,6 +32,7 @@ PAGES = [
     ('r8', 'Fit the cheek strip and hang the lower face on the pin. Lock the cams.', 'Turn', 'CH-918-A'),
     ('r9', 'Set the upper side in the clamps and turn both cams.', 'Turn', 'CH-918-A'),
     ('r10', 'Hang the upper cheek and face around the intake opening. Lock the cams.', 'Turn', 'CH-918-A'),
+    ('r11', 'Lay the strap across the seam and tighten the four screws from behind.', 'Tighten', 'H-08020'),
 ]
 
 
