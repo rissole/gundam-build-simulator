@@ -7712,3 +7712,17 @@ Load **Shoulder plugs** (`./play.command -- --stage=chest_plugs`). Stay in **Sho
 | STEP 3 OF 3 · Arm plug | Can you tell when the yellow collar locks? | Slide the bracket over the cable. Tighten the screws and turn the plug collar. |
 
 New control “Trial hoist”, load dial in kg and refusals “Finish the ring”, “Sling the outer half”, “Outer half first”, “Saddle locked”, “Lock the rack” and “Use the trial hoist”.
+
+## Both shoulder stands through page 37
+
+Open player questions. The service crane now pulls the ball. The floor hoist returns the parts and carries the halves to the rack. These replace the earlier “Trial hoist” control and “Use the trial hoist” instruction. The goals above still apply.
+
+| Load | Go to | Judge |
+| --- | --- | --- |
+| Ring trial (`./play.command -- --stage=chest_trial`) | Ring trial · STEP 1 OF 3 · Ring on trial (opens on load) | Can you read 500 kg from the crane deck? |
+| Same stage | Ring trial · STEP 2 OF 3 · Ring and ball off | Can you find the sling above the ball from the floor? |
+| Ring transfer (`./play.command -- --stage=chest_rack`) | Ring transfer · STEP 2 OF 2 · Ring on its peg | Can you see the jaw close on the flat end before the hook releases? |
+| Left ring trial (`./play.command -- --stage=left_chest_trial`) | Left ring trial · STEP 1 OF 3 · Ring on trial (opens on load) | Can you see the needle reach the orange mark from the deck? |
+| Same stage | Left ring trial · STEP 2 OF 3 · Ring and ball off | Can you draw each half clear of the ball from the hoist bar? |
+| Left ring transfer (`./play.command -- --stage=left_chest_rack`) | Left ring transfer · STEP 2 OF 2 · Ring on its peg | Can you see both jaws close on the flat ends from the control? |
+| Left shoulder plugs (`./play.command -- --stage=left_chest_plugs`) | Left shoulder plugs · STEP 3 OF 3 · Arm plug | Once the collar turns, can you distinguish both parked rings from the two finished sockets? |
