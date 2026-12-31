@@ -440,7 +440,7 @@ func complete(stage: String) -> String:
 		"chest_rack":return _socket_pages(34,36)
 		"chest_spine":return _socket_pages(36,41)
 		"chest_forks":return _socket_pages(41,44)
-		"chest_plugs":return _socket_pages(44,45)
+		"chest_plugs":return _socket_pages(44,46)
 		"chest_halves":return _ring_halves()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()

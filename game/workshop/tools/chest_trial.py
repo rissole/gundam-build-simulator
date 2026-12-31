@@ -20,6 +20,7 @@ PAGES = {
     "bushes": ("Press the long bush into the wider cheek of each fork and the short bush opposite.", [], ['press_bush']),
     "pins": ("Push a pin through each fork and snap a ring onto each end.", [], ['snap_pins']),
     "leads": ("Plug the sensor and drive leads into the rear wall.", [], []),
+    "plugs": ("Bolt the plug arm to the bridge and seat the motor plug.", ['ch-839:plug_screws'], []),
 }
 
 
@@ -79,7 +80,7 @@ def build(chest, joint, steps, rests, items):
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)
                 if kind.startswith(("h-","c-")) and name!="trial":
-                    mech.setdefault("strokes",{})[uid] = after[0]
+                    mech.setdefault("strokes",{})[uid] = prior[0].split(":")[1] if name in ("plugs","armplug") else after[0]
                     mech["moving"].append(uid)
                 if kind in ("ch-825",) or name=="hang":
                     mech["moving"].append(uid)

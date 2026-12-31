@@ -51,10 +51,11 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"bridge_screws":"Tighten the bridge screws",
 	"fork_screws":"Tighten the clevis screws",
 	"press_bush":"Press the bushes",
-	"snap_pins":"Snap the spring rings"}
-const PART = {"snap_pins":"R-40","press_bush":"CH-836","fork_screws":"C-12050","clamp_bridge":"CH-834","bridge_screws":"H-16060","foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"snap_pins":"Snap the spring rings",
+	"plug_screws":"Tighten the plug arm"}
+const PART = {"plug_screws":"H-16060","snap_pins":"R-40","press_bush":"CH-836","fork_screws":"C-12050","clamp_bridge":"CH-834","bridge_screws":"H-16060","foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"snap_pins":"Snap","press_bush":"Press","fork_screws":"Tighten","bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"plug_screws":"Tighten","snap_pins":"Snap","press_bush":"Press","fork_screws":"Tighten","bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
