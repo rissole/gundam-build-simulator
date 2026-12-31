@@ -48,6 +48,7 @@ PAGES = [
     ('belly_rails', 'catch', 'Bolt on the blocks and slide both bolts into the notches.', 'Slide', 'CH-972'),
     ('belly_rails', 'shaft', 'Slide the shaft through the arms, springs, lever and tabs.', 'Slide', 'CH-973-B'),
     ('belly_rails', 'cpins', 'Tap the seven pins through the arms, tabs and lever.', 'Tap', 'D-04030'),
+    ('belly_rails', 'parms', 'Fit both cups and rubber rings. Screw the panel arms onto the hooks.', 'Tighten', 'C-12050'),
 ]
 
 
