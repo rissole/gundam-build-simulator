@@ -1,51 +1,47 @@
-# Checkpoint, 31 December 2026, evening
+# Checkpoint, 31 December 2026, night
 
-**The user stopped the swarm to get the tests under control. Start no lane, agent or full run until the user says so.**
-Nothing is running. Every worktree is committed. Main has none of the work below.
+**The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
+the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). Main has none of the work below yet.
 
 ## Where the chest is
 
-Branch `swarm/chest-ride` (worktree `ST1`), checkpoint commit `8b6372520`, **on this Mac only, not on GitHub**. It holds
-everything from `on-shoulders`, `on-front`, `on-waist` and `chest-join`: all 4,475 chest pieces have a step, and the
-chest is built on the lift and flown onto the waist. In the game on main, chest, backpack, both arms and head are still blocks.
+Branch `swarm/chest-ride` (worktree `ST1`), **on this Mac only, not on GitHub.** It holds everything from the chest's other
+branches, the core's way in (`core-way`), the red cases (`chest-reds`) and main. In main, chest, backpack, both arms and
+head are still blocks; on the branch the chest and the core are the player's own build, on the robot.
 
-Shown by a local scripted run: the finished chest leaves the lift, flies and lands on the waist.
-The core gets past the place where it was blocked, as far as its first stop (0.85 of 2.2 m); **the rest of its way is not shown.**
+Shown on that branch, each by its own case or staged run on the Mac:
 
-**Not tested:** the checkpoint commit as a whole. No full run, no long tests, no review, no pictures.
+- Every crane load of every chest stage was judged as it goes, both shoulders included: platform, rider and hanger are clear.
+  The clear sides are in `tools/rider_sides.json`; the layout generator reads them.
+- From the belly to the booster's frame the build runs through on fresh saves: the chest flies to the waist, the core
+  goes in, the booster is built.
+- By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
+  strap that pulls the belly down, both service plugs, the core all the way in, its bolts and plug.
+
+**Not shown:** one run from the start with all of it together, and any review. The saves in
+`game/workshop/verification/stage-fixtures/` are older than the code: good for single cases, not proof of the whole.
 
 ## What to finish, in order
 
-1. **Crane platforms.** Judged at each stage's start, about 30 chest trips had their platform or rider inside a shelf or
-   the chest. The belly, intake and other later ones may be false: the lift stood at the wrong height for them. The new check in
-   `tests/kit/stage_fixtures.gd` judges each trip as its load goes. Its first version never ran and passed empty. The
-   present one also covers loads and loose parts placed without a flight, and fails on a trip it never judged, but
-   **it has not been seen to catch a blocked trip yet: prove that first**, on `spine_block_1` in `chest_base_legs`.
-   `FIND_SIDES=file` makes it write a clear side for each blocked trip. Reading those sides into
-   `author_workshop_blockout.py` is not written.
-2. **The core's way in.** `tools/core_passage.py` compares the real models and lists the parts whose boxes only seem to
-   block it. Run the `core` stage to its end; the core's rig and platform have not been swept past the first stop.
-3. The left shoulder's stand was moved to where the right one stood. Check its crane trips and the chest lift's ground.
-4. Pages never reached in a test: "Two service plugs", and the new "Pull the belly down".
-5. Regenerate part images and lettering, then `run_regressions.py --make-saves`, the affected cases, a review, one full run.
+1. **Backpack, both arms and head meet the built chest.** Their seats belong to the old block chest, so the crane stops and
+   a player is stuck at Backpack. Lane SEATS1, worktree `CS1`, branch `swarm/later-seats`; its handoff is `SEATS1-handoff.md`
+   there. Until it is merged no save after `backpack` can be made and `engine_trips_test` can't run.
+2. Merge that branch, regenerate (`author_chest_build.py`, then `author_workshop_blockout.py`), then
+   `run_regressions.py --make-saves`, the affected cases, a review, **one** full run, and main (batch 70).
+3. Then the wider plan on the [board](board.md): second booster engine (`BPI5-handoff.md`), cables from a coil
+   ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
 
-Other known red cases of the last joined run: `crane_ride_arm_rig_test`, `axle_build_test`, `chest_beam_back_input_test`,
-`parts_trolley_look_test`, `robot_content_test`, `range_foot_test`, `stage_picker_test`, `chest_storage_test`,
-`chest_base_legs_input_last_test`; plus cases over 180 s.
+## Worth knowing
 
-## The tests: what is known
+- A staged run places loads for the crane. `stage_fixtures.gd` now judges the platform for each one, fails on a load it
+  never judged, and a load that stays behind is an error. `FIND_SIDES=file` writes a clear side for each blocked load.
+- Looking at another crane route stows the magnets. A check that does it must give them back (`_back` in
+  `crane_ride_check.gd`), or the next steps run with an empty hook and pass.
+- To run one staged case without making new saves, set `GUNDAM_STAGE_FIXTURES` to a folder of saves and start the case
+  with Godot. A case about a page the old saves never knew needs a fresh save from the stage before.
 
-Full handoff: [TESTS-handoff.md](TESTS-handoff.md).
+## Limits
 
-- Any change to scripts, assets or `tests/kit` makes every staged save stale; making them all takes well over ten minutes on the Mac.
-- On GitHub one job makes the saves for 32 routine parts. Several cases still pass 180 s. Not tried: `--jobs 3` instead of 4.
-- Stages place most crane loads directly, so a stage that "completes" does not prove that its loads can be flown.
-- A check can pass without checking anything. New checks should count what they judged.
-- The time saved by the shared saves has not been measured.
-
-## The rest
-
-Head: paused, [HEAD-resume.md](HEAD-resume.md). Cables from a coil: [CABLES-task.md](CABLES-task.md). Second booster engine:
-`BPI5-handoff.md`. Astra is paused at its 10% reserve. Next batch number: 70.
-The coordinator's scripts, probes and run notes are copied to `checkpoint-2026-12-31` beside the usage files (`claude.json`).
-Open question to the user: smooth the chest's outer armour as in the approved design?
+Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra is at its 10% reserve and paused until
+6 January, so modelling waits. Questions for the user are in the playtest checklist; the older one is still open: smooth the
+chest's outer armour as in the approved design?
