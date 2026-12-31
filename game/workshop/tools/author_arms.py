@@ -42,7 +42,11 @@ def extend(trial, layout, chest):
                 mass_kg=mass, mass_center=[mirror*center[0], center[1], center[2]])
             context.append(uid)
 
-        source("BALL-BEAM", [dict(shape="sphere", center=[0, 0, 0], radius=.34),
+        # Only the part of the Ø0.68 ball that shows below the shoulder's dust cap
+        # (CH-825): the built socket's mouth is shut until the real arm comes.
+        ball = [round(.24+.019*n, 6) for n in range(6)]
+        source("BALL-BEAM", [tube([0, 0, round((low+high)/2, 6)], round(math.sqrt(.34**2-high**2), 6), 0, .019, [0, 0, 1])
+                             for low, high in zip(ball, ball[1:])]+[
             tube([0, 0, .65], .11, 0, .8, [0, 0, 1]),
             box([0, 0, 1.325], [.23, .23, .55]), box([0, 0, 2.20], [.30, .30, 1.20])], 620, [0, 0, 1.55])
         # Actual skewed moving eyes, with pin bores through f. The torso owns A.

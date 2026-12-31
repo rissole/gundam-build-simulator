@@ -6,6 +6,12 @@ and articulated strut/service controls are supplied by the receiving workflow.
 """
 import math
 
+from robot_datums import HINGE_Y, HINGE_Z
+
+# The chest's strut and service ends, from the hinge line.
+STRUT = (round(HINGE_Y-.65, 6), round(HINGE_Z+.07, 6))
+SERVICE = (round(HINGE_Y-.22, 6), round(HINGE_Z+.04, 6))
+
 
 def extend(trial, chest, layout, kinds, diagram):
     sources=trial["sources"];context=[]
@@ -78,10 +84,10 @@ def extend(trial, chest, layout, kinds, diagram):
     for n,side in enumerate([-1,1],1):
         fixed=[]
         for dx in [-.07,.07]:
-            fixed += [tube([side*.9+dx,2.8,1.2],.075,.0305,.04),box([side*.9+dx,2.8,1.10],[.04,.12,.20])]
+            fixed += [tube([side*.9+dx,HINGE_Y,HINGE_Z],.075,.0305,.04),box([side*.9+dx,HINGE_Y,round(HINGE_Z-.10, 6)],[.04,.12,.20])]
         for dx in [-.055,.055]:
-            fixed += [tube([side*1.08+dx,2.15,1.27],.065,.0205,.03),box([side*1.08+dx,2.15,1.16],[.03,.10,.22])]
-        fixed += [box([side*1.11,.27,1.25],[.12,.12,.10])]
+            fixed += [tube([side*1.08+dx,*STRUT],.065,.0205,.03),box([side*1.08+dx,STRUT[0],round(STRUT[1]-.11, 6)],[.03,.10,.22])]
+        fixed += [box([side*1.11,round(HINGE_Y-2.53, 6),round(HINGE_Z+.05, 6)],[.12,.12,.10])]
         source(f"CH-BACKPACK-ROOT__{n:03}",fixed,chest["context_sources"])
 
     descriptor=dict(title="Prepared open backpack",carry_class="equipment",bounds=[2.4,1.06,2.865],
@@ -94,7 +100,7 @@ def extend(trial, chest, layout, kinds, diagram):
         trial["supports"][name]["assemblies"].append("backpack");trial["supports"][name]["assembly_ids"].append("backpack")
     slots=chest["slots"]
     slots["backpack"]=dict(assembly="backpack",milestone="prepared",requires=[],label=descriptor["title"],
-        pose_source="BP-FRAME__001",snap_position=[0,2.8,1.2],support_required=True,source_supports=["crane_rigging"],
+        pose_source="BP-FRAME__001",snap_position=[0,HINGE_Y,HINGE_Z],support_required=True,source_supports=["crane_rigging"],
         access_policy="mounted",mounted_motion="backpack_hinge",secured_equipment="backpack_hinge")
     for key,family,title in [("bp-hinge-pin","BP-P60","60 mm hinge pin"),("bp-hinge-keeper","BP-K60","60 mm hinge-pin keeper"),
                              ("bp-strut-pin","BP-P40","40 mm strut-base pin"),("bp-strut-keeper","BP-K40","40 mm strut-pin keeper"),
@@ -107,7 +113,7 @@ def extend(trial, chest, layout, kinds, diagram):
         return sid
     hinge=[];struts=[];services=[]
     for n,side in enumerate([-1,1],1):
-        for name,x,y,z,radius,length,target in [("hinge",1.02,2.8,1.2,.03,.24,hinge),("strut",1.18,2.15,1.27,.02,.20,struts)]:
+        for name,x,y,z,radius,length,target in [("hinge",1.02,HINGE_Y,HINGE_Z,.03,.24,hinge),("strut",1.18,*STRUT,.02,.20,struts)]:
             family="60" if name=="hinge" else "40"
             at=[side*x,y,z];groove=length-.02
             uid=f"BP-P{family}__{n:03}";sid=f"backpack/{name}_pin_{n}"
@@ -130,9 +136,9 @@ def extend(trial, chest, layout, kinds, diagram):
         if "_pin_" in sid:slots[sid]["requires"]=list(hinge)
     for n,side in enumerate([-1,1],1):
         uid=f"BP-SERVICE__{n:03}"
-        services.append(connection(f"backpack/service_{n}","bp-service",uid,hinge+struts,[side*.57,2.58,1.24],
+        services.append(connection(f"backpack/service_{n}","bp-service",uid,hinge+struts,[side*.57,*SERVICE],
             [tube([0,0,.035],.035,0,.07,"z"),tube([0,0,.070],.045,0,.014,"z")]))
-        source(f"CH-BACKPACK-SERVICE__{n:03}",[tube([0,0,-.025],.055,.036,.05,"z")],chest["context_sources"],[side*.57,2.58,1.24])
+        source(f"CH-BACKPACK-SERVICE__{n:03}",[tube([0,0,-.025],.055,.036,.05,"z")],chest["context_sources"],[side*.57,*SERVICE])
         source(f"BP-SERVICE-TAIL__{n:03}",[tube([0,0,0],.045,.025,.10,"z")],at=[side*.57,.28,.14])
     crane, rig, pack = "service_crane", "module_supports", "backpack_hinge"
     def operate(machine, command, task=None):
@@ -167,21 +173,21 @@ def extend(trial, chest, layout, kinds, diagram):
             [dict(op="connect", machine=crane),
              operate(pack, "take_weight"), operate(pack, "release_struts"), operate(pack, "close"),
              operate(pack, "engage_latches"), dict(op="detach", machine=crane)] + park() + [operate(pack, "close_covers")])]
-    chest["manual"][-5]["diagram_views"]=[diagram("Open backpack onto fixed hinge forks",context,["CH-BACKPACK-ROOT__001","CH-BACKPACK-ROOT__002"],offsets={uid:[0,2.8,1.2] for uid in context})]
+    chest["manual"][-5]["diagram_views"]=[diagram("Open backpack onto fixed hinge forks",context,["CH-BACKPACK-ROOT__001","CH-BACKPACK-ROOT__002"],offsets={uid:[0,HINGE_Y,HINGE_Z] for uid in context})]
     chest["milestones"]["backpack_retained"]=["backpack"]+hinge+struts
     chest["milestones"]["backpack_connected"]=["backpack"]+hinge+struts+services
     trial["robot"]["controlled_mount_slots"].append("chest.backpack")
     trial["robot"]["playable_slots"]["chest"]=list(slots)
     # The seated backpack covers the chest's rear work area, which an unsecured
     # core keeps open (author_core.py).
-    trial["equipment"]["backpack_hinge"]=dict(uid="backpack",owner="chest",slot="backpack",seat=[0,2.8,1.2],
+    trial["equipment"]["backpack_hinge"]=dict(uid="backpack",owner="chest",slot="backpack",seat=[0,HINGE_Y,HINGE_Z],
         requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest"),
             dict(milestone="chest:core_seated",error="Power core first")],
         clear_zones=[dict(zone="chest_rear_work",error="Finish the power core")],
         claims=[dict(zone="chest_rear_work",**{"while":"active"})],
         hinge_slots=hinge,strut_slots=struts,service_slots=services,
-        strut_b=[[-1.08,.75,1.15],[1.08,.75,1.15]],strut_a=[[-1.08,2.15,1.27],[1.08,2.15,1.27]],
-        stowed_length=.844,service_fixed=[[-.57,2.58,1.24],[.57,2.58,1.24]],service_pack=[[-.57,.28,.14],[.57,.28,.14]],
+        strut_b=[[-1.08,.75,1.15],[1.08,.75,1.15]],strut_a=[[-1.08,*STRUT],[1.08,*STRUT]],
+        stowed_length=.844,service_fixed=[[-.57,*SERVICE],[.57,*SERVICE]],service_pack=[[-.57,.28,.14],[.57,.28,.14]],
         service_nominal_length=.95,service_minimum_bend_radius=.10,
         latch_positions=[[-1.04,.84,2.55],[1.04,.84,2.55]])
     return descriptor

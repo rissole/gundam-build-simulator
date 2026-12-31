@@ -47,6 +47,7 @@ func source_bounds(uid: String) -> AABB:
 		for id in core.data().sources:
 			bounds = bounds.merge(core.seat(id)*core.mesh(id).get_aabb())
 		return bounds
+	if uid=="chest_base":return chest_bounds()
 	var first=true;var result: AABB
 	for id in game.runtime.definition(uid).context_sources:
 		var source: Dictionary=content.sources[id]
@@ -55,10 +56,23 @@ func source_bounds(uid: String) -> AABB:
 		result=bounds if first else result.merge(bounds);first=false
 	return result
 
+## The built chest from its beam, every part's box as drawn. The belly flies tucked up.
+func chest_bounds() -> AABB:
+	var chest: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
+	var root: Vector3=AssemblyRuntime.vec(chest.sources["CH-101__001"].position)
+	var result:=AABB()
+	for uid in chest.sources:
+		var part: Dictionary=chest.parts.get(uid.get_slice("__",0).to_lower(),{})
+		if not uid.begins_with("CH-") or not chest.sources[uid].has("quaternion"):continue
+		var q: Array=chest.sources[uid].quaternion
+		var at:=Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),AssemblyRuntime.vec(chest.sources[uid].position)-root)
+		for shape in part.get("collision_shapes",[]):
+			if shape.type=="box":result=result.merge(at*AABB(AssemblyRuntime.vec(shape.position)-AssemblyRuntime.vec(shape.size)/2,AssemblyRuntime.vec(shape.size)))
+	return result
+
 func geometry() -> void:
-	var chest=source_bounds("chest")
-	var chest_top=12.7+chest.end.y
-	expect(is_equal_approx(chest_top,16.98),"source chest plus neck is Y16.98, not the old18.7 assumption")
+	var chest_top: float=crane.tasks.chest.receiver_pose.position[1]+chest_bounds().end.y
+	expect(absf(chest_top-17.02)<.001,"the built chest's collar tops out at Y17.02: "+str(chest_top))
 	var walkway=AABB(Vector3(5,20.3,30.3),Vector3(13,1.5,1.4))
 	var fixed: Array[AABB]=[walkway]
 	for x in [11.0,12.4,13.6,15.0]:fixed.append(AABB(Vector3(x-.075,21.725,28.3),Vector3(.15,.15,2)))

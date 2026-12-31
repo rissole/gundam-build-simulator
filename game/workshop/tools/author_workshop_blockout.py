@@ -27,7 +27,7 @@ import leg_engine_storage  # noqa: E402  the calf engines, in aisles 1 and 5
 import core_storage  # noqa: E402  the power core's shelves and waiting rack
 import foot_sources as fs  # noqa: E402  FA-02 foot frames, bounds and crane points
 import workshop_zones as zones  # noqa: E402  zone grid and anchors
-from robot_datums import SHOULDER_X  # noqa: E402
+from robot_datums import HEAD_Y, HINGE_Y, HINGE_Z, SHOULDER_X  # noqa: E402
 from workshop_zones import at  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -1024,7 +1024,7 @@ def contract():
         robot=dict(origin=[13, 1.4, 26], hips=[11.9, 14.1], hip_y=10.6,
                    chest_seat=[13, 12.70, 26], core_axis=[13, 13.35, 26],
                    shoulders=[[r(13+s*SHOULDER_X), 15.8, 26] for s in (-1, 1)],
-                   head_base=[13, 16.8, 26]),
+                   head_base=[13, r(12.7+HEAD_Y), 26]),
         rail=leg_holder_rail(),
         foot_dispatch=dict(sole_source=pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),
                            sole_route=[pose([LIMB_X,SOLE_Y,r(7+FOOT_DZ)]),pose([LIMB_X,LYING_Y,r(7+FOOT_DZ)]),
@@ -1087,7 +1087,7 @@ def contract():
     robot = data["robot"]
     rx, rz = robot["origin"][0], robot["origin"][2]
     data["bulky_fixture"]["receiver_pose"] = pose([rx, robot["hip_y"], rz])
-    data["backpack"]["hinge_seat"] = [rx, 15.5, r(rz+1.2)]
+    data["backpack"]["hinge_seat"] = [rx, r(robot["chest_seat"][1]+HINGE_Y), r(rz+HINGE_Z)]
     data["arm_delivery"]["forward_z"] = r(rz-6.5)
     gantry_bands(data)
     for side, x, z in [("left",1.9,24.05),("right",19.6,31.0)]:
