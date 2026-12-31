@@ -134,6 +134,16 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 ## may take a moment, not leave the player with nothing lit.
 func _settled(at: Dictionary) -> void:
 	if at.objective.get("op","")!="operate" or at.objective.get("command")=="shelve":return
+	if at.objective.get("machine")=="head_hoist" and at.objective.command.begins_with("shell_"):
+		# Sample the automatic feed in tenths of a second. Keep the same
+		# three-second deadline and inspect the live cue after handoff.
+		var hoist = game.equipment.get_equipment("head_hoist")
+		for tick in PATIENCE*10:
+			if hoist.feed>=1:break
+			if not hoist.controls().is_empty():fault(at,"feed","Grip before the load arrives")
+			hoist.physics(.1)
+		await _ticks(1);sync()
+		return
 	for tick in PATIENCE*60:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
@@ -435,7 +445,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive":
+		"armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","second_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

@@ -718,6 +718,8 @@ func home_pose(owner: String) -> Transform3D:
 	var deck := finished_rest(owner)
 	if deck != null:
 		var pose := deck.global_transform.rotated_local(Vector3.UP,PI)
+		if owner in ["head_eye","head_second"]:
+			pose = pose.translated_local(Vector3.RIGHT*(.21 if owner=="head_eye" else -.21))
 		return pose.translated(Vector3.UP*(GAP-(Transform3D(pose.basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[owner])).position.y))
 	if Rack.has(owner):return Rack.pose(game,owner)
 	# A first piece with a place in the parts hall stands as that shelf shows it.
@@ -885,6 +887,10 @@ func _room_at_home(owner: String) -> Variant:
 	var body: WorkshopPart = game.bodies[owner]
 	var box: AABB = home*SolidHandling.bounds(body)
 	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
+	# The cameras share one deck. If the first stands in the middle, search
+	# across the shelf for the second foot, never out over the aisle.
+	var shared := owner in ["head_eye","head_second"] and finished_rest(owner)!=null
+	if shared:along = home.basis.x
 	var others := _others(owner)
 	var solids := SolidHandling.shapes(body)
 	for slide in 7:

@@ -184,7 +184,8 @@ func _places() -> Array[Dictionary]:
 	var held_build: String = game.held_build()
 	if current_objective(step).get("command")=="shelve":
 		return _back() if game.model.hands_occupied() else _lying(owner)
-	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null:
+	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null and not objective_slots(step).any(
+		func(sid):return game.model.slot_definition(owner,sid).get("assembly","")==game.model.assemblies[held_build].definition):
 		return _back()
 	var taken := machine_load(step)
 	if not taken.is_empty():

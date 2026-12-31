@@ -104,11 +104,11 @@ class HeadParts(unittest.TestCase):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
     def test_model_files(self):
-        self.assertEqual(len(self.eye["sources"]), 291+139+37+42+60+85+152+40+2)
-        self.assertEqual(len(self.eye["items"]), 291+139+37+42+60+85+152)
+        self.assertEqual(len(self.eye["sources"]), 291+139+37+42+60+85+152+96+139+127+40+2)
+        self.assertEqual(len(self.eye["items"]), 291+139+37+42+60+85+152+96+139+127)
         self.assertFalse({i["instance_id"] for i in self.eye["items"]} & {u for p in self.eye["stand"] for u in p["slots"]})
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+6+43-3+28)
+        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+6+43-3+28+31+35)
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest

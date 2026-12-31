@@ -278,3 +278,97 @@ static func brow(arm: Vector3, height: float, t: float) -> Transform3D:
 	centre = centre.lerp(approach,clampf((t-.4)/.4,0,1))
 	centre = centre.lerp(arm,maxf(0,(t-.8)/.2))
 	return Transform3D(Basis.IDENTITY,centre-arm)
+
+# The stand magazine turns broad pieces upright. Keep the brow on its
+# bottom edge so the lip remains available to the vertical clamp.
+const MAGAZINE := Vector3(1.94,.054,.045)
+const TAKE := .26
+static func magazine(cmd: String, box: AABB) -> Transform3D:
+	var turn := Basis(Vector3.UP,PI/2) if cmd=="shell_221" else Basis(Vector3.BACK,-PI/2 if cmd.ends_with("_l") else PI/2)
+	var bounds := Transform3D(turn,Vector3.ZERO)*box
+	return Transform3D(turn,MAGAZINE+Vector3.UP*bounds.size.y*.5-bounds.get_center())
+
+# Last turn of each folded guard. Offsets from the offered pose in mm,
+# rotations about the hoop in milliradians (pitch, yaw, roll). Sweep the
+# rear return past the hoop end before squaring the front with the studs.
+const UPPER := [
+	[Vector3(38,74,2),Vector3(0,20,-1)],
+	[Vector3(6,40,1),Vector3(7,16,-12)],
+	[Vector3(-2,31,5),Vector3(5,0,-11)],
+]
+const MIDDLE := [
+	[Vector3(16,-1.4,3.1),Vector3(3.7,23.7,-5.8)],
+	[Vector3(-5.8,.7,7.5),Vector3(6.5,9,2)],
+]
+
+static func guard_entry(upper: bool, side: int, start: Transform3D, target: Transform3D, t: float) -> Transform3D:
+	var path := UPPER if upper else MIDDLE
+	var pivot := Vector3(.482*side,1.324 if upper else 1.175,-.006)
+	var delta := start*target.affine_inverse()
+	var offset := delta*pivot-pivot
+	var angles := delta.basis.get_euler()
+	var progress := t*(path.size()+1)
+	for i in path.size()+1:
+		var next := Vector3.ZERO
+		var turn := Vector3.ZERO
+		if i<path.size():
+			next = path[i][0]*Vector3(side,1,1)*.001
+			turn = path[i][1]*Vector3(1,side,side)*.001
+		if progress<=i+1:
+			var f := smoothstep(i,i+1,progress)
+			var basis := Basis.from_euler(angles.lerp(turn,f))
+			return Transform3D(basis,pivot+offset.lerp(next,f)-basis*pivot)*target
+		offset = next
+		angles = turn
+	return target
+
+# Rotate about the load centre in the clear space in front of the stand.
+# Bring each half around its own side, leaving the final stroke to the player.
+static func supply(cmd: String, box: AABB, target: Transform3D, t: float) -> Transform3D:
+	var upper := cmd.begins_with("shell_101")
+	var finish := upper or cmd.begins_with("shell_102")
+	# Reserve the last tenth for threading the returns at the same feed duration.
+	var entry := smoothstep(.90,1.0,t) if finish else 0.0
+	if finish and t>.79:t = remap(minf(t,.90),.79,.90,.79,.944)
+	var source := magazine(cmd,box)
+	var centre := box.get_center()
+	var start := source*centre
+	var end := target*centre
+	var side := -1 if cmd.ends_with("_l") else 1
+	var front := cmd in ["shell_205","shell_221"]
+	var lane := end.x if front else side*1.77
+	var lift := Vector3(start.x,1.25,start.z)
+	var clear := Vector3(start.x,lift.y,-2.06)
+	var cross := Vector3(lane,lift.y,clear.z)
+	var guard := cmd.begins_with("shell_10")
+	var rise := 0.0 if cmd.begins_with("shell_212") else .025
+	if guard:rise = .14 if cmd.begins_with("shell_103") else .0 if cmd.begins_with("shell_102") else .12
+	var approach := Vector3(lane,end.y+rise,end.z if not front else clear.z)
+	var high := end+Vector3.UP*rise
+	var yaw := 0.0
+	if guard:
+		# The return round the back must clear the hoop while the front
+		# comes in from the side. Swing about the space between the ends.
+		var swing := smoothstep(.80,.87,t)*(1-smoothstep(.90,.96,t))
+		yaw = side*.22*swing
+		high.x += side*.22*swing
+	var points := [start,lift,clear,cross,approach,high,end]
+	var stops := [TAKE,.36,.49,.64,.79,.96 if guard else .94,1.0]
+	var at := start
+	for i in stops.size()-1:
+		at = points[i].lerp(points[i+1],smoothstep(stops[i],stops[i+1],t))
+		if t<=stops[i+1]:break
+	var turn := source.basis.slerp(target.basis,smoothstep(.49,.64,t))
+	var result := Transform3D(turn,at-turn*centre)
+	if cmd.begins_with("shell_103"):
+		result.origin.z -= .018*smoothstep(.82,.91,t)*(1-smoothstep(.96,1,t))
+	if yaw!=0:result = about(at+Vector3(.48*side-end.x,0,-end.z),Vector3.UP,yaw)*result
+	if entry>0:return guard_entry(upper,side,result,target,entry)
+	return result
+
+static func empty_hook(start: Vector3, end: Vector3, t: float) -> Vector3:
+	var up := Vector3(start.x,2.18,start.z)
+	var over := Vector3(end.x,2.18,end.z)
+	if t<.08:return start.lerp(up,smoothstep(0,.08,t))
+	if t<.19:return up.lerp(over,smoothstep(.08,.19,t))
+	return over.lerp(end,smoothstep(.19,TAKE,t))

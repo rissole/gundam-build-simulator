@@ -91,7 +91,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
 	if machine_id == "ring_catch" and effect_objective.command == "lift":
 		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
-	if machine_id in ["cockpit_bench","intake_drive","head_hoist","eye_drive","range_drive","finger_drive"]:
+	if machine_id in ["cockpit_bench","intake_drive","head_hoist","eye_drive","second_drive","range_drive","finger_drive"]:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
@@ -192,6 +192,7 @@ func run() -> void:
 	var head := machine(preload("res://scripts/head_hoist.gd"),"head_hoist")
 	head.real.build_id = "head_frame"
 	for cmd in game.runtime.definition("head_frame").strokes:head.real.labels[cmd] = game.runtime.definition("head_frame").strokes[cmd].label
+	machine(preload("res://scripts/second_drive.gd"),"second_drive")
 	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	machine(preload("res://scripts/range_drive.gd"),"range_drive")
 	machine(preload("res://scripts/finger_drive.gd"),"finger_drive")

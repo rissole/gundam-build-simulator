@@ -303,11 +303,11 @@ func take(place: Dictionary, stage: String) -> void:
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
 	# Compare frames of the same test without advancing the manual between views.
-	var drive: Node = game.equipment.get_equipment("eye_drive") if place.has("camera_cycle") else null
+	var drive: Node = game.equipment.get_equipment("second_drive" if stage=="head_second" else "eye_drive") if place.has("camera_cycle") else null
 	var saved := {}
 	if drive!=null:
 		saved = drive.capture()
-		var problem: String = drive.request("run:head_eye")
+		var problem: String = drive.request("run:"+drive.build_id)
 		if not problem.is_empty():skip(place,problem);return
 		game.set_physics_process(false)
 		drive.physics(float(place.camera_cycle))

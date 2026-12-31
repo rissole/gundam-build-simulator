@@ -5,16 +5,16 @@ const Cue = preload("res://tests/kit/cue_walk.gd")
 var machine: Node
 var survey: RefCounted
 
-func section(first: int, end: int, fixture := "", split := 0) -> void:
+func section(first: int, end: int, fixture := "", split := 0, start_row := 0, end_row := 9999, last := 0) -> void:
 	started = Time.get_ticks_msec()
-	var base := 22 if first>=22 else 9 if first>=9 else 0
+	var base := 52 if first>=52 else 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
 	if not fixture.is_empty():prepared = await boot_fixture(fixture)
 	if prepared:
 		adopt(prepared)
 		base = first
 	else:
-		adopt(await boot_workshop("head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
+		adopt(await boot_workshop("head_bridge" if base==52 else "head_skull" if base==42 else "head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)
@@ -26,9 +26,10 @@ func section(first: int, end: int, fixture := "", split := 0) -> void:
 		print("PAGE ",index+1," ",page.title)
 		# Split between complete rows so a held sweep or drag stays intact.
 		# Supply the other rows just as the picker does for earlier pages.
-		for i in page.objectives.size():
+		for i in mini(page.objectives.size(),end_row):
 			var objective: Dictionary=page.objectives[i]
-			if split and not test_part("first" if i<split else "last"):
+			var part := "first" if i<split else "middle" if i<last else "last"
+			if i<start_row or split and not test_part(part):
 				if objective.op=="fit":Stages.new(game)._fill(build,objective.slots)
 				else:
 					expect(machine.pending()==objective.command,"Supply "+objective.command)
@@ -36,10 +37,22 @@ func section(first: int, end: int, fixture := "", split := 0) -> void:
 				await frames(2)
 				continue
 			if objective.op=="operate":
+				if machine.feed<1:
+					if objective.command=="shell_102_l":await save_transfer()
+					# Step the automatic return, pickup, roll, crossing and handoff.
+					for tick in 16:
+						if machine.feed>=1:break
+						expect(machine.controls().is_empty(),"No grip during transfer")
+						machine.physics(.2)
+					await frames(2)
+					expect(machine.feed==1,"Load offered after travel "+objective.command)
 				if not await stroke(objective.command):return
 			elif not await row_of_parts(objective.slots):return
 		await frames(2)
-		expect(page_done(build,index),page.title+" finished")
+		if end_row<page.objectives.size():
+			var state: Dictionary = game.manual_progress.evaluation(build,index)
+			expect(state.current==end_row,page.title+" reaches the second half")
+		else:expect(page_done(build,index),page.title+" finished")
 	expect(game.model.integrity_errors().is_empty(),"Every piece accounted for")
 
 func aim(label: String, point: Vector3, feet: Vector3) -> void:
@@ -47,6 +60,13 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 	driver.look(point)
 
 func sight(point: Vector3, field: String, value: String) -> bool:
+	if await from_floor(point,field,value):return true
+	if point.y>1.65 or not game.desktop_input._sweep.is_empty():return false
+	driver.tap(KEY_C)
+	await frames(18)
+	return await from_floor(point,field,value)
+
+func from_floor(point: Vector3, field: String, value: String) -> bool:
 	var eyes: Array = survey._stands(point)
 	if field=="sid" and not game.desktop_input._sweep.is_empty():
 		driver.look(point)
@@ -71,9 +91,13 @@ func sight(point: Vector3, field: String, value: String) -> bool:
 	return false
 
 func row_of_parts(ids: Array) -> bool:
+	var owner: String = game.model.slot_definition(build,ids[0]).get("assembly","")
+	if not owner.is_empty():return await carry_instrument(owner,ids[0])
 	var held := false
 	for sid in ids:
-		if not held and not await taken(sid):return false
+		if not held:
+			await stand_up()
+			if not await taken(sid):return false
 		if held and filled(build,sid):continue
 		var ok := await sight(game.components.slot_point(build,sid),"sid",sid)
 		if not ok:
@@ -90,6 +114,22 @@ func row_of_parts(ids: Array) -> bool:
 	if game.model.selected_kind()!="":driver.tap(KEY_B)
 	return true
 
+func save_transfer() -> void:
+	for tick in 120:
+		if machine.feed>=.56:break
+		await frames(1)
+	var uid: String = machine.strokes.shell_102_l.load
+	var before: Transform3D = machine.loose[uid].transform
+	var hook: Transform3D = machine.block.transform
+	expect(machine.feed<.75 and machine.controls().is_empty() and machine.shelf_uid==uid,"No grip or index during crossing")
+	var slot := preload("res://scripts/workshop_save.gd").new(game,path)
+	var error := slot.write(game.save.snapshot())
+	await frames(6)
+	expect(not machine.loose[uid].transform.is_equal_approx(before),"Guard travels during feed")
+	expect(error.is_empty() and slot.load_saved(),"Load during automatic feed "+error)
+	preload("res://scripts/workshop_save.gd").delete(path)
+	expect(machine.loose[uid].transform.is_equal_approx(before) and machine.block.transform.is_equal_approx(hook) and machine.controls().is_empty(),"Restore moving guard and hook")
+
 func stroke(cmd: String) -> bool:
 	var entries: Array = machine.controls()
 	var ok: bool = machine.pending()==cmd and not entries.is_empty() and await sight(entries[0].point,"action",entries[0].action)
@@ -100,7 +140,8 @@ func stroke(cmd: String) -> bool:
 	if machine.direction(cmd)==Vector3.ZERO:
 		# Begin with a short arc so even the quarter-turn catches
 		# are saved and gripped again before reaching the stop.
-		await driver.circle(.125,85,16)
+		if cmd in ["lock_left","lock_right"]:await driver.circle(.0625,85,48)
+		else:await driver.circle(.125,85,16)
 		if not await regrip(cmd,entries[0].action):return false
 		await driver.circle(machine.turns_needed(cmd)+.15,85,16)
 	else:
@@ -146,3 +187,30 @@ func regrip(cmd: String, action: String) -> bool:
 	driver.click()
 	await frames(1)
 	return true
+
+func carry_instrument(owner: String, sid: String) -> bool:
+	await stand_up()
+	var body: Node3D = game.bodies[owner]
+	var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
+	for side in [1,-1]:
+		await aim("Aisle six, at the instrument deck",point,Vector3(point.x+side*1.25,.025,point.z))
+		if aimed("assembly","build",owner):break
+	expect(aimed("assembly","build",owner),"Take "+owner+" "+told())
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(game.held_build()==owner,"Carry "+owner)
+	if game.held_build()!=owner:return false
+	point = game.mount_point(sid,build,owner)
+	for eye in survey._stands(point):
+		if eye.y>1.7:continue
+		driver.stage_pose("Head bench",eye-Vector3.UP*1.60)
+		driver.look(point)
+		if game.target.get("mount")!=sid:continue
+		await caught_up(body)
+		driver.look(point)
+		if not game.targeting.access(game.targeting.target_receivers()).is_empty():continue
+		click()
+		await frames(4)
+		if at(owner)=="parent":break
+	expect(at(owner)=="parent","Seat "+owner+" "+told()+" "+toast())
+	return at(owner)=="parent"

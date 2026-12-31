@@ -316,6 +316,8 @@ func run() -> void:
 	expect(game.model.assemblies.socket_ball.location=="support:ball_cradle","ball returned after the trial")
 	for id in ["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"]:
 		expect(game.model.transfer_supported_assembly(id,id+"_rack",id+"_saddle").is_empty(),"the travelling rack holds "+id)
+	var second=machine(preload("res://scripts/second_drive.gd"),"second_drive")
+	for cmd in ["run","shelve"]:second.made[cmd]=true
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

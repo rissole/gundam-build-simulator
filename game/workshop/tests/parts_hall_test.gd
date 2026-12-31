@@ -125,6 +125,7 @@ func stock_core_test_bays() -> void:
 	game.storage.refresh()
 
 func sections_of(family: String) -> Array:
+	if family in bridge_drawers:return ["foot_2"]
 	if family=="CH-281":return ["cockpit"]
 	if family in ["CH-283","CH-284"]:return ["core_shell"]
 	if family in ["CH-896","CH-897"]:return ["booster_engines"]
@@ -203,7 +204,11 @@ func _check_cards() -> void:
 			bad.append(family)
 	expect(bad.is_empty(),"One printed quad per bin, right sheet, number, size and facing: "+str(bad.slice(0,8)))
 
+var bridge_drawers := []
+
 func stock() -> void:
+	for bay in JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/stand-bays.json")):
+		if bay[0]=="foot_2":bridge_drawers.append(bay[3])
 	_check_cards()
 	var bins := {}
 	var errors := []
@@ -220,7 +225,7 @@ func stock() -> void:
 		# Compact cabinets and the hardware bank keep small hand parts in drawers
 		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d","h"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
 		if section in ["chest","cockpit","core_shell","booster_engines"] or (Core.data(Core.ENGINE).parts.has(kind) or Core.data(Core.CHEST).parts.has(kind)) and section!="fasteners":drawer = column.type in ["c","m","h"]
@@ -284,12 +289,26 @@ func stock() -> void:
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")
-	for number in ["501","502","747","578-r","578-l"]:
+	var supported := ["501","502","747","578-r","578-l","205","221"]
+	for drawing in [101,102,103,111,112,113,201,202,203,204,211,212]:
+		for side in ["r","l"]:supported.append(str(drawing)+"-"+side)
+	for number in supported:
 		var kind: String = "hd-"+number
 		var copies := []
 		for item in game.model.items.values():
 			if item.kind==kind:copies.append(item.location)
 		expect(copies==["support:head_"+number.replace("-","_")] and not game.bins.has(kind),kind+" starts on its head bench support")
+		hall_kinds.erase(kind)
+	# The bridge has a separate bench support for each copy, even for paired leads.
+	for drawing in [701,702,703,705,723]:
+		var kind := "hd-%d"%drawing
+		var homes := ["support:head_%d_001"%drawing]
+		if drawing!=701:homes.append("support:head_%d_002"%drawing)
+		var copies := []
+		for item in game.model.items.values():
+			if item.kind==kind:copies.append(item.location)
+		copies.sort()
+		expect(copies==homes and not game.bins.has(kind),kind+" starts on its numbered supports")
 		hall_kinds.erase(kind)
 	expect(game.model.items["BP-212__001"].location=="support:plate_rack_2" and not game.bins.has("bp-212"),"and the base plate under it")
 	hall_kinds.erase("bp-212")
@@ -415,7 +434,7 @@ func fitted_bays() -> void:
 	var panel: Mesh = game.storage.get_node("foot_2_end_panel_120").multimesh.mesh
 	var end: AABB = game.storage.fittings.foot_2.end_panel_120.front()*panel.get_aabb()
 	expect(end.get_center().is_equal_approx(Vector3(8.15,1.0675,-1.037)) and is_equal_approx(end.size.x,1.185),"One framed pressing spans the full paired end at the right of aisle 2")
-	expect(counts.front_m==105 and counts.front_m2==10 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
+	expect(counts.front_m==105 and counts.front_m2==10 and counts.front_c==60 and counts.front_d==20 and counts.front_h==60,"All five sizes of slate front, including spares")
 	var planned := _bay_plan(["foot_2","core_works"])
 	expect(["divider_166","bar_80","strip"].all(func(model):return counts.get(model,0)==planned[model]),
 		"Tall bays divided and retained, upper shelves lit "+str(planned))
@@ -580,10 +599,10 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	# All sources, including the chest. The supplied lower calf engine
 	# already carries two of the M6 screws and five of the M8 screws.
-	var loose := {"h-06016":58+81-2,"h-08025":72+32-5}
+	var loose := {"h-06016":58+81-2+4,"h-08025":72+32-5}
 	for screw in loose:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==loose[screw],"%s includes both pumps, screw rings, chambers, shoulder motors, thrust frame and chest in the shared drawer: %d"%[screw,total])
+		expect(total==loose[screw],"%s includes both pumps, screw rings, chambers, shoulder motors, thrust frame, cameras and chest in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
