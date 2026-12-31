@@ -38,7 +38,7 @@ Shown on that branch, each by its own case or staged run on the Mac:
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
 2. Mend what the full run finds, run only those cases again, then main (batch 70). After any merge regenerate in this order,
    with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
-3. Then the wider plan on the [board](board.md): second booster engine (`BE2-packet.md` on the branch, worktree `BE2`, `swarm/second-engine`; the launch waits for the user's yes), cables from a coil
+3. Then the wider plan on the [board](board.md): second booster engine (`BE2-packet.md` on the branch, worktree `BE2`, `swarm/second-engine`; with Astra since midnight), cables from a coil
    ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
 
 ## Worth knowing
@@ -52,6 +52,7 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 ## Limits
 
-Claude stops at 90% of the week (82% on 31 December, 22:33; resets 4 January). Astra may run to 0%
+Claude stops at 90% of the week (82% on 31 December, 22:33; resets 4 January). Astra always may run
+without its sandbox on this project (user, 31 December), and to 0%
 (user, 31 December: "I authorise you to completely send astra to 0"); it had 8% at 23:20 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?
