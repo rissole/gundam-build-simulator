@@ -212,6 +212,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in MOUNTS:_need(errors,model.assemblies[id].location=="loose" and model.assemblies[id].history.is_empty(),"Put the bare mount bases back in their drawer.")
+		"chest_frame_sides":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,_equipment("dock_gauge").manual_state().withdraw,"Pull the gauge out")
+			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"loose")
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -421,7 +425,10 @@ func complete(stage: String) -> String:
 		"chest_dock_rails":return _dock_rails()
 		"chest_dock_power":
 			var error:=supply_rails(9999,"chest_dock_power")
-			return _chest_grown("powered",true) if error.is_empty() else error
+			return _chest_grown("powered") if error.is_empty() else error
+		"chest_frame_sides":
+			var error:=supply_rails(9999,"chest_frame_sides")
+			return _pass_base_over() if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -1010,6 +1017,9 @@ func _dock_rails() -> String:
 	return _chest_grown("railed") if error.is_empty() else error
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
+	if stage=="chest_frame_sides" and count>0:
+		var pads:=_equipment("chest_stands")
+		pads.apply({"height":pads.data.rise})
 	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
 	for step in chapter.steps.slice(0,count):
 		var owner: String=step.owner
@@ -1028,6 +1038,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 						for key in machine.manual_effect(action):
 							machine.supplied(owner,key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
+					elif action.machine=="chest_stands":continue
 					else:machine.supplied_command(action.command)
 		for sid in step.definition.slots:
 			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid

@@ -41,3 +41,7 @@ def build(chest, bench, page, definitions):
         hanger, a, b, foot, c, d, rubber = rows["p4"][index::2]
         add("hanger and foot", "Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.",
             [[hanger], [a, b], [foot], [c, d], [rubber]])
+
+        stalk, cap, centre, a, b = rows["p5"][index::2]
+        add("corner buffer", "Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.",
+            [[stalk], [cap], [centre], [a, b]])

@@ -7730,3 +7730,33 @@ New goals in order
 6. Push the powered gauge in. Press the three breakers at the front, then pull the gauge out.
 
 New picker description “Fit the junction box and test the breakers with the round gauge.” New actions and refusals include “Fit the rails”, “Screw in the post”, “Slide the box on”, “Tighten the screw”, “Press the breaker in”, “Press the breakers in”, “Push the gauge in”, “Push the breaker”, “Pull the gauge out”. Grips use “Screw in”, “Slide on”, “Tighten”, “Press in”, “Push” and “Pull back”.
+
+### DK6 · Core frame sides
+
+Load **Core frame sides** (`./play.command -- --stage=chest_frame_sides`). Follow **Core frame sides**.
+
+- STEP 1 OF 10 · Right side skin — Does the pedal lead you to the correct pad for the first skin?
+- STEP 2 OF 10 · Right ribs and posts — Can you see the rib seats against the rubber?
+- STEP 3 OF 10 · Right side plate screws — Can you reach the inner screws without losing the head behind a post?
+- STEP 4 OF 10 · Right hanger and foot — Does the foot pad have a clear seat?
+- STEP 5 OF 10 · Right corner buffer — Does rolling the plate expose all three dark screws?
+- STEP 6 OF 10 · Left side skin — Can you lay the left skin down with the right plate still parked?
+- STEP 7 OF 10 · Left ribs and posts — Are the inner and outer posts easy to distinguish on the left?
+- STEP 8 OF 10 · Left side plate screws — Can you reach the screws nearest the other stand?
+- STEP 9 OF 10 · Left hanger and foot — Can you see both hanger bolts from the aisle?
+- STEP 10 OF 10 · Left corner buffer — Can you roll the left plate clear of the right one?
+
+New goals in order
+
+1. Raise the floor stands. Lay the right skin face down on the floor stand. Press on the four rubber strips.
+2. Lay the four ribs on the rubber strips. Fit the inner and outer posts.
+3. Screw the posts and ribs to the skin from inside.
+4. Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.
+5. Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.
+6. Lay the left skin face down on the floor stand. Press on the four rubber strips.
+7. Lay the four ribs on the rubber strips. Fit the inner and outer posts.
+8. Screw the posts and ribs to the skin from inside.
+9. Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.
+10. Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.
+
+New picker description “Build both side plates on the floor stands behind the lift.” New station and control text includes “Floor stand”, “Raise the floor stands”, “Hang the ring”, “Pull the gauge out” and “Lift the side plate”.

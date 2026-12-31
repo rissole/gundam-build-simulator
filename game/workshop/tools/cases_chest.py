@@ -1,4 +1,14 @@
 ROUTINE = (
+    'chest_frame_side_1_input_test',
+    'chest_frame_side_2_input_test',
+    'chest_frame_side_3_input_test',
+    'chest_frame_side_4_input_test',
+    'chest_frame_side_5_input_test',
+    'chest_frame_side_6_input_test',
+    'chest_frame_side_7_input_test',
+    'chest_frame_side_8_input_test',
+    'chest_frame_side_9_input_test',
+    'chest_frame_side_10_input_test',
     'chest_power_light_input_test',
     'chest_power_lid_input_test',
     'chest_power_breakers_input_test',
@@ -181,6 +191,16 @@ ROUTINE_FRAME = (
 )
 
 STAGED = {
+    'chest_frame_side_1_input_test': 'chest_frame_sides',
+    'chest_frame_side_2_input_test': 'chest_frame_sides',
+    'chest_frame_side_3_input_test': 'chest_frame_sides',
+    'chest_frame_side_4_input_test': 'chest_frame_sides',
+    'chest_frame_side_5_input_test': 'chest_frame_sides',
+    'chest_frame_side_6_input_test': 'chest_frame_sides',
+    'chest_frame_side_7_input_test': 'chest_frame_sides',
+    'chest_frame_side_8_input_test': 'chest_frame_sides',
+    'chest_frame_side_9_input_test': 'chest_frame_sides',
+    'chest_frame_side_10_input_test': 'chest_frame_sides',
     'chest_power_light_input_test': 'chest_dock_power',
     'chest_power_lid_input_test': 'chest_dock_power',
     'chest_power_breakers_input_test': 'chest_dock_power',
@@ -366,6 +386,16 @@ STAGED_FRAME = {
 }
 
 CUE_WALKS = {
+    'cue_chest_frame_sides_1': 'chest_frame_sides:1:1',
+    'cue_chest_frame_sides_2': 'chest_frame_sides:2:2',
+    'cue_chest_frame_sides_3': 'chest_frame_sides:3:3',
+    'cue_chest_frame_sides_4': 'chest_frame_sides:4:4',
+    'cue_chest_frame_sides_5': 'chest_frame_sides:5:5',
+    'cue_chest_frame_sides_6': 'chest_frame_sides:6:6',
+    'cue_chest_frame_sides_7': 'chest_frame_sides:7:7',
+    'cue_chest_frame_sides_8': 'chest_frame_sides:8:8',
+    'cue_chest_frame_sides_9': 'chest_frame_sides:9:9',
+    'cue_chest_frame_sides_10': 'chest_frame_sides:10:9999',
     'cue_chest_dock_power_6': 'chest_dock_power:6:9999',
     'cue_chest_dock_power_5': 'chest_dock_power:5:5',
     'cue_chest_dock_power_4': 'chest_dock_power:4:4',

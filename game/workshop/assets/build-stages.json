@@ -241,6 +241,13 @@
       "you_do": "Fit the junction box and test the breakers with the round gauge."
     },
     {
+      "id": "chest_frame_sides",
+      "title": "Core frame sides",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build both side plates on the floor stands behind the lift."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",
