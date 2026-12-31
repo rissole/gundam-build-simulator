@@ -112,3 +112,8 @@ def bench_work(chest, bench, page, definitions):
         window = page(owner, side+" upper window", "Fit the rim from outside. Roll the frame and screw the ring nut onto the rim.",
                       [[rim],[ring]], screws, (.3,.4,-1))
         stroke(window,owner,spec,ring,"wind","Tighten",[0,0,-1],.014,.75,.1,[0,.008])
+        rib, a, b, plate, c, d, peg = rows["h4"][i::2]
+        page(owner, side+" rib and turn plate", "Bolt the rib beside the opening. Screw on the turn plate and fit the kerb peg.",
+             [[rib],[a,b],[plate],[c,d],[peg]], [ring], (.3,.4,1))
+        spec["slots"][rib]["requires_state"] = dict(machine="thread_wind",state={"wound:"+owner+"."+ring:True})
+        spec["slots"][rib]["state_refusal"] = "Tighten the ring nut"
