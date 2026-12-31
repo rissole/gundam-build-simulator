@@ -4,6 +4,17 @@ class Hands extends RefCounted:
 	func error(_id: String) -> String:return ""
 class Workshop extends "res://tests/kit/model_workshop.gd":
 	var hands: RefCounted
+	var manual_progress: RefCounted
+## The manual turned to one crane trip's page.
+class Pinned extends RefCounted:
+	var trip="";var state="open"
+	func tracked() -> Dictionary:return {} if trip.is_empty() else {"owner":"any","page":0,"definition":{"machine_scope":{"service_crane":{"task":trip}}}}
+	func status(_owner: String, _page: int) -> String:return state
+## Only the named trips have a load waiting, and each can go.
+class Choosing extends Crane:
+	var loads=[]
+	func _waiting(key: String) -> bool:return key in loads
+	func _ready_error(_key: String) -> String:return ""
 class Crane extends "res://scripts/service_crane.gd":
 	var lifting={}
 	var fasteners={}
@@ -116,6 +127,24 @@ func auto_release(game: Node, crane: Node) -> void:
 	expect(not crane.release_pending,"manually released connectors clear the pending release")
 	for sid in crane.fastener_slots:game.model.assemblies.left_leg.slots[sid]=""
 
+## A chest trip keeps nobody waiting: the crane goes for the load on the page the player turned to.
+func pinned(game: Node, contracts: Dictionary) -> void:
+	var crane=Choosing.new();game.add_child(crane);crane.game=game;crane.tasks=contracts
+	crane.loads=["side_beam_1","backpack"]
+	game.manual_progress=Pinned.new()
+	expect(crane._choose_route()=="side_beam_1","with no crane page up, the first load in order")
+	game.manual_progress.trip="backpack"
+	expect(crane._choose_route()=="backpack","with the backpack's page up, the backpack")
+	game.manual_progress.state="locked"
+	expect(crane._choose_route()=="side_beam_1","a locked page asks for nothing")
+	game.manual_progress.state="open"
+	crane.task="side_beam_1";crane.station="park";crane.motion="go:source"
+	expect(crane._choose_route()=="backpack","an empty crane on its way to the beam turns for the backpack")
+	game.manual_progress.trip="side_beam_1"
+	expect(crane._choose_route()=="side_beam_1","and stays with the beam on the beam's own page")
+	game.manual_progress=null
+	crane.free()
+
 func run() -> void:
 	var game=Workshop.new();game.hands=Hands.new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored stock configures")
@@ -153,6 +182,7 @@ func run() -> void:
 	game.paused=true
 	expect(not crane.request("resume").is_empty(),"paused workshop rejects commands")
 	retention(game,crane)
+	pinned(game,crane.tasks)
 	var passed=checks.all(func(c):return c.passed)
 	print("CRANE_POLICY ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)

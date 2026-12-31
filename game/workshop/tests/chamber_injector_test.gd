@@ -125,5 +125,10 @@ func fits(page: int) -> bool:
 			var sid := await placed(open)
 			if sid.is_empty():return false
 			open.erase(sid)
+			# The first and the last of a row by hand; the same click puts in those between them, which are supplied.
+			var same: Array = open.filter(func(other):return game.model.slot_definition(build,other).accepts == game.model.slot_definition(build,sid).accepts)
+			for other in same.slice(0,-1):
+				Staging.fill(game,build,[other]);open.erase(other)
+			if same.size() > 1:await frames(6)
 	expect(page_done(build,page),"page %d of %s is done"%[page,build])
 	return page_done(build,page)
