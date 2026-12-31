@@ -146,3 +146,11 @@ def build(chest, doc, steps, trip, down, up):
              [], trip(task), list(unit["slots"]), task=task)
 
     cartridge("right", 1, .7013)
+
+    def roll(side):
+        owner = "intake_"+side
+        action = motion("roll_"+owner, owner, "Roll", "Intake stand", previous[:], forks=True)
+        step = page("Roll the "+side+" stand", "Roll the "+side+" stand to the rim.", [], [action],
+                    list(doc["assemblies"][owner]["slots"]))
+        step["completed_by"] = action["completed_by"]
+    roll("right")

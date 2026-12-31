@@ -259,7 +259,11 @@ func _next(id: String) -> String:
 
 func _ready_for(id: String, key: String) -> bool:
 	if key.is_empty() or (turning!="" and turning!=key):return false
-	for sid in recipes[id].trials[key].requires:
+	var trial: Dictionary = recipes[id].trials[key]
+	if trial.get("forks",false):
+		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
+		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
+	for sid in trial.requires:
 		if game.model.assemblies[id].slots[sid]=="":return false
 	return true
 
@@ -269,6 +273,16 @@ func controls() -> Array[Dictionary]:
 		var key := _next(id)
 		if not _ready_for(id,key):continue
 		var trial: Dictionary = recipes[id].trials[key]
+		if id==BASE:
+			var body: Node3D = game.runtime.node(trial.target)
+			for grip in body.get_children():
+				if not grip is MeshInstance3D:continue
+				var sid: String = grip.get_meta("slot_id","")
+				if not sid.begins_with(trial.get("grip","CH-981")):continue
+				result.append(control_entry(grip,key,trial.label,.12,{"point":grip.global_position,
+					"allowed":[body],"allow_body_hit":true,"on_build":id,"on_work":true,
+					"outline":true,"input":"drag","drag_verb":trial.verb}))
+			continue
 		if trial.verb=="Raise":continue
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
@@ -325,7 +339,9 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	for id in recipes:
 		if _next(id)!=action:continue
 		turning = action
-		stroke = minf(1,stroke+motion.length()/(440 if action in [JOIN,"plate_pull0"] else 115))
+		var distance := 440 if action in [JOIN,"plate_pull0"] else 115
+		if id==BASE:distance = 640 if action.begins_with("push_") else 360
+		stroke = minf(1,stroke+motion.length()/distance)
 		if stroke>=1:work(id,action)
 		else:_show(id)
 
@@ -372,6 +388,7 @@ func command_label(action: String, _task: String = "") -> String:
 	for id in recipes:
 		if recipes[id].trials.has(action):
 			var trial: Dictionary = recipes[id].trials[action]
+			if id==BASE:return trial.verb+" "+trial.label
 			return trial.verb+" "+game.runtime.definition(id).slots[trial.target].label
 	return ""
 
@@ -405,7 +422,11 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		for key in recipes[id].trials:
 			if data.made.has(key) or key==data.turning:
 				if pending:return bad
-				for sid in recipes[id].trials[key].requires:
+				var trial: Dictionary = recipes[id].trials[key]
+	if trial.get("forks",false):
+		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
+		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
+	for sid in trial.requires:
 					if model.assemblies[id].slots[sid]=="":return bad
 				count += 1
 			if not data.made.has(key):pending = true
