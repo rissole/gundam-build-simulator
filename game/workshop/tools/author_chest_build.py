@@ -556,7 +556,7 @@ def document():
     cranes[:] = [c for c in cranes if not c.get("hand")]
     at = next(i for i, c in enumerate(cranes) if c["task"] == "pilot_door")
     cranes[at:at] = left
-    chest_on_shoulders.build(chest, doc, steps, trip, LOWERED)
+    chest_on_shoulders.build(chest, doc, steps, trip, LOWERED, FLOOR_STANDS)
     # Use the picker order for the chapter chain and the staged build.
     stages = [row["id"] for row in json.loads(CHAPTERS.with_name("build-stages.json").read_text())["stages"]]
     order = stages[stages.index("chest_base"):stages.index("core_shell")]

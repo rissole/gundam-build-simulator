@@ -2415,6 +2415,12 @@ def chest_base_tasks(layout, data, park):
                 dz = -clearance if spec["trial"] == "lower_first" else clearance
                 task.update(**plan(source, seat, lift=lift, approach=[
                     [0,r(5.0-seat[1]),dz],[0,.012,dz],[0,0,0]]))
+        if spec.get("tie"):
+            lift.insert(0,up(1.6))
+            turns = dict(source=spec["rotation"], lift=[spec["rotation"],[0,0,0]],carry=[0,0,0])
+            task = layout["crane"]["tasks"][key]
+            task.update(approach=dict(axis=[0,0,1],distance=.6),
+                        **plan(source,seat,lift=lift,rotations=turns,approach=[[0,r(5-seat[1]),-.6],[0,0,-.6],[0,0,0]]))
         if "entry" in spec:
             # Lift off the spindle before turning the tongue towards the beam.
             dx = spec["entry"]*straight
@@ -2456,6 +2462,7 @@ def chest_base_tasks(layout, data, park):
         if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
         # Keep the deck east of the pads and north of the neck trestles.
         if spec.get("station"):beside = (1.95,1.45)
+        if spec.get("tie"):beside = (2.3,-1.2)
         if spec.get("roll_up"):beside = (0,2.65)
         if "entry" in spec:beside = (1.5*spec["entry"],-2.2)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
@@ -2477,7 +2484,7 @@ def chest_base_tasks(layout, data, park):
         if key == "hatch_over":rise = .05 + max(0, source[1]-seat[1])
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
-        if spec.get("roll_up") or "rolled" in spec or "entry" in spec or spec.get("station"):layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
+        if spec.get("tie") or spec.get("roll_up") or "rolled" in spec or "entry" in spec or spec.get("station"):layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
         if spec.get("held"):layout["crane"]["ride"]["routes"][key]["seat_holds"] = False  # the crane holds it until it is fastened
         if "clear" in spec:  # Its deck on the floor there: the rider steps off.
             route = layout["crane"]["ride"]["routes"][key]

@@ -584,6 +584,13 @@
       "you_do": "Fit the window panels and main screen, then shut the door."
     },
     {
+      "id": "chest_ties",
+      "title": "Front ties",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and bolt both ties across the cockpit."
+    },
+    {
       "id": "front_frame",
       "title": "Right front frame",
       "group": "torso",

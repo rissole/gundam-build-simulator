@@ -1,11 +1,12 @@
 """Land the completed bench work on the lowered chest."""
+import chest_beam
 from chest_core_frame import stroke
 
 BASE = "chest_base"
 DOWN = dict(machine="chest_lift", state=dict(lowered=True))
 
 
-def build(chest, doc, steps, trip, lowered):
+def build(chest, doc, steps, trip, lowered, stands):
     base = doc["assemblies"][BASE]
     def pieces(ids):
         result = []
@@ -58,6 +59,7 @@ def build(chest, doc, steps, trip, lowered):
                 doc["crane_rigging"][key].append(owner)
         before = "left_socket_rim" if owner=="chest_turn" else "pilot_door"
         at = next(i for i,c in enumerate(doc["cranes"]) if c["task"]==before)
+        if options.get("tie"):at += 1
         doc["cranes"].insert(at, dict(task=owner, title=title, load_uid=owner, owner=BASE, slot=owner,
             secured=secured, support=parent["location"][8:], payload="assembly", position=parent["home"],
             seat=[round(a+b,6) for a,b in zip(center,lowered)], seat_rotation=[0,0,0], points=points, **options))
@@ -140,3 +142,46 @@ def build(chest, doc, steps, trip, lowered):
     route["position"] = [-7.115,.91,17.41]
     page("chest_backs","Back plates on","Hook on the pair","Lower both hooks straight into the shoulder beam.",
          [right],flight,["chest_beam"],completed_by=flight[-1]["completed_by"])
+
+    rows = {r["page"]:r["slots"] for r in chest["order"] if r["sub"]=="skeleton"}
+    stage, chapter = "chest_ties","Front ties"
+    steps[stage] = [chapter,[]]
+    prior = ["chest_rail",right]
+    for i,side in enumerate(["Right"]):
+        sign = 1-2*i
+        owner = "tie_"+side.lower()
+        title = side+" front tie"
+        bed = owner+"_bed"
+        ids = rows["tiebuild"][i::2]
+        bolts = rows["ties"][i::2]
+        pivot = chest["sources"][ids[2]]["position"]
+        angle = [0,0,-90-sign*11.805]
+        home = [stands[0],chest_beam.PADS+.06,stands[2]]
+        doc["parents"].append(dict(id=owner, definition=owner, label=title, location="support:"+bed,
+             frame_offset=[-v for v in pivot], home=home, home_rotation_degrees=angle, rotation_degrees=angle))
+        doc["supports"][bed] = dict(assemblies=[owner],assembly_ids=[owner])
+        doc["stands"][owner] = dict(bed=bed,rack="",task="",over=owner,name=title,short="tie")
+        recipe = dict(id=owner,title=title,root="",pieces=ids,first=chest_beam.RAISE,
+            pages=[(title,[1]*5,"Raise the stands. Fit the lower bar, nut and turnbuckle. Add the left-hand nut and upper bar.",
+                    ([.5,.35,-1],[0,1,0]))])
+        unit = doc["assemblies"][owner] = chest_beam.on_stands(chest,trip,recipe)
+        for uid in ids:
+            add(uid,[])
+            del slots[uid]
+            if stock[uid]["kind"] in ("ch-281","ch-282"):
+                unit["slots"][uid].update(support_required=True,source_supports=["parts_trolley"])
+                if stock[uid]["kind"] not in doc["supports"]["parts_trolley"]["parts"]:
+                    doc["supports"]["parts_trolley"]["parts"].append(stock[uid]["kind"])
+        steps[stage][1].append([owner,0])
+        mark = owner+"_bolted"
+        marks[mark] = [owner,*bolts]
+        flight = land(owner,title,prior,mark,dict(lower=[sign*.16,-.77,-.035],upper=[-sign*.16,.77,-.035]),
+                      source="chest_stands",rotation=angle,held=True,tie=True,straight=.6)
+        release = flight.pop()
+        page(stage,chapter,side+" tie on","Crane the tie into both notches. Tighten a bolt at each end before releasing the crane.",
+             [owner,*bolts],flight+[dict(op="fit",slots=bolts),release],["chest_rail"],(.4,.3,-1),
+             completed_by=dict(all=[dict(owner=BASE,slot=s) for s in [owner,*bolts]]+[release["completed_by"]]))
+        for uid in bolts:
+            add(uid,[owner])
+            stroke(base["manual"][-1],BASE,base,uid,"wind","Tighten",[0,1,0],.085,.75,.018,[0,.012])
+        prior = bolts

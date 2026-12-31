@@ -225,6 +225,8 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_ties":
+			_need(errors,_equipment("cockpit_work").made.has("final_shut"),"Shut the cockpit door")
 		"chest_backs":
 			_need(errors,_equipment("armour_drive").made.has("plate_e3"),"Tighten the skin screws")
 		"chest_shoulder","left_chest_shoulder":
@@ -538,7 +540,8 @@ func complete(stage: String) -> String:
 		"cockpit_controls":return supply_cockpit(stage)
 		"cockpit_hinges":return supply_cockpit(stage)
 		"cockpit_ride":return supply_cockpit(stage)
-		"cockpit_windows":return _cockpit_in()
+		"cockpit_windows":return supply_cockpit(stage)
+		"chest_ties":return _cockpit_in()
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","back_right","back_left","belly_rails","belly_plates","belly_panel","belly_covers","top_nose":return supply_armour(stage)
@@ -1132,14 +1135,14 @@ func _dock_power() -> String:
 
 ## The ridden-in cockpit leaves with the supplied chest, clear of the head hoist.
 func _cockpit_in() -> String:
-	var error := supply_cockpit("cockpit_windows")
+	var error := supply_rails(9999,"chest_ties")
 	if error.is_empty():error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
 	if not error.is_empty():return error
 	game.refresh_assembly_collision("cockpit_frame")
 	return _pass_base_over()
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
-	if stage=="chest_frame_sides" and count>0:
+	if stage in ["chest_frame_sides","chest_ties"] and count>0:
 		var pads:=_equipment("chest_stands")
 		pads.apply({"height":pads.data.rise})
 	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
