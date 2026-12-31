@@ -41,6 +41,7 @@ PAGES = [
     ('l2b', 'Connect the intake lead. Clip the thin hatch lead to the inner web.', 'Clip', 'CH-906-J'),
     ('l3', 'Hang the lower armour and lock the cams.', 'Turn', 'CH-918-A'),
     ('l4', 'Fit the upper armour, strap and trim. Lock the cams.', 'Turn', 'CH-918-A'),
+    ('t1', 'Set the floor on the middle stand, clamp the walls upright and screw on the roof.', 'Tighten', 'C-12050'),
 ]
 
 
