@@ -2116,7 +2116,10 @@ def leg_member_rides(rides, tasks, data):
     rides["fork"].update(side=[0,0,1],offset=3.7)
     # The hook block hangs high enough for the platform's arm to pass over the
     # raised knee ram on the hip side's walkway (F10, 2026-12-26).
-    for key in ("spar","right_spar"):rides[key]["hook_above"]=1.2
+    # Swing the deck ten degrees so the long empty spreader starts
+    # clear of the closed leaves and their forward davits.
+    for key in ("spar","right_spar"):
+        rides[key].update(hook_above=1.2,side=[r(math.cos(math.radians(10))),0,r(math.sin(math.radians(10)))])
     galleries=data["rail"]["galleries"]
     for key,ride in rides.items():
         if key not in ("shin","fork","spar","right_shin","right_fork","right_spar"):continue
