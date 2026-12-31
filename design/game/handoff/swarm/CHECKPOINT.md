@@ -41,6 +41,13 @@ Shown on that branch, each by its own case or staged run on the Mac:
   its lane, and nine hall checks pass on the merged code. Handoffs `RD1` to `RD5` are on the branch.
 - Both RD1 and RD2 moved the intake stand; RD2's place is kept (west end of the chamber bed). The foot, cup and intake trips have to be
   judged again on it: the fresh saves and `trips_foot` do that.
+- After the merge every crane load from the chest's roof to the finished chest was judged again; CH-922 and CH-932-A needed other rider
+  sides (`rider_sides.json`), because RD1 moved the front's stand and RD2 the crossbar's rack.
+- **The floor hoist at the roof's rack**, driven by keys, could take a plate but not turn with it: the ready-made head's two sides stood
+  1.5 m before the rack. They stand north of the head's baseplate now, the crown 0.7 m further east (`author_head.py`). New cases
+  `floor_hoist_roof_input_test` and `floor_hoist_slot_input_test`. A held turn on the spot now says why.
+- **The hall is full:** 60 islands of 60 allowed. New equipment stands at a wall or joins what is there. This binds the second engine
+  and the head's bench when they merge.
 - **Known and left:** the ready-made arms' ring bolts and drives stand in the built shoulder. The arm the player builds replaces
   them; `shoulder_content_test` names exactly these.
 
