@@ -6081,7 +6081,7 @@
   "CH-901__002":{"accepts":"ch-901","label":"CH-901 · Middle web","pose_source":"CH-901__002","requires":["CH-918-C__001"],"support_required":true,"source_supports":["crane_rigging"]},
   "CH-902-A__002":{"accepts":"ch-902-a","label":"CH-902-A · Bottom shelf","pose_source":"CH-902-A__002","requires":["CH-901__002"]},
   "CH-902-B__002":{"accepts":"ch-902-b","label":"CH-902-B · Lower shelf","pose_source":"CH-902-B__002","requires":["CH-902-A__002"]},
-  "CH-902-C__002":{"accepts":"ch-902-c","label":"CH-902-C · Upper shelf","pose_source":"CH-902-C__002","requires":["CH-902-B__002"],"support_required":true,"source_supports":["floor_hoist"],"way":[0.0,0.0,-0.9],"stood":[-0.7,0,-0.7]},
+  "CH-902-C__002":{"accepts":"ch-902-c","label":"CH-902-C · Upper shelf","pose_source":"CH-902-C__002","requires":["CH-902-B__002"],"support_required":true,"source_supports":["floor_hoist"],"way":[0.0,0.0,-0.9]},
   "CH-902-D__002":{"accepts":"ch-902-d","label":"CH-902-D · Top shelf","pose_source":"CH-902-D__002","requires":["CH-902-C__002"]},
   "CH-903__002":{"accepts":"ch-903","label":"CH-903 · Bolt post","pose_source":"CH-903__002","requires":["CH-902-D__002"],"support_required":true,"source_supports":["crane_rigging"]},
   "CH-904__002":{"accepts":"ch-904","label":"CH-904 · Side post","pose_source":"CH-904__002","requires":["CH-903__002"]},
