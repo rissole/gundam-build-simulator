@@ -19,6 +19,21 @@ func setup(workshop: Node) -> void:
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 
+	if recipes.has(FRAME):
+		game.model.changed.connect(_lay)
+		_lay.call_deferred()
+
+func _lay() -> void:
+	var at: String = game.model.assemblies[FRAME].location
+	if not at in ["support:hatch_front","support:hatch_back"]:return
+	var body: AnimatableBody3D = game.runtime.node(FRAME)
+	if not is_instance_valid(body):return
+	body.visible = true
+	body.collision_layer = PhysicsLayers.LOOSE_PARTS
+	var pose := body.global_transform
+	body.force_update_transform()
+	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
+
 func _next(id: String) -> String:
 	for key in recipes[id].trials:
 		if not made.has(key):return key
@@ -64,7 +79,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if sid!=trial.target:return pose
 	match trial.motion:
 		"pin","tap","press":pose.origin.z += .028*(1-stroke)
-		"slide":pose.origin.x += (.21 if id==OPENER else .08)*(1-stroke)
+		"slide":pose.origin.x += (.21 if id==OPENER else -.08)*(1-stroke)
 		"wind":pose.basis = Basis(Vector3.RIGHT,4*TAU*stroke)*pose.basis
 		"wrench","long":pose.basis = pose.basis*Basis(Vector3.UP,TAU*stroke)
 	return pose

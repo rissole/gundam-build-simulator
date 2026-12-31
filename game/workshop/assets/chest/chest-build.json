@@ -2473,7 +2473,25 @@
  "bench_span":true,
  "only_station":"bench_3_span",
  "station_hold":{"rotation_degrees":[90,0,0],"position":[-0.228,0,0],"turns":false},
- "handling":{"distance":0.8}}},
+ "handling":{"distance":0.8}},
+"hatch_frame":{
+ "title":"Hatch",
+ "slots":{
+  "CH-890-A__001":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__001","requires":[],"requires_state":{"owner":"chest_base","slot":"chest_neck"},"state_refusal":"Fit the neck first","target":[0.0,0.5308,-0.207156]},
+  "CH-890-A__002":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__002","requires":["CH-890-A__001"],"target":[0.0,0.35124,-0.1945868]},
+  "CH-890-A__003":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__003","requires":["CH-890-A__002"],"target":[0.0,0.19163,-0.18341410000000002]},
+  "CH-890-A__004":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__004","requires":["CH-890-A__003"],"target":[0.0,-0.16749,-0.15827570000000002]},
+  "CH-890-A__005":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__005","requires":["CH-890-A__004"],"target":[0.0,-0.3271,-0.147103]},
+  "CH-890-A__006":{"accepts":"ch-890-a","label":"CH-890-A · Cross rib","pose_source":"CH-890-A__006","requires":["CH-890-A__005"],"target":[0.0,-0.52662,-0.1331366]},
+  "CH-890-D__001":{"accepts":"ch-890-d","label":"CH-890-D · Head rib","pose_source":"CH-890-D__001","requires":["CH-890-A__006"],"target":[0.0,0.7665,-0.22365500000000002]},
+  "CH-899-R__001":{"accepts":"ch-899-r","label":"CH-899-R · Side post","pose_source":"CH-899-R__001","requires":["CH-890-D__001"],"target":[0.52,-0.0059,-0.16958700000000002]},
+  "CH-899-L__001":{"accepts":"ch-899-l","label":"CH-899-L · Side post","pose_source":"CH-899-L__001","requires":["CH-899-R__001"],"target":[-0.52,-0.0059,-0.16958700000000002]}},
+ "manual":[
+  {"title":"Two posts, seven ribs","goal":"Lay the seven ribs across the neck trestles and push both posts onto the tongues.","slots":["CH-890-A__001","CH-890-A__002","CH-890-A__003","CH-890-A__004","CH-890-A__005","CH-890-A__006","CH-890-D__001","CH-899-R__001","CH-899-L__001"],"view":"components","objectives":[{"op":"fit","slots":["CH-890-A__001","CH-890-A__002","CH-890-A__003","CH-890-A__004","CH-890-A__005","CH-890-A__006"]},{"op":"fit","slots":["CH-890-D__001"]},{"op":"fit","slots":["CH-899-R__001"]},{"op":"fit","slots":["CH-899-L__001"]},{"op":"operate","machine":"hatch_drive","command":"hatch_frame","completed_by":{"machine":"hatch_drive","owner":"@self","turned":"hatch_frame"}}],"diagram_views":[{"title":"Two posts, seven ribs","sources":["CH-890-A__001","CH-890-A__002","CH-890-A__003","CH-890-A__004","CH-890-A__005","CH-890-A__006","CH-890-D__001","CH-899-R__001","CH-899-L__001"],"context":[],"offsets":{},"direction":[0.32,0.32,-1],"up":[0,1,0],"context_padding":0.025}]}],
+ "milestones":{"ready":["CH-890-A__001","CH-890-A__002","CH-890-A__003","CH-890-A__004","CH-890-A__005","CH-890-A__006","CH-890-D__001","CH-899-R__001","CH-899-L__001"],"strapped":["CH-890-A__001","CH-890-A__002","CH-890-A__003","CH-890-A__004","CH-890-A__005","CH-890-A__006","CH-890-D__001","CH-899-R__001","CH-899-L__001"]},
+ "hatch":{"trials":{"hatch_frame":{"target":"CH-899-L__001","requires":["CH-899-L__001"],"verb":"Push","motion":"slide"}},"gates":{}},
+ "carry_class":"equipment",
+ "work_locations":["support:hatch_front","support:hatch_back"]}},
 "builds":[
 {"id":"chest_mount_1","definition":"chest_mount","label":"Cockpit mount","base":"CH-301__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0},
 {"id":"chest_mount_2","definition":"chest_mount","label":"Cockpit mount","base":"CH-301__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0,"behind":"chest_mount_1"},
@@ -5734,6 +5752,8 @@
 "CH-879-J__002":{"family":"CH-879-J","model":"chest_filter","node":"CH-879-J__001","position":[-1.7613,14.1292,-1.7355],"quaternion":[0.0,1.0,0.0,0.0],"sub":"intake"},
 "CH-879-K__002":{"family":"CH-879-K","model":"chest_intake","node":"CH-879-K__001","position":[-1.760848,14.100463,-1.984142],"quaternion":[0.0,0.9793994,-0.049,-0.1959001],"sub":"intake"}},
 "supports":{
+"hatch_front":{"assemblies":["hatch_frame"],"assembly_ids":["hatch_frame"]},
+"hatch_back":{"assemblies":["hatch_frame"],"assembly_ids":["hatch_frame"]},
 "cup_rack":{"assemblies":["chest_cup"],"assembly_ids":["chest_cup"]},
 "cup_trestles":{"assemblies":["chest_cup"],"assembly_ids":["chest_cup"]},
 "turn_stand":{"assemblies":["chest_turn"],"assembly_ids":["chest_turn"]},
@@ -5877,4 +5897,5 @@
 {"id":"chest_gear","definition":"chest_gear","label":"Trestles","location":"support:chest_gear_floor","frame_offset":[0,0,0],"home":[-5.5,0,19.6],"home_rotation_degrees":[0,0,0]},
 {"id":"chest_nest","definition":"chest_nest","label":"Neck nest","location":"support:chest_nest_bed","frame_offset":[0,-14.875,0],"home":[-8.2,1.0,19.6],"home_rotation_degrees":[0,0,0]},
 {"id":"chest_neck","definition":"chest_neck","label":"Neck box","location":"support:chest_neck_bed","frame_offset":[0,-14.8495,0],"home":[-5.5,1.0,19.6],"home_rotation_degrees":[0,0,0]},
-{"id":"chest_foot","definition":"chest_foot","label":"Neck foot","location":"support:chest_foot_bed","frame_offset":[0,-14.7125,-0.8],"home":[-8.2,1.0925,19.685],"home_rotation_degrees":[180,90,0]}]}
+{"id":"chest_foot","definition":"chest_foot","label":"Neck foot","location":"support:chest_foot_bed","frame_offset":[0,-14.7125,-0.8],"home":[-8.2,1.0925,19.685],"home_rotation_degrees":[180,90,0]},
+{"id":"hatch_frame","definition":"hatch_frame","label":"Hatch","location":"support:hatch_front","frame_offset":[0,-13.703,2.14],"home":[-5.5,1.071,19.6],"home_rotation_degrees":[86,0,0],"rotation_degrees":[86,0,0]}]}

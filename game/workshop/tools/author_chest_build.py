@@ -451,7 +451,8 @@ def document():
             "parts": {kind: dict(chest["parts"][kind], **({"collision_shapes": SOLIDS[kind]} if kind in SOLIDS else {})) for kind in kinds}, "assemblies": {BUILD: definition, chest_mounts.MOUNT: mount, **wholes, **neck, **seat_defs, **pedal_defs, chest_hub.ID: hub, chest_turn.ID: joint, chest_cup.ID: cup, **intakes, **hatch}, "builds": builds + bench + stands,
             "items": [dict(items[uid], location="support:" + held[uid] if uid in held else "bin") for uid in used],
             "sources": {uid: chest["sources"][uid] for uid in used},
-            "supports": {**{support: {"assemblies": [chest_cup.ID], "assembly_ids": [chest_cup.ID]} for support in (chest_cup.RACK, chest_cup.BED)},
+            "supports": {**{support: {"assemblies": [chest_hatch.FRAME], "assembly_ids": [chest_hatch.FRAME]} for support in ("hatch_front", "hatch_back")},
+                         **{support: {"assemblies": [chest_cup.ID], "assembly_ids": [chest_cup.ID]} for support in (chest_cup.RACK, chest_cup.BED)},
                          "turn_stand": {"assemblies": [chest_turn.ID], "assembly_ids": [chest_turn.ID]},
                          PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
@@ -468,7 +469,7 @@ def document():
             "parents": [{"id": BUILD, "definition": BUILD, "label": "Chest base", "base": ROOT_UID, "location": "support:" + first,
                          "home": FLOWN["CH-101"][0][0], "home_rotation_degrees": [0, FLOWN["CH-101"][0][1], 0]},
                         *[{"id": ident, "definition": ident, "label": whole["title"], "location": "support:" + (whole["rack"] or whole["bed"]), **({"frame_offset": [-c for c in whole["frame"]]} if "frame" in whole else {"base": whole["root"]}),
-                           "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in WHOLE.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])], stand, rim, *chest_neck.parents()]}, steps
+                           "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in WHOLE.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])], stand, rim, *chest_neck.parents(), chest_hatch.parent()]}, steps
 
 
 def chapters(steps):

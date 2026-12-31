@@ -20,6 +20,7 @@ PAGES = {
     "cup": ("Drive the shaft pin through the cup. Turn the shaft until the clutch slips.", "Turn", "slip", "CH-887-B"),
     "tube": ("Slide the discs and bushes into the tube and fasten the four screws.", "Slide", "slide", "CH-887-D"),
     "pinion": ("Key the pinion onto the shaft and clip on the ring. Turn the pinion against the brake.", "Turn", "slip", "CH-889-B"),
+    "frame": ("Lay the seven ribs across the neck trestles and push both posts onto the tongues.", "Push", "slide", ""),
 }
 
 def build(chest, steps, builds, trip):
@@ -58,6 +59,9 @@ def build(chest, steps, builds, trip):
             for uid in ids:
                 kind = sources[uid]["family"].lower()
                 slot = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
+                if frame and not before:
+                    slot.update(requires_state={"owner": "chest_base", "slot": "chest_neck"},
+                                state_refusal="Fit the neck first")
                 if gate:
                     gates[uid] = gate
                 if uid != root:
@@ -85,7 +89,7 @@ def build(chest, steps, builds, trip):
         definition = dict(title="Hatch" if frame else title, slots=slots, manual=manual,
                           milestones=dict(ready=list(slots)), hatch=dict(trials=trials, gates=gates))
         if frame:
-            definition.update(carry_class="equipment", work_locations=["support"])
+            definition.update(carry_class="equipment", work_locations=["support:hatch_front", "support:hatch_back"])
             definition["milestones"]["strapped"] = [s for p in pages[8:min(len(PAGES),14)] for s in p["slots"]]
         else:
             definition.update(carry_class="two_hand", interaction="components", root_slot=root, frame_source=root,
