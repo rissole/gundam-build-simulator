@@ -164,3 +164,4 @@ def build(chest, doc, steps, trip, down, up):
         previous[:] = [owner]
     push("right")
     cartridge("left", -1, 1.492)
+    roll("left")
