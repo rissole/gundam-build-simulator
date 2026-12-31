@@ -15,6 +15,8 @@ func walk(part: PackedStringArray) -> void:
 	if not await start(part[3] if part.size()>3 else part[0]):return
 	var began:=Time.get_ticks_msec()
 	var walk_=Walk.new(game)
+	# Not "chest_neck_walls": its cover is wound from below, where the walk finds no footing yet; chest_neck_cover_input_test does it by hand.
+	walk_.drive_hands = part[0] in ["chest_neck","cockpit_seat","cockpit_pedals"]
 	var stop := int(part[5]) if part.size()>5 else 9999
 	var start := int(part[4]) if part.size()>4 else 0
 	for arg in OS.get_cmdline_user_args():

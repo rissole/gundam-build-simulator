@@ -348,6 +348,17 @@ func placed(owner: String, sid: String) -> void:
 ## (machine, command) -> the stage runner's own work for it.
 func operate(owner: String, objective: Dictionary, id: String, command: String) -> String:
 	var m: Node=stages._equipment(id)
+	if drive_hands and looking:
+		if id=="seat_work" and not command.begins_with("sit_") and command!="floor":
+			return await _stroke(m,command,Motion.ROWS[m.moves[command].action])
+		if id=="pedal_bench" and command!="rack":
+			return await _stroke(m,command,Motion.ROWS[Motion.PEDALS[command]])
+		if id=="thread_wind":
+			for action in m.manual_control_actions(objective):
+				var key: String = action.trim_prefix("wind:")
+				var error := await _stroke(m,action,Motion.ROWS.fitted_thread,m.places[key].spec.turns)
+				if not error.is_empty():return error
+			return ""
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
@@ -578,3 +589,38 @@ func _held(crane: Node, key: int, done: Callable) -> String:
 
 func _ticks(count: int) -> void:
 	for tick in count:await game.get_tree().physics_frame
+
+## The cue runner enables this only on the four trial chapters. As with the
+## bench cases, reaching a viewpoint is staging. Never credit a failed grip
+## by supplying it. The seated modal and carry trips have separate drivers.
+var drive_hands := false
+const HandInput = preload("res://tests/kit/hand_input.gd")
+const Motion = preload("res://scripts/hand_motion.gd")
+
+func _stroke(machine: Node, action: String, row: Dictionary, turns := 0.0) -> String:
+	var driver := HandInput.Driver.new(game)
+	var entries: Array = machine.controls().filter(func(e):return e.action==action)
+	if entries.is_empty():return "no grip for "+action
+	var point: Vector3 = entries[0].point
+	var was: Transform3D = game.camera.global_transform
+	var feet := Vector3.INF
+	for eye in _stands(point):
+		_eye(eye,point)
+		# A thread's grip faces the eye. Re-read it after changing sides.
+		var offered: Array = machine.controls().filter(func(e):return e.action==action)
+		if offered.is_empty():continue
+		_eye(eye,offered[0].point)
+		game.automation.refresh_target()
+		if game.target.get("controller")==machine and game.target.get("action")==action and game.targeting.press_error().is_empty():
+			feet = eye-Vector3.UP*EYE
+			point = offered[0].point
+			break
+	_camera(was)
+	if not feet.is_finite():return "no floor aim for "+action
+	await driver.stage_aim(action,point,feet+Vector3.UP*.025,2)
+	driver.look(point)
+	if game.target.get("controller")!=machine or game.target.get("action")!=action:return "lost aim at "+action
+	var axis: Vector2 = machine._direction(action) if machine.equipment_id=="pedal_bench" else Vector2.ZERO
+	await HandInput.perform(driver,row,axis,turns)
+	print("HAND ",machine.equipment_id," ",action)
+	return ""

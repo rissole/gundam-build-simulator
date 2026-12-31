@@ -18,6 +18,11 @@ runtime code, construction references and verification commands. Resolve project
 paths against the active repository, including when this skill is installed by
 symlink. Read the relevant design and construction files before authoring a build.
 
+For neck box, walls, seat and pedals, reuse the [chest movement
+table and page checks](../../../design/game/handoff/swarm/PK1-pages.md).
+Use `chest_pages_test` for rows and `hand_motion_test` for shared gestures.
+Keep stage evidence for access, routes, cues and saves the bench cannot prove.
+
 ## Match the requested work
 
 - **Design only:** produce the parts/slot/dependency design, step outlines and

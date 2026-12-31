@@ -1,4 +1,5 @@
 extends WorkshopEquipment
+const Motion = preload("res://scripts/hand_motion.gd")
 ## The two tests on the pedal tray.
 const AIR = "pedal_dampers"
 const BASE = "pedal_plate"
@@ -251,8 +252,8 @@ func refresh_ghost() -> void:
 	show_arrows(node.global_transform*part[2],_direction(command),false,travel>=1.0)
 
 func _direction(action: String) -> Vector2:
-	if action=="turn":return Vector2.RIGHT
-	if action in STOMP:return Vector2.DOWN
+	var row: Dictionary = Motion.ROWS[Motion.PEDALS[action]]
+	if row.axis!=Vector2.ZERO:return row.axis
 	var axis: Vector3 = game.runtime.node(AIR).global_basis.z
 	var camera: Basis = game.camera.global_basis
 	var way := Vector2(axis.dot(camera.x),-axis.dot(camera.y))
@@ -261,8 +262,7 @@ func _direction(action: String) -> Vector2:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or not action_error(action).is_empty():return
 	grip = action
-	var along := motion.dot(_direction(action))
-	demand = clampf(demand+along/125.0,0,1)
+	demand = Motion.slide(Motion.ROWS[Motion.PEDALS[action]],demand,motion,_direction(action))
 
 func physics(delta: float) -> void:
 	if game.paused or rows.is_empty():return
@@ -271,12 +271,12 @@ func physics(delta: float) -> void:
 		var held: Dictionary = game.desktop_input.dragged()
 		if held.get("controller") != self or held.get("action") != grip:
 			if travel >= 1.0:made[grip] = true
+			travel = Motion.released("pedal_bench",Motion.ROWS[Motion.PEDALS[grip]],travel,travel>=1.0)
 			grip = ""
-			travel = 0.0
 			demand = 0.0
 		else:
 			if grip in ["push","slow"] and travel == 0.0 and demand > 0:age = 0.0
-			travel = move_toward(travel,demand,delta*(.85 if grip == "slow" else 6.0))
+			travel = Motion.advance(Motion.ROWS[Motion.PEDALS[grip]],travel,demand,delta)
 		_show(AIR)
 	_settle(delta)
 	if ghost.visible:refresh_ghost()
@@ -295,7 +295,7 @@ func supplied(owner: String, sid: String) -> void:
 	if owner == AIR and sid in rows.spring:
 		for command in TRIAL:made[command] = true
 
-func capture() -> Dictionary:return {"made":made.keys()}
+func capture() -> Dictionary:return Motion.snapshot("pedal_bench",made)
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid pedal test."]

@@ -119,11 +119,11 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if grip.is_empty():
 		grip = "thread"
 		pull = amount
-	pull = clampf(pull+motion.dot(screen_axis(grip))/220,0,1)
+	pull = Motion.slide(Motion.ROWS.finger_pull,pull,motion,screen_axis(grip))
 
 func _pull(delta: float) -> void:
 	if pulse>0 or grip!="thread" or amount==pull:return
-	var next := move_toward(amount,pull,delta*1.55)
+	var next := Motion.advance(Motion.ROWS.finger_pull,amount,pull,delta)
 	if detents<Lead.SOCKETS.size() and next>amount:
 		var stop := inverse_lerp(Lead.NOSE,Lead.END,Lead.SOCKETS[detents]+.014)
 		next = minf(next,stop+.00001)

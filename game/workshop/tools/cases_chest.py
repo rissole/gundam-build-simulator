@@ -1,4 +1,5 @@
 ROUTINE = (
+    'chest_pages_test',
     'cockpit_light_input_test',
     'cockpit_brake_input_test',
     'cockpit_roll_input_test',
