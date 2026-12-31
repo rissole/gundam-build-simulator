@@ -32,6 +32,10 @@ func run() -> void:
 			for boundary in boundaries:first = mini(first,Stages.SEQUENCE.find(boundary))
 			while first >= 0 and not FileAccess.file_exists(folder.path_join(Stages.SEQUENCE[first]+".json")):first -= 1
 			if first >= 0:game = await boot_save(folder.path_join(Stages.SEQUENCE[first]+".json"),Stages.SEQUENCE[first])
+			if first >= 0 and game == null:
+				expect(false,"Cannot restore "+Stages.SEQUENCE[first])
+				quit(1)
+				return
 			if game == null:
 				first = 0
 				game = await boot_workshop()
@@ -52,12 +56,13 @@ func run() -> void:
 					sides[trip] = clear_side(trip)
 					print("RIDER_SIDE ",trip," ",sides[trip]," was ",faults)
 					FileAccess.open(OS.get_environment("FIND_SIDES"),FileAccess.WRITE).store_string(JSON.stringify(sides))
-				else:blocked.append(trip+": "+", ".join(faults))
+				blocked.append(trip+": "+", ".join(faults))
 			# A landing lamp hides when nothing solid is under it (crane_ride.gd _stands).
 			var floating := {}
 			crane.changed.connect(func():
 				if crane.ride.lamp_state == "green" and crane.ride.lamps.any(func(lamp):return not lamp.visible):floating[crane.task] = true)
 			for stage in stages.stages().slice(first):
+				print("STAGE_START ", stage)
 				var errors: Array[String] = stages.stage_errors(stage)
 				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
 				if not errors.is_empty():break
@@ -70,40 +75,55 @@ func run() -> void:
 					var tight: Transform3D=game.runtime.local_slot_pose("chest_base","chest_dock_ring",false)
 					var anchor: Transform3D=game.runtime.local_slot_pose("chest_dock_ring","CH-157__001")
 					expect(ring.get_parent()==game.runtime.node("chest_base") and (ring.transform*anchor).origin.distance_to(tight.origin)<.00001,stage+" ring drawn against the tubes")
+				if checks.any(func(c):return not c.passed):break
 				if stage in boundaries:
 					# Written beside the file, then renamed: a waiting test never reads half a save.
 					var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())
 					expect(error.is_empty(),"the "+stage+" fixture is written: "+error)
+					if not error.is_empty():break
 					print("STAGE_FIXTURE ",stage)
 					boundaries.erase(stage)
-					if boundaries.is_empty() or not error.is_empty():break
+					if boundaries.is_empty():break
+				seen.clear()
 				watched.on = stage in judged(stages.stages())
 				var error: String = stages.complete(stage)
 				expect(error.is_empty(),stage+" completes: "+error)
 				expect(blocked.is_empty(),stage+": the platform and its rider come in clear with every load: "+"; ".join(blocked))
 				blocked.clear()
 				if watched.on:
-					var missed: Array = stage_trips([stage]).filter(func(trip):return not seen.has(trip))
+					var expected := stage_trips([stage])
+					print("PLATFORM ",stage," expected=",expected.size()," judged=",seen.size()," trips=",seen.keys())
+					var missed: Array = expected.filter(func(trip):return not seen.has(trip))
 					expect(missed.is_empty(),stage+": every ridden trip was judged as it went; missed "+str(missed))
-				if not error.is_empty():break
+				expect(floating.is_empty(),stage+" landing lamps supported: "+str(floating.keys()))
+				if checks.any(func(c):return not c.passed):break
 				await process_frame
-			expect(floating.is_empty(),"the landing lamps stand on something as each load is down: "+str(floating.keys()))
 			game.free();game = null
 			await frames(2)
-		expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
-		# Each recipe from its boundary's save, in a workshop of its own.
+		if checks.all(func(c):return c.passed):expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
+		# A head batch shares its stand and only advances to the next requested page.
+		var previous := ""
 		for recipe in recipes:
-			game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
+			if checks.any(func(c):return not c.passed):break
+			if game == null:
+				game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
 			expect(game != null,"the "+Recipes.base(recipe)+" save restores for "+recipe)
 			if game == null:continue
-			var error: String = await Recipes.make(game,recipe)
+			var error: String
+			if previous.is_empty():
+				error = await Recipes.make(game,recipe)
+			else:
+				error = Recipes.advance_head(game,previous,recipe)
 			var problems: Array[String] = []
 			if error.is_empty():problems = Recipes.errors(game,recipe)
 			expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
 			if error.is_empty() and problems.is_empty():
 				error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())
 				expect(error.is_empty(),"the "+recipe+" fixture is written: "+error)
-				print("STAGE_FIXTURE ",recipe)
+				if error.is_empty():print("STAGE_FIXTURE ",recipe)
+			if recipe.begins_with("head_"):
+				previous = recipe
+				continue
 			game.free();game = null
 			await frames(2)
 	var passed: bool = checks.all(func(check):return check.passed)

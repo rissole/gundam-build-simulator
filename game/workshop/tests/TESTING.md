@@ -1,73 +1,63 @@
-# Routine tests and named diagnostics
+# Workshop tests
 
-The default command is `python3 game/workshop/tools/run_regressions.py`.
-It runs the explicit routine inventory in `tools/test_inventory.py`, with four
-workers, starting the cases that took longest in the newest finished routine run
-first (cases without a time first of all), so no long case starts last.
-`--only NAME ...` narrows it; `--list` lists routine cases only. New runnable
-suites must be classified or discovery fails before starting anything.
+## The edit loop
 
-A run exceeding 60 seconds prints a warning immediately and continues. Improve
-the slow tests; increasing a timeout does not resolve a performance warning.
-The final report includes wall time, slowest cases, correctness, input hashes and
-whether the warning fired. Existing timeouts protect against hung processes and
-are separate from the 60-second target. An assertion/engine error, nonzero exit,
-missing summary, empty Python discovery, stalled exit or changed input fails.
+From the repository root, choose the smallest check that can catch the change.
 
-Import assets separately with `./play.command --headless --editor --import --quit`.
-The runner refuses to trigger an initial import implicitly. Warm run timing includes
-fingerprinting, process startup, tests and final input checks, but no asset import.
-Before the timer starts, the runner does one script-class/changed-import refresh
-and launches every case with `GUNDAM_SKIP_REFRESH=1`, so `play.command` does not
-repeat that ~10 s refresh per case (2026-12-18: full routine run 112 s → ~50 s).
-Tests that write saves use per-process `user://` file names, because parallel runs
-in other worktrees share one Godot user-data folder.
+```sh
+python3 game/workshop/tools/run_regressions.py --plan
+python3 game/workshop/tools/run_regressions.py
+python3 game/workshop/tools/run_regressions.py --since main
+python3 game/workshop/tools/run_regressions.py --only test_pages chest_pages_test
+```
 
-Routine cases also run with `GUNDAM_LEAN_MESHES=1`: headless, they skip the
-render-only part of mesh merging (LODs and welded shadow meshes,
-`assembly_render_group.gd` `lean`); the merged surfaces are the same. The
-cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
-`parts_hall_test`) keep the full path, as do diagnostics and direct launches
-(2026-12-22: 201 → 162 s CPU over the routine cases run one at a time).
+The default compares tracked and untracked work to HEAD. A clean tree prints
+NOT RUN. For committed work choose a base with `--since`. Use `--list` to
+find named cases. The plan shows the case, starting save and selecting file.
+`tools/test_plan.py` maps common edits to representative cases. For other
+files it samples up to two direct consumers from the review dependency graph.
+This is a quick sample. Read NO DIRECT COVERAGE and deferred cases before
+claiming coverage. Add a named case when the sample misses the risk.
+Keep new suites classified in `tools/test_inventory.py`.
 
-## Chest hand work
+| Change | Evidence |
+| --- | --- |
+| Page, slot, prerequisite, chapter | `test_pages` checks composed definitions, trip coverage and standalone books. Use component audits for quantities, ownership and sources. |
+| Repeated seat or head step | Use the page contracts, chest access checks where applicable, and the affected live cue walk in review. |
+| New gesture or equipment state | Use the controller bench and one real input route. Preserve unique refusals, releases, reloads, occlusion and support transitions. |
+| Moved stock, rig or route | Check geometry for affected pages and the appropriate `trips_*` group. A sweep checks the authored path. A flown input case proves control and travel. |
+| Save or staging change | Check the boundary, restore and a consumer. The forward sequence omits standalone starts. A book audit does not exercise their controls. |
+| Runner | `runner_contracts` uses tiny subprocesses for failure, timing, selection and cache behavior. |
 
-For neck box, walls, seat and pedals, add known movements in the authoring
-row and reuse `scripts/hand_motion.gd`. Run `--only chest_pages_test` for
-stock and page data or `--only hand_motion_test` for gesture changes.
-The cue runner drives supported strokes from staged viewpoints. Keep live
-stage cases until their specific checks have replacements. See the
-[trial and limits](../../../design/game/handoff/swarm/PK1-pages.md).
+When adding coverage, demonstrate a fault the check catches. Derive expected
+work from independent declarations and fail on missing work. Keep diagnostic
+details in the case log. Avoid page-number wrappers, duplicated stage lists and
+tests that require old defects to remain. Staging may fill a slot directly.
+Report supplied progress, controls, access, presentation and player findings separately.
+
+Three workers run locally. First import with
+`./play.command --headless --editor --import --quit`. The runner isolates the
+Godot profile and reuses a successful editor scan until script or import inputs
+change. A 60-second warning remains a performance finding. Check `results.json`
+in the printed output folder for startup, boot, restore, play, stage and exit
+times where instrumented. Fix repeated work before splitting anything. A
+timeout, stalled exit after PASS, zero checks, engine error, nonzero exit or
+changed input fails. Asset refresh is timed separately.
 
 ## On GitHub
 
-`.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
-in 32 parts side by side (`run_regressions.py --jobs 4 --saves-made --shard 1/32` … `32/32`), dealt out by
-`tests/case_seconds.json` (`tools/ci_seconds.py <run id>` writes it from a finished run), and on `swarm/**` also
-`run_review.py origin/main...HEAD --no-regressions` in ten parts. It uses the same Godot version as the Mac.
-
-The runner batches cases of one save, starting with the deepest prerequisites.
-Run without `--saves-made`, a shard makes its own chain of saves.
-The runner contract forecasts a cold start with four workers using only the recorded
-seconds. It assumes a fixture becomes usable when its setup job finishes. It excludes
-checkout and import. Replace estimates with GitHub observations after a split.
-
-For multi-section input scripts, list the source case and its section names in
-`PARTS` in the section inventory. The original case name runs the first section.
-Subsequent names append the section before `_test`. Each process gets a fresh
-workshop. A direct script invocation without `--part` still runs the whole script.
+Pushes do not start jobs. Run the routine inventory once before merging
+shared code with `python3 game/workshop/tools/run_regressions.py --full`
+or dispatch the Workshop tests workflow on the branch. A blank dispatch
+runs the full routine inventory. Named dispatch uses one job. The default
+branch runs at 00:17 and 12:17 UTC. A full run prepares saves once with three
+workers. Failure blocks the matrix. On success 32 parts use those saves with
+four workers per part. Historical seconds guide scheduling only.
 
 ```sh
-git push -u origin swarm/<packet>
-game/workshop/tools/ci_result.sh          # in the background: waits, prints result and failures
-gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"   # by name only
-game/workshop/tools/ci_result.sh <run>    # that run's result; the command above prints its link
-gh run download <run> --dir <scratch>     # a failed part's logs, kept 3 days
+gh workflow run tests.yml --ref <branch> -f only="runner_contracts test_pages"
+game/workshop/tools/ci_result.sh <run-id>
 ```
-
-A test that fails only there is still a failure: Linux and a slower machine have already
-exposed one timing bug that the Mac hid. Times there don't count against the 60 s warning.
-Free limits and what to push: [swarm plan](../../../design/game/christmas-swarm-plan.md#tests-on-github).
 
 ## Look pictures
 
@@ -92,7 +82,7 @@ ten), and saves 1600x900.
 `python3 game/workshop/tools/run_review.py [RANGE]` (default `main...HEAD`) is
 the reviewer's one command ([review process](../../../design/game/review-process.md)):
 (a) `tools/review_rules.py`, the data and player-text rules in about a second
-without Godot (the routine `test_review_rules` runs the same rules against
+without Godot (`test_pages` and `test_review_rules` run the same rules against
 `tests/player_text_exceptions.json`, which only shrinks), plus `--check` of the
 generators the diff touches; (b) the routine cases whose res://, class_name or
 import closure, or staged-save fixture, reads a changed file, through
@@ -116,8 +106,7 @@ another cue after a save and load, or an arrow that is not on a lit control whil
 no control is in hand (then on the machine's ghost). Each such machine objective
 also prints an `ARROW` line. A page whose parts can be taken in another
 order is tried that way too. `CUE_WALKS` in `tools/test_inventory.py` maps each
-case to `stage[:from:to[:state]]`, counted in the manual's order; split a stage when its
-walk nears 180 s on GitHub. A range does the work of every page before it first, so
+case to `stage[:from:to[:state]]`, counted in the manual's order; measure setup and play before considering a split. A range does the work of every page before it first, so
 the later ranges of a long stage start from a save partway through (`state`, see
 `tests/kit/stage_recipes.gd`). `runner_contracts` fails if a stage has no walk or a
 page is in two ranges or none.
@@ -135,45 +124,25 @@ page is in two ranges or none.
 
 ## Staged-save fixtures
 
-Routine tests that start at a stage boundary (`STAGED` in
-`tools/test_inventory.py`) load a save of that boundary instead of each staging
-from scratch. Setup jobs running `tests/kit/stage_fixtures.gd` walk the shared
-stage sequence once and save the workshop at every boundary the chosen cases
-need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
-`STAGE_FIXTURES <key>: making …` or `reused`.
+The runner and geometry review share `verification/stage-fixtures/`.
+Each generation has a manifest of compatible boundaries. Matching files
+can be linked from previous generations. The runner leaves earlier folders
+in place so concurrent sessions can finish. Stage order and manual chapter
+changes invalidate from the affected boundary. Recipe changes invalidate
+intermediate saves. Presentation assets and unrelated tests leave them intact.
+Runtime model, layout, collision, shared setup or engine changes still invalidate
+broadly because each snapshot contains the whole workshop and its equipment.
 
-- So that no setup job nears the case time limit, also on a slow GitHub machine,
-  setup jobs hand over at left leg construction, left leg docking, the chest base,
-  the chest's neck, the core frame's sides, the cockpit cage,
-  the core shell, the booster bands, the booster turnover, the backpack, the head frame
-  and the head arms
-  (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
-- On GitHub one job makes all the saves (`--make-saves`) and hands them to the
-  parts (`--saves-made`). A case whose save is missing fails at once and names
-  the stage: look at the `saves` job first, its broken stage is the one cause.
+`tests/kit/stage_fixtures.gd` saves validated boundaries and checks completion
+before advancing. Head recipes sharing a boundary advance once in page order.
+An invalid setup blocks dependent jobs. Earlier valid saves can still serve
+independent cases. Look for the first failed producer and its log. A blocked case
+has `blocked_by` in the report and contributes no test evidence. During isolated
+save preparation use `--make-saves` with the same selection as the consumer.
+`--saves-made` forbids rebuilding missing prerequisites.
 
-- The key hashes the runtime inputs (scripts, scenes, assets and their
-  `.import` settings, models, `tests/kit`, `project.godot`, `play.command`)
-  and the Godot version. Editing a suite or a tool reuses the saves;
-  older keys are deleted.
-- A fixture can also be a mid-stage state (`tests/kit/stage_recipes.gd`): a
-  boundary plus a few supplied console moves, made from that boundary's save
-  after the stage sequence. `pelvis_flight` (the hip hanging in free flight)
-  lets the hip delivery ride run as two cases: `crane_ride_test` (call to
-  free flight) and `crane_ride_landing_test` (free flight to the closed jaws).
-- A staged case starts as soon as its own stage's file exists; other cases run
-  meanwhile. If the setup job fails, it fails the run and the staged cases stage
-  themselves.
-- Each test copies the save to its own `user://` file, loads it, then drops the
-  save slot, so nothing it does writes back. A save that does not restore to its
-  stage boundary is a save bug: the test reports an error and stages from scratch.
-- Diagnostics and direct launches always stage from scratch.
-- The staged tests start from a restored save, not from the live state right
-  after staging. Their checks now also cover save fidelity at those boundaries,
-  but no longer runtime state a save does not keep (the crane's route memo,
-  the ride platform, listener caches, a pinned manual page). Staging itself is
-  still checked by the setup job on every cold run, and live by the
-  `stage_sequence_test` and `hip_order_probe_test` diagnostics.
+A restored workshop drops transient state such as a pinned page and route
+memo. Direct launches and named diagnostics use their own staging.
 
 ### Known failing diagnostics — 2026-12-18
 

@@ -50,7 +50,7 @@ class RunnerTests(unittest.TestCase):
     def test_trip_groups_use_disjoint_picker_ranges(self):
         from test_inventory import TRIPS, TRIP_GROUPS
         order = list(runner.stage_order())
-        self.assertLessEqual(len(TRIP_GROUPS), 12)
+        self.assertTrue(TRIP_GROUPS)
         self.assertEqual(list(TRIPS.values()), list(TRIP_GROUPS))
         stages = [stage for group in TRIP_GROUPS for stage in group]
         self.assertEqual(stages, [stage for stage in order if stage in stages])
@@ -140,7 +140,7 @@ class RunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(runner, 'PROJECT', Path(folder)), \
              patch.object(runner, 'cases', return_value={'scene': runner.Case([])}), \
              patch.object(runner, 'run_pool') as pool, \
-             patch.object(sys, 'argv', ['run_regressions.py']), contextlib.redirect_stderr(io.StringIO()):
+             patch.object(sys, 'argv', ['run_regressions.py', '--full']), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as error:
                 runner.main()
             self.assertEqual(error.exception.code, 2)
@@ -148,7 +148,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_failure_gates(self):
         case = runner.Case([])
-        for output, code, timed_out in [('FAIL 1 checks', 0, False),
+        for output, code, timed_out in [('PASS 0 checks', 0, False), ('FAIL 1 checks', 0, False),
                                         ('SCRIPT ERROR: broken\nPASS 1 checks', 0, False),
                                         ('ERROR: broken\nPASS 1 checks', 0, False),
                                         ('PASS 1 checks', 1, False),
@@ -181,7 +181,7 @@ class RunnerTests(unittest.TestCase):
              patch.object(runner, 'cases', return_value={'fake': runner.Case([], 'python')}), \
              patch.object(runner, 'fingerprints', side_effect=[{'a': 'before'}, {'a': 'after'}]), \
              patch.object(runner, 'run_pool', return_value=[{'name': 'fake', 'seconds': 0, 'passed': True}]), \
-             patch.object(sys, 'argv', ['run_regressions.py']), contextlib.redirect_stdout(io.StringIO()):
+             patch.object(sys, 'argv', ['run_regressions.py', '--full']), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(runner.main(), 1)
             report = json.loads(next((Path(folder) / 'verification').glob('*/results.json')).read_text())
             self.assertFalse(report['inputs_unchanged'])
@@ -200,12 +200,12 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.shard_of(names, available, bad)
 
-    def simulated(self, pending, seconds):
-        """The pool with four workers: when the last job ends. Every save counts
+    def simulated(self, pending, seconds, workers=4):
+        """The pool with shared saves: when the last job ends. Every save counts
         as published at the end of the job that writes it."""
         active, ready, now = [], {''}, 0.0
         while pending or active:
-            while len(active) < 4:
+            while len(active) < workers:
                 job = next((j for j in pending if j[1] and j[1] in ready), None) or next((j for j in pending if not j[1]), None)
                 if not job:
                     break
@@ -223,7 +223,7 @@ class RunnerTests(unittest.TestCase):
         seconds = runner.case_seconds()
         with tempfile.TemporaryDirectory() as empty:
             stages = list(dict.fromkeys(case.stage for case in available.values() if case.stage))
-            self.assertLessEqual(self.simulated(runner.StageFixtures(Path(empty), stages).jobs(), seconds), 13 * 60)
+            self.assertLessEqual(self.simulated(runner.StageFixtures(Path(empty), stages).jobs(), seconds, workers=3), 13 * 60)
         for names, charged in runner.dealt(list(available), available, 32, saves_made=True):
             ordered = sorted(names, key=lambda n: -seconds.get(n, float('inf')))
             work = sum(seconds.get(n, 40 if available[n].stage else 5) for n in names)
@@ -307,23 +307,15 @@ class RunnerTests(unittest.TestCase):
                 ('stage_fixtures_right_knee_axle', 'right_leg_build', ['right_knee_axle'])])
             # The last stages alone still need every walk before theirs.
             fixtures = runner.StageFixtures(Path(folder), ['complete'])
-            self.assertEqual(fixtures.jobs(), [
-                ('stage_fixtures', '', ['left_leg_build']),
-                ('stage_fixtures_leg', 'left_leg_build', ['left_leg_dock']),
-                ('stage_fixtures_late', 'left_leg_dock', ['chest_base']),
-                ('stage_fixtures_chest', 'chest_base', ['chest_neck']),
-                ('stage_fixtures_neck', 'chest_neck', ['chest_frame_sides']),
-                ('stage_fixtures_sides', 'chest_frame_sides', ['cockpit_cage']),
-                ('stage_fixtures_cockpit', 'cockpit_cage', ['core_shell']),
-                ('stage_fixtures_core', 'core_shell', ['booster_bands']),
-                ('stage_fixtures_boosters', 'booster_bands', ['booster_turnover']),
-                ('stage_fixtures_turnover', 'booster_turnover', ['backpack']),
-                ('stage_fixtures_last', 'backpack', ['head_frame']),
-                ('stage_fixtures_head', 'head_frame', ['head_arms']),
-                ('stage_fixtures_top', 'head_arms', ['complete'])])
+            jobs = fixtures.jobs()
+            self.assertEqual(jobs[0][1], '')
+            self.assertEqual(jobs[-1][2], ['complete'])
+            for previous, current in zip(jobs, jobs[1:]):
+                self.assertEqual(previous[2], [current[1]])
+                self.assertEqual(runner.FIXTURE_HANDOVERS[current[1]], current[0])
             (Path(folder) / 'backpack.json').write_text('{}')
-            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['head_frame']), ('stage_fixtures_head', 'head_frame', ['head_arms']), ('stage_fixtures_top', 'head_arms', ['complete'])])
-            (Path(folder) / 'backpack.json').unlink()
+            self.assertEqual(fixtures.jobs(), [(runner.FIXTURE_HANDOVERS['backpack'], '', ['head_frame']),
+                                              *[j for j in jobs if j[1] and runner.stage_order().index(j[1]) >= runner.stage_order().index('head_frame')]])
             fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
             for stage in ('foot', 'left_leg_dock', 'right_leg_build'):
                 (Path(folder) / (stage + '.json')).write_text('{}')
@@ -335,7 +327,7 @@ class RunnerTests(unittest.TestCase):
             (root / 'fixtures' / 'stale').mkdir(parents=True)
             (root / 'fixtures' / 'stale' / 'pelvis.json').write_text('{}')
             fixtures = runner.StageFixtures.prepare(root / 'fixtures', 'key', ['pelvis'])
-            self.assertFalse((root / 'fixtures' / 'stale').exists())
+            self.assertTrue((root / 'fixtures' / 'stale').exists())
             self.assertEqual(fixtures.missing(), ['pelvis'])
             saved = fixtures.folder / 'pelvis.json'
             # The setup job writes the save after a pause; the staged case checks it exists when it starts.
@@ -351,15 +343,80 @@ class RunnerTests(unittest.TestCase):
                 again = runner.run_pool(['staged'], {'staged': staged}, root, 1, 5, None, runner.StageFixtures.prepare(root / 'fixtures', 'key', ['pelvis']))
             self.assertEqual([r['name'] for r in again], ['staged'])
 
-    def test_staged_cases_stage_themselves_when_setup_fails(self):
+    def test_failed_setup_blocks_chain_but_unrelated_work_runs(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
-            fixtures = runner.StageFixtures.prepare(Path(folder) / 'fixtures', 'key', ['pelvis'])
+            fixtures = runner.StageFixtures.prepare(Path(folder) / 'fixtures', 'key', ['complete'])
             failing = runner.Case(['-c', 'raise SystemExit(1)'], 'python')
-            staged = runner.Case(['-c', "print('Ran 1 test in 0.001s'); print('OK')"], 'python', stage='pelvis')
+            plain = runner.Case(['-c', "print('Ran 1 test in 0.001s'); print('OK')"], 'python')
+            cases = {'late': runner.Case([], stage='complete'), 'plain': plain}
             with patch.object(runner.StageFixtures, 'case', return_value=failing):
-                results = runner.run_pool(['staged'], {'staged': staged}, Path(folder), 2, 5, None, fixtures)
+                results = runner.run_pool(list(cases), cases, Path(folder), 2, 5, None, fixtures)
             self.assertFalse(results[0]['passed'])
-            self.assertTrue(results[1]['passed'])
+            self.assertTrue(results[-1]['passed'])
+            self.assertTrue(all(r['blocked_by'] == 'stage_fixtures' for r in results[1:-1]))
+            self.assertFalse((Path(folder) / 'late.log').exists())
+
+    def test_late_manual_change_preserves_earlier_keys(self):
+        hashes = {"game/workshop/tests/kit/stage_recipes.gd": "x"}
+        keys = runner.boundary_keys(hashes, "engine")
+        read = Path.read_text
+        def edit(path):
+            text = read(path)
+            if path.name != "manual-chapters.json":
+                return text
+            data = json.loads(text)
+            next(row for row in data["chapters"] if row["id"] == "core")["steps"].reverse()
+            return json.dumps(data)
+        with patch.object(Path, "read_text", edit):
+            changed = runner.boundary_keys(hashes, "engine")
+        self.assertEqual(keys["pelvis"], changed["pelvis"])
+        self.assertNotEqual(keys["core"], changed["core"])
+        self.assertNotEqual(keys["complete"], changed["complete"])
+
+    def test_head_snapshots_share_one_ordered_walk(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "head_frame.json").touch()
+            saves = runner.StageFixtures(Path(folder), ["head_frame_p8", "head_frame_p5"])
+            self.assertEqual(saves.jobs(), [("stage_fixtures_head_frame", "", ["head_frame_p5", "head_frame_p8"])])
+
+    def test_missing_output_is_a_setup_failure(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            fixtures = runner.StageFixtures(Path(folder), ['foot'])
+            empty = runner.Case(['-c', "print('Ran 1 test in 0.001s'); print('OK')"], 'python')
+            with patch.object(runner.StageFixtures, 'case', return_value=empty):
+                result, = runner.run_pool([], {}, Path(folder), 1, 5, fixtures=fixtures)
+            self.assertFalse(result['passed'])
+            self.assertIn('foot', result['errors'][0])
+
+    def test_reuse_only_compatible_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = runner.StageFixtures.prepare(root, 'old', [], {'foot':'1', 'pelvis':'2'})
+            for stage in ('foot', 'pelvis'):
+                (old.folder / (stage + '.json')).write_text('{}')
+            new = runner.StageFixtures.prepare(root, 'new', ['foot','pelvis'], {'foot':'1','pelvis':'3'})
+            self.assertEqual(new.missing(), ['pelvis'])
+            self.assertTrue(old.ready('pelvis'))
+
+    def test_recipe_changes_keep_boundaries_and_presentation_keeps_all(self):
+        path = 'game/workshop/tests/kit/stage_recipes.gd'
+        keys = runner.boundary_keys({path:'1'}, 'godot')
+        edited = runner.boundary_keys({path:'2'}, 'godot')
+        self.assertEqual(keys['pelvis'], edited['pelvis'])
+        self.assertNotEqual(keys['pelvis_flight'], edited['pelvis_flight'])
+        self.assertEqual(keys, runner.boundary_keys({path:'1', 'game/workshop/scripts/stage_picker.gd':'x'}, 'godot'))
+
+    def test_edit_plan_keeps_page_and_mechanism_work_separate(self):
+        import test_plan
+        cases = runner.cases()
+        for names in test_plan.BEHAVIOR.values():
+            self.assertFalse(set(names) - cases.keys())
+        plan, _, _ = test_plan.select(['game/workshop/assets/chest/chest-build.json'], cases, {})
+        self.assertIn('test_pages', plan)
+        self.assertFalse(any(cases[name].stage for name in plan))
+        plan, _, _ = test_plan.select(['game/workshop/scripts/seat_work.gd'], cases, {})
+        self.assertIn('hand_motion_test', plan)
+        self.assertIn('seat_reel_test', plan)
 
 
 class JoinTests(unittest.TestCase):

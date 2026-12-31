@@ -78,10 +78,10 @@ def refresh() -> float:
     return time.monotonic() - started
 
 
-def ensure_fixture(stage: str, key: str, logs: Path) -> tuple[Path, float]:
+def ensure_fixture(stage: str, keys: dict, logs: Path) -> tuple[Path, float]:
     """The runner's staged save of `stage` (verification/stage-fixtures/<key>),
     made by its own setup job when missing. Shared with run_regressions.py."""
-    fixtures = rs.StageFixtures.prepare(rs.PROJECT / "verification" / "stage-fixtures", key, [stage])
+    fixtures = rs.StageFixtures.prepare(rs.PROJECT / "verification" / "stage-fixtures", rs.save_generation(keys), [stage], keys)
     if fixtures.ready(stage):
         return fixtures.folder / (stage + ".json"), 0.0
     started = time.monotonic()
@@ -99,7 +99,8 @@ def take_snapshot(stage: str, pages: list[str], checks: list[str], no_refresh: b
     timing: dict = {}
     started = time.monotonic()
     engine = rs.engine_version()
-    fixture_key = rs.fixture_key(rs.fingerprints(), engine)
+    hashes = rs.fingerprints()
+    fixture_key = rs.fixture_key(hashes, engine)
     timing["fingerprint_s"] = round(time.monotonic() - started, 2)
     CACHE.mkdir(parents=True, exist_ok=True)
     cached = CACHE / f"{stage}-{snapshot_key(fixture_key, stage, pages, checks)}.json"
@@ -111,10 +112,11 @@ def take_snapshot(stage: str, pages: list[str], checks: list[str], no_refresh: b
     marker = CACHE / ".refreshed"
     if not no_refresh and (not marker.is_file() or marker.read_text() != fixture_key):
         timing["refresh_s"] = round(refresh(), 1)
-        fixture_key = rs.fixture_key(rs.fingerprints(), engine)
+        hashes = rs.fingerprints()
+        fixture_key = rs.fixture_key(hashes, engine)
         marker.write_text(fixture_key)
     cached = CACHE / f"{stage}-{snapshot_key(fixture_key, stage, pages, checks)}.json"
-    fixture, made = ensure_fixture(stage, fixture_key, logs)
+    fixture, made = ensure_fixture(stage, rs.boundary_keys(hashes, engine), logs)
     if made:
         timing["stage_fixture_s"] = round(made, 1)
     out = cached.with_suffix(".partial")

@@ -46,13 +46,21 @@ static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
 static func known(name: String) -> bool:return is_recipe(name) or name in Stages.ALL
 
+static func head_page(name: String) -> int:
+	var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
+	return first+int(name.get_slice("_p",1))-1
+
+static func advance_head(game: Node, previous: String, name: String) -> String:
+	if base(previous)!=base(name) or head_page(previous)>=head_page(name):return "Head saves out of order"
+	return Stages.new(game)._supply_stand(head_page(previous),head_page(name))
+
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	if is_recipe(name) and name.begins_with("cockpit_"):
 		return Stages.new(game).supply_cockpit(base(name),int(name.get_slice("_p",1))-1)
 	if name.begins_with("head_"):
 		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
-		return Stages.new(game)._supply_stand(first,first+int(name.get_slice("_p",1))-1)
+		return Stages.new(game)._supply_stand(first,head_page(name))
 	match name:
 		"door_latches":return Stages.new(game).finish_door(23)
 		"door_tails":return Stages.new(game).finish_door(32)
@@ -89,8 +97,7 @@ static func errors(game: Node, name: String) -> Array[String]:
 				problems.append("Unexpected cockpit page "+step.title)
 		return problems
 	if name.begins_with("head_"):
-		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
-		var next := first+int(name.get_slice("_p",1))-1
+		var next := head_page(name)
 		var manual: Array = game.runtime.definition("head_frame").manual
 		var slots: Dictionary = game.model.assemblies.head_frame.slots
 		var made: Dictionary = game.equipment.get_equipment("head_hoist").made

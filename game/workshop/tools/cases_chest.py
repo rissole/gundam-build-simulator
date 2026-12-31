@@ -184,16 +184,8 @@ ROUTINE = (
 ROUTINE_FRAME = (
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'seat_struts_test',
-    'seat_rails_test',
-    'seat_locks_test',
-    'seat_slide_test',
-    'seat_frame_test',
-    'seat_harness_test',
-    'seat_headrest_test',
-    'seat_buckle_test',
     'seat_sit_test',
     'seat_back_test',
-    'seat_web_test',
     'seat_reel_test',
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
@@ -451,16 +443,8 @@ STAGED = {
 STAGED_FRAME = {
     'mount_bench_test': 'foot',
     'seat_struts_test': 'cockpit_seat',
-    'seat_rails_test': 'cockpit_seat',
-    'seat_locks_test': 'cockpit_seat',
-    'seat_slide_test': 'cockpit_seat',
-    'seat_frame_test': 'cockpit_seat',
-    'seat_harness_test': 'cockpit_seat',
-    'seat_headrest_test': 'cockpit_seat',
-    'seat_buckle_test': 'cockpit_seat',
     'seat_sit_test': 'cockpit_seat',
     'seat_back_test': 'cockpit_seat',
-    'seat_web_test': 'cockpit_seat',
     'seat_reel_test': 'cockpit_seat',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',

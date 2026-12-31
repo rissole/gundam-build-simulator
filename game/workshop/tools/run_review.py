@@ -179,9 +179,10 @@ class Graph:
             for kit, entries in self.lazy.items():
                 if kit not in seen:
                     continue
-                called = set().union(*(self.calls.get(f, set()) for f in seen if f != kit))
                 for function, target in entries:
-                    if target not in seen and self.callers(kit, function) & called:
+                    if target not in seen and any(
+                            not self.callers(kit, function).isdisjoint(self.calls[f])
+                            for f in seen if f != kit and f in self.calls):
                         stack.append(target)
             if not stack:
                 return seen
@@ -221,7 +222,7 @@ def builds_solids(rel: str) -> bool:
             and bool(SOLIDS.search(path.read_text(errors="replace"))))
 
 
-def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, str], list[str]]:
+def select_cases(changed: list[str], readers=None) -> tuple[list[str], list[str], dict[str, str], list[str]]:
     """(direct cases, broad cases, case -> the changed file that selects it, changed inputs no case reads).
     Direct cases read a changed file themselves (or are Python suites, or the
     one startup smoke, or the clearance suite when solids may have changed);
@@ -259,6 +260,7 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
                 if hit:
                     chosen.setdefault(name, rel)
                     direct.add(name)
+                    if readers is not None:readers[rel].append(name)
                     read_by_some.add(rel)
             continue
         roots = [case.arguments[case.arguments.index("--script") + 1]] if "--script" in case.arguments else []
@@ -271,6 +273,7 @@ def select_cases(changed: list[str]) -> tuple[list[str], list[str], dict[str, st
                 read_by_some.add(rel)
                 if rel in near or rel in global_inputs or name == SMOKE or (name == CLEARANCE and builds_solids(rel)):
                     direct.add(name)
+                    if readers is not None:readers[rel].append(name)
     unread = [rel for rel in inputs if rel not in read_by_some]
     ordered = [name for name in cases if name in chosen]
     return ([n for n in ordered if n in direct], [n for n in ordered if n not in direct], chosen, unread)
@@ -379,9 +382,12 @@ def run_regressions(names: list[str], log: Path) -> dict:
     results = {}
     if output and (Path(output.group(1)) / "results.json").is_file():
         results = json.loads((Path(output.group(1)) / "results.json").read_text())
-    failed = [c for c in results.get("cases", []) if not c.get("passed")]
+    failed = [c for c in results.get("cases", []) if not c.get("passed") and not c.get("blocked_by")]
     warning = "WARNING: routine verification exceeded" in text
     notes = []
+    blocked = [c["name"] for c in results.get("cases", []) if c.get("blocked_by")]
+    if blocked:
+        notes.append(f"{len(blocked)} blocked by missing prerequisites")
     if warning:
         notes.append("the runner's 60 s warning fired (a speed note, not a pass)")
     if results and not results.get("inputs_unchanged", True):
@@ -392,7 +398,7 @@ def run_regressions(names: list[str], log: Path) -> dict:
     return {"status": "PASS" if process.returncode == 0 and not failed else "FAIL",
             "seconds": round(time.monotonic() - started, 1), "cases": len(names), "failed": failed,
             "passed": [c["name"] for c in results.get("cases", []) if c.get("passed")],
-            "log": str(log), "notes": notes}
+            "log": str(log), "notes": notes, "blocked": blocked}
 
 
 def walk_result(name: str, tier: dict) -> str:
@@ -589,7 +595,7 @@ def run_geometry(stages: dict[str, set[str]], log: Path) -> dict:
         return {"status": "SKIP", "note": "tools/geometry_review.py is not on this branch",
                 "planned": [geometry_command(s, p) for s, p in stages.items()]}
     started = time.monotonic()
-    failed, outputs = [], []
+    failed, outputs, blocked = [], [], []
     with log.open("w") as out:
         for stage, pages in stages.items():
             command = geometry_command(stage, pages)
@@ -601,8 +607,12 @@ def run_geometry(stages: dict[str, set[str]], log: Path) -> dict:
             if process.returncode != 0:
                 lines = [line for line in process.stdout.splitlines() if "FAIL" in line][:5]
                 failed.append({"name": stage, "repro": " ".join(command), "errors": lines or process.stdout.splitlines()[-5:]})
+                if "GEOMETRY_REVIEW cannot make" in process.stdout:
+                    blocked = list(stages)[len(outputs):]
+                    out.write("NOT RUN after fixture failure " + ", ".join(blocked) + "\n")
+                    break
     return {"status": "FAIL" if failed else "PASS", "seconds": round(time.monotonic() - started, 1),
-            "stages": len(stages), "failed": failed, "log": str(log)}
+            "stages": len(outputs), "blocked": blocked, "failed": failed, "log": str(log)}
 
 
 def stage_shard(stages: dict[str, set[str]], shard: str) -> dict[str, set[str]]:
@@ -660,12 +670,11 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
     if aid == "seat_back":
-        return ROUTINE + ("seat_back_test" if index < 3 else "seat_web_test" if index < 6 else "seat_reel_test")
+        return ROUTINE + ("seat_back_test" if index < 3 else "chest_pages_test hand_motion_test" if index < 6 else "seat_reel_test")
     if aid in ("seat_reel", "seat_struts"):
         return ROUTINE + aid + "_test"
     if aid == "pilot_seat":
-        checks = ("rails", "locks", "slide", "frame", "harness", "headrest", "buckle", "sit")
-        return ROUTINE + "seat_" + checks[sum(index >= first for first in (3, 6, 9, 12, 15, 17, 20))] + "_test"
+        return ROUTINE + ("seat_sit_test" if "sit" in commands else "chest_pages_test hand_motion_test")
     if aid == "chest_mount":
         return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
     if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):
@@ -855,6 +864,12 @@ def main(argv=None) -> int:
     needed = list(dict.fromkeys(name for page in pages for name in walks.get(page, [])))
     direct += [name for name in needed if name not in direct]
     broad, narrowed = [n for n in broad if n not in needed], [n for n in narrowed if n not in needed]
+    if not args.broad:
+        # The rules already ran in (a). Only repeat their unit tests for
+        # implementation changes. Always keep changed pages' live walks.
+        if not any(Path(path).name in {"test_review_rules.py", "review_rules.py", "player_text.py",
+                                       "run_review.py"} for path in changed):
+            direct = [name for name in direct if name != "test_review_rules"]
     names = direct + broad + narrowed if args.broad else direct
     if args.no_regressions:
         b = {"status": "SKIP", "note": "--no-regressions", "selected": names}
@@ -883,7 +898,12 @@ def main(argv=None) -> int:
     # (c)
     if args.shard:
         stages = stage_shard(stages, args.shard)
-    c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
+    if args.no_geometry:
+        c = {"status": "SKIP", "note": "--no-geometry"}
+    elif any(case["name"].startswith("stage_fixtures") for case in b.get("failed", [])):
+        c = {"status": "SKIP", "note": "blocked by fixture failure", "blocked": list(stages)}
+    else:
+        c = run_geometry(stages, out / "geometry.log")
     c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
     report["tiers"]["c"] = c
 
@@ -949,7 +969,7 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
     if b.get("narrowed"):
         print(f"      not run: {len(b['narrowed'])} more cases read a shared file; `--broad` runs them")
     if b.get("walks_left"):
-        print("      not run, read GitHub's: " + ", ".join(b["walks_left"]))
+        print("      deferred to the full run: " + ", ".join(b["walks_left"]))
     if b.get("pages"):
         print(f"      changed pages, by the walk that looks for each page's lit target ({len(b['pages'])}):")
         # The failed and unwalked first, so the cut never hides one.
@@ -961,7 +981,7 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
             print(f"        ... {len(ranked) - 12} more in review.json")
     if b.get("broad"):
         print(f"      not run: {len(b['broad'])} cases that read the diff only through the workshop boot"
-              " (the author's routine run covers them; --broad runs them)")
+              " (--broad includes them)")
     for item in b.get("failed", [])[:6]:
         noise = LOAD_NOISE.get(item["name"], "")
         log_text = Path(item["log"]).read_text(errors="replace") if item.get("log") and Path(item["log"]).is_file() else ""
@@ -983,6 +1003,8 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
         print(f"(c) geometry     SKIP           {c.get('note', '')}" + (f"; stages: {stage_list}" if stage_list else ""))
     else:
         print(f"(c) geometry     {c['status']:5s} {c['seconds']:>6} s  {stage_list}")
+        if c.get("blocked"):
+            print(f"      NOT RUN after fixture failure: {len(c['blocked'])} stages")
         for item in c["failed"][:6]:
             print(f"      {item['name']}: {item['repro']}")
             for error in item["errors"][:2]:

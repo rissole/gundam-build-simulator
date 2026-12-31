@@ -27,7 +27,10 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var host=Node.new();root.add_child(host)
 	expect(Stages.stage_flag([])=="" and Stages.stage_flag(["--stage=pelvis"])=="pelvis","stage argument parsing")
-	expect(Stages.ALL.has("arm_mast") and Stages.ALL.has("arm_bone") and Stages.ALL.find("arm_bone")+1==Stages.ALL.find("arm_ring") and Stages.ALL.find("arm_ring")+1==Stages.ALL.find("arm_elbow") and Stages.ALL.find("arm_elbow")+1==Stages.ALL.find("arm_frame") and Stages.ALL.find("arm_frame")+1==Stages.ALL.find("arm_joint") and Stages.ALL.find("arm_joint")+1==Stages.ALL.find("arm_rams") and Stages.ALL.find("arm_rams")+1==Stages.ALL.find("arm_lines") and Stages.ALL.find("arm_lines")+1==Stages.ALL.find("arm_shells") and Stages.ALL.find("arm_shells")+1==Stages.ALL.find("arm_tray") and Stages.ALL.find("arm_tray")+1==Stages.ALL.find("arm_cooler") and Stages.ALL.find("arm_cooler")+1==Stages.ALL.find("arm_wrist") and Stages.ALL.find("arm_wrist")+1==Stages.ALL.find("arm_ball") and Stages.ALL.find("arm_ball")+1==Stages.ALL.find("arm_wrist_rams") and Stages.ALL.find("arm_wrist_rams")+1==Stages.ALL.find("arm_wrist_power") and Stages.ALL.find("arm_wrist_power")+1==Stages.ALL.find("arm_palm") and Stages.ALL.find("arm_palm")+1==Stages.ALL.find("arm_fingers") and Stages.ALL.find("arm_fingers")+1==Stages.ALL.find("arm_grip") and Stages.ALL.find("arm_mast")+1==Stages.ALL.find("arm_bone") and Stages.SEQUENCE==Stages.ALL.filter(func(id):return id not in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_joint","arm_rams","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_palm","arm_fingers","arm_grip"]),"bone, ring and mast stay outside delivery")
+	var standalone: Array = Stages.DATA.stages.filter(func(row):return row.get("standalone",false)).map(func(row):return row.id)
+	expect(not standalone.is_empty() and Stages.SEQUENCE==Stages.ALL.filter(func(id):return id not in standalone),"standalone starts are separate from delivery: "+str(standalone))
+	for id in Stages.ALL:expect(Stages.ALL.count(id)==1,"unique start "+id)
+	var before := Stages.SEQUENCE.slice(0,Stages.SEQUENCE.find("pelvis"))
 	var sequence=Sequence.new(host)
 	expect(not (await sequence.run_to("unknown")).is_empty() and sequence.visited.is_empty(),"unknown boundary does no work")
 	sequence.rejected="orientation"
@@ -35,11 +38,11 @@ func run() -> void:
 	sequence.rejected=""
 	var titles: Array=[]
 	expect((await sequence.run_to("pelvis",func(title):titles.append(title))).is_empty(),"sequence reaches requested boundary")
-	expect(sequence.visited==["orientation","foot","actuator","foot_drives","foot_sole","hip_frame","hip_waist","hip_armour"] and titles==[Stages.TITLES.orientation,Stages.TITLES.foot,Stages.TITLES.actuator,Stages.TITLES.foot_drives,Stages.TITLES.foot_sole,Stages.TITLES.hip_frame,Stages.TITLES.hip_waist,Stages.TITLES.hip_armour,Stages.TITLES.pelvis],"sequence completes only preceding stages and reports arrival")
+	expect(sequence.visited==before and titles==(before+["pelvis"]).map(func(id):return Stages.TITLES[id]),"sequence completes only preceding stages and reports arrival")
 	sequence.visited.clear();sequence.failed="actuator"
 	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==["orientation","foot","actuator"],"failed completion prevents subsequent work")
 	sequence.failed="";sequence.rejected="pelvis";sequence.visited.clear()
-	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==["orientation","foot","actuator","foot_drives","foot_sole","hip_frame","hip_waist","hip_armour"],"intermediate invalid boundary prevents continuation")
+	expect(not (await sequence.run_to("chest")).is_empty() and sequence.visited==before,"intermediate invalid boundary prevents continuation")
 	var game=Handover.new();root.add_child(game);game.automated_test=true
 	expect(not (await game.run_stage("unknown")).is_empty() and game.runner.calls.is_empty(),"handover rejects unknown stages before runner")
 	for automated in [false,true]:

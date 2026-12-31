@@ -18,7 +18,7 @@ const DEPTH_TOLERANCE := .020
 var hoist_slots: Array
 var wanted := {}
 
-class Picker extends "res://scripts/build_stages.gd":
+class Picker extends Flown:
 	# Supply normally, stopping first at the sources that the stage driver
 	# transfers directly. Both bands must be on the stands before either flies.
 	func _flown_over(id: String) -> String:
@@ -36,21 +36,6 @@ class Picker extends "res://scripts/build_stages.gd":
 		if id=="chest_band_l":stands.apply({"height":0.0})
 		return result
 
-	# The nest leaves its trestles by direct transfer during stage setup.
-	func nest_over() -> String:
-		observer.check_crane("neck_nest")
-		return super()
-
-	# These loads transfer directly between supports in the picker.
-	func _seated(id: String) -> String:
-		if game.model.assemblies[id].parent.is_empty():
-			observer.check_crane("neck_foot" if id=="chest_foot" else "neck_on")
-		return super(id)
-
-	func close_cup() -> String:
-		observer.check_crane("socket_rim")
-		return super()
-
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var first := args[0] if args else "foot"
@@ -64,12 +49,19 @@ func run() -> void:
 	hoist_slots=hoist._slots()
 	stages=Picker.new(game)
 	stages.observer=self
+	stages.crane=crane
+	stages.judge=check_crane
 	var by_stage: Dictionary={}
 	for chapter in game.manual_progress.chapters():
 		for i in chapter.steps.size():
 			var step: Dictionary=chapter.steps[i]
 			var ref: String="%s STEP %d %s"%[chapter.id,i+1,step.definition.get("title","")]
 			for obj in step.definition.get("objectives",[]):
+				# Socket trial commands use their controller's crane mapping.
+				# Their inputs are flown in chest_trial_input_test.
+				if obj.get("machine","") in ["socket_fork","left_socket_fork"]:
+					var fork: Node=game.equipment.get_equipment(obj.machine)
+					if obj.get("command","") in fork.trial.CRANE:places[fork.trial.CRANE[obj.command]]=ref
 				if obj.get("command")=="ride_call":
 					places[obj.task]=ref
 					by_stage.get_or_add(aliases.get(chapter.id,chapter.id),[]).append(obj.task)
@@ -83,13 +75,15 @@ func run() -> void:
 		var registered: Array=[]
 		for group in groups:registered.append_array(group)
 		for part in by_stage:
-			expect(registered.count(part)==1,"one group for "+part)
+			if first==groups[0][0]:expect(registered.count(part)==1,"one group for "+part)
 			if part in selected:
 				for key in by_stage[part]:wanted[key]=true
-		for key in crane.tasks:
-			if not places.has(key):expect(false,"no pickup step "+key)
-		for slot in hoist_slots:
-			if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
+		# Global inventory failures belong to one group, not every range.
+		if first==groups[0][0]:
+			for key in crane.tasks:
+				if not places.has(key):expect(false,"no pickup step "+key)
+			for slot in hoist_slots:
+				if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
 	for current_stage in selected:
 		stage=current_stage
 		if stage=="chest_base":check_crane("side_beam_1")
@@ -104,11 +98,18 @@ func run() -> void:
 		var key: String=contact_key(row.stage,row.trip,row.phase,row.obstacle)
 		known[key]=row.depth_m
 		if not blocked.has(key):print("CLEARED ",key)
+	var faults := {}
 	for obstacle in blocked:
 		var detail: String="sweep contact, no sampled penetration" if blocked[obstacle]==0.0 else "depth %.4f m"%blocked[obstacle]
 		var limit: float=known.get(obstacle,0.0)+DEPTH_TOLERANCE
-		expect(known.has(obstacle) and blocked[obstacle]<=limit,obstacle+" "+detail)
-	print("TRIPS ",seen.size()," of ",crane.tasks.size()+hoist._slots().size())
+		if not known.has(obstacle) or blocked[obstacle]>limit:
+			var load: String = obstacle.get_slice(" ",1)
+			faults.get_or_add(load,[]).append(obstacle+" "+detail)
+	for load in faults:
+		var hits: Array=faults[load]
+		expect(false,"%s (%d contacts, see log)"%[hits[0],hits.size()])
+		for hit in hits:print("CONTACT ",hit)
+	print("TRIPS judged=",seen.size()," expected=",wanted.size()," blocked=",faults.size())
 	for key in wanted:
 		if not seen.has(key):expect(false,"missed "+key)
 	if not grouped and first=="foot" and stop=="complete":
@@ -125,7 +126,7 @@ func before_control(controller: Node, action: String) -> void:
 	if controller==crane and action=="down" and crane.station=="source":check_crane(crane.task)
 
 func fill(owner: String, permitted: Array) -> void:
-	if owner not in ["chest_cup","chest_turn","chest_nest","chest_neck","chest_base","chest_beam","chest_rail","chest_band_r","chest_band_l"]:
+	if not hoist_slots.any(func(pair):return pair[0]==owner) and owner not in ["chest_cup","chest_turn","chest_nest","chest_neck","chest_base","chest_beam","chest_rail","chest_band_r","chest_band_l"]:
 		Staging.fill(game,owner,permitted);return
 	var installed: Dictionary=game.model.assemblies[owner].slots
 	for page in game.runtime.definition(owner).manual:

@@ -9,7 +9,6 @@ rules themselves catching what they exist to catch.
   only shrinks. Axis words have their own zero-tolerance test
   (test_player_text_axes).
 """
-import copy
 import json
 import sys
 import tempfile
@@ -33,19 +32,6 @@ def errors(text):
 
 
 class ShippedData(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.source = rules.Source()
-        cls.content = rules.compose(cls.source)
-
-    def test_pages(self):
-        found = rules.check_pages(self.source, self.content)
-        self.assertEqual([f.line() for f in found], [])
-
-    def test_stages(self):
-        found = rules.check_stages(self.source, self.content)
-        self.assertEqual([f.line() for f in found], [])
-
     def test_player_text_against_the_exceptions(self):
         new, stale = rules.ratchet_text(rules.check_text(), rules.load_exceptions())
         self.assertEqual([f.line() for f in new], [], "new wording hits: reword (with the user's approval) "
@@ -61,7 +47,7 @@ class ShippedData(unittest.TestCase):
 class PagesCatch(unittest.TestCase):
     def setUp(self):
         self.source = rules.Source()
-        self.content = copy.deepcopy(rules.compose(self.source))
+        self.content = rules.compose(self.source)
         self.foot = self.content.definitions["assemblies"]["foot"]
 
     def lines(self):
@@ -97,7 +83,7 @@ class PagesCatch(unittest.TestCase):
 class StagesCatch(unittest.TestCase):
     def test_unknown_group_module_and_chapter_step(self):
         source = rules.Source()
-        content = copy.deepcopy(rules.compose(source))
+        content = rules.compose(source)
         content.stages["stages"][1]["group"] = "nowhere"
         content.stages["stages"][1]["modules"] = ["left_tail"]
         content.chapters[3]["steps"].append(["foot", 999])
