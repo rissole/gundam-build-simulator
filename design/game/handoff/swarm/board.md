@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**STOPPED by the user, 31 December, evening, to get the tests under control. Nothing runs; start nothing. Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.**
+**Running again since 31 December, night.** Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.
 
 **State of 31 December, 9:50 AEDT.** Main is at **merge 68 `b96952166`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**, 68 **the shoulder cup, the head's arms and top**, tests in 24 parts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
@@ -20,12 +20,8 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
-| AS3, Astra | `CS1`, `swarm/on-waist` | **The chest onto the robot:** flight to the waist, four bolts, service plugs, then the finished grey chest and its stand go and every later stage finds its place on the real chest |
-| AS1, Astra | `CK1`, `swarm/on-shoulders` | Both shoulders, the back plates and the front ties onto the standing chest |
-| Joined chest | `RV3`, `swarm/chest-join`, `068ca0797` | **On its way into main:** the bench pages of the chest with every fault of `JOIN-reds.md` and `HATCH-reds.md` that JF1 and HX2 mended. Fourth full run 52906980848, long tests 52906992371. Then a review and batch 70 |
-| AS2, Astra | `CP6`, `swarm/on-front` | Front, both intakes, hatch, top and belly onto the standing chest |
+| Joined chest, coordinator | `ST1`, `swarm/chest-ride` | **Everything of the chest on one branch, on the robot.** It builds from the first stage to the last, staged. Now the pages a player can't finish by hand (AC1 here, AC2 with Astra), then one full run, batch 70 |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
-| JN5, Astra | `ST1`, `swarm/chest-ride` | **Everything finished on one branch** (base `68164f425`: sticks, screens, door, armour, core frame, second shoulder, the cockpit's ride). Mends what is still red in its data and shelves. The three lanes above start from here |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
