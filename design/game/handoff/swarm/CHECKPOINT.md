@@ -13,8 +13,8 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 - Every crane load of every chest stage was judged for platform, rider and hanger. **That check missed the lift off the
   pickup and the load itself:** the game refused to lift or land the intakes, the cockpit door, the collar, the chest top, the
-  hatch and both middle webs. Mended in `6f415ff2b`; the check judges the whole trip now. The left shoulder's lift off is
-  not judged yet (no save). The clear sides are in `tools/rider_sides.json`.
+  hatch and both middle webs. Mended in `6f415ff2b`; the check judges the whole trip now. The left shoulder
+  is judged too. The clear sides are in `tools/rider_sides.json`.
 - **The whole build runs from the first stage to `complete`** on the merged code (45 save groups, 11 minutes, no failure). It is
   a staged run: most hand work is supplied, so it proves the order, the crane trips and the landings, not the player's hands.
 - By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
@@ -52,6 +52,6 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 ## Limits
 
-Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra may run to 0%
+Claude stops at 90% of the week (82% on 31 December, 22:33; resets 4 January). Astra may run to 0%
 (user, 31 December: "I authorise you to completely send astra to 0"); it had 8% at 23:20 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?
