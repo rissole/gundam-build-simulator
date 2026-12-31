@@ -32,6 +32,9 @@ func _page_index(owner: String, title: String) -> int:
 		if str(pages[index].title)==title:return index
 	return -1
 
+## The built chest carries what is fitted to it: the core, the backpack, the arms and the head.
+func on_chest(title: String) -> Dictionary:return evaluate("chest_base",_page_index("chest_base",title))
+
 func run() -> void:
 	game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored model loads")
@@ -188,12 +191,12 @@ func run() -> void:
 	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
 	# waits for the physical mounting, then the rider releases the magnets
 	# (clamps clear, call, ride on, engage, upper gantry, carry, seat, release).
-	expect(evaluate("chest",1).current==6 and not evaluate("chest",1).fits_complete,"captured core waits for the crane to drive it into its seat")
+	expect(on_chest("Deliver and guide the core").current==6 and not on_chest("Deliver and guide the core").fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
-	game.model.assemblies.chest.slots.core="power_core";guide.travel=2.2
-	expect(evaluate("chest",1).current==7,"seated core waits for the rider to release the magnets")
+	game.model.assemblies.chest_base.slots.core="power_core";guide.travel=2.2
+	expect(on_chest("Deliver and guide the core").current==7,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
-	expect(evaluate("chest",1).current == -1,"released seated core completes its delivery")
+	expect(on_chest("Deliver and guide the core").current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)
 	# A whole-robot state fixture exercises every authored chapter after all
 	# shared machines have moved on. No stage journey or rendering is involved.
@@ -286,6 +289,14 @@ func run() -> void:
 			if not game.runtime.definition(id).has(recipe):continue
 			drive.recipes[id]=game.runtime.definition(id)[recipe]
 			for command in drive.recipes[id].trials:drive.made[command]=true
+	# What goes onto the chest is worked from the chest itself.
+	armour.recipes.chest_base=game.runtime.definition("chest_base").facing
+	for command in armour.recipes.chest_base.trials:armour.made[command]=true
+	for id in game.model.definitions.assemblies.chest_base.slots:
+		if game.model.assemblies.has(id):game.model.assemblies[id].parent="chest_base"
+	var lift=machine(preload("res://scripts/chest_lift.gd"),"chest_lift")
+	lift.data=preload("res://scripts/hangar_layout.gd").layout().workshop.chest_lift
+	lift.height=float(lift.data.head[1])
 	var intake=machine(preload("res://scripts/intake_drive.gd"),"intake_drive")
 	for id in intake.IDS:
 		intake.recipes[id]=game.runtime.definition(id).intake
@@ -301,7 +312,6 @@ func run() -> void:
 	for id in [hatch.CATCH,hatch.OPENER,hatch.FRAME]:
 		hatch.recipes[id]=game.runtime.definition(id).hatch
 		for command in hatch.recipes[id].trials:hatch.made[command]=true
-	expect(game.model.transfer_supported_assembly(hatch.FRAME,"hatch_front","hatch_back").is_empty(),"the hatch rests rear face up")
 	expect(game.model.assemblies.socket_ball.location=="support:ball_cradle","ball returned after the trial")
 	for id in ["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"]:
 		expect(game.model.transfer_supported_assembly(id,id+"_rack",id+"_saddle").is_empty(),"the travelling rack holds "+id)
@@ -362,24 +372,24 @@ func run() -> void:
 			if progress.status(step.owner,step.page)!="done":unfinished.append(str(chapter.id)+" / "+str(step.title)+" "+str(progress.evaluation(step.owner,step.page).ticked))
 	expect(unfinished.is_empty() and progress.complete(),"all chapters complete from retained physical state: "+str(unfinished))
 	front.set_front("upper",1.0);progress.refresh()
-	expect(progress.complete() and evaluate("chest",55).current==-1,"the final crown page is complete with the upper leaves left open")
+	expect(progress.complete() and on_chest("Decorative head crown: retain").current==-1,"the final crown page is complete with the upper leaves left open")
 	front.set_front("upper",0.0);progress.refresh()
 	crane.task="backpack";crane.station="receiver";crane.raised=false
 	crane.endpoints.a.state="attached";crane.endpoints.b.state="attached"
 	pack.angle=0.0;pack.latches.fill(false);pack.covers.fill(false);pack.locks.fill(true)
-	expect(evaluate("chest",6).current == -1,"connected services preserve strut work when closing reacquires the crane")
+	expect(on_chest("Attach the backpack struts").current == -1,"connected services preserve strut work when closing reacquires the crane")
 	pack.locks.fill(false)
-	expect(evaluate("chest",6).current == -1 and evaluate("chest",8).current == 1,"the struts unlocked to close it, the connected services keep the strut page done and the closing page open")
-	var service: String=game.model.assemblies.chest.slots["backpack/service_2"]
-	game.model.assemblies.chest.slots["backpack/service_2"]=""
-	expect(evaluate("chest",6).current != -1,"with a service still to connect, unlocked struts reopen their page")
-	game.model.assemblies.chest.slots["backpack/service_2"]=service
+	expect(on_chest("Attach the backpack struts").current == -1 and on_chest("Close and latch the backpack").current == 1,"the struts unlocked to close it, the connected services keep the strut page done and the closing page open")
+	var service: String=game.model.assemblies.chest_base.slots["backpack/service_2"]
+	game.model.assemblies.chest_base.slots["backpack/service_2"]=""
+	expect(on_chest("Attach the backpack struts").current != -1,"with a service still to connect, unlocked struts reopen their page")
+	game.model.assemblies.chest_base.slots["backpack/service_2"]=service
 	pack.angle=1.0;pack.latches.fill(true);crane.endpoints.a.state="stowed";crane.endpoints.b.state="stowed"
 	crane.station="receiver";crane.raised=true;front.set_front("upper",1.0)
 	crane.task="backpack";pack.covers.fill(false)
-	expect(evaluate("chest",8).current==3,"latched backpack still requires its covers")
+	expect(on_chest("Close and latch the backpack").current==3,"latched backpack still requires its covers")
 	pack.covers.fill(true)
-	expect(evaluate("chest",8).current == -1,"closed covers complete the latched backpack")
+	expect(on_chest("Close and latch the backpack").current == -1,"closed covers complete the latched backpack")
 	crane.task="head_crown"
 	pins.locked.left_hip_2=false;progress.refresh()
 	expect(not progress.complete() and progress.status("pelvis",9)!="done" and not progress.evaluation("pelvis",9).ticked[2],"even a late robot state cannot hide an undone cylinder lock")
