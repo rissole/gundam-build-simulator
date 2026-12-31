@@ -288,9 +288,48 @@ static func magazine(cmd: String, box: AABB) -> Transform3D:
 	var bounds := Transform3D(turn,Vector3.ZERO)*box
 	return Transform3D(turn,MAGAZINE+Vector3.UP*bounds.size.y*.5-bounds.get_center())
 
+# Last turn of each folded guard. Offsets from the offered pose in mm,
+# rotations about the hoop in milliradians (pitch, yaw, roll). Sweep the
+# rear return past the hoop end before squaring the front with the studs.
+const UPPER := [
+	[Vector3(38,74,2),Vector3(0,20,-1)],
+	[Vector3(6,40,1),Vector3(7,16,-12)],
+	[Vector3(-2,31,5),Vector3(5,0,-11)],
+]
+const MIDDLE := [
+	[Vector3(16,-1.4,3.1),Vector3(3.7,23.7,-5.8)],
+	[Vector3(-5.8,.7,7.5),Vector3(6.5,9,2)],
+]
+
+static func guard_entry(upper: bool, side: int, start: Transform3D, target: Transform3D, t: float) -> Transform3D:
+	var path := UPPER if upper else MIDDLE
+	var pivot := Vector3(.482*side,1.324 if upper else 1.175,-.006)
+	var delta := start*target.affine_inverse()
+	var offset := delta*pivot-pivot
+	var angles := delta.basis.get_euler()
+	var progress := t*(path.size()+1)
+	for i in path.size()+1:
+		var next := Vector3.ZERO
+		var turn := Vector3.ZERO
+		if i<path.size():
+			next = path[i][0]*Vector3(side,1,1)*.001
+			turn = path[i][1]*Vector3(1,side,side)*.001
+		if progress<=i+1:
+			var f := smoothstep(i,i+1,progress)
+			var basis := Basis.from_euler(angles.lerp(turn,f))
+			return Transform3D(basis,pivot+offset.lerp(next,f)-basis*pivot)*target
+		offset = next
+		angles = turn
+	return target
+
 # Rotate about the load centre in the clear space in front of the stand.
 # Bring each half around its own side, leaving the final stroke to the player.
 static func supply(cmd: String, box: AABB, target: Transform3D, t: float) -> Transform3D:
+	var upper := cmd.begins_with("shell_101")
+	var finish := upper or cmd.begins_with("shell_102")
+	# Reserve the last tenth for threading the returns at the same feed duration.
+	var entry := smoothstep(.90,1.0,t) if finish else 0.0
+	if finish and t>.79:t = remap(minf(t,.90),.79,.90,.79,.944)
 	var source := magazine(cmd,box)
 	var centre := box.get_center()
 	var start := source*centre
@@ -324,6 +363,7 @@ static func supply(cmd: String, box: AABB, target: Transform3D, t: float) -> Tra
 	if cmd.begins_with("shell_103"):
 		result.origin.z -= .018*smoothstep(.82,.91,t)*(1-smoothstep(.96,1,t))
 	if yaw!=0:result = about(at+Vector3(.48*side-end.x,0,-end.z),Vector3.UP,yaw)*result
+	if entry>0:return guard_entry(upper,side,result,target,entry)
 	return result
 
 static func empty_hook(start: Vector3, end: Vector3, t: float) -> Vector3:
