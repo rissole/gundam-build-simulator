@@ -2696,24 +2696,8 @@ def delivery_inputs(layout, data):
     import engine_crane
     engine_crane.crane_tasks(layout,park)
     chest_base_tasks(layout,data,park)
-    chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
-        endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
-        magnetic_points={f"chest_pad_{i}":[x,3.55,z] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},
-        handle_points={f"chest_pad_{i}":[x,3.55,-.85 if z<0 else 1.05] for i,(x,z) in enumerate([(x,z) for x in [-1.15,1.15] for z in [-.65,.65]],1)},
-        spreader_points=[[x,0,z] for x in [-1.3,1.3] for z in [-.8,.8]],
-        rig_clearance=1.8,up_y=18.23,rack_contacts=[],console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
-    layout["crane"]["tasks"]["chest_store"]=dict(**deepcopy(chest_common),title="Chest to Heavy Module Bay",owner="chest",slot="",
-        source_support="chest_store",receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
-        secured=dict(milestone=""),source_pose=data["chest_storage"],receiver_pose=bulky["chest"],
-        **plan(position(data["chest_storage"]),position(bulky["chest"]),lift=[up(5.35)],
-            approach=[up(5.35),up(.13),[0,0,0]],order="zx"),
-        approach=dict(axis=[0,-1,0],distance=.13))
-    layout["crane"]["tasks"]["chest"]=dict(**deepcopy(chest_common),title="Chest to waist",owner="pelvis",slot="chest",
-        source_support="bulky_fixture",source_equipment="module_supports",receiver_equipment="module_supports",
-        secured=dict(milestone="chest_secured"),source_pose=bulky["chest"],receiver_pose=pose(robot["chest_seat"]),
-        **plan(position(bulky["chest"]),robot["chest_seat"],lift=[up(12.03)],
-            approach=[up(.18),up(.18),[0,0,0]],order="xz"),
-        approach=dict(axis=[0,-1,0],distance=.18))
+    import chest_on_waist
+    chest_on_waist.flight(layout["crane"], robot, data["crane"]["console"], park)
     core_common=dict(payload="assembly",load_uid="power_core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
         magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.545,1.245]},
         point_ends={"core_front":"magnet_a","core_aft":"magnet_b"},endpoint_labels={"magnet_a":"forward magnetic connector","magnet_b":"aft magnetic connector"},

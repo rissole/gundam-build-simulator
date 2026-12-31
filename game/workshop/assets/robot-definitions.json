@@ -6722,16 +6722,16 @@
           ]
         },
         "chest": {
-          "assembly": "chest",
-          "milestone": "prepared",
+          "assembly": "chest_base",
+          "milestone": "flight",
           "requires": [],
           "pose_source": "CH-SEAT__001",
           "snap_position": [
-            0,
-            2.1,
+            0.83,
+            2.15,
             0
           ],
-          "label": "Prepared chest and cockpit",
+          "label": "Chest",
           "support_required": true,
           "source_supports": [
             "crane_rigging"
@@ -8885,12 +8885,12 @@
           }
         },
         {
-          "title": "Seat the prepared chest",
+          "title": "Fly the chest to the waist",
           "view": "components",
           "slots": [
             "chest"
           ],
-          "goal": "Crane the chest onto the waist.",
+          "goal": "Crane the raised chest onto the waist keys.",
           "objectives": [
             {
               "op": "operate",
@@ -8898,9 +8898,8 @@
               "command": "ride_call",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8909,9 +8908,8 @@
               "command": "ride_pickup",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8920,9 +8918,8 @@
               "command": "ride_engage",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8930,9 +8927,8 @@
               "machine": "workshop_access",
               "command": "upper_open",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8941,9 +8937,8 @@
               "command": "ride_carry",
               "task": "chest",
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
             },
             {
@@ -8960,116 +8955,9 @@
                 "phase": "arrived"
               },
               "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
+                "owner": "pelvis",
+                "slot": "chest"
               }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "chest",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
-              }
-            }
-          ],
-          "diagram_views": [
-            {
-              "title": "Prepared chest onto the locked waist",
-              "sources": [
-                "CH-FLANGE__001",
-                "CH-FRAME__001",
-                "CH-COCKPIT__001",
-                "CH-LIFT__001",
-                "CH-REAR-ROOTS__001",
-                "CH-NECK__001",
-                "CH-LEFT-CUP__001",
-                "CH-LEFT-ROOT__001",
-                "CH-RIGHT-CUP__001",
-                "CH-RIGHT-ROOT__001",
-                "CH-TAIL__001",
-                "CH-TAIL__002"
-              ],
-              "context": [
-                "PV-320__001"
-              ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-FRAME__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-COCKPIT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LIFT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-REAR-ROOTS__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-NECK__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LEFT-CUP__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-LEFT-ROOT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-RIGHT-CUP__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-RIGHT-ROOT__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-TAIL__001": [
-                  0,
-                  2.1,
-                  0
-                ],
-                "CH-TAIL__002": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
-              "direction": [
-                1,
-                1,
-                1
-              ],
-              "up": [
-                0,
-                1,
-                0
-              ],
-              "context_padding": 0.08
             }
           ],
           "machine_scope": {
@@ -9082,11 +8970,6 @@
               {
                 "owner": "pelvis",
                 "slot": "chest"
-              },
-              {
-                "machine": "service_crane",
-                "task": "chest",
-                "phase": "released"
               }
             ]
           },

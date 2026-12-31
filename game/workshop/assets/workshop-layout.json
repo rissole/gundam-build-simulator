@@ -43,8 +43,6 @@
       "right_shin",
       "right_fork",
       "right_spar",
-      "chest_store",
-      "chest",
       "side_beam_1",
       "side_beam_2",
       "cross_beam_1",
@@ -117,6 +115,7 @@
       "hatch_over",
       "panel_ch_922_001",
       "panel_ch_932_a_001",
+      "chest",
       "core",
       "wedge_1",
       "wedge_2",
@@ -365,40 +364,6 @@
           "lamp_offsets": [],
           "hook_above": 1.2
         },
-        "chest_store": {
-          "side": [
-            0.0,
-            0,
-            1.0
-          ],
-          "offset": 4.35,
-          "deck_y": -2.32,
-          "boarding_offset": [
-            1.0,
-            0.035,
-            2.72
-          ],
-          "pickup_capture": {
-            "radius": 0.85,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.85,
-            "height": 0.36
-          },
-          "lamp_offsets": [
-            [
-              -0.65,
-              -0.61,
-              1.2
-            ],
-            [
-              0.65,
-              -0.61,
-              1.2
-            ]
-          ]
-        },
         "chest": {
           "side": [
             0.0,
@@ -420,7 +385,8 @@
             "radius": 0.65,
             "height": 0.36
           },
-          "lamp_offsets": []
+          "lamp_offsets": [],
+          "seat_holds": false
         },
         "core": {
           "side": [
@@ -3666,12 +3632,6 @@
           "pallet_rest"
         ]
       },
-      "chest_store": {
-        "title": "Chest rig",
-        "supports": [
-          "chest_store"
-        ]
-      },
       "backpack_store": {
         "title": "Backpack rig",
         "supports": [
@@ -5144,174 +5104,9 @@
           18
         ]
       },
-      "chest_store": {
-        "payload": "assembly",
-        "load_uid": "chest",
-        "support": "crane_rigging",
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b",
-          "magnet_c",
-          "magnet_d"
-        ],
-        "magnetic_points": {
-          "chest_pad_1": [
-            -1.15,
-            3.55,
-            -0.65
-          ],
-          "chest_pad_2": [
-            -1.15,
-            3.55,
-            0.65
-          ],
-          "chest_pad_3": [
-            1.15,
-            3.55,
-            -0.65
-          ],
-          "chest_pad_4": [
-            1.15,
-            3.55,
-            0.65
-          ]
-        },
-        "handle_points": {
-          "chest_pad_1": [
-            -1.15,
-            3.55,
-            -0.85
-          ],
-          "chest_pad_2": [
-            -1.15,
-            3.55,
-            1.05
-          ],
-          "chest_pad_3": [
-            1.15,
-            3.55,
-            -0.85
-          ],
-          "chest_pad_4": [
-            1.15,
-            3.55,
-            1.05
-          ]
-        },
-        "spreader_points": [
-          [
-            -1.3,
-            0,
-            -0.8
-          ],
-          [
-            -1.3,
-            0,
-            0.8
-          ],
-          [
-            1.3,
-            0,
-            -0.8
-          ],
-          [
-            1.3,
-            0,
-            0.8
-          ]
-        ],
-        "rig_clearance": 1.8,
-        "up_y": 18.23,
-        "rack_contacts": [],
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "overhead_y": 23.0,
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "title": "Chest to Heavy Module Bay",
-        "owner": "chest",
-        "slot": "",
-        "source_support": "chest_store",
-        "receiver_support": "bulky_fixture",
-        "receiver_equipment": "module_supports",
-        "receiver_contact": true,
-        "secured": {
-          "milestone": ""
-        },
-        "source_pose": {
-          "position": [
-            -7,
-            0.85,
-            27.5
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            3.25,
-            0.85,
-            13
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            -7.0,
-            0.85,
-            27.5
-          ],
-          [
-            -7.0,
-            6.2,
-            27.5
-          ],
-          [
-            -7.0,
-            6.2,
-            13.0
-          ],
-          [
-            3.25,
-            6.2,
-            13.0
-          ],
-          [
-            3.25,
-            0.98,
-            13.0
-          ],
-          [
-            3.25,
-            0.85,
-            13.0
-          ]
-        ],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.13
-        }
-      },
       "chest": {
         "payload": "assembly",
-        "load_uid": "chest",
+        "load_uid": "chest_base",
         "support": "crane_rigging",
         "endpoint_ids": [
           "magnet_a",
@@ -5321,45 +5116,45 @@
         ],
         "magnetic_points": {
           "chest_pad_1": [
-            -1.15,
-            3.55,
+            -1.98,
+            4.08,
             -0.65
           ],
           "chest_pad_2": [
-            -1.15,
-            3.55,
+            -1.98,
+            4.08,
             0.65
           ],
           "chest_pad_3": [
-            1.15,
-            3.55,
+            0.32,
+            4.08,
             -0.65
           ],
           "chest_pad_4": [
-            1.15,
-            3.55,
+            0.32,
+            4.08,
             0.65
           ]
         },
         "handle_points": {
           "chest_pad_1": [
-            -1.15,
-            3.55,
+            -1.98,
+            4.08,
             -0.85
           ],
           "chest_pad_2": [
-            -1.15,
-            3.55,
+            -1.98,
+            4.08,
             1.05
           ],
           "chest_pad_3": [
-            1.15,
-            3.55,
+            0.32,
+            4.08,
             -0.85
           ],
           "chest_pad_4": [
-            1.15,
-            3.55,
+            0.32,
+            4.08,
             1.05
           ]
         },
@@ -5385,8 +5180,13 @@
             0.8
           ]
         ],
+        "rig_center_offset": [
+          -0.83,
+          0,
+          0
+        ],
         "rig_clearance": 1.8,
-        "up_y": 18.23,
+        "up_y": 18.81,
         "rack_contacts": [],
         "console_position": [
           7.4,
@@ -5402,28 +5202,28 @@
         "title": "Chest to waist",
         "owner": "pelvis",
         "slot": "chest",
-        "source_support": "bulky_fixture",
-        "source_equipment": "module_supports",
+        "source_support": "chest_lift_bed",
+        "source_equipment": "chest_lift",
         "receiver_equipment": "module_supports",
         "secured": {
           "milestone": "chest_secured"
         },
         "source_pose": {
           "position": [
-            3.25,
-            0.85,
-            13
+            -6.57,
+            1.05,
+            10.4
           ],
           "rotation_degrees": [
             0,
-            0,
+            0.0,
             0
           ]
         },
         "receiver_pose": {
           "position": [
-            13,
-            12.7,
+            13.83,
+            12.75,
             26
           ],
           "rotation_degrees": [
@@ -5434,33 +5234,33 @@
         },
         "route_positions": [
           [
-            3.25,
-            0.85,
-            13.0
+            -6.57,
+            1.05,
+            10.4
           ],
           [
-            3.25,
-            12.88,
-            13.0
+            -6.57,
+            12.93,
+            10.4
           ],
           [
-            13.0,
-            12.88,
-            13.0
+            13.83,
+            12.93,
+            10.4
           ],
           [
-            13.0,
-            12.88,
+            13.83,
+            12.93,
             26.0
           ],
           [
-            13.0,
-            12.88,
+            13.83,
+            12.93,
             26.0
           ],
           [
-            13.0,
-            12.7,
+            13.83,
+            12.75,
             26.0
           ]
         ],

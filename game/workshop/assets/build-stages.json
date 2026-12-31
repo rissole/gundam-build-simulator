@@ -129,13 +129,6 @@
       "you_do": "Dock the right leg beside the left and return the empty rig."
     },
     {
-      "id": "chest",
-      "title": "Chest delivery",
-      "group": "torso",
-      "modules": ["chest"],
-      "you_do": "Deliver the chest, bolt it to the waist and connect services."
-    },
-    {
       "id": "chest_base",
       "title": "Chest base",
       "group": "torso",
@@ -715,6 +708,13 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Close both covers over the ribs."
+    },
+    {
+      "id": "chest",
+      "title": "Chest delivery",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Deliver the chest, bolt it to the waist and connect services."
     },
     {
       "id": "core_shell",

@@ -192,23 +192,21 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,carrier.at_handover() and carrier.holds_pallet(),"Hold pallet #1 on the foot rig at HANDOVER.")
 			_need(errors,_equipment("foot_jig").beams_stop()=="up","Let the clamp beams spring up.")
 		"chest":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base","flight"),"Finish the chest")
+		"chest_base":
 			for side in ["left","right"]:_leg_secured(errors,side)
 			_holder_home(errors)
 			_need(errors,not rail.engaged,"Release the leg rig from the retained legs.")
 			_carrier_home(errors)
 			_need(errors,_equipment("foot_jig").beams_stop()=="down","Let the clamp beams draw down.")
 			_location(errors,"sole_pallet","support:pallet_rest")
-			_location(errors,"chest","support:chest_store")
-		"chest_base":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
 		"chest_base_legs","chest_base_floor":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the earlier part of the chest base.")
 		"chest_mounts":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
@@ -256,24 +254,20 @@ func stage_errors(stage: String) -> Array[String]:
 		"cockpit_pedals":
 			for id in ["pedal_dampers","pedal_plate","pedal_pair"]:_location(errors,id,"loose")
 		"chest_ribs":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Screw all four cockpit mounts to the chest's floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"chest_beam":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's ribs and spine.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			_location(errors,"chest_beam","support:chest_channel_rack")
 		"chest_frame":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the frame round the shoulder beam.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in ["chest_band_r","chest_band_l"]:_location(errors,id,"support:"+str(_equipment("chest_stands").data.builds[id].rack))
 		"chest_covers":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
@@ -328,7 +322,6 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Hang the ring" if stage=="chest_dock_rails" else "Fit the rails")
 			_need(errors,_equipment("chest_lift").manual_state().get("raised",false),"Raise the chest lift")
 		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables","chest_dock_cage":
-			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
 			if stage=="chest_neck_on":_need(errors,model.milestone("chest_neck","ready"),"Close the neck box.")
 			_location(errors,"chest_base","support:chest_lift_bed")
@@ -1115,13 +1108,8 @@ func _dock_power() -> String:
 	var error:=supply_rails(9999,"chest_dock_power")
 	return _chest_grown("powered") if error.is_empty() else error
 
-## The ridden-in cockpit leaves with the supplied chest, clear of the head hoist.
 func _cockpit_in() -> String:
-	var error := supply_cockpit("cockpit_windows")
-	if error.is_empty():error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
-	if not error.is_empty():return error
-	game.refresh_assembly_collision("cockpit_frame")
-	return _pass_base_over()
+	return supply_cockpit("cockpit_windows")
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 	if stage=="chest_frame_sides" and count>0:
@@ -2002,13 +1990,8 @@ func _leg_dock(side: String, hang: bool = true) -> String:
 	return error
 
 func _chest() -> String:
-	var error=command(_equipment("module_supports"),"template:chest")
-	if not error.is_empty():return error
-	error=_transfer("chest_store")
-	if not error.is_empty():return error
-	error=_park()
-	if not error.is_empty():return error
-	error=_transfer("chest")
+	supply_chest_height(_equipment("chest_lift"),"up")
+	var error:=_transfer("chest")
 	if not error.is_empty():return error
 	_fill("pelvis",game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest"))
 	error=_park()

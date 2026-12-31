@@ -171,6 +171,11 @@ func start_error(uid: String = "") -> String:
 	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
+func source_error(uid: String = "") -> String:
+	if uid != BASE:return Refusal.WRONG_LOAD
+	if not game.model.milestone(BASE,"flight"):return "Finish the chest"
+	return start_error(BASE)
+
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
 ## All but what the crane holds until it is fastened (the neck's foot, the neck).
 func seat_holds(_uid: String = "") -> bool:

@@ -301,8 +301,8 @@ func waist_ready(state: Dictionary={}) -> bool:
 func support_secured(assembly: String="pelvis", model: AssemblyModel=null, state: Dictionary={}) -> bool:
 	var m: AssemblyModel=game.model if model==null else model
 	if m.assemblies[assembly].location=="support:bulky_fixture":return (source_release if state.is_empty() else state.source_release)==0
-	if assembly=="chest":
-		return m.assemblies.chest.parent=="pelvis" and m.milestone("pelvis","chest_secured") and support_secured("pelvis",m,state)
+	if assembly=="chest_base":
+		return m.assemblies.chest_base.parent=="pelvis" and m.milestone("pelvis","chest_secured") and support_secured("pelvis",m,state)
 	if assembly!="pelvis":return false
 	var values: Array=jaws if state.is_empty() else state.jaws
 	return _location(model)=="support:"+spec.receiver_support and values.all(func(value):return is_zero_approx(value)) and waist_ready(state)
@@ -331,7 +331,7 @@ func start_error(assembly: String) -> String:
 	if assembly=="power_core":
 		if not game.model.milestone("power_core","ready"):return SHELL_FIRST
 		return _door_error()
-	return order_error(assembly) if assembly in ["chest","backpack"] else ""
+	return order_error("chest" if assembly=="chest_base" else assembly) if assembly in ["chest_base","backpack"] else ""
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="core_saddles":
@@ -345,7 +345,7 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="power_core" else null
 		if shell!=null and shell.lies_loose():return shell.RAIL_FIRST
 		return clamps_error(assembly)
-	if assembly=="chest":
+	if assembly=="chest_base":
 		return "" if support_secured() else "Secure the hip"
 	if assembly!="pelvis":return Refusal.WRONG_LOAD
 	if _location()=="support:"+spec.receiver_support:return ""
@@ -401,8 +401,8 @@ func seat_holds(assembly: String="pelvis") -> bool:
 
 func reacquire_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" and game.model.assemblies[assembly].location=="support:bulky_fixture":return source_error(assembly)
-	if assembly=="chest":
-		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return Refusal.FITTED
+	if assembly=="chest_base":
+		if game.model.milestone("pelvis","chest_secured"):return Refusal.FITTED
 		return "" if support_secured() else "Hooks stay closed"
 	if gantry_work_fitted():return Refusal.FITTED
 	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four magnets"
