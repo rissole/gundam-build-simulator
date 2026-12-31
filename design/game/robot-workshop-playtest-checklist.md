@@ -52,7 +52,8 @@ New prompts include Sit, Lower, Turn, Slide, Tighten, Tip, Push, Pull and Screw.
 
 ## Chest armour racks, 2027-01-01
 
-No words changed.
+No words changed. The ready-made head's two sides and its crown stand elsewhere now, so that the floor hoist can turn before the roof's
+rack. The hoist now says what holds it when it can't turn on the spot; before, it stopped without a word.
 
 | Load | Go to | Judge |
 |---|---|---|
@@ -8746,7 +8747,7 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
 
 | Step | Page | New goal | Judge |
 | --- | --- | --- | --- |
-| Third page | Pull the belly down | From a front rope, pull the yellow strap until the belly locks down. | Do you find the strap under the plates from the rope in front, and does following it down feel right? |
+| Third page | Pull the belly down | Pull the yellow strap from a front rope until the belly locks down. (was "From a front rope, pull the yellow strap until the belly locks down.") | Do you find the strap under the plates from the rope in front, and does following it down feel right? |
 | Fourth page | Two service plugs | Plug both service lines into the waist from the outer rear ropes. | Do both plugs show without hunting? The finished shoulders now close the front ropes there. |
 
 The strap is named "Pull strap" (was "Belly").
