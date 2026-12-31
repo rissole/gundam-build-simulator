@@ -5,3 +5,4 @@ STICKS = {}
 SCREENS = {}
 DOOR = {}
 STICKS["bearing"] = ("Set the first cheek on stand C. Tap the bearing flush.", [('Tap', 'bearing', 'CH-753')])
+STICKS["shaft"] = ("Drop in the pivot shaft and clip the ring behind the bearing.", [])
