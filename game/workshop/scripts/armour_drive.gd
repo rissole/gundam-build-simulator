@@ -72,9 +72,10 @@ func _stand(id: String, side: int) -> void:
 		game.primitives.box(frame,Vector3(0,bar,z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
-			var rail := Vector3(0,high-.015,z*.75)
+			var rail := Vector3(0,high-.015,z*.60)
 			game.primitives.box(frame,rail,Vector3(width*2,.03,.05),steel)
-			_solid(frame,rail,Vector3(width*2,.03,.05))
+			# Keep the top millimetre of the bearing face clear for the final drop.
+			_solid(frame,rail-Vector3.UP*.0005,Vector3(width*2,.029,.05))
 			_solid(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06))
 			for end in [-1,1]:
 				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
