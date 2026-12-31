@@ -242,4 +242,6 @@ def build(chest, chapters, builds, used, base_manual):
     chapters["cockpit_panels"] = ["Cockpit panels", steps]
     page(TRACK, "Lower panels", "Hang the lower panels on their hooks. Slide the corner and front strips down.",
          *slide(rows["c11"][:4], "Lower the panel", [0,.05,0]), rows["c11"][4:])
+    page(TRACK, "Upper panels and roof", "Fit the upper panels over the lower edges. Lower both roof panels onto the bows.",
+         rows["c12"][:4], *slide(rows["c12"][4:], "Lower the panel"))
     return definitions
