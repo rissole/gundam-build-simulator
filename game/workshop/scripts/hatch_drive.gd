@@ -15,6 +15,7 @@ var made := {}
 var angle_open := 94.0
 var turning := ""
 var stroke := 0.0
+var lit := false
 var returning := false
 
 func setup(workshop: Node) -> void:
@@ -181,7 +182,7 @@ func _show(id: String) -> void:
 		if mesh is MeshInstance3D and not sid.is_empty():
 			mesh.transform = game.runtime.local_slot_pose(id,sid)
 			if sid.begins_with("CH-894-B"):
-				mesh.material_override = game.material(Color("42e876"),.1,true) if turning=="hatch_lamp" and stroke>.35 else null
+				mesh.material_override = game.material(Color("42e876"),.1,true) if lit or turning=="hatch_lamp" and stroke>.35 else null
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -345,3 +346,8 @@ func close_to(fraction: float) -> void:
 	body.global_transform = game.runtime.mount_pose("chest_base",FRAME,FRAME)
 	_show(FRAME)
 	if fraction==1:game.refresh_assembly_collision("chest_base")
+
+func light(live: bool) -> void:
+	if live==lit:return
+	lit = live
+	_show(FRAME)

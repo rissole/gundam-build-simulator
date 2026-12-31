@@ -213,3 +213,7 @@ def build(chest, doc, steps, trip, down, up):
                 completed_by=dict(machine="chest_lift", state=dict(raised=True)))
     page("Bring the chest up", "Raise the chest lift.", [], [lift],
          ["CH-101__001","CH-101__002"])["completed_by"] = lift["completed_by"]
+    test = [dict(op="operate", machine="dock_gauge", command=k, completed_by=dict(machine="dock_gauge",state={k:True}))
+            for k in ("air_in","air_out")]
+    page("Try the intakes and the hatch", "Push the round gauge in, then draw the gauge back.",
+         [], test, ["CH-894-B__001","CH-981-R__001","CH-981-L__001"])["completed_by"] = test[-1]["completed_by"]
