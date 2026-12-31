@@ -24,3 +24,4 @@ STICKS["wires"] = ("Plug in the unit lead and feed the grip wire through the tub
 STICKS["ends"] = ("Hang both covers by their lips.", [])
 STICKS["top"] = ("Slide the top over the tube and tighten the four screws.", [])
 STICKS["boot"] = ("Stretch the boot over the rim and press the ring home.", [])
+STICKS["trigger"] = ("Set the switches, button and trigger in the grip half and pin the trigger.", [('Squeeze', 'trigger', 'CH-775')])
