@@ -194,3 +194,6 @@ def build(chest, doc, steps, trip, down, up):
     proof = page("Test the links", "Ease the strap a hand’s width. Release the hook once the links hold.",
                  [], [ease, trip(sling)[-1]], ["CH-893-B__001","CH-898__003","CH-898__004"], task=sling)
     proof["completed_by"]["all"].append(ease["completed_by"])
+    close = motion("close_hatch", hatch, "Pull", "Handle", previous[:], grip="CH-893-B__002")
+    page("Pull it shut", "Pull the lower ochre handle down through both teeth.", [],
+         [close], ["CH-893-B__002","CH-892-C__001"])["completed_by"] = close["completed_by"]

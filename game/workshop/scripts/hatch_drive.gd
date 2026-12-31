@@ -12,6 +12,7 @@ const Layout = preload("res://scripts/hangar_layout.gd")
 var sling: Node3D
 var recipes := {}
 var made := {}
+var angle_open := 94.0
 var turning := ""
 var stroke := 0.0
 var returning := false
@@ -106,6 +107,13 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==FRAME:
 		# Before the chest takes the links, the forks bear against the
 		# arm feet. Rotate each pair about its own fork pin (linkage(94)).
+		# hatch.py linkage. The fork pin slides along the post while the
+		# upper end of each link stays on the fixed pin above the lug.
+		var a := deg_to_rad(angle_open-10)
+		var across := .043-.056*sin(a)
+		var along := sqrt(pow(.247+.056*cos(deg_to_rad(10)),2)+pow(.043+.056*sin(deg_to_rad(10)),2)-across*across)
+		var shift := along-.056*cos(a)-.247
+		var tilt := atan2(across,along)-atan2(.043+.056*sin(deg_to_rad(10)),.247+.056*cos(deg_to_rad(10)))
 		var part := sid.get_slice("__",0)
 		if turning in ["hatch_try-catch","hatch_seal"] and (part in ["CH-895-B","H-06080"] or (part=="CH-893-B" and pose.origin.y<0)):
 			var shaft: Vector3 = game.runtime.local_slot_pose(FRAME,CATCH,false).origin
@@ -113,12 +121,12 @@ func _pose(id: String, sid: String) -> Transform3D:
 		if part in ["CH-889-F","CH-889-G","D-16042","CH-889-H","CH-883"]:
 			if part=="CH-889-H" or (part=="CH-883" and absf(pose.origin.x)<.50):
 				var pivot := Vector3(0,.648,-.006)
-				var angle := Basis(Vector3.RIGHT,-.214154)
+				var angle := Basis(Vector3.RIGHT,tilt)
 				pose = Transform3D(angle,pivot-angle*pivot)*pose
-				pose.origin += DOWN_POST*LEVEL
-			elif part!="CH-883":pose.origin += DOWN_POST*LEVEL
+				pose.origin += DOWN_POST*shift
+			elif part!="CH-883":pose.origin += DOWN_POST*shift
 		var winding := 1.0 if made.has("hatch_wind") else stroke if turning=="hatch_wind" else 0.0
-		var extra := lerpf(FREE,LEVEL,winding)
+		var extra := lerpf(FREE,shift,winding)
 		if part=="N-16":
 			pose.origin += DOWN_POST*extra
 			pose.basis = Basis(DOWN_POST,TAU*96*winding)*pose.basis
@@ -321,7 +329,7 @@ const HINGE := Vector3(0,.897,.02)
 
 func _hung() -> Transform3D:
 	var anchor: String = game.model.slot_definition("chest_base",FRAME).child_anchor_slot
-	var turn := Basis(Vector3.RIGHT,deg_to_rad(94))
+	var turn := Basis(Vector3.RIGHT,deg_to_rad(angle_open))
 	var closed: Transform3D = game.runtime.local_slot_pose("chest_base",FRAME,false)
 	var local: Transform3D = game.runtime.local_slot_pose(FRAME,anchor,false)
 	return closed*local.affine_inverse()*Transform3D(turn,HINGE-turn*HINGE)*local
@@ -330,3 +338,10 @@ func release_error(uid: String = "") -> String:
 	if uid==FRAME and game.model.assemblies[FRAME].parent=="chest_base":
 		if not game.equipment.get_equipment("armour_drive").made.has("slack"):return "Ease the strap"
 	return ""
+
+func close_to(fraction: float) -> void:
+	angle_open = 94*(1-fraction)
+	var body: Node3D = game.runtime.node(FRAME)
+	body.global_transform = game.runtime.mount_pose("chest_base",FRAME,FRAME)
+	_show(FRAME)
+	if fraction==1:game.refresh_assembly_collision("chest_base")

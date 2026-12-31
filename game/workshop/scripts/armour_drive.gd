@@ -230,6 +230,8 @@ func _pose(id: String, sid: String) -> Transform3D:
 
 func _show(id: String) -> void:
 	if id==BASE:
+		if game.model.assemblies.hatch_frame.parent==BASE:
+			game.equipment.get_equipment("hatch_drive").close_to(_amount("close_hatch"))
 		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
 		_lay()
 		return
@@ -261,6 +263,7 @@ func _next(id: String) -> String:
 func _ready_for(id: String, key: String) -> bool:
 	if key.is_empty() or (turning!="" and turning!=key):return false
 	var trial: Dictionary = recipes[id].trials[key]
+	if key=="close_hatch" and not game.equipment.get_equipment("service_crane").manual_proves({"task":"mount_hatch_frame","phase":"released"}):return false
 	if trial.get("forks",false):
 		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
 		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
@@ -430,6 +433,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 			if data.made.has(key) or key==data.turning:
 				if pending:return bad
 				var trial: Dictionary = recipes[id].trials[key]
+	if key=="close_hatch" and not game.equipment.get_equipment("service_crane").manual_proves({"task":"mount_hatch_frame","phase":"released"}):return false
 	if trial.get("forks",false):
 		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
 		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
