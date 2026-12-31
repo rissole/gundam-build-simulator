@@ -350,8 +350,8 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
     steps = []
     chapters["cockpit_ride"] = ["Cockpit ride", steps]
     page(TRACK,"Ride the cockpit in","Sit through the side window. Hold S to pull both sticks or W to push. Release to stop. Press E to climb out.",
-         ("ride","CH-734__001","Sit in the seat"))
-    frame["manual"][-1]["diagram_views"][0].update(sources=["CH-734__001","CH-774-A__001","CH-774-A__002"],
+         ("ride","CH-735__001","Sit in the seat"))
+    frame["manual"][-1]["diagram_views"][0].update(sources=["CH-735__001","CH-774-A__001","CH-774-A__002"],
         context=["CH-501__001","CH-501__002","CH-581__001","CH-581__002"])
     for i,side in enumerate(("Right","Left")):
         plug = "CH-199-A__00"+str(i+8)

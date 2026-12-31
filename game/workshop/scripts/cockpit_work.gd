@@ -170,6 +170,7 @@ func controls() -> Array[Dictionary]:
 		if key=="roll":label = "Brake release"
 		if key=="ride":
 			if not ride.sitting:
+				point += Vector3(.185,.09,-.04)
 				entries.append(control_entry(mesh,key,"Pilot’s seat",.24,{"input":"use","verb":"Sit","point":point,"allowed":allowed,"outline":true,"success_toast":false}))
 			continue
 		entries.append(control_entry(mesh,key,label,.045,{"input":"drag","drag_verb":job.verb.get_slice(" ",0),
