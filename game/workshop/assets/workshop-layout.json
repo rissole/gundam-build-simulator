@@ -29489,7 +29489,7 @@
           "label": null,
           "families": [
             "LG-643",
-            null
+            "CH-601-R"
           ],
           "x0": -8.05,
           "x1": -7.45,
@@ -29565,7 +29565,7 @@
           "type": "L",
           "label": null,
           "families": [
-            "CH-601-R",
+            null,
             null
           ],
           "x0": -8.05,
