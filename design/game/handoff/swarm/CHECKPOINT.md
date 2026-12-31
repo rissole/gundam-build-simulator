@@ -13,21 +13,19 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 - Every crane load of every chest stage was judged as it goes, both shoulders included: platform, rider and hanger are clear.
   The clear sides are in `tools/rider_sides.json`; the layout generator reads them.
-- From the belly to the booster's frame the build runs through on fresh saves: the chest flies to the waist, the core
-  goes in, the booster is built.
+- **The whole build runs from the first stage to `complete`** on the merged code (45 save groups, 11 minutes, no failure). It is
+  a staged run: most hand work is supplied, so it proves the order, the crane trips and the landings, not the player's hands.
 - By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
   strap that pulls the belly down, both service plugs, the core all the way in, its bolts and plug.
 
-**Not shown:** one run from the start with all of it together, and any review. The saves in
-`game/workshop/verification/stage-fixtures/` are older than the code: good for single cases, not proof of the whole.
+**Not shown:** the affected cases on these saves and an independent review, both running since 21:15 (brief: `RVST-packet.md` on
+the branch), and one full run. Fresh saves: the newest folder in `game/workshop/verification/stage-fixtures/`.
 
 ## What to finish, in order
 
-1. **Backpack, both arms and head meet the built chest.** Their seats belong to the old block chest, so the crane stops and
-   a player is stuck at Backpack. Lane SEATS1, worktree `CS1`, branch `swarm/later-seats`; its handoff is `SEATS1-handoff.md`
-   there. Until it is merged no save after `backpack` can be made and `engine_trips_test` can't run.
-2. Merge that branch, regenerate (`author_chest_build.py`, then `author_workshop_blockout.py`), then
-   `run_regressions.py --make-saves`, the affected cases, a review, **one** full run, and main (batch 70).
+1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
+2. Mend what the affected cases and the review find, then **one** full run, and main (batch 70). After any merge regenerate in
+   this order, with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
 3. Then the wider plan on the [board](board.md): second booster engine (`BPI5-handoff.md`), cables from a coil
    ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
 
