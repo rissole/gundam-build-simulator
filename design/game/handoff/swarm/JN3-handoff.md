@@ -10,10 +10,10 @@
 
 ## Places
 - All 1,203 main column positions, 121 cockpit additions and 28 further shoulder positions stayed. Of the later distinct numbers, 94 dock/frame and 115 intake/hatch positions changed. No extra aisle.
-- Aisle 1 back holds two intake parts and the bent hose. Aisle 2 west takes the hatch panels and seal. East takes the frame plates, hatch parts, dock and intake fittings.
+- Aisle 1 back holds the two intake box tops and wires. Aisle 2 west takes the hatch panels and seal. East takes the frame plates, hatch parts, dock and intake fittings.
 - Aisle 3 west takes the posts, intake frames, skins and nose. East keeps the shoulder, with rails and rods in place of two cabinets. The rear double bay takes both completed intakes, 4.05 m across from the cockpit post rack. The remaining rear slots take strips and frame parts.
 - Aisle 4 west shares cockpit drawers and slots with the frame, intake and hatch. Aisle 6 east takes dock stock and five hatch fasteners. The booster aisle's spare east end holds thin intake and hatch pieces.
-- The top covers lean 30 degrees. The hatch seal stands 105 mm farther forward, clear of the aisle end. Storage still samples the original long-part rays and also aims at rubber faces through which the centre rays never pass.
+- The top covers lean 30 degrees. The hatch seal stands 105 mm farther forward, clear of the aisle end. Storage still samples the original long-part rays and also aims at the rubber around each open centre.
 
 ## Evidence
 - $SWARM_SCRATCH/JN3/joined.jpg shows the reference over two game mesh projections for the cage, socket, dock, intake and hatch. The socket recesses look busy, the dock cables are thin and the hatch seams lose contrast. The socket shows loose hardware in design positions. These views omit workshop lighting, staging and the HUD.
@@ -28,4 +28,4 @@
 3. Feed actual batch observations into tools/ci_seconds.py and review job allocation on main. Check runner contracts again before integration.
 
 ## Questions
-- No decision blocks the join. Player visibility of the seals, controls and socket details remains open.
+- The privacy scan through 566e01c8d flagged 0. No decision blocks the join. Player visibility of the seals, controls and socket details remains open.
