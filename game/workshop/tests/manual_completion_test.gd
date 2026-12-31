@@ -277,6 +277,11 @@ func run() -> void:
 	for id in intake.IDS:
 		intake.recipes[id]=game.runtime.definition(id).intake
 		for command in intake.recipes[id].trials:intake.made[command]=true
+	var hatch=machine(preload("res://scripts/hatch_drive.gd"),"hatch_drive")
+	for id in [hatch.CATCH,hatch.OPENER,hatch.FRAME]:
+		hatch.recipes[id]=game.runtime.definition(id).hatch
+		for command in hatch.recipes[id].trials:hatch.made[command]=true
+	expect(game.model.transfer_supported_assembly(hatch.FRAME,"hatch_front","hatch_back").is_empty(),"the hatch rests rear face up")
 	var hub=machine(preload("res://scripts/hub_drive.gd"),"hub_drive")
 	hub.made=hub.LABELS.size()
 	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
