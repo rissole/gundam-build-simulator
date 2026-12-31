@@ -129,3 +129,56 @@ def receivers(trial, chest, pelvis):
     playable = trial["robot"]["playable_slots"]
     playable[BASE] = playable.pop("chest")
     chest["manual"] = bind(chest["manual"])
+
+
+def covers(chest, bench, page, definitions, built):
+    """coreframe.k1..k4 and m1. Hooks face forward, the key faces the rear rope."""
+    from chest_core_frame import stroke
+    from chest_cage import hand
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"]=="coreframe"}
+    base = definitions[BASE]
+    owners = ["frame_corner_r","frame_corner_l"]
+    for i, owner in enumerate(owners):
+        side = ("Right","Left")[i]
+        root, *rest = rows["k1"][i::2]
+        bench(owner, side+" corner cover", root, ("prep","prep2")[i], [0,0,0])
+        spec = definitions[owner]
+        spec["milestones"]["ready"].append(root)
+        hooks, screws = rest[:3], rest[3:]
+        page(owner, side+" cover hooks", "Set the plate on stand "+"AB"[i]+". Screw on the three hooks.",
+             [[root],hooks,screws])
+        seal, corner, *bolts = rows["k2"][i::2]
+        page(owner, side+" ivory corner", "Fit the rubber and screw on the ivory corner.",
+             [[seal],[corner],bolts],screws)
+        rim, nut = rows["k3"][i::2]
+        window = page(owner,side+" lower window","Fit the rim. Turn the cover and tighten the ring nut.",
+                      [[rim],[nut]],bolts)
+        stroke(window,owner,spec,nut,"wind","Tighten",[0,0,-1],.014,.75,.1,[0,.008])
+        guide, spring, key, pin = rows["k4"][i::2]
+        page(owner,side+" cover key","Fit the guide, spring and key. Tap the pin through the key.",
+             [[guide],[spring],[key],[pin]],[nut])
+        spec["slots"][guide].update(requires_state=dict(machine="thread_wind",state={"wound:"+owner+"."+nut:True}),
+                                     state_refusal="Tighten the ring nut")
+        latch = spec["slots"][key]
+        hand(latch,"quarter","Push and turn",[0,0,1],.022,.25,.014)
+        latch["wind"].update(at=[.021,.03],after_hook=BASE+"."+owner)
+        for uid in (pin,spring):
+            spec["slots"][uid].update(render="separate",key_follower=key,spring=uid==spring)
+    for i,owner in enumerate(owners):
+        side = ("Right","Left")[i]
+        step = page(BASE,side+" corner cover","From the rear rope, slide the cover under the plate. Drop the hooks and turn the key.",
+                    [[owner]],built["frame_side_"+("r","l")[i]+"_bolted"])
+        gates = [dict(owner="pelvis",slot=s,refusal="Bolt the chest down")
+                 for s in ("chest","chest/bolt_1","chest/bolt_2","chest/bolt_3","chest/bolt_4")]
+        gates.append(dict(machine="workshop_access",state=dict(upper_closed=True),refusal="Close the upper gantry"))
+        slot = base["slots"][owner]
+        slot.update(access_policy="mounted",requires_state=dict(all=gates),state_refusal="Bolt the chest down")
+        stroke(step,BASE,base,owner,"slide","Slide in",[0,0,1],.40,0,.035,[0,.02])
+        # coreframe.py PATH in game coordinates. The last pull seats all three hooks.
+        x = -.085 if not i else .085
+        slot["wind"].update(press_offset=[0,.020,0],path=[[x,.020,.40],[x,.020,.0225],[0,.020,.0225],[0,.020,0]])
+        key = rows["k4"][4+i]
+        done = dict(machine="thread_wind",state={"wound:"+owner+"."+key:True})
+        step["objectives"].append(dict(op="operate",machine="thread_wind",command="quarter",completed_by=done))
+        step["completed_by"]["all"].append(done)
+    built["corners"] = owners

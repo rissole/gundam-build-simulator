@@ -328,7 +328,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the chest's skeleton.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+		"chest_corners":
+			for cover in ["frame_corner_r","frame_corner_l"]:_location(errors,cover,"loose")
 		"core_shell":
+			_need(errors,model.milestone("chest_base","corners"),"Fit the corner covers")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
@@ -528,6 +531,7 @@ func complete(stage: String) -> String:
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":return supply_bench(stage)
+		"chest_corners":return supply_rails(9999,stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()

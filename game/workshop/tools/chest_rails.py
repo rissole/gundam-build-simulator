@@ -194,5 +194,9 @@ def build(chest, slots, manual, steps, built, gate, builds, trip):
     chapter = []
     chest_core_frame.mounting(chest, page, definitions, built, trip)
     steps[chest_core_frame.MOUNT_STAGE]=[chest_core_frame.MOUNT_TITLE,chapter]
+    import chest_on_waist
+    chapter = []
+    chest_on_waist.covers(chest, bench, page, definitions, built)
+    steps["chest_corners"] = ["Core frame corners",chapter]
     del definitions[BASE]
     return definitions, used
