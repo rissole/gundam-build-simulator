@@ -70,10 +70,10 @@ def approach(source, origin, page):
     return [round(x, 5), round(y, 5), round(max(z, lip), 5)]
 
 
-# Both finished intakes wait upright on one low stand west of the heavy part rack: the crane takes them
+# Both finished intakes wait upright on one low stand at the west end of the chamber bed: the crane takes them
 # straight up. BED is that stand on the floor (x0, x1, z0, z1).
-BED = (-1.95, -.05, 3.7, 4.52)
-REST = dict(right=[-1.55, .3716, 3.8], left=[-.45, .3716, 3.8])
+BED = (-1.86, .04, 2.48, 3.30)
+REST = dict(right=[-1.46, .3716, 2.58], left=[-.36, .3716, 2.58])
 REST_TURN = [0, 0, 0]
 
 
