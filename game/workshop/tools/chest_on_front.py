@@ -274,3 +274,4 @@ def build(chest, doc, steps, trip, down, up):
     tray("middle")
     tuck("middle")
     tray("top")
+    tuck("top")
