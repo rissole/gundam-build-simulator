@@ -35,6 +35,7 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 	eye.outer_radius = .06
 	eye.rings = 24
 	eye.ring_segments = 8
+	strap_eye = MeshInstance3D.new()
 	strap_eye.mesh = eye
 	strap_eye.material_override = game.material(Color("99a7ad"),.36)
 	strap_eye.rotation.x = PI/2
@@ -606,7 +607,7 @@ func apply(data: Dictionary) -> void:
 var hoist: Node
 var previous_fixture: Node
 var straps: MultiMeshInstance3D
-var strap_eye := MeshInstance3D.new()
+var strap_eye: MeshInstance3D
 var slung := ""
 var rise := 0.0
 

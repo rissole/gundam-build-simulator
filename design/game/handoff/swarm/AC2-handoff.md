@@ -45,6 +45,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Middle slides and fixed channels hit the support posts. Moved the posts 80 mm behind the work and extended the clamp arms. Rails 2, 3 and 13 passed. The pull strap also needed a box aligned to its slope. Belly plates 4 and 3 passed.
 - The cover folds hid four screws behind the upper sheets’ boxes. Checking the actual mesh on both stands cleared the screws on covers 2 and 4.
 - Hook arm screw CH008 was hidden by the back frame box. The probe found 79 clear mesh views in 175 samples at the hole, with only four accepted by the box. Using the assembled mesh on the back stands cleared left 3. Left 4 and right 4 also passed.
+- The manual completion fixture creates the armour controller without setup. Creating the eye only during setup prevents an orphan mesh. The fixture passed 79 checks with a clean exit.
 
 ## Player-facing strings
 
