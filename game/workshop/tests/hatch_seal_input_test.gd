@@ -45,3 +45,18 @@ func seal() -> void:
 	await frames(24)
 	expect(hook.global_position.is_equal_approx(rest),"catch returns")
 	expect(page_done(build,16) and at(build)=="support:hatch_back","finished on the trestles")
+	# Also keep the state *after* the last pull. The page cue walk reloads
+	# before that pull, while the chapter is still open.
+	var slot := "user://hatch-finished-%d.json"%OS.get_process_id()
+	game.save.path = slot
+	var saved: String = game.save.save_now()
+	expect(saved.is_empty(),"save finished hatch "+saved)
+	if not saved.is_empty():return
+	var loaded: Node = await Roundtrip.boot_isolated(self,slot)
+	expect(loaded.restored_save and loaded.model.assemblies[build].location=="support:hatch_back"
+		and loaded.model.milestone(build,"ready") and loaded.equipment.get_equipment("hatch_drive").made.has("hatch_seal"),
+		"finished hatch and catch test survive reload")
+	expect(loaded.runtime.node(build).global_transform.is_equal_approx(game.runtime.node(build).global_transform),
+		"the hatch stays face down across both trestles")
+	loaded.get_parent().free()
+	preload("res://scripts/workshop_save.gd").delete(slot)
