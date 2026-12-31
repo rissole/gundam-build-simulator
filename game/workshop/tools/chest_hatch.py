@@ -18,6 +18,7 @@ PAGES = {
     "planets": ("Fit the motor gear. Drop in three planets and a carrier. Repeat twice, then run the motor.", "Test", "race", "CH-885-E"),
     "clutch": ("Alternate bronze and steel on the hub. Fit the cone spring and wind the nut down.", "Wind", "wind", ""),
     "cup": ("Drive the shaft pin through the cup. Turn the shaft until the clutch slips.", "Turn", "slip", "CH-887-B"),
+    "tube": ("Slide the discs and bushes into the tube and fasten the four screws.", "Slide", "slide", "CH-887-D"),
 }
 
 def build(chest, steps, builds, trip):
