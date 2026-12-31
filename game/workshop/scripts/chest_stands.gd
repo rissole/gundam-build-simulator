@@ -41,8 +41,8 @@ var way := 0
 var moving: bool:
 	get:return way != 0
 const DOCK_RING := "chest_dock_ring"
-var bearer := MeshInstance3D.new()
-var bearer_shape := CollisionShape3D.new()
+var bearer: MeshInstance3D
+var bearer_shape: CollisionShape3D
 var sling: Node3D
 var _pressed := 0.0
 var _pedal_home: Transform3D
@@ -69,6 +69,8 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	# Removable crossbar supplied with the ring. Its flat rests at .93 m.
 	var bar := BoxMesh.new()
 	bar.size = Vector3(1.68,.08,.21)
+	bearer = MeshInstance3D.new()
+	bearer_shape = CollisionShape3D.new()
 	bearer.mesh = bar
 	bearer.material_override = game.material(Color("505d63"),.3)
 	bearer.position = Vector3(0,.89,0)

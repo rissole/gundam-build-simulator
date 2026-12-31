@@ -294,7 +294,7 @@ func physics(_delta: float) -> void:
 func supplied(owner: String, sid: String) -> void:
 	# Whatever waits for it is in, or the stage gives it finished.
 	var key := owner+"."+sid
-	if places.has(key):home[key] = 1.0;_draw(key)
+	if places.has(key) and _in(key):home[key] = 1.0;_draw(key)
 
 const MANUAL_COMMANDS = ["collar","wind","coil","shut","pull","press","drive","slide","squeeze","across","quarter"]
 func manual_commands() -> Array:return MANUAL_COMMANDS

@@ -9,6 +9,7 @@ class Hud extends Node:
 	func refresh():pass
 	func handle_manual_browser_input(_event):return false
 class Equipment extends RefCounted:
+	func get_equipment(_id):return null
 	var entries: Array[Dictionary] = []
 	func controls() -> Array[Dictionary]:return entries
 	func obstruction_target():return null
