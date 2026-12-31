@@ -201,7 +201,11 @@ func _hold(on: bool, delta: float, id: String, sid: String) -> void:
 	if move.how == "push":
 		state.held = sid if on and near and (state.held == sid or action_error(_action(id,sid)).is_empty()) and state.home[sid] < 1.0 else ""
 		if state.held == sid:
-			_set_home(id,sid,minf(1.0,state.home[sid]+float(move.get("speed",PUSH))/float(move.far)*delta),true)
+			var advance := float(move.get("speed",PUSH))/float(move.far)*delta
+			if move.get("sweep",false):
+				# One hold winds the hanging screws together. Each retains its own depth on release.
+				for other in _open(id,_command(id,sid)):_set_home(id,other,minf(1.0,state.home[other]+advance),true)
+			else:_set_home(id,sid,minf(1.0,state.home[sid]+advance),true)
 			state.dirty = true
 		return
 	var key := id+":"+sid

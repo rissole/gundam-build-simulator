@@ -93,7 +93,9 @@ def axle(reg, sources, parts, number, unit):
     # Drawn as it stands: the tongue down, the key to the player.
     def view(title, shown, context, offsets):
         return [dict(title=title, sources=shown, context=context, direction=[-.9, 1, .55], up=[-1, 0, 0], offsets={uid: [-up, 0, 0] for uid, up in offsets.items()}, context_padding=.04)]
-    start = dict(fit(key), **(dict(machine="axle_nut", command="swap") if unit == 2 else dict(machine="axle_nut", command="engine_swap") if unit == 3 else {}))
+    start = fit(key)
+    if unit in (2, 3):
+        start.update(machine="axle_nut", command="swap" if unit == 2 else "engine_swap")
     goal = ("Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both."
             if unit in (1, 4) else "Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate.")
     if unit == 3:
@@ -106,6 +108,8 @@ def axle(reg, sources, parts, number, unit):
                    objectives=[fit(ring), fit(nut), spin, fit(*screws), fit(lock), fit(lock_screw)],
                    diagram_views=view("Axle nut", [ring, nut, *screws, lock, lock_screw], [root, key, plate],
                                       {ring: .06, nut: .13, **{uid: .22 for uid in screws}, lock: .10, lock_screw: .17}))]
+    if unit == 3:
+        manual[1]["goal"] = manual[1]["goal"].replace("Drive its five screws", "Fit one screw to drive the star from your pocket")
     return dict(title="Axle", carry_class="two_hand", crane_when_ready=True, interaction="components", root_slot=root, frame_source=root, work_locations=["station"],
                 only_station="axle_"+str(unit), milestones=dict(ready=mine), station_hold=dict(rotation_degrees=angles(UPRIGHT), position=vec([0, AXLE_TOP-sources[root]["position"][0], 0])),
                 handling=dict(distance=1.0), slots=slots, manual=manual, axle=dict(plate=plate, ring=ring, nut=nut, screws=screws))
@@ -635,6 +639,9 @@ def generate():
             screw_stars(frame, {
                 "First axle": [0, 3, 1, 2], "Second axle": [0, 3, 1, 2],
                 "Beam dowels": [0, 3, 1, 2], "Rear socket": [0, 3, 1, 2],
+                "Base plate": [0, 6, 8, 14, 2, 4, 10, 12, 1, 7, 9, 15, 3, 5, 11, 13],
+                "Pump brackets": [0, 2, 4, 1, 3, 5], "Pump": [0, 1, 2],
+                "Twelve big screws": [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11],
             })
         assemblies[parent["id"]] = frame
         cuts = [0, BEAMS, BASE, PUMP, JOINED, COVERS, len(frame["manual"])]

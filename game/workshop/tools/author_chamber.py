@@ -711,7 +711,7 @@ def chamber(reg, unit, pages, hung=()):
                     frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=ready,**(dict(hung=list(slots)) if hung else {})),slots=slots,manual=manual,
                     # Pushed up by the pump's flanges, by the key in its tip each goes back down into its thread.
                     **(dict(engine=dict(on=f"booster_engine_{unit}",moves=dict(screws=dict(how="push",pieces=list(hung[:6]),name="Flange screw",verb="Screw in",out=[0,-1,0],
-                                                                                    far=.012,turns=8,speed=.012,grip=[0,.024,0],near=.04)))) if hung else {}),
+                                                                                    far=.012,turns=8,speed=.012,sweep=unit==2,grip=[0,.024,0],near=.04)))) if hung else {}),
                     chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,ring=rings,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))

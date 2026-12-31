@@ -8765,3 +8765,5 @@ New stage and chapter titles, stage instructions and page titles in build order.
 | Second engine covers | Plug in the outside leads, put on the armour ring and close both windows. | Outside leads · Armour ring · Last spin and covers |
 
 New at the axle block, “Finished engine” with “Swap” and “Swap in the finished engine”. Stub axle opens with “Stand the axle on the block. Swap in a finished engine, or fit the key and the side plate.” New refusal “Base plate missing”. Stage errors add “Mount the booster pump.” and generalise “the first chamber” and “the first engine” to “the booster chamber” and “the booster engine” for shared stages.
+
+Second engine axles, first Axle nut instruction changed from “Drive its five screws” to “Fit one screw to drive the star from your pocket”.
