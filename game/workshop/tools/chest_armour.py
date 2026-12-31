@@ -30,6 +30,7 @@ PAGES = [
     ('r6', 'Slide the chin under both webs. Turn the yellow cams a quarter turn from inside.', 'Turn', 'CH-918-A'),
     ('r7', 'Clamp the corner and side plates. Turn both pairs of cams.', 'Turn', 'CH-918-A'),
     ('r8', 'Fit the cheek strip and hang the lower face on the pin. Lock the cams.', 'Turn', 'CH-918-A'),
+    ('r9', 'Set the upper side in the clamps and turn both cams.', 'Turn', 'CH-918-A'),
 ]
 
 
