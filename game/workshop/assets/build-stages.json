@@ -325,6 +325,13 @@
       "you_do": "Build the right frame and clip in the intake lead."
     },
     {
+      "id": "front_plates",
+      "title": "Right front armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lock the plates around the right intake."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

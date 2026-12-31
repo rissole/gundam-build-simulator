@@ -89,6 +89,7 @@
       "panel_ch_901_001",
       "panel_ch_903_001",
       "panel_ch_905_001",
+      "panel_ch_917_r_001",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2892,6 +2893,29 @@
             "height": 0.67
           },
           "lamp_offsets": []
+        },
+        "panel_ch_917_r_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -2.0395,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3148,7 +3172,8 @@
           "hatch_front",
           "panel_ch_901_001_rack",
           "panel_ch_903_001_rack",
-          "panel_ch_905_001_rack"
+          "panel_ch_905_001_rack",
+          "panel_ch_917_r_001_rack"
         ]
       },
       "chest_lift": {
@@ -17214,6 +17239,109 @@
             14.189
           ]
         ]
+      },
+      "panel_ch_917_r_001": {
+        "title": "Brow plate",
+        "payload": "part",
+        "load_uid": "CH-917-R__001",
+        "owner": "chest_front",
+        "slot": "CH-917-R__001",
+        "source_support": "panel_ch_917_r_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_917_r_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.3428112,
+            0.2795,
+            0
+          ],
+          "magnet_b": [
+            0.3428112,
+            0.2795,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -3.02,
+            0.5595,
+            24.46
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -4.7458,
+            2.6555,
+            14.165
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -3.02,
+            0.5595,
+            24.46
+          ],
+          [
+            -3.02,
+            5.0,
+            24.46
+          ],
+          [
+            -4.7458,
+            5.0,
+            14.165
+          ],
+          [
+            -4.7458,
+            2.9755,
+            14.165
+          ],
+          [
+            -4.7458,
+            2.6555,
+            14.165
+          ]
+        ]
       }
     },
     "aside": [
@@ -17260,7 +17388,8 @@
       "hatch_over",
       "panel_ch_901_001",
       "panel_ch_903_001",
-      "panel_ch_905_001"
+      "panel_ch_905_001",
+      "panel_ch_917_r_001"
     ]
   },
   "foot_carrier": {
@@ -31892,7 +32021,10 @@
             0.3
           ],
           "aside": 0.12,
-          "packing": false
+          "packing": false,
+          "trips": [
+            "panel_ch_917_r_001"
+          ]
         },
         {
           "number": "CH-908-R",
