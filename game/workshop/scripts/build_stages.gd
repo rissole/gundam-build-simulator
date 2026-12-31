@@ -236,7 +236,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base","frame_side_l_bolted"),"Bolt the left plate")
 		"cockpit_seat":
-			_location(errors,"chest_base","support:chest_passed")
+			_location(errors,"chest_base","support:chest_lift_bed")
 			_location(errors,"seat_back","loose")
 		"cockpit_wheels":
 			for id in ["drive_1","drive_2","rim_1","rim_2","plain_1","plain_2"]:_location(errors,id,"loose")
@@ -516,8 +516,7 @@ func complete(stage: String) -> String:
 		"chest_shoulder","left_chest_shoulder":return supply_rails(9999,stage)
 		"chest_backs":
 			_equipment("armour_drive").work("back_right","pair_backs")
-			var error:=supply_rails(9999,stage)
-			return _pass_base_over() if error.is_empty() else error
+			return supply_rails(9999,stage)
 		"chest_lower":
 			supply_chest_height(_equipment("chest_lift"),"down")
 			return ""

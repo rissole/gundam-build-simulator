@@ -247,6 +247,17 @@ func _ball() -> void:
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	if _done("collar") and game.model.assemblies[ID].location!="support:"+side+"turn_stand":
+		# The locked halves leave with their rack. Their saved supports
+		# still own them, so a restore cannot put them on the flying joint.
+		visible = false
+		fixed.collision_layer = 0
+		trial.rack.collision_layer = 0
+		for id in [trial.A,trial.B]:
+			var half: CollisionObject3D = game.runtime.node(id)
+			half.visible = false
+			half.collision_layer = 0
+		return
 	if trial.hoist==null:trial.hoist = game.equipment.get_equipment("floor_hoist")
 	if trial.hoist!=null and trial.visible and trial.attached():
 		trial.hoist.socket = trial
@@ -276,7 +287,12 @@ func physics(_delta: float) -> void:
 	if present!=visible:
 		visible = present
 		fixed.collision_layer = PhysicsLayers.WORLD if visible else 0
-		if visible:_show()
+		if visible:
+			for id in ([trial.A,trial.B] if _done("collar") else []):
+				var half: CollisionObject3D = game.runtime.node(id)
+				half.visible = true
+				half.collision_layer = PhysicsLayers.LOOSE_PARTS
+			_show()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
