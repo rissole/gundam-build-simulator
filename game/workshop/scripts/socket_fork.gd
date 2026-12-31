@@ -8,7 +8,7 @@ const ID = "chest_turn"
 const MOTOR = "chest_hub_motor"
 const CENTER = Vector3(-.975,1.10,6.03)
 const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
-const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up","mouth_up"]
+const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up","mouth_up","upright"]
 const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
 	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
@@ -26,8 +26,10 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"lift_first":"Return the first half",
 	"recover":"Hoist the test ball",
 	"park_pairs":"Start the four bolts",
-	"press_cap":"Press the dust cap"}
-const PART = {"press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"press_cap":"Press the dust cap",
+	"upright":"Turn the socket upright",
+	"peg_screws":"Tighten the peg screws"}
+const PART = {"peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
@@ -117,6 +119,7 @@ func _angle() -> float:
 
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
+	if recipe.get("strokes",{}).has(sid):return trial.fastener(sid,at,recipe.strokes[sid])
 	if sid=="CH-825__001":
 		at.origin += trial.AXIS*.045*(0.0 if _done("press_cap") else (1.0-stroke if _next()=="press_cap" else 1.0))
 		return at
@@ -136,7 +139,7 @@ func _pose(sid: String) -> Transform3D:
 func _show() -> void:
 	if recipe.is_empty():return
 	var count := 0
-	for command in WHEEL:count += int(command not in ["cup_up","mouth_up"] and _done(command))
+	for command in WHEEL:count += int(command not in ["cup_up","mouth_up","upright"] and _done(command))
 	var roll := float(count)
 	if _done("cup_up"):roll += 105.0/180
 	elif _next()=="cup_up":roll += stroke*105.0/180
@@ -144,6 +147,8 @@ func _show() -> void:
 	# Reverse over the top. Continuing under the spindle would hit the floor.
 	if _done("mouth_up"):roll -= 1.0
 	elif _next()=="mouth_up":roll -= stroke
+	if _done("upright"):roll += 165.0/180
+	elif _next()=="upright":roll += stroke*165.0/180
 	wheel.rotation.z = TAU*3*roll
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
@@ -251,7 +256,8 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(owner).get_children():
 			var sid := str(mesh.get_meta("slot_id",""))
 			if not mesh is MeshInstance3D:continue
-			if sid==recipe.nipple if key=="prime" else sid.get_slice("__",0)==PART[key]:
+			if recipe.get("strokes",{}).get(sid,"")!=key and (key in recipe.get("strokes",{}).values() or not (sid==recipe.nipple if key=="prime" else sid.get_slice("__",0)==PART[key])):continue
+			if not sid.is_empty():
 				node = mesh
 				title = game.runtime.definition(owner).slots[sid].label
 				break
@@ -272,7 +278,7 @@ func _sweep_blocked(action: String) -> bool:
 	query.collision_mask = PhysicsLayers.ALL
 	var own: Array[RID] = [fixed.get_rid()]
 	var carried := [body,game.runtime.node(MOTOR)]
-	if action=="mouth_up":carried.append(game.runtime.node("chest_cup"))
+	if action in ["mouth_up","upright"]:carried.append(game.runtime.node("chest_cup"))
 	for node in carried:
 		if node is CollisionObject3D:own.append(node.get_rid())
 		for child in node.find_children("*","CollisionObject3D",true,false):
@@ -282,7 +288,7 @@ func _sweep_blocked(action: String) -> bool:
 	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
 	if action in WHEEL:
 		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
-		if action=="mouth_up":
+		if action in ["mouth_up","upright"]:
 			bounds.append([Vector3(0,.39,0),Vector3(2.6,1.82,1.1)])
 		if action=="cup_up":bounds.append([Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)])
 		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])

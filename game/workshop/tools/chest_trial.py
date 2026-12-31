@@ -3,12 +3,13 @@ from itertools import groupby
 from chest_turn import ID
 from chest_halves import HALVES
 
-STAGES = {"trial": ("chest_trial", "Ring trial")}
+STAGES = {"peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
 PAGES = {
     "trial": ("Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope.",
               ["washer:lower_first,lower_second"], ["drive_ring", "hook_ball", "pull", "slack"]),
     "ringoff": ("Withdraw the bolts. Hoist the halves back to the timbers and return the ball. Start each bolt in its original hole.", [], ['undo_ring', 'lift_second', 'lift_first', 'recover', 'park_pairs']),
     "dustcap": ("Press the dust cap into the mouth.", [], ['press_cap']),
+    "peg": ("Turn the wheel to bring the socket upright. Fit the yellow peg and tighten both screws.", ['ch-845:upright'], ['peg_screws']),
 }
 
 
@@ -53,6 +54,9 @@ def build(chest, joint, steps, rests, items):
                     slot["way"] = chest["ways"][uid][-1]
                 if kind == "or-754":
                     slot["target_offset"] = [0,0,-.38]
+                if kind.startswith(("h-","c-")) and name!="trial":
+                    mech.setdefault("strokes",{})[uid] = after[0]
+                    mech["moving"].append(uid)
                 if kind in ("ch-825",):
                     mech["moving"].append(uid)
                 if kind in ("washer","h-24200"):

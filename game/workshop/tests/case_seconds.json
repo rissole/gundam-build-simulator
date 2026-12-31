@@ -364,6 +364,8 @@
  "cue_chest_ringoff": 80.0,
  "chest_dustcap_input_test": 80.0,
  "cue_chest_dustcap": 80.0,
+ "chest_peg_input_test": 80.0,
+ "cue_chest_peg": 80.0,
  "cue_chest_halves": 84.0,
  "cue_chest_halves_second": 84.0,
  "cue_chest_halves_close": 84.0,

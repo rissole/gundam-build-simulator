@@ -158,3 +158,10 @@ func direction(key: String) -> Vector2:
 	if key=="undo_ring":return Vector2.LEFT
 	if key in ["drive_ring","park_pairs"]:return Vector2.RIGHT
 	return Vector2.UP
+
+func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
+	var left: float = 0.0 if stand._done(command) else (1.0-stand.stroke if stand._next()==command else 1.0)
+	var axis := AssemblyRuntime.vec(game.model.slot_definition(stand.ID,sid).way).normalized()
+	at.origin += axis*.024*left
+	at.basis = Basis(axis,TAU*left)*at.basis
+	return at
