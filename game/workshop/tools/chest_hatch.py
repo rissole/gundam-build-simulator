@@ -1,11 +1,12 @@
 """Bench-built catch and opener, then the armoured hatch on the neck trestles."""
+from chest_panel import panel_boxes
 from chest_mounts import bare, fit
 
 CATCH, OPENER, FRAME = "hatch_catch", "hatch_opener", "hatch_frame"
 FLIP = "hatch_over"
 CENTRE = [0, 13.703, -2.14]
 # Account for the four-degree rake in the design. The rear faces up on landing.
-START, END = [-5.5, 1.0805, 19.6], [-5.5, 1.0765, 19.6]
+START, END = [-5.5, 1.1205, 19.6], [-5.5, 1.0765, 19.6]
 UP, DOWN = [94, 0, 0], [-86, 0, 0]
 CHAPTERS = [(CATCH, "Hatch catch", 0, 2), (OPENER, "Hatch opener", 2, 8),
             (FRAME, "Hatch frame and armour", 8, 15), ("hatch_works", "Hatch mechanisms", 15, 25)]
@@ -57,6 +58,8 @@ def build(chest, steps, builds, trip):
     pages = [p for p in chest["order"] if p["sub"] == "hatch"]
     assert [p["page"] for p in pages] == list(PAGES)
     chest["parts"]["ch-895-c"].update(collision_shapes=SEAL, handling=dict(distance=.47))
+    panel_boxes(chest, (uid for p in pages for uid in p["slots"]),
+                {"CH-899-R", "CH-899-L", "CH-891-A", "CH-892-A", "CH-892-B", "CH-892-C", "CH-895-A"}, -4)
     parts, sources = chest["parts"], chest["sources"]
     definitions = {}
     for owner, title, start, end in CHAPTERS[:3]:

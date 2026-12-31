@@ -30,7 +30,7 @@ func setup(workshop: Node) -> void:
 		bearers = Node3D.new()
 		add_child(bearers)
 		for side in [-1,1]:
-			game.primitives.box(bearers,Vector3(-5.5+.39*side,1.035,19.6),Vector3(.065,.07,1.58),game.material(Color("695644"),.88))
+			game.primitives.box(bearers,Vector3(-5.5+.39*side,1.055,19.6),Vector3(.065,.11,1.58),game.material(Color("695644"),.88))
 		bands = Bands.new()
 		bands.setup(game,2)
 		game.runtime.node(FRAME).add_child(bands)
