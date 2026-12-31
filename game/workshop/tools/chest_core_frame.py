@@ -200,3 +200,13 @@ def mounting(chest, page, definitions, built, trip):
     for uid in wedges:
         wait(uid, [BASE+"."+SILL], "Push the sill in")
         stroke(step,BASE,base,uid,"drive","Drive",[1,0,0],.065,0,.009,[0,.04])
+
+    posts, sleeves = rows["l5"][:4], rows["l5"][4:]
+    step = page(BASE,"Hanger posts","Screw the posts into the upper bars. Press the rubber sleeves onto the posts.",
+                [posts,sleeves], wedges, (.4,.3,1))
+    for uid in posts:
+        wait(uid, [BASE+"."+w for w in wedges], "Drive both wedges")
+        stroke(step,BASE,base,uid,"wind","Screw in",[0,0,1],.028,.75,.015,[.03,.066])
+    for uid in sleeves:
+        wait(uid, [BASE+"."+p for p in posts], "Screw the posts in")
+        stroke(step,BASE,base,uid,"press","Press on",[0,0,1],.028,0,.016,[0,.01])
