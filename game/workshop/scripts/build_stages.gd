@@ -1138,6 +1138,7 @@ func _cockpit_in() -> String:
 	if error.is_empty():error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
 	if not error.is_empty():return error
 	game.refresh_assembly_collision("cockpit_frame")
+	_equipment("chest_stands").apply({"height":0.0})
 	return _pass_base_over()
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
