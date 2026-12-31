@@ -35,6 +35,7 @@ ROUTINE = (
     'crane_ride_arm_store_test',  # The right arm fetched from its store, ridden end to end (the deck hung outside the east wall).
     'crane_ride_pauldrons_test',  # Both pauldrons ridden from behind the gantry to the shoulders (crane ride clearance).
     'crane_ride_head_test',  # The head's first four pieces ridden from behind the gantry to the Heavy Module Bay (crane ride clearance).
+    'crane_ride_crown_test',  # Low approach refusal and ridden crown delivery after the face and sensors.
     'chest_base_input_test',  # Both of the chest's side beams flown onto its lift by real input; saves and the lift's refusals on the way.
     'chest_base_refusals_input_test',  # What the beams' crane trips say with the lift lowered, the gantry in the way, or a trolley where the platform lands, by real input.
     'chest_lift_ground_test',  # Nothing stands in the chest lift's ground in any stage of the picker.
@@ -312,6 +313,7 @@ STAGED = {
     'crane_ride_arm_store_test': 'right_arm',
     'crane_ride_pauldrons_test': 'pauldrons',
     'crane_ride_head_test': 'head',
+    'crane_ride_crown_test': 'head_sensors',
     'crane_teleporter_test': 'pelvis',
     'crane_teleport_test': 'pelvis',
     'crane_teleport_input_test': 'left_leg_build',

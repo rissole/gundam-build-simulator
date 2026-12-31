@@ -9,7 +9,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | top_frame | — | 1–2 | 1–2 | 1 | — | 3–4 |
 | top_roof | — | 1, 3 | 3 | — | 1 | 2, 4 |
 | top_nose | — | 1–2 | 1–2 | — | — | 3–5 |
-| front_frame | 1–2 | 3 | 3 | — | — | 4–6 |
+| front_frame | 1–2 | 3, 6 | 3, 6 | — | — | 4–5 |
 | front_left | 1–2 | — | — | — | — | 3–7 |
 | front_plates | — | — | — | — | — | 1–7 |
 | front_tunnel | — | — | — | — | — | 1–4 |
@@ -36,7 +36,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Cockpit hinges 8 skipped release because direct installation left no magnets attached. The split walk now supplies through the eyes and flies the door to the hinges before pinning. Pages 8 and 7 passed. The release cue named the magnets.
 - Collar 3 reproduced on CH017 and CH026. The roof collision boxes block views that clear the visible roof. On the stand the roof now checks the actual mesh and other obstacles when its box hides the target. Both bolts passed crouched, and page 2 passed.
 - Both neck beams hit the stand on exact contact. Moved the rails under both ends and recessed the collision face 1 mm. Frame pages 1 and 2 passed. Roof 1 still hits a trestle shoe.
-- Crown low route reported the lift alone. Investigation and targeted regressions pending.
+- Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 
 ## Player-facing strings
 
