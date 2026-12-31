@@ -353,6 +353,13 @@
       "you_do": "Roll the stands together and pin the halves."
     },
     {
+      "id": "top_frame",
+      "title": "Chest top frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the port rings and screw in the feet."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
