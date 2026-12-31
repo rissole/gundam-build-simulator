@@ -1,0 +1,69 @@
+"""Operations after the loose halves. Keep one slot for each reusable fastener."""
+from itertools import groupby
+from chest_turn import ID
+from chest_halves import HALVES
+
+STAGES = {"trial": ("chest_trial", "Ring trial")}
+PAGES = {
+    "trial": ("Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope.",
+              ["washer:lower_first,lower_second"], ["drive_ring", "hook_ball", "pull", "slack"]),
+}
+
+
+def build(chest, joint, steps, rests, items):
+    for half in HALVES:
+        for suffix in ("_rim",):
+            rests[half+suffix] = dict(assemblies=[half], assembly_ids=[half])
+    rests["trial_hook"] = dict(assemblies=HALVES+["socket_ball"], assembly_ids=HALVES+["socket_ball"])
+    mech = joint["joint"]
+    before, gate = mech["trials"]["glide"], "glide"
+    context = ["CH-811__001"]
+    pages = [p for p in chest["order"] if p["sub"]=="sockets" and p["unit"]==[1]]
+    for page in pages[21:21+len(PAGES)]:
+        name, pieces = page["page"], page["slots"]
+        if name in STAGES:
+            stage, title = STAGES[name]
+            steps[stage] = [title, []]
+        goal, prior, after = PAGES[name]
+        rows = []
+
+        def operate(command):
+            nonlocal gate
+            gate = command
+            mech["trials"][gate] = before
+            rows.append(dict(op="operate", machine="socket_fork", command=command,
+                             completed_by=dict(machine="socket_fork", owner="@self", turned=gate)))
+
+        for kind, group in groupby(pieces, lambda u: items[u]["kind"]):
+            lot = list(group)
+            for entry in prior:
+                match, commands = entry.split(":")
+                if kind == match:
+                    for command in commands.split(","):
+                        operate(command)
+            for uid in lot:
+                slot = dict(accepts=kind, pose_source=uid, requires=before, fitting_only=True, collision_shapes=[],
+                            requires_state=dict(machine="cup_tools", state=dict(closed=True)),
+                            state_refusal="Tighten the rim screws")
+                if kind in chest["parts"]:
+                    slot["label"] = chest["parts"][kind]["title"]
+                if uid in chest["ways"]:
+                    slot["way"] = chest["ways"][uid][-1]
+                if kind == "or-754":
+                    slot["target_offset"] = [0,0,-.38]
+                if kind in ("washer","h-24200"):
+                    mech["moving"].append(uid)
+                    slot["target_offset"] = [.032,-.12,0]
+                mech["gates"][uid] = gate
+                joint["slots"][uid] = slot
+            rows.append(dict(op="fit", slots=lot))
+            before = lot
+        for command in after:
+            operate(command)
+        steps[stage][1].append([ID,len(joint["manual"])])
+        shown = pieces or ["WG-12__001"]
+        diagram = dict(title=page["title"], sources=shown, context=context.copy(), offsets={},
+                       direction=[.6,-1,-.6], up=[0,0,-1], context_padding=.05)
+        joint["manual"].append(dict(title=page["title"], goal=goal, slots=pieces, view="components",
+                                    objectives=rows, diagram_views=[diagram]))
+        context.extend(pieces)

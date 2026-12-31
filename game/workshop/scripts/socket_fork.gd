@@ -14,7 +14,13 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
 	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side",
-	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut","prime":"Pump grease","bleed":"Turn the bleed screw","glide":"Push the ball handle"}
+	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut","prime":"Pump grease","bleed":"Turn the bleed screw","glide":"Push the ball handle",
+	"lower_first":"Lower the first half",
+	"lower_second":"Lower the second half",
+	"drive_ring":"Tighten the ring bolts",
+	"hook_ball":"Hook the ball",
+	"pull":"Pull to 500 kg",
+	"slack":"Ease the rope"}
 const PART = {"bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
@@ -37,6 +43,7 @@ var moving_solids := {}
 var jaws: Array[MeshInstance3D] = []
 var body: Node3D
 var film: MeshInstance3D
+var trial = preload("res://scripts/socket_trial.gd").new()
 var fill := -1.0
 
 
@@ -48,6 +55,8 @@ func setup(workshop: Node) -> void:
 	body = game.runtime.node(ID)
 	for sid in recipe.moving:game.runtime.mounted_poses[ID+"."+sid] = _pose.bind(sid)
 	position = CENTER
+	add_child(trial)
+	trial.setup(self)
 	fixed = StaticBody3D.new()
 	add_child(fixed)
 	Kit.add(fixed,MODEL,"Pedestal")
@@ -87,6 +96,10 @@ func _can_work() -> bool:
 		var crane = game.equipment.get_equipment("service_crane")
 		if not game.model.assemblies.has("socket_ball") or game.model.assemblies.socket_ball.location!="support:ball_bowl":return false
 		if crane!=null and crane.task=="socket_ball" and crane.attached_count()>0:return false
+	if _done("glide"):
+		if not game.model.milestone("socket_half_2","ready") or not game.model.milestone("socket_half_1","ready"):return false
+		var crane = game.equipment.get_equipment("service_crane")
+		if crane!=null and crane.attached_count()>0:return false
 	return _on(recipe.trials[_next()],game.model)
 
 func _angle() -> float:
@@ -98,6 +111,7 @@ func _angle() -> float:
 
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
+	if sid.begins_with("W-24__") or sid.begins_with("H-24200__"):return trial.hardware(sid,at)
 	if sid.begins_with("N-10__") or sid.begins_with("H-10050__"):
 		var command := "lock_sensor" if sid.begins_with("N-10__") else "bleed"
 		var left := 0.0 if _done(command) else (1.0-stroke if _next()==command else 1.0)
@@ -141,6 +155,7 @@ func _show() -> void:
 		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
 	body.global_transform = Transform3D(pivot*UP,CENTER)
 	_ball()
+	trial.update(_next(),stroke)
 	_grease(1.0 if _done("prime") else (stroke if _next()=="prime" else 0.0))
 	for mesh in body.get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
@@ -167,6 +182,7 @@ func _ball() -> void:
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	if _done("glide") and not trial.visible and game.model.milestone("socket_half_2","ready"):trial.update(_next(),stroke)
 	var powered := _on([LEAD],game.model)
 	if powered != connected:
 		connected = powered
@@ -199,7 +215,11 @@ func controls() -> Array[Dictionary]:
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
-	if key=="glide":
+	if _done("glide") and key not in WHEEL:
+		node = trial.handle
+		title = "Trial hoist"
+		point = node.global_position
+	elif key=="glide":
 		var globe: Node3D = game.runtime.node("socket_ball")
 		for piece in globe.get_children():
 			if piece is MeshInstance3D and piece.has_meta("slot_id"):node = piece
@@ -229,7 +249,7 @@ func controls() -> Array[Dictionary]:
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
 		if key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
-	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
+	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Drag" if _done("glide") and key not in WHEEL else "Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR),game.runtime.node("socket_ball")]}))
 	return result
 
@@ -271,7 +291,12 @@ func action_error(action: String) -> String:
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
-	if action in WHEEL:
+	if _done("glide") and action not in WHEEL:
+		var next := RigControls.linear(stroke,motion,trial.direction(action),300.0 if action=="pull" else 180.0)
+		if next<=stroke:return
+		if next<1 and not trial.load_path(action,next):return
+		stroke = next
+	elif action in WHEEL:
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
 	elif action=="glide":
@@ -301,6 +326,7 @@ func work(owner: String, command: String) -> void:
 	if owner!=ID or command!=_next() or not _on(recipe.trials[command],game.model):return
 	if recipe.runs.has(command) and not _on(recipe.runs[command],game.model):
 		if not Copy.new(game,recipe.runs[command]).complete(ID).is_empty():return
+	if _done("glide") and (not _can_work() or not trial.load_path(command,1)):return
 	gesture.clear()
 	pressing = false
 	made += 1
@@ -308,7 +334,9 @@ func work(owner: String, command: String) -> void:
 	_show()
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner==ID and sid=="OR-754__CH001" and (not game.model.milestone("socket_half_1","ready") or not game.model.milestone("socket_half_2","ready")):return "Finish the ring"
 	if owner!=ID or not recipe.gates.has(sid) or _done(recipe.gates[sid]):return ""
+	if _done("glide") and not game.model.milestone("socket_half_2","ready"):return "Finish the ring"
 	return ask(_next(),LABELS[_next()])
 
 func manual_commands() -> Array:return LABELS.keys()

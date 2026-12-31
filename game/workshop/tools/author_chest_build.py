@@ -26,6 +26,7 @@ import chest_turn
 import chest_cup
 import chest_socket
 import chest_halves
+import chest_trial
 import chest_racks
 import hoist_hold
 from author_core_build import CHAPTERS, text
@@ -417,6 +418,7 @@ def document():
     items[chest_socket.TOOL] = dict(instance_id=chest_socket.TOOL, source_id=chest_socket.TOOL, part_id="WG-12", kind="wg-12")
     used.append(chest_socket.TOOL)
     ring, castings, rests = chest_halves.build(chest,steps,trip)
+    chest_trial.build(chest,joint,steps,rests,items)
     used.extend(uid for half in ring.values() for uid in half["slots"])
     used.extend(uid for uid in joint["slots"] if uid in items)
     used.extend(cup["slots"])

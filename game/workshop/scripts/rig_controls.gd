@@ -864,6 +864,9 @@ func drag(action: String, motion: Vector2, _reset: bool = false) -> void:
 	var travel := circle_travel(grab,motion)
 	grab.input = float(grab.input)+travel
 
+static func linear(progress: float, motion: Vector2, direction: Vector2, pixels: float) -> float:
+	return clampf(progress+motion.dot(direction)/pixels,0.0,1.0)
+
 static func circle_travel(gesture: Dictionary, motion: Vector2) -> float:
 	# The turn is the rotation of the mouse's own heading, so one circle of any
 	# size anywhere on screen is one turn (screen y points down: a heading

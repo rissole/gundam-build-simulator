@@ -240,6 +240,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"chest_trial":
+			for half in ["socket_half_1","socket_half_2"]:_need(errors,game.model.milestone(half,"ready"),"Finish the ring")
 		"chest_halves":
 			_location(errors,"socket_ball","support:ball_bowl")
 			_need(errors,_equipment("socket_fork")._done("glide"),"Push the ball handle")
@@ -426,6 +428,7 @@ func complete(stage: String) -> String:
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
 		"chest_bearing":return _bearing()
+		"chest_trial":return _socket_pages(31,32)
 		"chest_halves":return _ring_halves()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
@@ -1078,6 +1081,18 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func _socket_pages(first: int, end: int) -> String:
+	var stand := _equipment("socket_fork")
+	for page in game.runtime.definition("chest_turn").manual.slice(first,end):
+		for row in page.objectives:
+			if row.op=="operate":
+				_observe(stand,row.command)
+				stand.work("chest_turn",row.command)
+				if not stand._done(row.command):return stand.command_label(row.command)
+			else:_fill("chest_turn",row.slots)
+	game.refresh_assembly_collision("chest_turn")
+	return ""
 
 func _ring_halves() -> String:
 	for index in 3:

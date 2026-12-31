@@ -358,6 +358,8 @@
  "cue_chest_covers_1": 85.5,
  "cue_chest_covers_2": 127.9,
  "cue_chest_ball": 80.0,
+ "chest_trial_input_test": 80.0,
+ "cue_chest_trial": 80.0,
  "cue_chest_halves": 84.0,
  "cue_chest_halves_second": 84.0,
  "cue_chest_halves_close": 84.0,

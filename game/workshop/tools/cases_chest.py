@@ -142,6 +142,7 @@ STAGED = {
     'chest_pump_input_test': 'chest_bearing',
     'chest_bleed_input_test': 'chest_bearing',
     'chest_ball_input_test': 'chest_bearing',
+    'chest_trial_input_test': 'chest_trial',
     'chest_half_first_input_test': 'chest_halves',
     'chest_half_second_input_test': 'chest_halves',
     'chest_half_liners_input_test': 'chest_halves',
@@ -278,6 +279,7 @@ STAGED_FRAME = {
 CUE_WALKS = {
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
+    'cue_chest_trial': 'chest_trial:1:1',
     'cue_chest_halves': 'chest_halves:1:1',
     'cue_chest_halves_second': 'chest_halves:2:2',
     'cue_chest_halves_close': 'chest_halves:3:9999',
