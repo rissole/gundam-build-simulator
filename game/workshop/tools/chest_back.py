@@ -52,6 +52,7 @@ PAGES = [
     ('belly_rails', 'pull0', 'Pull the bottom strap until both slides lock. Hold the thumb tab to return the slides.', 'Pull', ''),
     ('belly_top', 'ptop', 'Fit the ribs and stringers, tighten four nuts and press in both snap leaves.', 'Press', 'CH-979-B'),
     ('belly_middle', 'pmiddle', 'Build the middle tray and press in both glide buttons.', 'Press', 'CH-954'),
+    ('belly_bottom', 'pbottom', 'Build the bottom tray and press in both glide buttons.', 'Press', 'CH-954'),
 ]
 
 
