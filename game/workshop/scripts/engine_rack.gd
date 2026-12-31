@@ -7,7 +7,7 @@ extends CraneParticipant
 const RigKit = preload("res://scripts/rig_kit.gd")
 const PitStand = preload("res://scripts/pit_stand.gd")
 ## The plate on each tier, from the top, and the build it goes with. The lowest one's rests stay.
-const TIERS := [["BP-201__001","booster_engine_1"],["BP-212__001",""]]
+const TIERS := [["BP-201__001","booster_engine_1"],["BP-212__001",""],["BP-201__002","booster_engine_2"],["BP-212__002",""]]
 ## A rest turns back this far, and how fast, degrees and degrees a second.
 const TURN := 90.0
 const SPEED := 60.0
@@ -55,15 +55,15 @@ func _model_changed() -> void:
 func apply(_data: Dictionary) -> void:settle()
 
 func settle() -> void:
-	PitStand.lay(game,"flange_1","source")
+	for task in ["flange_1","flange_2"]:PitStand.lay(game,task,"source")
 	for tier in TIERS.size():
-		turned[tier] = TURN if _taken(tier) else 0.0
+		turned[tier] = TURN if tier < TIERS.size()-1 and _taken(tier) else 0.0
 		_show(tier)
 
 func physics(delta: float) -> void:
 	if game.paused:return
 	for tier in TIERS.size():
-		var goal: float = TURN if _taken(tier) else 0.0
+		var goal: float = TURN if tier < TIERS.size()-1 and _taken(tier) else 0.0
 		if turned[tier] == goal:continue
 		turned[tier] = move_toward(turned[tier],goal,SPEED*delta)
 		_show(tier)

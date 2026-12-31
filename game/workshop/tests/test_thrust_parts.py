@@ -26,13 +26,15 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_every_registered_piece_goes_on_once(self):
-        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t18, its chamber t12 of them, none left over."""
-        planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
+        """Both engines consume their registered t1 to t18 stock, including both chambers at t12."""
+        planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust"
                           for uid in page["slots"])
-        chamber = json.loads((GAME / "assets/boosters/chamber.json").read_text())["assemblies"]["booster_chamber_1"]
-        hung = [uid for uid in chamber["milestones"]["hung"] if uid not in chamber["milestones"]["ready"]]
-        self.assertEqual(sorted(hung), sorted(chamber["manual"][-1]["slots"]))
-        built = Counter(chamber["slots"][uid]["accepts"].upper() for uid in hung)
+        built = Counter()
+        for unit in (1, 2):
+            chamber = json.loads((GAME / "assets/boosters/chamber.json").read_text())["assemblies"][f"booster_chamber_{unit}"]
+            hung = [uid for uid in chamber["milestones"]["hung"] if uid not in chamber["milestones"]["ready"]]
+            self.assertEqual(sorted(hung), sorted(chamber["manual"][-1]["slots"]))
+            built.update(chamber["slots"][uid]["accepts"].upper() for uid in hung)
         for assembly in self.doc["assemblies"].values():
             slots, seen = assembly["slots"], {assembly["root_slot"]}
             for page in assembly["manual"]:
@@ -75,7 +77,7 @@ class ThrustParts(unittest.TestCase):
         """The crane takes each axle off its shoulder and lays it where the drawing has it, its tongue outwards."""
         layout = json.loads((GAME / "assets/workshop-layout.json").read_text())
         cart = layout["workshop"]["engine_cart"]["origin"]
-        for i, side in ((1, 1), (2, -1)):
+        for i, side in ((1, 1), (2, -1), (3, 1), (4, -1)):
             task, axle = layout["crane"]["tasks"][f"axle_{i}"], self.doc["assemblies"][f"booster_axle_{i}"]
             root = self.reg["sources"][f"BP-203__00{i}"]["position"]
             for got, want in zip(task["receiver_pose"]["position"], (cart[0]+root[0], .640-root[1], cart[2]-root[2])):
@@ -104,7 +106,7 @@ class ThrustParts(unittest.TestCase):
     def test_axles_stand_on_the_block(self):
         """Each has its own shoulder, and stands on its tongue with the engine's axis over it."""
         axles = [a for a in self.doc["assemblies"].values() if "axle" in a]
-        self.assertEqual([a["only_station"] for a in axles], ["axle_1", "axle_2"])
+        self.assertEqual([a["only_station"] for a in axles], ["axle_1", "axle_2", "axle_3", "axle_4"])
         self.assertGreaterEqual(len(self.bed["shoulders"]), len(axles))
         shoulders = self.bed["shoulders"]
         self.assertTrue(all(b[0]-a[0] > .6 and a[1:] == b[1:] for a, b in zip(shoulders, shoulders[1:])))

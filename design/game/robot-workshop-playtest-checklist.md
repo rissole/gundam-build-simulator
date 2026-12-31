@@ -8749,3 +8749,19 @@ With a waist bolt in hand on the floor, the arrow now leads up to the rope that 
 New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
 
 New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, and “Ease the strap”.
+
+## Second booster engine · BE2 · 2026-12-31
+
+New stage and chapter titles, stage instructions and page titles in build order. The existing step instructions repeat for the matching pieces except for the new choice below.
+
+| Stage and chapter | Stage instruction | Pages |
+| --- | --- | --- |
+| Second engine axles | Build the second engine or swap in a finished one at the axle block. | Stub axle · Axle nut · Stub axle · Axle nut · Fuel plug |
+| Second engine thrust frame | Crane in the joint flange, fit its plugs and stand both axles on it. | Joint flange · Joint plugs · Air way · First axle · Second axle |
+| Second engine cross beams | Slide in both cross beams, then fit the fuel pipe and the rear socket. | Cross beams · Beam dowels · Fuel pipe · Rear socket |
+| Second engine base plate | Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets. | Base plate · Fuel elbow · Pump brackets |
+| Second engine pump mounting | Stand the finished pump on its brackets and press the wiring loom into its clips. | Pump · Wiring loom |
+| Second engine chamber mounting | Crane the second chamber onto its pump and close the barrel round them. | Service bed · Under the chamber · Pump meets chamber · Barrel · Twelve big screws |
+| Second engine covers | Plug in the outside leads, put on the armour ring and close both windows. | Outside leads · Armour ring · Last spin and covers |
+
+New at the axle block, “Finished engine” with “Swap” and “Swap in the finished engine”. Stub axle opens with “Stand the axle on the block. Swap in a finished engine, or fit the key and the side plate.” New refusal “Base plate missing”. Stage errors add “Mount the booster pump.” and generalise “the first chamber” and “the first engine” to “the booster chamber” and “the booster engine” for shared stages.

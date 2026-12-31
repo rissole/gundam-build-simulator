@@ -22,6 +22,13 @@ var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
 var permitted: Array
+## Optional limits on a single build within a nested exchange.
+var limits := {}
+## Individually identified stock taken from a crane rack in this exchange.
+var racked: Array = []
+
+func _allowed(build: String) -> Array:return limits.get(build,permitted)
+
 ## What the exchange under way has taken off the floor or the parts trolley.
 var _taken: Array = []
 
@@ -34,7 +41,8 @@ func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
 	var result := {}
 	for sid in slots:
-		if not permitted.is_empty() and sid not in permitted or slots[sid].has("assembly"):continue
+		if not _allowed(build).is_empty() and sid not in _allowed(build) or slots[sid].has("assembly"):continue
+		if sid in racked and game.model.items[sid].location.begins_with("support:plate_rack_"):continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -120,7 +128,7 @@ func fill(build: String) -> String:
 	var lying: Array = []
 	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
 	# The fill takes any free piece: nothing else lying about may go.
-	var elsewhere: Array = game.model.items.keys().filter(func(uid):return game.model.items[uid].owner.is_empty() and not game.model.items[uid].location in ["bin","pocket"] and not uid in lying).map(func(uid):return game.model.items[uid])
+	var elsewhere: Array = game.model.items.keys().filter(func(uid):return game.model.items[uid].owner.is_empty() and not game.model.items[uid].location in ["bin","pocket"] and not uid in lying and not uid in racked).map(func(uid):return game.model.items[uid])
 	for item in elsewhere:item.owner = "elsewhere"
 	# The model takes parts onto a coil or lead only on a stand, so it stands on
 	# one for the fill; nothing hears of it until it is back in the hands.
@@ -130,7 +138,7 @@ func fill(build: String) -> String:
 	for uid in lying:game.model.set_item_location(uid,"bin")
 	_taken.append_array(lying)
 	if not where.begins_with("support:"):assembly.location = "station:fill"
-	Staging.fill(game,build,permitted)
+	Staging.fill(game,build,_allowed(build))
 	assembly.location = where
 	game.model.selected_pocket = selected
 	for item in elsewhere:item.owner = ""

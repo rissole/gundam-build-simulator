@@ -962,6 +962,55 @@
       "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
     },
     {
+      "id": "booster_axles_second",
+      "title": "Second engine axles",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the second engine or swap in a finished one at the axle block."
+    },
+    {
+      "id": "booster_frame_second",
+      "title": "Second engine thrust frame",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane in the joint flange, fit its plugs and stand both axles on it."
+    },
+    {
+      "id": "booster_beams_second",
+      "title": "Second engine cross beams",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Slide in both cross beams, then fit the fuel pipe and the rear socket."
+    },
+    {
+      "id": "booster_base_second",
+      "title": "Second engine base plate",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
+    },
+    {
+      "id": "booster_engine_pump_second",
+      "title": "Second engine pump mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Stand the finished pump on its brackets and press the wiring loom into its clips."
+    },
+    {
+      "id": "booster_engine_chamber_second",
+      "title": "Second engine chamber mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the second chamber onto its pump and close the barrel round them."
+    },
+    {
+      "id": "booster_covers_second",
+      "title": "Second engine covers",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

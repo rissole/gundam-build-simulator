@@ -10,7 +10,10 @@ const NutWind = preload("res://scripts/nut_wind.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const FIRST := "booster_axle_1"
 const SECOND := "booster_axle_2"
-const LABELS = {"spin":"Spin the axle nut down","swap":"Swap in the finished axle"}
+const START := "booster_axle_3"
+const ENGINE := "booster_engine_2"
+const INNER := {"plug":"booster_fuel_plug_2","axle_3":START,"axle_4":"booster_axle_4","pump":"booster_pump_2","chamber":"booster_chamber_2"}
+const LABELS = {"engine_swap":"Swap in the finished engine","spin":"Spin the axle nut down","swap":"Swap in the finished axle"}
 const UNSPUN := "Spin the axle nut down"
 const FINISH := "Finish the axle"
 const DONE := {"spin":true}
@@ -49,7 +52,7 @@ func setup(workshop: Node) -> void:
 	arrows = WayArrows.new()
 	add_child(arrows)
 	arrows.setup(game.runtime)
-	for id in [FIRST,SECOND]:
+	for id in [FIRST,SECOND,START,INNER.axle_4]:
 		if not game.model.assemblies.has(id):continue
 		var spec: Dictionary = game.runtime.definition(id).axle
 		axles[id] = {"spec":spec,"wound":0.0,"made":{}}
@@ -85,7 +88,7 @@ func _can_spin(id: String) -> bool:return axles.has(id) and not axles[id].made.h
 func finished(id: String) -> bool:return axles[id].made == DONE and game.model.milestone(id,"ready")
 
 ## The finished axle, for the second while nothing is on it.
-func _offer() -> bool:return axles.size() == 2 and _on_block(SECOND) and game.model.bare_piece(SECOND) and finished(FIRST)
+func _offer() -> bool:return axles.has(SECOND) and _on_block(SECOND) and game.model.bare_piece(SECOND) and finished(FIRST)
 
 ## What is taken hold of: the nut's rim towards the player.
 func _spot(id: String) -> Vector3:
@@ -94,13 +97,54 @@ func _spot(id: String) -> Vector3:
 	var up: Vector3 = -frame.basis.x.normalized()
 	return middle+(game.camera.global_position-middle).slide(up).normalized()*RIM+up*ABOVE
 
-func _swap_point() -> Vector3:
-	var frame: Transform3D = game.runtime.node(SECOND).global_transform
+func _engine_offer() -> bool:
+	if not axles.has(START) or not _on_block(START) or not game.model.bare_piece(START):return false
+	return game.model.assemblies[ENGINE].location == "support:plate_rack_3" and game.model.milestone("booster_engine_1","ready") and game.model.assemblies[INNER.chamber].location == "support:chamber_bed_over_2"
+
+func _engine_copy() -> RefCounted:
+	var copy := FinishedCopy.new(game)
+	copy.racked = ["BP-212__002"]
+	return copy
+
+func _engine_error() -> String:
+	if not _engine_offer():return Refusal.FITTED
+	var cart: Node = game.equipment.get_equipment("engine_cart")
+	if cart.engine != ENGINE or cart.way != 1.0:return Refusal.MOVING if cart.blocked_reason.is_empty() else cart.blocked_reason
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if game.model.items["BP-212__002"].location != "support:plate_rack_4":return "Base plate missing"
+	return _engine_copy().shortage(ENGINE,INNER.values(),true)
+
+func _swap_engine() -> String:
+	var copy := _engine_copy()
+	var error: String = copy.exchange([ENGINE]+INNER.values(),func():
+		var model: AssemblyModel = game.model
+		model.assemblies[ENGINE].location = "support:engine_cart_2"
+		for sid in INNER:
+			var child: String = INNER[sid]
+			copy.fill(child)
+			copy.fill(ENGINE)
+			var supported: bool = model.slot_definition(ENGINE,sid).get("support_required",false)
+			model.assemblies[child].location = "support:crane_rigging" if supported else "held"
+			var result: Dictionary = model.install_supported(ENGINE,sid,child,"crane_rigging") if supported else model.install(ENGINE,sid,child)
+			if not result.ok:return str(result.error)
+		game.equipment.get_equipment("engine_frame").work(INNER.chamber,"screws")
+		return copy.fill(ENGINE))
+	if not error.is_empty():return error
+	game.equipment.get_equipment("engine_cart").settle()
+	for child in INNER.values():game.mount_build(child)
+	game.refresh_assembly_collision(ENGINE)
+	return ""
+
+func _swap_point(id := SECOND) -> Vector3:
+	var frame: Transform3D = game.runtime.node(id).global_transform
 	var up: Vector3 = -frame.basis.x.normalized()
 	return frame.origin+(game.camera.global_position-frame.origin).slide(up).normalized()*.148
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if _engine_offer():
+		var axle: Node3D = game.assembly_node(START)
+		result.append(control_entry(axle,"engine_swap","Finished engine",.12,{"verb":"Swap","allowed":[axle],"on_build":START,"on_work":true,"point":_swap_point(START)}))
 	if _offer():
 		var axle: Node3D = game.assembly_node(SECOND)
 		result.append(control_entry(axle,"swap:"+SECOND,"Finished axle",.12,{"verb":"Swap","allowed":[axle],"on_build":SECOND,"on_work":true,"point":_swap_point()}))
@@ -113,12 +157,14 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func action_error(action: String) -> String:
+	if action == "engine_swap":return _engine_error()
 	if action.begins_with("swap:"):return FinishedCopy.new(game).shortage(SECOND,[],true) if _offer() else "Finish the first axle"
 	if not _can_spin(action.get_slice(":",1)):return Refusal.FITTED
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func request(action: String) -> String:
 	var error := action_error(action)
+	if error.is_empty() and action == "engine_swap":return _swap_engine()
 	if error.is_empty() and action.begins_with("swap:"):
 		var copy: RefCounted = FinishedCopy.new(game)
 		error = copy.exchange([SECOND],func():
@@ -189,8 +235,10 @@ func way_controls(way: Array) -> Array[Dictionary]:return _entries(str(way[0]))
 ## piece's place is. What only lies in another pocket (left from the first axle) doesn't hide it.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if objective.op == "fit":
-		if not _offer() or not action_error("swap:"+SECOND).is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in kinds_in_hand()):return []
-		var offered := _entries("swap:"+SECOND)
+		var id := START if objective.command == "engine_swap" else SECOND
+		var offer := "engine_swap" if id == START else "swap:"+SECOND
+		if not action_error(offer).is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(id,sid).accepts in kinds_in_hand()):return []
+		var offered := _entries(offer)
 		for entry in offered:entry.leads = true
 		return offered
 	var action: String = "spin:"+str(game.manual_progress.tracked().get("owner",""))

@@ -1,4 +1,5 @@
 ROUTINE = (
+    'engine_swap_test',
     'frame_pump_test',
     'chamber_ports_test',
     'turbine_way_test',
@@ -63,6 +64,7 @@ ROUTINE = (
 )
 
 STAGED = {
+    'engine_swap_test': 'booster_covers',
     'crane_ride_crown_test': 'head_sensors',
     'turbine_way_test': 'booster_armoured',
     'engine_covers_test': 'booster_armoured',

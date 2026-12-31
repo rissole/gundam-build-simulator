@@ -56,7 +56,9 @@ def shelved(doc):
     # The room each takes is its drawn size: its solids are slimmer.
     drawn = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]
     sized = dict(doc, parts={k: dict(v, collision_shapes=drawn.get(k, v)["collision_shapes"]) for k, v in doc["parts"].items()})
-    out = core_storage.shelved(sized, [SHELF, AIR, SEALS, ARMOUR, BRACKETS], stock(doc))
+    out = core_storage.shelved(sized, [SHELF, AIR, SEALS, ARMOUR, BRACKETS], stock(doc), few={"BP-227": 1})  # one loom on display, replenished from stock
+    # Four stub axles side by side, their 424 mm lengths into the shelf.
+    out["BP-203"].update(rotation=[0, 90, 0], front=[300, 300], whole=False)
     for family, stands in out.items():
         if stands and stands["lean"]:
             stands["rail"] = leg_engine_storage.bearing(family, stands, sized)

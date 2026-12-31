@@ -3,10 +3,24 @@ extends "res://scripts/pit_stand.gd"
 ## out of the floor beside the service bed (models/rigs/engine-racks) once the first engine's axles and
 ## its fuel plug are finished, standing on its feet with the brakes on. Two pins come up into the joint
 ## flange as the crane lays it down, and hold it.
-const ENGINE := "booster_engine_1"
-const CHAMBER := "booster_chamber_1"
-const FIRST := ["booster_axle_1","booster_axle_2","booster_fuel_plug_1"]
-const SEAT := "support:engine_cart"
+const LEAD := "booster_engine_1"
+const NEXT := "booster_engine_2"
+const PARK := 2.65
+var travel := 0.0
+var parked: StaticBody3D
+var trolley: StaticBody3D
+var engine: String:
+	get:return NEXT if travel == PARK else LEAD
+
+func _first() -> Array:
+	var start := 3 if engine == NEXT else 1
+	return ["booster_axle_%d"%start,"booster_axle_%d"%(start+1),"booster_fuel_plug_"+engine.right(1)]
+
+func _closed() -> bool:
+	if not game.model.assemblies.has(LEAD) or not game.model.milestone(LEAD,"ready"):return false
+	var frame: Node = game.equipment.get_equipment("engine_frame")
+	return frame != null and frame.manual_proves({"owner":LEAD,"turned":"studs"})
+
 ## Screwed down on its feet, the brakes trodden, the pins 20 mm up into the flange, their tips under its
 ## upper face, and spread there (WM5).
 const FEET := .038
@@ -27,18 +41,29 @@ var ring_left := 0.0
 func setup(workshop: Node, layout: Node) -> void:
 	head = 1.9
 	_pit(workshop,"engine_cart",layout.layout().workshop.engine_cart,"engine_cart_pit","engine cart")
+	trolley = StaticBody3D.new()
+	trolley.set_meta("player_name","engine cart")
+	plate.add_child(trolley)
 	_build()
-	for box in data.solids:_solid(plate,box)
+	for box in data.solids:_solid(trolley,box)
 	# What the flange lies on: the crane's sweeps pass it over (guided_receiver.gd).
 	pads = StaticBody3D.new();pads.name = "Pads";pads.set_meta("player_name","engine cart")
 	plate.add_child(pads)
 	for box in data.pads:_solid(pads,box)
 	hardware = [pads.get_rid()]
+	pins = 1.0
+	_show_pins()
+	parked = trolley.duplicate()
+	add_child(parked)
+	for box in data.pads:_solid(parked,box)
+	pins = 0.0
+	_show_pins()
 	_begin()
+	_position_carts()
 
 func _build() -> void:
 	var at := func(node: String) -> Transform3D:return RigKit.at("engine_cart",node)
-	var moved := func(node: String, motion: Transform3D) -> Node3D:return RigKit.add(plate,"engine_cart",node,motion)
+	var moved := func(node: String, motion: Transform3D) -> Node3D:return RigKit.add(trolley,"engine_cart",node,motion)
 	moved.call("Chassis",at.call("Chassis"))
 	for i in 4:
 		moved.call("Caster%d"%i,at.call("Caster%d"%i))
@@ -48,29 +73,95 @@ func _build() -> void:
 	for i in 2:
 		draws.append({"node":moved.call("Draw%d"%i,at.call("Draw%d"%i)),"at":at.call("Draw%d"%i)})
 		for j in 4:collets.append({"node":moved.call("Collet%d%d"%[i,j],at.call("Collet%d%d"%[i,j])),"at":at.call("Collet%d%d"%[i,j])})
-	for piece in plate.find_children("*","MeshInstance3D",true,false):piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for piece in trolley.find_children("*","MeshInstance3D",true,false):piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func needed() -> bool:
-	if not game.model.assemblies.has(ENGINE):return false
-	if game.model.assemblies[ENGINE].location != "support:plate_rack_1" or _built():return true
-	return str(game.manual_progress.tracked().get("owner","")) == ENGINE if game.get("manual_progress") != null else false
+	if not game.model.assemblies.has(engine):return false
+	if engine == NEXT or game.model.assemblies[engine].location != "support:plate_rack_1" or _built():return true
+	return str(game.manual_progress.tracked().get("owner","")) == engine if game.get("manual_progress") != null else false
 
 func _finished(id: String) -> bool:
-	var bench: Node = game.equipment.get_equipment("fuel_plug" if id == FIRST[2] else "axle_nut") if game.equipment != null else null
+	var bench: Node = game.equipment.get_equipment("fuel_plug" if id == _first()[2] else "axle_nut") if game.equipment != null else null
 	return game.model.assemblies.has(id) and game.model.milestone(id,"ready") and (bench == null or bench.finished(id))
 
-func _built() -> bool:return FIRST.all(_finished)
-func _laid() -> bool:return game.model.assemblies.has(ENGINE) and game.model.assemblies[ENGINE].location == SEAT
+func _built() -> bool:return _first().all(_finished)
+func _laid() -> bool:return game.model.assemblies.has(engine) and game.model.assemblies[engine].location == ("support:engine_cart_2" if engine == NEXT else "support:engine_cart")
+
+func capture() -> Dictionary:return {"travel":travel}
+
+func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid engine cart position."]
+	if not data is Dictionary or not data.get("travel",0.0) is float:return bad
+	var distance: float = data.get("travel",0.0)
+	if not is_finite(distance) or distance < 0.0 or distance > PARK:return bad
+	if candidate != null and candidate.assemblies.has(NEXT):
+		if distance < PARK and candidate.assemblies[NEXT].location != "support:plate_rack_3":return bad
+		if distance > 0.0:
+			if not candidate.milestone(LEAD,"ready") or candidate.assemblies[LEAD].location != "support:engine_cart":return bad
+			var frame: Dictionary = world.get("equipment",{}).get("engine_frame",{}).get(LEAD,{})
+			if not frame.is_empty() and game.runtime.definition(LEAD).engine.moves.studs.pieces.any(func(sid):return frame.get(sid,0.0) != 1.0):return bad
+	return []
+
+func apply(saved: Dictionary) -> void:
+	travel = saved.get("travel",PARK if game.model.assemblies.has(NEXT) and game.model.assemblies[NEXT].location != "support:plate_rack_3" else 0.0)
+	_restore()
 
 func settle() -> void:
+	travel = PARK if _closed() else 0.0
+	_restore()
+
+func _restore() -> void:
 	super()
 	lay(game,"flange_1","receiver")
+	lay(game,"flange_2","receiver")
+	_position_carts()
 	pins = 1.0 if _laid() else 0.0
 	_show_pins()
 
+## Keep the draw pins engaged. The loaded cart vacates the well before its twin rises.
+func _position_carts() -> void:
+	parked.visible = travel > 0.0
+	parked.collision_layer = PhysicsLayers.WORLD if parked.visible else 0
+	parked.position = Vector3.FORWARD*travel
+	trolley.visible = travel == 0.0 or travel == PARK
+	trolley.collision_layer = PhysicsLayers.WORLD if trolley.visible and way == 1.0 else 0
+	pads.collision_layer = trolley.collision_layer
+	if travel > 0.0:
+		var body: Node3D = game.assembly_node(LEAD)
+		body.global_transform = Layout.authored_pose(Layout.layout().crane.tasks.flange_1.receiver_pose).translated(parked.position)
+		body.force_update_transform()
+
+func _lane_error() -> String:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = BoxShape3D.new()
+	query.shape.size = Vector3(1.9,2.85,PARK-travel+1.5)
+	query.transform.origin = global_position+Vector3(0,1.45,-(travel+PARK)*.5)
+	query.collision_mask = PhysicsLayers.ALL
+	var own: Array[RID] = []
+	MotionSweep.collect_rids(self,own)
+	MotionSweep.collect_rids(game.assembly_node(LEAD),own)
+	query.exclude = own
+	for hit in get_world_3d().direct_space_state.intersect_shape(query,16):
+		if hit.collider == game.player:return Refusal.STEP_BACK
+		var obstacle: String = Names.obstacle(game.model,hit.collider)
+		return Refusal.IN_THE_WAY if obstacle.is_empty() else Refusal.move(Names.brief(obstacle))
+	return ""
+
 func physics(delta: float) -> void:
-	super(delta)
 	if game.paused:return
+	if travel < PARK and _closed() and (travel > 0.0 or game.model.assemblies.booster_axle_3.location != "loose"):
+		blocked_reason = _lane_error()
+		if not blocked_reason.is_empty():return
+		travel = move_toward(travel,PARK,.65*delta)
+		if travel == PARK:
+			_move(0.0)
+			pins = 0.0
+			_show_pins()
+		_position_carts()
+		return
+	var previous := way
+	super(delta)
+	if way != previous:_position_carts()
 	if ring_left > 0.0:
 		ring_left = maxf(0.0,ring_left-delta)
 		_show_ring()
@@ -80,17 +171,17 @@ func physics(delta: float) -> void:
 	_show_pins()
 
 func fitted(id: String, sid: String) -> void:
-	if id != ENGINE or sid != _ring():return
+	if id != engine or sid != _ring():return
 	ring_left = SPRINGING
 	_show_ring()
 
-func _ring() -> String:return str(game.runtime.definition(ENGINE).engine.ring)
+func _ring() -> String:return str(game.runtime.definition(engine).engine.ring)
 
 func _show_ring() -> void:
-	for mesh in game.runtime.node(ENGINE).get_children():
+	for mesh in game.runtime.node(engine).get_children():
 		if mesh is MeshInstance3D and mesh.get_meta("slot_id","") == _ring():
 			mesh.mesh = game.source[_ring()+"__insertion" if ring_left > 0.0 else _ring()].mesh
-			mesh.transform = game.runtime.local_slot_pose(ENGINE,_ring()).translated(Vector3.DOWN*DROPS*ring_left/SPRINGING)
+			mesh.transform = game.runtime.local_slot_pose(engine,_ring()).translated(Vector3.DOWN*DROPS*ring_left/SPRINGING)
 
 func _show_pins() -> void:
 	for draw in draws:draw.node.transform = draw.at.translated(Vector3.UP*PINS*pins)
@@ -99,7 +190,8 @@ func _show_pins() -> void:
 # ------------------------------------------------------------------ where the crane lays the plates
 ## Why the crane doesn't start a plate's trip yet.
 func start_error(_uid: String = "") -> String:
-	if not _built():return "Finish the fuel plug" if FIRST.slice(0,2).all(_finished) else "Finish the axles"
+	if _uid == NEXT and engine != NEXT:return blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
+	if not _built():return "Finish the fuel plug" if _first().slice(0,2).all(_finished) else "Finish the axles"
 	return receiving_error()
 
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
@@ -108,10 +200,10 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 ## The chamber stands on the pump's two ports: the magnets keep it until the barrel does.
 func seat_holds(uid: String = "") -> bool:return support_secured(uid)
 func retention_error(uid: String = "") -> String:
-	if uid != CHAMBER:return ""
-	var screws: String = game.equipment.get_equipment("engine_frame").undone(ENGINE,"screws")
+	if uid != "booster_chamber_"+engine.right(1):return ""
+	var screws: String = game.equipment.get_equipment("engine_frame").undone(engine,"screws")
 	if not screws.is_empty():return screws
-	if not game.model.milestone(ENGINE,"met"):return "Drive the corner screw"
-	return "Drive the big screws" if game.model.milestone(ENGINE,"barrelled") else "Finish the barrel"
+	if not game.model.milestone(engine,"met"):return "Drive the corner screw"
+	return "Drive the big screws" if game.model.milestone(engine,"barrelled") else "Finish the barrel"
 func support_secured(uid: String = "", model: AssemblyModel = null, _state: Dictionary = {}) -> bool:
-	return uid != CHAMBER or (game.model if model == null else model).milestone(ENGINE,"bolted")
+	return not uid.begins_with("booster_chamber_") or (game.model if model == null else model).milestone("booster_engine_"+uid.right(1),"bolted")

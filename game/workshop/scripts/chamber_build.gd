@@ -303,16 +303,22 @@ func _inner() -> Dictionary:
 		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty() and id not in result.values())[0]
 	return result
 
+## The hanging screws belong to the later service-bed trip, even on a swapped chamber.
+func _copy() -> RefCounted:
+	var copy := FinishedCopy.new(game)
+	copy.limits[SECOND] = game.runtime.definition(SECOND).milestones.ready
+	return copy
+
 func _shortage() -> String:
 	var ring: String = chambers[SECOND].spec.ring
 	if not game.model.milestone(ring,"ready"):return Refusal.to("ring_catch","next:"+ring,"Finish the chamber rings")
-	return FinishedCopy.new(game).shortage(SECOND,_inner().values(),true)
+	return _copy().shortage(SECOND,_inner().values(),true)
 
 ## The second chamber whole, over on its guide vanes with its rings on, as the crane would leave it.
 func _swap() -> String:
 	var inner := _inner()
 	var ring: String = chambers[SECOND].spec.ring
-	var copy: RefCounted = FinishedCopy.new(game)
+	var copy: RefCounted = _copy()
 	var error: String = copy.exchange([SECOND]+inner.values(),func():
 		# What the hands hold goes in as well: with something in them no large piece can be fitted.
 		copy.empty_hands()

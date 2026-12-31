@@ -31,7 +31,7 @@ SHARED = {"w-12": "W-12 · M12 washer", "h-08025": "H-08025 · M8 × 25 screw", 
 # The player reads front and rear.
 RENAMED = {"BP-208": "Front beam", "BP-209": "Rear beam"}
 # The crane takes it off its rack as a loose piece.
-RACKED = {"BP-212__001": "support:plate_rack_2"}
+RACKED = {f"BP-212__00{i}": f"support:plate_rack_{2*i}" for i in (1, 2)}
 # Bought stock with a model of its own (models/boosters/src/thrust_hardware.py). By seat, the node that
 # isn't its number's: the flange's groove is shallower than the base plate's. The spring ring goes in squeezed.
 STOCK_MODEL, NODES, SQUEEZED = "boosters_thrust_hardware", {"OR-552": "OR-552__flange"}, {"R-80": "R-80__squeezed"}
@@ -68,11 +68,11 @@ def axle_solids(family, at):
     return []
 
 
-def axle(reg, sources, parts, unit):
+def axle(reg, sources, parts, number, unit):
     """A stub axle, stood on its tongue on the axle block: key, side plate and thrust ring go down over
     it and the nut draws the plate home on the cone (scripts/axle_nut.gd). Both of an engine are one
     drawing, the second turned round, and so are the pieces' places here."""
-    first, second = [page(reg, 1, name) for name in ("t1", "t2")]
+    first, second = [page(reg, number, name) for name in ("t1", "t2")]
     mine = [uid for p in (first, second) for uid in p["slots"] if sources[uid]["position"][0] > 0]
     root, key, plate, ring, nut, *screws, lock, lock_screw = mine
     assert [sources[uid]["family"] for uid in mine] == ["BP-203", "BP-204", "BP-202", "BP-205", "BP-206", *["H-10040"]*5, "BP-207", "H-08040"]
@@ -93,9 +93,11 @@ def axle(reg, sources, parts, unit):
     # Drawn as it stands: the tongue down, the key to the player.
     def view(title, shown, context, offsets):
         return [dict(title=title, sources=shown, context=context, direction=[-.9, 1, .55], up=[-1, 0, 0], offsets={uid: [-up, 0, 0] for uid, up in offsets.items()}, context_padding=.04)]
-    start = dict(fit(key), **(dict(machine="axle_nut", command="swap") if unit == 2 else {}))
+    start = dict(fit(key), **(dict(machine="axle_nut", command="swap") if unit == 2 else dict(machine="axle_nut", command="engine_swap") if unit == 3 else {}))
     goal = ("Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both."
-            if unit == 1 else "Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate.")
+            if unit in (1, 4) else "Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate.")
+    if unit == 3:
+        goal = "Stand the axle on the block. Swap in a finished engine, or fit the key and the side plate."
     down = view("Stub axle", [root, key, plate], [], {plate: .22})
     down[0]["offsets"][key] = [0, .12, 0]
     manual = [dict(title="Stub axle", goal=goal, slots=[key, plate], view="components", objectives=[start, fit(plate)], diagram_views=down),
@@ -124,10 +126,14 @@ def page(reg, unit, name):
     return next(p for p in reg["order"] if p["sub"] == "thrust" and p["unit"] == unit and p["page"] == name)
 
 
-def plug(reg, sources, parts):
+def plug_name(number):
+    return "booster_fuel_plug" if number == 1 else "booster_fuel_plug_2"
+
+
+def plug(reg, sources, parts, number):
     """The fuel plug, built on a workbench stand: spring, valve and seal go down its mouth and the seat
     ring is screwed down on them. Then a fingertip opens the valve (scripts/fuel_plug.gd)."""
-    planned = page(reg, 1, "t3")
+    planned = page(reg, number, "t3")
     body, spring, valve, seal, ring = planned["slots"]
     assert [sources[uid]["family"] for uid in planned["slots"]] == ["BP-215", "BP-217", "BP-216", "OR-038", "BP-218"]
     slots, before = {}, []
@@ -243,17 +249,17 @@ def frame_solids(family):
     return []
 
 
-def engine(reg, sources, parts):
+def engine(reg, sources, parts, number):
     """The thrust frame, upside down on the engine cart (scripts/engine_cart.gd): the crane brings the
     joint flange, and everything else goes on it from above."""
-    planned = page(reg, 1, "t4")
+    planned = page(reg, number, "t4")
     flange, ring, plug, *screws, seal, air = planned["slots"]
     assert [sources[uid]["family"] for uid in planned["slots"]] == ["BP-201", "R-80", "BP-222", "H-06016", "H-06016", "OR-552", "BP-210"]
     frame = sources[flange]["position"]
-    body = page(reg, 1, "t3")["slots"][0]
+    body = page(reg, number, "t3")["slots"][0]
     here = lambda at: vec(a-b for a, b in zip(at, frame))
     socket = here(sources[body]["position"])
-    slots = {"plug": dict(requires=[flange], assembly="booster_fuel_plug", milestone="ready", label="Fuel plug", snap_position=socket,
+    slots = {"plug": dict(requires=[flange], assembly=plug_name(number), milestone="ready", label="Fuel plug", snap_position=socket,
                           snap_rotation_degrees=[0, 0, 0], target=vec([socket[0], socket[1]-.010, socket[2]]))}
     before = {flange: [], ring: ["plug"], plug: [flange], **{uid: [plug] for uid in screws}, seal: [flange], air: [seal]}
     # Aimed at on the metal and the rubber themselves: both are open rings.
@@ -266,12 +272,12 @@ def engine(reg, sources, parts):
         if uid in aim:
             slots[uid].update(target_offset=aim[uid], sight_depth=.03)
     slots[ring]["render"] = "separate"            # springs open in its groove
-    task, name = "flange_1", "booster_engine_1"
+    task, name = f"flange_{number}", f"booster_engine_{number}"
     done = dict(machine="service_crane", task=task, phase="released")
     ride = lambda command, **more: dict(op="operate", machine="service_crane", command="ride_"+command, task=task, completed_by=done, **more)
     clear = dict(op="operate", machine="engine_head", command="clear", task=task, completed_by=dict(machine="engine_head", owner="@self", turned="clear"))
     fit = lambda *uids: dict(op="fit", slots=list(uids))
-    inside = page(reg, 1, "t3")["slots"]
+    inside = page(reg, number, "t3")["slots"]
     units = dict(plug=inside)     # the pieces of the finished builds that go on
     # Drawn as it stands, upside down.
     def view(title, shown, context, up):
@@ -291,9 +297,9 @@ def engine(reg, sources, parts):
                    objectives=[fit(seal), fit(air)], diagram_views=view("Air way", [seal, air], [flange, *inside, *joint[1:]], {seal: .10, air: .26}))]
     ready = [flange, *joint, seal, air]
     made = dict(joined=[flange, *joint], piped=ready)     # milestones
-    screws = page(reg, 1, "t5")["slots"]
+    screws = page(reg, number, "t5")["slots"]
     for unit, side in ((1, 1), (2, -1)):
-        root, name_, sid = page(reg, 1, "t1")["slots"][unit-1], f"booster_axle_{unit}", f"axle_{unit}"
+        root, name_, sid = page(reg, number, "t1")["slots"][unit-1], f"booster_axle_{2*number-2+unit}", f"axle_{2*number-2+unit}"
         its = [uid for uid in screws if sources[uid]["position"][0]*side > 0]
         at = here(sources[root]["position"])
         slots[sid] = dict(requires=[air], assembly=name_, milestone="ready", label="Axle", support_required=True, source_supports=["crane_rigging"],
@@ -303,7 +309,7 @@ def engine(reg, sources, parts):
         done = dict(machine="service_crane", task=sid, phase="released")
         head = lambda command: dict(op="operate", machine="engine_head", command=command, task=sid, completed_by=dict(machine="engine_head", owner="@self", turned=command))
         ride = lambda command: dict(op="operate", machine="service_crane", command="ride_"+command, task=sid, completed_by=done)
-        whole = [uid for p in ("t1", "t2") for uid in page(reg, 1, p)["slots"] if sources[uid]["position"][0]*side > 0]
+        whole = [uid for p in ("t1", "t2") for uid in page(reg, number, p)["slots"] if sources[uid]["position"][0]*side > 0]
         title = "First axle" if unit == 1 else "Second axle"
         manual.append(dict(title=title, goal="Take the crane, lay the "+title.lower()+" down in the air and stand its side plate on the joint flange. Drive its four screws.",
                            slots=[sid, *its], view="components",
@@ -315,7 +321,7 @@ def engine(reg, sources, parts):
                            diagram_views=view(title, [*whole, *its], ready, {**{uid: .22 for uid in whole}, **{uid: .34 for uid in its}})))
         units[sid] = whole
         ready = made[f"axled_{unit}"] = ready+[sid, *its]
-    fore, aft, *pins = planned = page(reg, 1, "t6")["slots"]
+    fore, aft, *pins = planned = page(reg, number, "t6")["slots"]
     pins, screws = pins[:4], pins[4:]
     assert [sources[uid]["family"] for uid in planned] == ["BP-208", "BP-209", *["D-12040"]*4, *["H-12040"]*4]
     for uid, before in {fore: ready, aft: [fore], **{uid: [aft] for uid in pins}, **{uid: pins for uid in screws}}.items():
@@ -338,7 +344,7 @@ def engine(reg, sources, parts):
                        diagram_views=view("Beam dowels", [*pins, *screws], [*ready, fore, aft], {uid: .34 for uid in screws})))
     manual[-1]["diagram_views"][0]["offsets"].update({uid: out(uid, .14) for uid in pins})
     ready = made["beamed"] = ready+planned
-    seal, pipe, housing, *screws, loom, rear = planned = page(reg, 1, "t7")["slots"]
+    seal, pipe, housing, *screws, loom, rear = planned = page(reg, number, "t7")["slots"]
     assert [sources[uid]["family"] for uid in planned] == ["OR-028", "BP-219", "BP-223", *["H-08025"]*4, "BP-225", "BP-224"]
     order = {seal: ready, pipe: [seal], housing: [pipe], **{uid: [housing] for uid in screws}, loom: [housing], rear: [*screws, loom]}
     for uid, before in order.items():
@@ -360,7 +366,7 @@ def engine(reg, sources, parts):
     manual[-1]["diagram_views"][0].update(direction=[.6, -1, .7])
     manual[-1]["diagram_views"][0]["offsets"].update({housing: [0, 0, .12], rear: [0, 0, .34], **{uid: [0, 0, .24] for uid in screws}})
     ready = made["rear"] = ready+planned
-    seal, plate, *screws = planned = page(reg, 1, "t8")["slots"]
+    seal, plate, *screws = planned = page(reg, number, "t8")["slots"]
     assert [sources[uid]["family"] for uid in planned] == ["OR-552", "BP-212", *["H-12035"]*16]
     for uid, before in {seal: ready, plate: [seal], **{uid: [plate] for uid in screws}}.items():
         kind = sources[uid]["family"].lower()
@@ -368,19 +374,19 @@ def engine(reg, sources, parts):
     slots[seal].update(target_offset=[.194, .001, .194], sight_depth=.03)
     slots[plate].update(support_required=True, source_supports=["crane_rigging"], collision_shapes=frame_solids("BP-212"))
     made["sealed"] = [*ready, seal]
-    done = dict(machine="service_crane", task="base_1", phase="released")
-    ride = lambda command: dict(op="operate", machine="service_crane", command="ride_"+command, task="base_1", completed_by=done)
-    off = dict(op="operate", machine="engine_head", command="base_off", task="base_1", completed_by=dict(machine="engine_head", owner="@self", turned="base_off"))
+    done = dict(machine="service_crane", task=f"base_{number}", phase="released")
+    ride = lambda command: dict(op="operate", machine="service_crane", command="ride_"+command, task=f"base_{number}", completed_by=done)
+    off = dict(op="operate", machine="engine_head", command="base_off", task=f"base_{number}", completed_by=dict(machine="engine_head", owner="@self", turned="base_off"))
     manual.append(dict(title="Base plate", goal="Lay the round seal on the air way. Take the crane, lower the base plate onto the frame and drive its sixteen screws.",
                        slots=planned, view="components",
                        objectives=[fit(seal), ride("call"), ride("pickup"), ride("engage"), ride("carry"),
-                                   dict(op="seat", slot=plate, task="base_1", via=dict(machine="service_crane", command="ride_seat"), completed_by=done,
-                                        requires_state=dict(machine="service_crane", task="base_1", phase="arrived")),
+                                   dict(op="seat", slot=plate, task=f"base_{number}", via=dict(machine="service_crane", command="ride_seat"), completed_by=done,
+                                        requires_state=dict(machine="service_crane", task=f"base_{number}", phase="arrived")),
                                    ride("release"), off, fit(*screws)],
-                       machine_scope=dict(service_crane=dict(task="base_1")), completed_by=dict(all=[dict(owner=name, slot=plate), done]),
+                       machine_scope=dict(service_crane=dict(task=f"base_{number}")), completed_by=dict(all=[dict(owner=name, slot=plate), done]),
                        diagram_views=view("Base plate", planned, ready, {seal: .10, plate: .30, **{uid: .42 for uid in screws}})))
     ready = made["based"] = ready+planned
-    planned = page(reg, 1, "t9")["slots"]
+    planned = page(reg, number, "t9")["slots"]
     (elbow, seal, *screws, nose), brackets, ends = planned[:5], planned[5:8], planned[8:]
     assert [sources[uid]["family"] for uid in (seal, elbow, *screws, nose, *brackets, *ends)] == ["OR-028", "BP-220", "H-08025", "H-08025", "OR-066", *["BP-214"]*3, *["H-12035"]*6]
     own = lambda uid: min(brackets, key=lambda b: math.dist(sources[b]["position"], sources[uid]["position"]))
@@ -407,13 +413,13 @@ def engine(reg, sources, parts):
                        slots=planned, view="components", objectives=[fit(*brackets), fit(*ends)],
                        diagram_views=view("Pump brackets", planned, ready, {**{uid: .24 for uid in brackets}, **{uid: .40 for uid in ends}})))
     ready = made["bracketed"] = ready+planned
-    planned = page(reg, 1, "t10")["slots"]
+    planned = page(reg, number, "t10")["slots"]
     washers, screws = planned[:3], planned[3:]
     assert [sources[uid]["family"] for uid in planned] == [*["W-12"]*3, *["H-12040"]*3]
-    whole = [uid for p in reg["order"] if p["sub"] == "pump" and p["unit"] == 1 for uid in p["slots"]]
+    whole = [uid for p in reg["order"] if p["sub"] == "pump" and p["unit"] == number for uid in p["slots"]]
     root = next(uid for uid in whole if uid.startswith("BP-101"))
     # Aimed at between the three brackets, where the pump comes to stand.
-    slots["pump"] = dict(requires=[nose, *ends], assembly="booster_pump_1", milestone="ready", label="Booster pump",
+    slots["pump"] = dict(requires=[nose, *ends], assembly=f"booster_pump_{number}", milestone="ready", label="Booster pump",
                          snap_position=here(reg["sources"][root]["position"]), snap_rotation_degrees=[0, 0, 0], target=here([0, -.600, 0]))
     near = lambda uid, among: min(among, key=lambda w: math.dist(sources[w]["position"], sources[uid]["position"]))
     for uid, before in {**{uid: ["pump"] for uid in washers}, **{uid: [near(uid, washers)] for uid in screws}}.items():
@@ -424,7 +430,7 @@ def engine(reg, sources, parts):
                        diagram_views=view("Pump", [*whole, *planned], ready, {**{uid: .30 for uid in whole}, **{uid: .46 for uid in washers}, **{uid: .60 for uid in screws}})))
     units["pump"] = whole
     ready = made["pumped"] = ready+["pump", *planned]
-    *clips, loom, lead = planned = page(reg, 1, "t11")["slots"]
+    *clips, loom, lead = planned = page(reg, number, "t11")["slots"]
     assert [sources[uid]["family"] for uid in planned] == [*["BP-226"]*5, "BP-227", "BP-221"]
     for uid, before in {**{uid: screws for uid in clips}, loom: clips, lead: [loom]}.items():
         kind = sources[uid]["family"].lower()
@@ -442,30 +448,30 @@ def engine(reg, sources, parts):
     manual[-1]["diagram_views"][0]["offsets"].update({uid: vec(around(uid)) for uid in clips})
     ready = made["loomed"] = ready+planned
     # The chamber hangs on the crane from its landing until the barrel's twelve big screws hold it.
-    task, planned = "joined_1", page(reg, 1, "t13")["slots"]
+    task, planned = f"joined_{number}", page(reg, number, "t13")["slots"]
     fuel, gas, corner = planned
     assert [sources[uid]["family"] for uid in planned] == ["OR-080", "BP-230", "H-08035"]
-    hanging = [uid for p in reg["order"] if p["unit"] == 1 and (p["sub"] == "chamber" or (p["sub"], p["page"]) == ("thrust", "t12")) for uid in p["slots"]]
+    hanging = [uid for p in reg["order"] if p["unit"] == number and (p["sub"] == "chamber" or (p["sub"], p["page"]) == ("thrust", "t12")) for uid in p["slots"]]
     for uid, before in {fuel: ready, gas: ready, corner: ["chamber"]}.items():
         kind = sources[uid]["family"].lower()
         slots[uid] = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
         if uid != corner:
             slots[uid].update(target_offset=[.0375, .001, 0], sight_depth=.03)
-    slots["chamber"] = dict(requires=[fuel, gas], assembly="booster_chamber_1", milestone="hung", label="Booster chamber", support_required=True, source_supports=["crane_rigging"],
-                            snap_position=here(reg["sources"]["BP-157__001"]["position"]), snap_rotation_degrees=[0, 0, 0])
+    slots["chamber"] = dict(requires=[fuel, gas], assembly=f"booster_chamber_{number}", milestone="hung", label="Booster chamber", support_required=True, source_supports=["crane_rigging"],
+                            snap_position=here(reg["sources"][f"BP-157__00{number}"]["position"]), snap_rotation_degrees=[0, 0, 0])
     made["sealed_ports"] = [*ready, fuel, gas]
     on = dict(machine="service_crane", task=task, phase="delivered")
     ride = lambda command, done=on: dict(op="operate", machine="service_crane", command="ride_"+command, task=task, completed_by=done)
     out = dict(op="operate", machine="engine_bed", command="shoes_out", completed_by=dict(machine="engine_bed", owner="@self", turned="shoes_out"))
-    manual.append(dict(title=page(reg, 1, "t13")["title"], goal="Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off. From under the ports, wind in the six flange screws, then drive the corner screw.",
+    manual.append(dict(title=page(reg, number, "t13")["title"], goal="Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off. From under the ports, wind in the six flange screws, then drive the corner screw.",
                        slots=[fuel, gas, "chamber", corner], view="components",
                        objectives=[fit(fuel), fit(gas), ride("call"), ride("pickup"), ride("engage"), out, ride("carry"),
                                    dict(op="seat", slot="chamber", task=task, via=dict(machine="service_crane", command="ride_seat"), completed_by=on), move("screws"), fit(corner)],
                        machine_scope=dict(service_crane=dict(task=task)),
-                       diagram_views=view(page(reg, 1, "t13")["title"], [fuel, gas, *hanging, corner], ready, {**{uid: .10 for uid in (fuel, gas)}, **{uid: .34 for uid in hanging}, corner: -.10})))
+                       diagram_views=view(page(reg, number, "t13")["title"], [fuel, gas, *hanging, corner], ready, {**{uid: .10 for uid in (fuel, gas)}, **{uid: .34 for uid in hanging}, corner: -.10})))
     units["chamber"] = hanging
     ready = made["met"] = [*ready, fuel, gas, "chamber", corner]
-    *halves, pin, pin_, lock, lock_ = planned = page(reg, 1, "t14")["slots"]
+    *halves, pin, pin_, lock, lock_ = planned = page(reg, number, "t14")["slots"]
     pins, locks = [pin, pin_], [lock, lock_]
     assert [sources[uid]["family"] for uid in planned] == [*["BP-231"]*2, *["BP-232"]*2, *["H-06016"]*2]
     for uid, before in {**{uid: [corner] for uid in halves}, **{uid: halves for uid in pins}, **{uid: [near(uid, pins)] for uid in locks}}.items():
@@ -485,7 +491,7 @@ def engine(reg, sources, parts):
                        diagram_views=view("Barrel", planned, ready, {**{uid: .50 for uid in pins}, **{uid: .60 for uid in locks}})))
     manual[-1]["diagram_views"][0]["offsets"].update({uid: vec(v*.34 for v in moves[name_]["out"]) for uid, name_ in zip(halves, ("near", "far"))})
     ready = made["barrelled"] = ready+planned
-    planned = page(reg, 1, "t15")["slots"]
+    planned = page(reg, number, "t15")["slots"]
     washers, screws = planned[:12], planned[12:]
     assert [sources[uid]["family"] for uid in planned] == [*["W-16"]*12, *["H-16055"]*12]
     for uid, before in {**{uid: locks for uid in washers}, **{uid: [near(uid, washers)] for uid in screws}}.items():
@@ -493,10 +499,10 @@ def engine(reg, sources, parts):
         slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
     off = dict(machine="service_crane", task=task, phase="released")
     away = dict(op="operate", machine="engine_head", command="joined_off", task=task, completed_by=dict(machine="engine_head", owner="@self", turned="joined_off"))
-    manual.append(dict(title=page(reg, 1, "t15")["title"], goal="Lay a washer on each of the twelve holes and drive the big screws down into the barrel. Then take the crane off the chamber.",
+    manual.append(dict(title=page(reg, number, "t15")["title"], goal="Lay a washer on each of the twelve holes and drive the big screws down into the barrel. Then take the crane off the chamber.",
                        slots=planned, view="components", objectives=[fit(*washers), fit(*screws), ride("call", off), ride("release", off), away],
                        machine_scope=dict(service_crane=dict(task=task)), completed_by=dict(all=[off, away["completed_by"]]),
-                       diagram_views=view(page(reg, 1, "t15")["title"], planned, ready, {**{uid: .12 for uid in washers}, **{uid: .24 for uid in screws}})))
+                       diagram_views=view(page(reg, number, "t15")["title"], planned, ready, {**{uid: .12 for uid in washers}, **{uid: .24 for uid in screws}})))
     ready = made["bolted"] = ready+planned
 
     def simple(uid, before, **more):
@@ -504,7 +510,7 @@ def engine(reg, sources, parts):
         slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before, **more)
 
     radial = lambda uid: (lambda x, z: vec([x/math.hypot(x, z), 0, z/math.hypot(x, z)]))(sources[uid]["position"][0], sources[uid]["position"][2])
-    planned = page(reg, 1, "t16")["slots"]
+    planned = page(reg, number, "t16")["slots"]
     blocks, screws, leads = planned[:2], planned[2:6], planned[6:]
     assert [sources[uid]["family"] for uid in planned] == [*["BP-233"]*2, *["H-06016"]*4, *["BP-234"]*2, "BP-235"]
     for uid in blocks:
@@ -517,11 +523,11 @@ def engine(reg, sources, parts):
         simple(uid, [screw for screw in screws if near(screw, blocks) == near(uid, blocks)], render="separate", target_offset=plug_at)
     moves["leads"] = dict(how="push", pieces=leads, name="Lead", verb="Plug in", out=[0, -1, 0], far=.030, rim=.006, near=.03,
                           grips={uid: slots[uid]["target_offset"] for uid in leads})
-    manual.append(dict(title=page(reg, 1, "t16")["title"], goal="Screw a socket block on both sides of the barrel. Hang two igniter leads and the sensor lead over them and plug each one in.",
+    manual.append(dict(title=page(reg, number, "t16")["title"], goal="Screw a socket block on both sides of the barrel. Hang two igniter leads and the sensor lead over them and plug each one in.",
                        slots=planned, view="components", objectives=[fit(*blocks), fit(*screws), fit(*leads), move("leads")],
-                       diagram_views=view(page(reg, 1, "t16")["title"], planned, ready, {**{uid: .10 for uid in screws}, **{uid: .20 for uid in leads}})))
+                       diagram_views=view(page(reg, number, "t16")["title"], planned, ready, {**{uid: .10 for uid in screws}, **{uid: .20 for uid in leads}})))
     ready = made["wired"] = ready+planned
-    planned = page(reg, 1, "t17")["slots"]
+    planned = page(reg, number, "t17")["slots"]
     posts, arcs, screws, pins = planned[:4], planned[4:8], planned[8:12], planned[12:]
     assert [sources[uid]["family"] for uid in planned] == [*["BP-236"]*4, *["BP-237"]*4, *["H-10035"]*4, *["D-08030"]*4]
     for uid in posts:
@@ -534,11 +540,11 @@ def engine(reg, sources, parts):
     for uid in pins:
         simple(uid, screws, render="separate")
     moves["ring_pins"] = dict(how="tap", pieces=pins, name="Dowel", out=[0, -1, 0], far=.018, grip=[0, -.015, 0])
-    manual.append(dict(title=page(reg, 1, "t17")["title"], goal="Turn four armour posts into the barrel. Hang an arc on each, screw it on and tap a dowel through where two arcs meet.",
+    manual.append(dict(title=page(reg, number, "t17")["title"], goal="Turn four armour posts into the barrel. Hang an arc on each, screw it on and tap a dowel through where two arcs meet.",
                        slots=planned, view="components", objectives=[fit(*posts), fit(*arcs), fit(*screws), fit(*pins), move("ring_pins")],
-                       diagram_views=view(page(reg, 1, "t17")["title"], planned, ready, {**{uid: .15 for uid in pins}})))
+                       diagram_views=view(page(reg, number, "t17")["title"], planned, ready, {**{uid: .15 for uid in pins}})))
     ready = made["armoured"] = ready+planned
-    planned = page(reg, 1, "t18")["slots"]
+    planned = page(reg, number, "t18")["slots"]
     seals, covers, studs = planned[:2], planned[2:4], planned[4:]
     assert [sources[uid]["family"] for uid in planned] == [*["BP-239"]*2, *["BP-238"]*2, *["BP-240"]*8]
     for uid in seals:
@@ -550,9 +556,9 @@ def engine(reg, sources, parts):
     moves["studs"] = dict(how="spin", pieces=studs, name="Quarter-turn stud", verb="Turn", far=.004, turns=.25, grip=[.014, 0, 0], rim=.009, near=.02,
                           outs={uid: radial(uid) for uid in studs})
     last = dict(op="operate", machine="pump_drive", command="last", completed_by=dict(machine="pump_drive", owner="@self", turned="last"))
-    manual.append(dict(title=page(reg, 1, "t18")["title"], goal="Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each.",
+    manual.append(dict(title=page(reg, number, "t18")["title"], goal="Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each.",
                        slots=planned, view="components", objectives=[last, fit(*seals), fit(*covers), fit(*studs), move("studs")],
-                       diagram_views=view(page(reg, 1, "t18")["title"], planned, ready, {})))
+                       diagram_views=view(page(reg, number, "t18")["title"], planned, ready, {})))
     # Outwards, the way they come.
     for page_, spread in ((manual[-3], .12), (manual[-2], .16), (manual[-1], .20)):
         offsets = page_["diagram_views"][0]["offsets"]
@@ -561,7 +567,7 @@ def engine(reg, sources, parts):
             offsets[uid] = vec(a+far*b for a, b in zip(offsets.get(uid, [0, 0, 0]), radial(uid)))
     ready = made["covered"] = ready+planned
     home, turned = engine_stands.on_rack(flange, frame)
-    parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
+    parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location=f"support:plate_rack_{2*number-1}", home=home, home_rotation_degrees=turned)
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
                         milestones=dict(made, ready=ready), slots=slots, manual=manual, engine=dict(ring=ring, moves=moves, waits=dict.fromkeys(halves, "screws")))
 
@@ -570,7 +576,7 @@ def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16", "t17", "t18")]
+    pages = [page(reg, number, f"t{i}") for number in (1, 2) for i in range(1, 19)]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]
@@ -591,17 +597,30 @@ def generate():
         shaped = frame_solids(sources[uid]["family"])
         if shaped:
             parts[sources[uid]["family"].lower()]["collision_shapes"] = shaped
-    parent, frame = engine(reg, sources, parts)
-    assemblies = dict(booster_fuel_plug=plug(reg, sources, parts))
-    builds = []
-    for unit in (1, 2):
-        name = "booster_axle_"+str(unit)
-        assemblies[name] = axle(reg, sources, parts, unit)
-        builds.append(dict(id=name, definition=name, label="Axle", base=pages[0]["slots"][unit-1], home=[0, 0, 0], home_rotation_degrees=[0, 0, 0],
-                           home_shelf=True, home_aside=round(.35*(2*unit-3), 2)))
-    builds += [dict(id="booster_fuel_plug_1", definition="booster_fuel_plug", label="Fuel plug", base=pages[2]["slots"][0],
-                   home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=0)]
-    assemblies[parent["id"]] = frame
+    assemblies, builds, parents, chapters_to_add = {}, [], [], []
+    for number in (1, 2):
+        parent, frame = engine(reg, sources, parts, number)
+        parents.append(parent)
+        assemblies[plug_name(number)] = plug(reg, sources, parts, number)
+        axles = []
+        for side in (1, 2):
+            unit = 2*number-2+side
+            name = f"booster_axle_{unit}"
+            axles.extend([[name, 0], [name, 1]])
+            assemblies[name] = axle(reg, sources, parts, number, unit)
+            builds.append(dict(id=name, definition=name, label="Axle", base=page(reg, number, "t1")["slots"][side-1], home=[0, 0, 0], home_rotation_degrees=[0, 0, 0],
+                               home_shelf=True, home_aside=round(.35*(unit-2.5), 3)))
+        fuel = f"booster_fuel_plug_{number}"
+        builds.append(dict(id=fuel, definition=plug_name(number), label="Fuel plug", base=page(reg, number, "t3")["slots"][0],
+                           home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=-.11*(number-1)))
+        assemblies[parent["id"]] = frame
+        cuts = [0, BEAMS, BASE, PUMP, JOINED, COVERS, len(frame["manual"])]
+        sections = [axles+[[fuel, 0]]] + [[[parent["id"], i] for i in range(lo, hi)] for lo, hi in zip(cuts, cuts[1:])]
+        sections[-2][:0] = [[f"booster_chamber_{number}", i] for i in range(SERVED, SERVED+2)]
+        for (key, title), steps in zip(CHAPTERS, sections):
+            if number == 2:
+                key, title = key+"_second", "Second engine "+title.removeprefix("Booster ").removeprefix("engine ")
+            chapters_to_add.append((key, title, steps))
     for key, wanted in keep.items():
         path = ROOT/reg["models"][key]
         if key not in ("chest_hardware", "engine_hardware"):
@@ -609,19 +628,13 @@ def generate():
             files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
         models[key] = "res://"+path.relative_to(HERE.parent).as_posix()
     doc = dict(version=1, about="Generated by tools/author_thrust.py", parts=parts, models=models, sources=sources,
-               items=items, supports={}, assemblies=assemblies, builds=builds, parents=[parent])
+               items=items, supports={}, assemblies=assemblies, builds=builds, parents=parents)
     engine_crane.register(doc)
     files[OUT/"thrust.json"] = text(doc).encode()
-    steps = dict(booster_axles=[["booster_axle_1", 0], ["booster_axle_1", 1], ["booster_axle_2", 0], ["booster_axle_2", 1], ["booster_fuel_plug_1", 0]],
-                 booster_frame=[[parent["id"], i] for i in range(BEAMS)], booster_beams=[[parent["id"], i] for i in range(BEAMS, BASE)],
-                 booster_base=[[parent["id"], i] for i in range(BASE, PUMP)],
-                 booster_engine_pump=[[parent["id"], i] for i in range(PUMP, JOINED)],
-                 booster_engine_chamber=[["booster_chamber_1", i] for i in range(SERVED, SERVED+2)]+[[parent["id"], i] for i in range(JOINED, COVERS)],
-                 booster_covers=[[parent["id"], i] for i in range(COVERS, len(frame["manual"]))])
     path = ASSETS/"manual-chapters.json"
     chapters, after = path.read_text(), AFTER
-    for name, title in CHAPTERS:
-        chapters, after = chapter(chapters, name, title, after, steps[name]), name
+    for name, title, steps in chapters_to_add:
+        chapters, after = chapter(chapters, name, title, after, steps), name
     files[path] = chapters.encode()
     return files
 

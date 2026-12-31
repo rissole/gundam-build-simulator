@@ -403,10 +403,10 @@ def valve(reg, page):
                 valve=dict(axis=vec([math.sqrt(.5),0,-math.sqrt(.5)]),pivot=pivot,turns=[spindle,disc]+screws,disc=disc,screws=screws))
 
 
-def served(reg, name, root, slots, shown, hung):
+def served(reg, unit, name, root, slots, shown, hung):
     """The turned chamber on the service bed (tools/engine_stands.py), and what is hung in its lower
     flanges there, from under it: the first engine's t12."""
-    task = "service_1"
+    task = f"service_{unit}"
     done = dict(machine="service_crane",task=task,phase="released")
     ride = lambda command, **more:dict(op="operate",machine="service_crane",command="ride_"+command,task=task,completed_by=done,**more)
     shoes = dict(op="operate",machine="engine_bed",command="shoes",completed_by=dict(machine="engine_bed",owner="@self",turned="shoes"))
@@ -427,7 +427,7 @@ def served(reg, name, root, slots, shown, hung):
     # Drawn as it stands there, the second page from under it.
     def view(title, sources, context, direction, offsets):
         return [dict(title=title,sources=sources,context=context,direction=direction,up=[0,-1,0],offsets=offsets,context_padding=.04)]
-    rings = [page for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==1 and page["page"] in ("c1","c2")]
+    rings = [page for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==unit and page["page"] in ("c1","c2")]
     whole = [uid for page in [*rings,*shown] for uid in page["slots"]]
     ports = [uid for page in shown[-4:-1] for uid in page["slots"]]
     return [dict(title="Service bed",goal="Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets.",
@@ -701,7 +701,7 @@ def chamber(reg, unit, pages, hung=()):
                                                {**{uid:[0,-.30,0] for uid in ring_pieces},**{uid:[0,.16,0] for uid in turned["slots"]}}))))
     ready = list(slots)
     if hung:
-        manual.extend(served(reg,name,root,slots,every,list(hung)))
+        manual.extend(served(reg,unit,name,root,slots,every,list(hung)))
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
@@ -710,7 +710,7 @@ def chamber(reg, unit, pages, hung=()):
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
                     frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=ready,**(dict(hung=list(slots)) if hung else {})),slots=slots,manual=manual,
                     # Pushed up by the pump's flanges, by the key in its tip each goes back down into its thread.
-                    **(dict(engine=dict(on="booster_engine_1",moves=dict(screws=dict(how="push",pieces=list(hung[:6]),name="Flange screw",verb="Screw in",out=[0,-1,0],
+                    **(dict(engine=dict(on=f"booster_engine_{unit}",moves=dict(screws=dict(how="push",pieces=list(hung[:6]),name="Flange screw",verb="Screw in",out=[0,-1,0],
                                                                                     far=.012,turns=8,speed=.012,grip=[0,.024,0],near=.04)))) if hung else {}),
                     chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,ring=rings,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
@@ -778,7 +778,7 @@ def generate():
                 parts[kind]["handling"] = dict(rotation_degrees=[90,0,0])
         # What goes on the first one over the service bed is the thrust frame's stock (author_thrust.py);
         # the second one's comes with the second engine.
-        hung = next(p for p in reg["order"] if p["sub"]=="thrust" and p["unit"]==1 and p["page"]=="t12")["slots"] if unit==1 else ()
+        hung = next(p for p in reg["order"] if p["sub"]=="thrust" and p["unit"]==unit and p["page"]=="t12")["slots"]
         parent,assembly,support = chamber(reg,unit,pages,hung)
         parents.append(parent)
         assemblies[parent["id"]] = assembly

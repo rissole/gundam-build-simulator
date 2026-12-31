@@ -19,7 +19,7 @@ func run() -> void:
 	spec = machine.plugs[PLUG].spec
 	# Setup only: both axles stand finished on their block (axle_build_test, axle_swap_test).
 	var stages := Stages.new(game)
-	for id in Stages.BOOSTER_AXLES:
+	for id in Stages.BOOSTER_AXLES[0]:
 		stages._on_stand(id);stages._fill(id)
 		expect(game.equipment.get_equipment("axle_nut").finished(id),"setup: "+id)
 	await frames(6)

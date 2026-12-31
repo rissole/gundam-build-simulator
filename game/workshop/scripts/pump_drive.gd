@@ -9,7 +9,7 @@ const FIRST = "booster_pump_1"
 const SECOND = "booster_pump_2"
 ## In the engine, before its windows close, the turbine is spun once more through the one that shows it: its
 ## rim, from the axis and down from its middle, under the exhaust ring to one crouching before it.
-const ENGINE = "booster_engine_1"
+const ENGINES = ["booster_engine_1","booster_engine_2"]
 const WINDOW := Vector3(-.5,0,.866)
 const RIM := .112
 const DROP := .0115
@@ -111,7 +111,7 @@ func _awaited(id: String) -> bool:
 
 func _can_operate(id: String, work: String) -> bool:
 	if not pumps.has(id):return false
-	if work == "last":return not pumps[id].made.has("last") and _engine(id) == ENGINE and game.model.milestone(ENGINE,"armoured")
+	if work == "last":return not pumps[id].made.has("last") and _engine(id) in ENGINES and game.model.milestone(_engine(id),"armoured")
 	if not _station(id):return false
 	match work:
 		"swap":return id==SECOND and game.model.bare_piece(id) and game.model.milestone(FIRST,"ready")
@@ -128,7 +128,7 @@ func _pump(owner: String) -> String:
 	return ""
 
 func placement_error(id: String, sid: String) -> String:
-	if id == ENGINE and sid.begins_with("BP-239") and _can_operate(_pump(id),"last"):return ask("last:"+_pump(id),LABELS.last)
+	if id in ENGINES and sid.begins_with("BP-239") and _can_operate(_pump(id),"last"):return ask("last:"+_pump(id),LABELS.last)
 	if not pumps.has(id):return ""
 	var state: Dictionary = pumps[id]
 	var group: Dictionary = state.spec.groups
@@ -172,11 +172,11 @@ func controls() -> Array[Dictionary]:
 func _rim(id: String, turn := 0.0) -> Vector3:
 	var disc := _piece(id,"BP-101")
 	var down: Vector3 = game.runtime.node(id).global_basis.y.normalized()
-	var way: Vector3 = (game.runtime.node(ENGINE).global_basis*WINDOW).slide(down).normalized()
+	var way: Vector3 = (game.runtime.node(_engine(id)).global_basis*WINDOW).slide(down).normalized()
 	return disc.global_transform*disc.mesh.get_aabb().get_center()+down*DROP+way.rotated(down,deg_to_rad(turn))*RIM
 
 func _last(id: String) -> Dictionary:
-	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag","drag_verb":"Spin",
+	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(_engine(id))],"on_build":_engine(id),"on_work":true,"input":"drag","drag_verb":"Spin",
 		"sight_depth":.13, # The exhaust ring's collision is solid where the ring is open.
 		"from_below":true,
 		"point":_rim(id)})
@@ -363,7 +363,7 @@ func physics(delta: float) -> void:
 	_follow()
 
 func supplied(id: String, sid: String) -> void:
-	if id == ENGINE and sid.begins_with("BP-239"):
+	if id in ENGINES and sid.begins_with("BP-239"):
 		pumps[_pump(id)].made.last = true
 		pumps[_pump(id)].last = 1.0
 	if not pumps.has(id):return
@@ -467,8 +467,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		for key in ["spin","lock","last"]:
 			if not state.get(key) is float or not is_finite(state[key]) or state[key]<0.0 or state[key]>1.0:return bad
 			if state.made.has(key) and state[key]!=1.0:return bad
-		if state.last>0.0 and not (inside and model.milestone(ENGINE,"armoured")):return bad
-		if inside and not state.made.has("last") and model.assemblies[ENGINE].slots.keys().any(func(sid):return sid.begins_with("BP-239") and not str(model.assemblies[ENGINE].slots[sid]).is_empty()):return bad
+		if state.last>0.0 and not (inside and model.milestone(model.assemblies[id].parent,"armoured")):return bad
+		if inside and not state.made.has("last") and model.assemblies[model.assemblies[id].parent].slots.keys().any(func(sid):return sid.begins_with("BP-239") and not str(model.assemblies[model.assemblies[id].parent].slots[sid]).is_empty()):return bad
 		if state.spin>0.0 and (slots[group["BP-122"][0]].is_empty() or slots[group["BP-113"][0]].is_empty()):return bad
 		if state.lock>0.0 and slots[group["BP-126"][0]].is_empty():return bad
 		if not state.made.has("spin") and (not slots[group["OR-218"][0]].is_empty() or group["D-08020@volute"].any(func(sid):return not slots[sid].is_empty())):return bad
