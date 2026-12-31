@@ -253,3 +253,4 @@ def build(chest, doc, steps, trip, down, up):
         finish("cover_"+side, side.title()+" studs", "Push the "+side+" cover until both studs catch. Release the hook.",
                "Push", "CH-978-A")
     cover("right", 1)
+    catch("right")
