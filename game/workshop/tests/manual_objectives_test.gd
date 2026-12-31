@@ -152,8 +152,10 @@ func run() -> void:
 	for id in game.model.assemblies:commands["cockpit_bench"].append_array(game.runtime.definition(id).get("cockpit",{}).get("trials",{}).keys())
 	commands["intake_drive"] = []
 	for owner in game.model.assemblies:commands["intake_drive"].append_array(game.runtime.definition(owner).get("intake",{}).get("trials",{}).keys())
-	commands["hub_drive"] = preload("res://scripts/hub_drive.gd").LABELS.keys()
-	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").LABELS.keys()
+	commands["hub_drive"] = preload("res://scripts/hub_drive.gd").BASE_LABELS.keys()
+	commands["left_hub_drive"] = preload("res://scripts/finished_copy.gd").commands(game.runtime.definition("left_chest_hub_motor"),"left_hub_drive",preload("res://scripts/hub_drive.gd").BASE_LABELS).keys()
+	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").BASE_LABELS.keys()
+	commands["left_socket_fork"] = preload("res://scripts/finished_copy.gd").commands(game.runtime.definition("left_chest_turn"),"left_socket_fork",preload("res://scripts/socket_fork.gd").BASE_LABELS).keys()
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
 	commands["cockpit_work"] = []

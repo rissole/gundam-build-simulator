@@ -468,10 +468,15 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 	var load := str(spec.get("load_uid",""))
 	if not game.model.assemblies.has(load):return false
 	var assembly: Dictionary = game.model.assemblies[load]
-	# The trial winch takes over after delivery. Returning the tool to
+	# Returning the proof tool to
 	# its cradle must not reopen the completed ball page.
-	if load=="socket_ball" and game.model.assemblies.has("chest_turn") and not str(game.model.assemblies.chest_turn.slots.get("OR-754__CH001","")).is_empty():return true
-	if load in ["socket_half_1","socket_half_2"] and game.model.milestone(load,"ready"):return true
+	if load=="socket_ball":
+		var joint: String = spec.get("hand","")+"chest_turn"
+		if game.model.assemblies.has(joint):
+			var slots: Dictionary = game.model.assemblies[joint].slots
+			if not str(slots.get("OR-754__CH002" if spec.has("hand") else "OR-754__CH001","")).is_empty():return true
+			if spec.has("hand") and not game.model.milestone(joint,"cup_set"):return false
+	if load.trim_prefix("left_") in ["socket_half_1","socket_half_2"] and game.model.milestone(load,"ready"):return true
 	var receiver := str(spec.get("receiver_support",""))
 	if not receiver.is_empty() and str(assembly.location) == "support:"+receiver:return true
 	# The foot progresses from its dispatch rig into its specific leg.
@@ -480,6 +485,7 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 	# A load can have consecutive crane trips, e.g. store -> module rig -> robot.
 	for next in tasks:
 		var successor: Dictionary = tasks[next]
+		if successor.has("trial"):continue
 		if str(successor.get("load_uid","")) != load or receiver.is_empty() or str(successor.get("source_support","")) != receiver:continue
 		if str(next) == task and (station != "park" or attached_count() > 0):return true
 		if _manual_delivered(str(next),visited):return true
@@ -488,6 +494,7 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 func action_error(action: String) -> String:
 	if action.begins_with("ride:"):return ride.action_error(action.trim_prefix("ride:"))
 	if game.paused:return Refusal.PAUSED
+	if task.ends_with("trial_pull") and action=="up" and attached_count()>0:return "Ease the rope"
 	if action in ["up","down","pickup","resume"] or action.begins_with("go:"):
 		var braces=game.equipment.get_equipment("joint_restraints")
 		if braces!=null and braces.moving:return "Wait for the brace"
@@ -595,6 +602,7 @@ func action_error(action: String) -> String:
 
 ## Whether the load's support lets this attached connector go, ignoring reach.
 func _detach_rule_error(id: String, together: bool = false) -> String:
+	if task.ends_with("trial_pull") and not game.equipment.get_equipment(config.spec.get("hand","")+"socket_fork")._done("slack"):return "Ease the rope"
 	if endpoints[id].state != "attached":return "Magnet isn't attached"
 	if _guided_live():
 		var guide = _guide()
@@ -1020,6 +1028,11 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	# starting outside the mating zone must not reject permitted contact inside it.
 	var contacts = func(frame: Transform3D) -> Array[RID]:
 		var result: Array[RID] = ignored.duplicate()
+		if config.spec.has("trial") and frame.origin.distance_to(receiver_pose.origin)<.61 and absf(frame.origin.y-receiver_pose.origin.y)<.035:
+			# Liner, key, ball and rim mate only in the short final slide.
+			var side: String = config.spec.get("hand","")
+			for part in [side+"chest_turn","socket_ball",side+"socket_half_1",side+"socket_half_2"]:
+				Sweep.collect_rids(game.runtime.node(part),result)
 		if mating_body != null:
 			var offset := frame.origin-receiver_pose.origin
 			var mate := offset.length()<.30
@@ -1037,7 +1050,7 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 		return result
 	var samples: int = Sweep.steps(from,to,float(config.spec.get("sweep_radius",4)),.04)
 	var pose_at := func(weight: float) -> Transform3D:return from.interpolate_with(to,weight)
-	var exclusions: Callable = contacts if mating_body != null else Callable()
+	var exclusions: Callable = contacts if mating_body != null or config.spec.has("trial") else Callable()
 	# A detailed load sweeps its coarse proxy first: clear there is clear for
 	# every shape. Only a proxy contact pays for the detailed shapes, which
 	# alone decide (and name) an obstruction.
@@ -1251,6 +1264,11 @@ func turned_to() -> String:
 	return asked if _ready_error(asked).is_empty() else ""
 
 func _choose_route() -> String:
+	for side in ["","left_"]:
+		var fork = game.equipment.get_equipment(side+"socket_fork")
+		if fork!=null and fork.trial!=null and fork._next() in fork.trial.CRANE:
+			var key: String = fork.trial.CRANE[fork._next()]
+			if _waiting(key):return key
 	if (station != "park" or str(motion).begins_with("go:")) and tasks.has(task) and _waiting(task) and _ready_error(task).is_empty():
 		var turned := turned_to()
 		return task if turned.is_empty() else turned
@@ -1306,15 +1324,20 @@ func _empty() -> bool:
 
 func _waiting(key: String) -> bool:
 	var spec: Dictionary = tasks[key]
-	# The trial tool goes back to its cradle after the glide: its trip stays made.
-	if spec.load_uid=="socket_ball":
-		var fork = game.equipment.get_equipment("socket_fork")
-		if fork!=null and fork._done("glide"):return false
+	if spec.has("hand"):
+		var first = game.equipment.get_equipment("socket_fork")
+		if first==null or not first._done("collar"):return false
+	if spec.has("trial"):
+		var fork = game.equipment.get_equipment(spec.get("hand","")+"socket_fork")
+		if fork==null or fork.trial==null or not fork.trial.crane_ready(key):return false
 	var at: String = _record(game.model,spec.load_uid).location
 	return at == "support:"+spec.source_support or at == "station:"+spec.source_support and game.model.milestone(spec.load_uid,"ready")
 
 ## A receiver may hold back starting a delivery without refusing one under way.
 func _start_error(spec: Dictionary) -> String:
+	if spec.has("trial"):
+		var fork = game.equipment.get_equipment(spec.get("hand","")+"socket_fork")
+		return "" if fork!=null and fork.trial!=null and fork._next()==spec.trial else "Finish the ring"
 	if spec.load_uid=="right_arm" and game.equipment.get_equipment("arm_mast")!=null:
 		return "Use the arm delivery stage"
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:

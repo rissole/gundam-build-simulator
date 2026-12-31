@@ -166,6 +166,10 @@ static func inactive_errors(crane, model: AssemblyModel, active_uid: String) -> 
 
 static func declared_assembly_support(crane, identity: String, model: AssemblyModel) -> bool:
 	var record: Dictionary=model.assemblies[identity]
+	# After the trial these same assemblies park on the mobile sling,
+	# socket peg or locked rack. The fork verifies the exact rest per stroke.
+	if identity.trim_prefix("left_") in ["socket_half_1","socket_half_2","socket_ball"] and record.location in [
+		"support:socket_sling","support:"+identity+"_peg","support:"+identity+"_saddle"]:return true
 	for entry in crane.tasks.values():
 		if entry.load_uid!=identity:
 			continue

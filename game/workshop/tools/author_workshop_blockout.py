@@ -2386,10 +2386,21 @@ def chest_base_tasks(layout, data, park):
             task.update(dock_fork=spec["fork"], rig_adapter="chest_lift",
                         rig_center_offset=[0,0,spec["fork"]], spreader_points=[[x,0,0] for x,_,z in spec["points"].values()])
             task["approach"] = dict(axis=[0,-1,0] if drop else [0,0,-1],distance=drop or .18)
+        if spec.get("hand"):
+            layout["crane"]["tasks"][key]["hand"] = spec["hand"]
+        if spec.get("trial"):
+            task = layout["crane"]["tasks"][key]
+            task["trial"] = spec["trial"]
+            if spec["trial"] != "hook_ball":
+                # Slide the open side round the captive handle before seating.
+                dz = -.57 if spec["trial"] == "lower_first" else .57
+                task.update(**plan(source, seat, lift=lift, approach=[
+                    [0,r(5.0-seat[1]),dz],[0,.012,dz],[0,0,0]]))
         if spec.get("side_entry"):
             task = layout["crane"]["tasks"][key]
-            task.update(approach=dict(axis=[1,0,0], distance=straight),
-                        **plan(source, seat, lift=lift, approach=[[-straight,r(5.0-seat[1]),0],[-straight,0,0],[0,0,0]]))
+            axis = -1 if spec.get("hand") else 1
+            task.update(approach=dict(axis=[axis,0,0], distance=straight),
+                        **plan(source, seat, lift=lift, approach=[[-axis*straight,r(5.0-seat[1]),0],[-axis*straight,0,0],[0,0,0]]))
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
         # The beam comes down between the plates of both forks: it touches them all along its straight way.
@@ -2411,6 +2422,8 @@ def chest_base_tasks(layout, data, park):
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if "fork" in spec:beside = (1.95,1.45) if key=="hang_ring" else (0,2.5)
         if key.startswith("panel_"):beside = (0,-2.55)
+        if spec.get("hand"):beside = (-2.6,0)
+        if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
@@ -2419,7 +2432,7 @@ def chest_base_tasks(layout, data, park):
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
         lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
-        if key.startswith("socket_half_"):lowest = .09
+        if "socket_half_" in spec["load_uid"]:lowest = .09
         low = lowest-.05 if lowest < 0 else min(.05,lowest+.03)
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         # Keep the original drop for the raised rack pickups. The foot turns
