@@ -10,6 +10,7 @@ var made := {}
 var turning := ""
 var stroke := 0.0
 var stands := {}
+var web_forks := {}
 
 func setup(workshop: Node, floor_hoist: Node) -> void:
 	game = workshop
@@ -27,6 +28,18 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 	straps = preload("res://scripts/load_straps.gd").new()
 	add_child(straps)
 	straps.setup(game,2)
+	# The two webbing loops share one steel eye. The outline can follow
+	# this grip independently of the MultiMesh used to draw the straps.
+	var eye := TorusMesh.new()
+	eye.inner_radius = .045
+	eye.outer_radius = .06
+	eye.rings = 24
+	eye.ring_segments = 8
+	strap_eye = MeshInstance3D.new()
+	strap_eye.mesh = eye
+	strap_eye.material_override = game.material(Color("99a7ad"),.36)
+	strap_eye.rotation.x = PI/2
+	straps.add_child(strap_eye)
 	straps.hide()
 	game.model.changed.connect(_lay)
 	_lay.call_deferred()
@@ -43,7 +56,10 @@ func _stand(id: String, side: int) -> void:
 	var roof := id==TOP
 	var width := 1.32 if roof else .43 if side==0 else .49
 	var depth := .85 if roof else .38
-	var high := 1.32 if roof else .425 if side==0 else .285
+	var high := 1.32 if roof else .425 if side==0 else .19
+	if not roof and side!=0:
+		web_forks[side] = Node3D.new()
+		frame.add_child(web_forks[side])
 	for sign_x in [-1,1]:
 		var x: float = sign_x*width
 		game.primitives.box(frame,Vector3(x,high-.04,0),Vector3(.085,.08,depth*2+.12),steel)
@@ -51,7 +67,7 @@ func _stand(id: String, side: int) -> void:
 			var z: float = sign_z*depth
 			var leg := high-.18
 			game.primitives.box(frame,Vector3(x,.1+leg/2,z),Vector3(.072,leg,.072),steel)
-			game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
+			if roof or side==0:game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
 			if roof:
 				_solid(frame,Vector3(x,high/2,z),Vector3(.14,high,.15))
 				game.primitives.box(frame,Vector3(x,.05,z),Vector3(.14,.10,.15),rubber)
@@ -67,26 +83,29 @@ func _stand(id: String, side: int) -> void:
 			wheel.position = Vector3(x,.064,z)
 			frame.add_child(wheel)
 	for z in [-depth,depth]:
-		# The outer stands' cross bars run under the middle web, which hangs lower than the pads.
-		var bar := high-.12 if not roof and side!=0 else high-.05
-		game.primitives.box(frame,Vector3(0,bar,z),Vector3(width*2,.06,.06),steel)
+		# The nose hangs down in front of the back plate at z = -.70.
+		# Keep the forward crossbar behind it, between the side rails.
+		var cross_z: float = -.61 if roof and z<0 else z
+		var bar := high-.03 if not roof and side!=0 else high-.05
+		game.primitives.box(frame,Vector3(0,bar,cross_z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
-			var rail := Vector3(0,high-.015,z*.75)
+			var rail := Vector3(0,high-.015,z*.60)
 			game.primitives.box(frame,rail,Vector3(width*2,.03,.05),steel)
-			_solid(frame,rail,Vector3(width*2,.03,.05))
-			_solid(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06))
+			# Keep the top millimetre of the bearing face clear for the final drop.
+			_solid(frame,rail-Vector3.UP*.0005,Vector3(width*2,.029,.05))
+			_solid(frame,Vector3(0,high-.05,cross_z),Vector3(width*2,.06,.06))
 			for end in [-1,1]:
 				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
 				game.primitives.box(frame,Vector3(end*1.60,high+.08,z),Vector3(.04,.16,.09),steel)
 		if not roof and side!=0:
-			var fork := Vector3(-.25*side,high-.095,z)
-			game.primitives.box(frame,fork,Vector3(.22,.07,.14),pad)
+			var fork := Vector3(-.25*side,.19,z)
+			game.primitives.box(web_forks[side],fork,Vector3(.22,.07,.14),pad)
 			for jaw in [-1,1]:
-				game.primitives.box(frame,fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
+				game.primitives.box(web_forks[side],fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
 	frame.set_meta("player_name","Armour stand")
 	if roof:return
-	var base := high if side==0 else high-.065
+	var base := high
 	_solid(frame,Vector3.UP*base/2,Vector3(2*width+.08,base,2*depth+.08))
 	if side==0:
 		# Stops outside the tunnel floor, below the spacer tubes.
@@ -94,15 +113,16 @@ func _stand(id: String, side: int) -> void:
 			game.primitives.box(frame,Vector3(.525*end,.405,0),Vector3(.2,.04,.4),steel)
 			game.primitives.box(frame,Vector3(.615*end,.51,0),Vector3(.03,.17,.15),pad)
 		return
+	# Stop 12 cm short of the old tips so the lower face clears both forks.
 	# Fork tops 1.10 m above the floor. Leave a 32 mm throat for the
 	# middle web and a clear path from the front for the slotted shelves.
 	for end in [-1,1]:
 		var x: float = -.25*side+end*.061
-		game.primitives.box(frame,Vector3(x,.66,.56),Vector3(.065,.82,.07),steel)
-		game.primitives.box(frame,Vector3(x,.25,.47),Vector3(.065,.07,.25),steel)
-		game.primitives.box(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9),pad)
+		game.primitives.box(frame,Vector3(x,.625,.56),Vector3(.065,.89,.07),steel)
+		game.primitives.box(frame,Vector3(x,.155,.47),Vector3(.065,.07,.25),steel)
+		game.primitives.box(frame,Vector3(x,1.07,.22),Vector3(.09,.06,.78),pad)
 		# The solid stands 4 mm back from the pad, so the web slides down the throat without touching.
-		_solid(frame,Vector3(x+.004*end,1.07,.16),Vector3(.09,.06,.9))
+		_solid(frame,Vector3(x+.004*end,1.07,.22),Vector3(.09,.06,.78))
 
 func _solid(frame: Node3D, at: Vector3, size: Vector3) -> void:
 	var solid := CollisionShape3D.new()
@@ -128,14 +148,15 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 			# A low bed under the bent ribs leaves both screw faces accessible.
 			at.y -= .87
 		if id=="belly_rails":
-			# Clamp from behind, leaving the full stroke clear below.
+			# The middle slide reaches z = .313 at full extension. Keep the
+			# posts behind both the lowered slide and the channel on approach.
 			for side in [-1,1]:
 				var leg := Vector3(.07,at.y,.07)
-				var centre := Vector3(side*.65,at.y/2,.30)
+				var centre := Vector3(side*.65,at.y/2,.38)
 				game.primitives.box(frame,centre,leg,steel)
 				_solid(frame,centre,leg)
 				game.primitives.box(frame,Vector3(side*.65,.04,.15),Vector3(.12,.08,.58),steel)
-				game.primitives.box(frame,Vector3(side*.65,at.y,.17),Vector3(.09,.06,.31),pad)
+				game.primitives.box(frame,Vector3(side*.65,at.y,.21),Vector3(.09,.06,.39),pad)
 		for sign_z in ([] if id=="belly_rails" else [-1,1]):
 			var z: float = bed[1]*sign_z
 			var rail := Vector3(0,at.y-.05,z)
@@ -160,7 +181,12 @@ func _lay() -> void:
 		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
-		if game.model.assemblies[id].location!="support:"+id+"_stand":
+		# Armour boxes fill the collar opening, cam recesses, cover folds
+		# and hook arm. Check sight against the actual mesh on these stands.
+		var on_stand: bool = game.model.assemblies[id].location=="support:"+id+"_stand"
+		if id in [TOP,FRONT] or id.begins_with("cover_") or recipes[id].has("sling"):
+			body.set_meta("mesh_sight",on_stand)
+		if not on_stand:
 			# The joined left plate rests on its stand until the pair leaves.
 			if id=="back_left" and game.model.assemblies.back_right.location=="support:back_right_stand":continue
 			for side in ([-1,0,1] if id==FRONT else [2] if id==TOP else [id]):
@@ -190,7 +216,11 @@ func _lay() -> void:
 			frame.collision_layer = PhysicsLayers.WORLD if available else 0
 			var at := body.global_position
 			at.y = 0
-			if id==FRONT:at.x += side*(1.545+_spread())
+			if id==FRONT:
+				at.x += side*(1.545+_spread())
+				# Once the hooks hold the frame, retract the lower jaws into
+				# the cross bars. The chin slides under the web at 196 mm.
+				if side!=0:web_forks[side].position.y = -.15*_amount("front_r5" if side==1 else "front_l2")
 			frame.global_position = at
 			PhysicsServer3D.body_set_state(frame.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,frame.global_transform)
 
@@ -402,7 +432,7 @@ func controls() -> Array[Dictionary]:
 			if key=="roof_n2":point.y += .33
 			if trial.verb in ["Hook on","Unhook"]:
 				point = hoist.hook() if id==slung else _apex(id)
-				result.append(control_entry(straps,key,"Straps",.12,{"point":point,"outline":true,
+				result.append(control_entry(strap_eye,key,"Straps",.12,{"point":point,"outline":true,
 					"allowed":[hoist.body,game.assembly_node(id)],"allow_body_hit":true,
 					"on_build":id,"on_work":true,"input":"drag","drag_verb":trial.verb}))
 				continue
@@ -577,6 +607,7 @@ func apply(data: Dictionary) -> void:
 var hoist: Node
 var previous_fixture: Node
 var straps: MultiMeshInstance3D
+var strap_eye: MeshInstance3D
 var slung := ""
 var rise := 0.0
 
@@ -622,6 +653,8 @@ func _sync_hook() -> void:
 	elif waiting!="":_loops(waiting,_apex(waiting))
 
 func _loops(id: String, top: Vector3) -> void:
+	strap_eye.global_position = top-Vector3.UP*.045
+	top -= Vector3.UP*.098
 	var side: float = recipes[id].sling.side
 	for i in 2:
 		var base: Vector3 = game.assembly_node(id).global_position+Vector3((-.475 if i==0 else .47)*side,rise+.048,.65)

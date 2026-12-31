@@ -56,6 +56,12 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 	if stage in ["chest_dock_rails","chest_dock_power","chest_frame_sides","chest_frame_bench","chest_frame_on","chest_ties","chest_front_on","chest_intakes_on","chest_hatch_on","chest_top_on","chest_air_test","chest_belly_on"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_rails(from-1,stage)
 		if not error.is_empty():faults.append(error);return
+		if stage=="chest_ties":
+			# Staging.fill winds every installed thread. Leave the turnbuckles
+			# and locknuts loose until both ties are bolted to the chest.
+			for step in _steps().slice(0,from-1):
+				if step.owner in ["tie_right","tie_left"]:
+					for sid in step.definition.slots:placed(step.owner,sid)
 		if stage=="chest_dock_rails" and from==10:
 			var gauge: Node=stages._equipment("dock_gauge")
 			for i in first_row:gauge.supplied_command(gauge.current)
@@ -80,7 +86,10 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 		await _ticks(3)
 		sync()
 	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_controls","cockpit_hinges","cockpit_ride","cockpit_windows","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
-		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
+		# Installing the door directly leaves the magnets empty, which already
+		# proves release. For the release page, ride the door in before pinning it.
+		var supply := 3 if stage=="cockpit_hinges" and from==8 else from-1
+		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,supply,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
 		sync()
@@ -431,8 +440,33 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
 				if not m.stored():return "The build missed its shelf"
+			if id=="armour_drive" and m.recipes.get(owner,{}).has("sling"):
+				var sling: Dictionary=m.recipes[owner].sling
+				var hoist: Node3D=m.hoist
+				var apex: Vector3=m._apex(owner)
+				if command==sling.hook:
+					# Line up over the straps before attachment. Leaving the hoist
+					# at its parking spot stretches the straps across the hall.
+					hoist.height=apex.y
+					hoist._stand(Transform3D(Basis.IDENTITY,Vector3(apex.x,0,apex.z+hoist.data.reach)))
+					hoist._pose()
+					if hoist._depth(hoist.global_transform)>0:return "hoist blocked by "+str(hoist._met)
+				if command in [sling.raised,sling.release]:
+					# Raising the frame, not just completing the pump objective,
+					# opens the space where the three skins go.
+					var lift:=.50 if command==sling.raised else 0.0
+					var blocked: String=hoist._in_the_way(hoist.global_transform,apex.y+lift-hoist.height)
+					if not blocked.is_empty():return blocked
+					hoist.height=apex.y+lift
+					hoist._pose()
+					if command==sling.raised:return ""
+				if command in [sling.hook,sling.release]:
+					var error: String=m._hook_error(owner,command)
+					if not error.is_empty():return error
+					sync()
+					probe("at the hook")
 			# A page may work a piece of another build: the strap on the waist's page is the chest's.
-			var whose: String=objective.completed_by.get("owner","@self")
+			var whose: String=objective.get("completed_by",{}).get("owner","@self")
 			m.work(owner if whose=="@self" else whose,command)
 			return ""
 		"chamber_frames","engine_head":

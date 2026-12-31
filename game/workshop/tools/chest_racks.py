@@ -16,6 +16,12 @@ from functools import lru_cache
 import chest_storage
 import armour_stock
 
+# Temporary hoist eyes, relative to the stock centre in the horizontal plane.
+# The ring's middle is air. Both eyes sit on the long outer web.
+# The chin hangs by its sloping front rim, clear of the middle web.
+HOIST_CENTRES = {"CH-929": (.38, 0), "CH-908-R": (-.29, -.42), "CH-908-L": (.29, -.42)}
+HOIST_HEIGHTS = {"CH-908-R": .19, "CH-908-L": .19}
+
 # Keep the platform hanger 20 mm above the floor on these two low pickups.
 NECK_RISE = {"CH-354": .08, "CH-355": .07}
 BED = .28          # the underside of what lies on bearers

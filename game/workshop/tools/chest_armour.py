@@ -5,7 +5,8 @@ from chest_mounts import bare, fit
 
 FRONT, TOP = "chest_front", "chest_top"
 # Floor stands have sunk before the rolling stands take their place.
-HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-9.94, 1.32, 20.53]}
+# The right side edge must drop west of the web shoe at x -8.45.
+HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-10.09, 1.32, 20.53]}
 CENTRE = {FRONT: [0, 13.965, -1.60], TOP: [0, 15.2, -.45]}
 SPREAD = 1.02
 CHAPTERS = [
@@ -156,6 +157,8 @@ def build(chest, steps, trip, frame):
                             "floor_hoist" if carry == "hoist" else "parts_trolley"])
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
+                            if family in ("CH-908-R", "CH-908-L"):
+                                spec["stood"] = [.55*side, 0, -.83]  # Outside the lift, facing the rim.
                             if uid == "CH-902-C__002":
                                 spec["stood"] = [-.7, 0, -.7]  # The chest on its lift stands straight behind this one.
                     fit(actions, uid, kind)

@@ -243,8 +243,7 @@ func _open(key: String) -> bool:
 	for before in places[key].spec.get("after_wound",[]):
 		if home[before]<1.0:return false
 	if places[key].spec.has("connector"):
-		for bolt in places[key].spec.after:
-			if home["chest_base."+bolt]<1:return false
+		if not _socket_ready(key):return false
 		if game.equipment.get_equipment("service_crane").attached_count()>0:return false
 	if places[key].has("bench"):
 		if home[places[key].bench]<1.0:return false
@@ -377,10 +376,18 @@ func physics(_delta: float) -> void:
 	var out: Vector3 = (_spot(key)-middle).normalized()*(float(places[key].spec.radius)+OFF)
 	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned)*_up(key))),game.camera.global_position,.8)
 
+# Fitting a dock cable leaves its plug dangling until the shoulder is bolted on.
+func _socket_ready(key: String) -> bool:
+	var spec: Dictionary = places[key].spec
+	if spec.has("connector"):
+		for bolt in spec.after:
+			if home["chest_base."+bolt]<1:return false
+	return true
+
 func supplied(owner: String, sid: String) -> void:
 	# Whatever waits for it is in, or the stage gives it finished.
 	var key := owner+"."+sid
-	if places.has(key) and _in(key):home[key] = 1.0;_draw(key)
+	if places.has(key) and _in(key) and _socket_ready(key):home[key] = 1.0;_draw(key)
 
 const MANUAL_COMMANDS = ["collar","wind","coil","shut","pull","press","drive","slide","squeeze","across","quarter"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -413,7 +420,10 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 func apply(data: Dictionary) -> void:
 	for key in home:home[key] = float(data.home[key])
-	for key in home:_draw(key)
+	# Older stage saves supplied the plug with the cable, before its socket existed.
+	for key in home:
+		if not _socket_ready(key):home[key] = 0.0
+		_draw(key)
 
 func _slack(key: String, piece: Node3D) -> void:
 	var sign_x: float = places[key].spec.connector
