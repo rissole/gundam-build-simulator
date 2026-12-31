@@ -216,6 +216,16 @@ func without_passengers(excluded: Array[RID]) -> Array[RID]:
 	return result
 
 ## The registry finds the controller of any targeted entry through "controller".
+## Project a linear stroke from the grip itself so the cue and drag follow
+## the moving part, including off-centre grips and turned bench assemblies.
+func stroke_direction(point: Vector3, travel: Vector3) -> Vector2:
+	var camera: Camera3D = game.camera
+	var delta := camera.unproject_position(point+travel)-camera.unproject_position(point)
+	return Vector2.DOWN if delta.is_zero_approx() else delta.normalized()
+
+func linear_stroke(amount: float, motion: Vector2, direction: Vector2, pixels := 85.0, limit := 1.0) -> float:
+	return clampf(amount+motion.dot(direction)/pixels,0,limit)
+
 func control_entry(node: Node3D, action: String, label: String, radius: float, extra: Dictionary = {}) -> Dictionary:
 	var entry = {"type":"equipment","controller":self,"node":node,"action":action,"label":label,"radius":radius,"control_id":action}
 	entry.merge(extra,true)

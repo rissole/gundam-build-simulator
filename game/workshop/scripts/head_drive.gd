@@ -86,7 +86,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		grip = cmd
 		winding.take(cmd)
 	if direction(cmd)!=Vector3.ZERO:
-		amount = clampf(amount+motion.dot(screen_axis(cmd))/85,0,1)
+		amount = linear_stroke(amount,motion,screen_axis(cmd))
 	else:winding.move(motion)
 	show_motion()
 

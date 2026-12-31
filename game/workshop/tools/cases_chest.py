@@ -3,6 +3,7 @@ ROUTINE = (
     'cockpit_roll_input_test',
     'cockpit_stud_input_test',
     'cockpit_drive_input_test',
+    'cockpit_press_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',
@@ -133,6 +134,7 @@ STAGED = {
     'cockpit_roll_input_test': 'cockpit_floor',
     'cockpit_stud_input_test': 'cockpit_floor',
     'cockpit_drive_input_test': 'cockpit_wheels',
+    'cockpit_press_input_test': 'cockpit_wheels',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',
     'chest_cup_cable_input_test': 'chest_cup',
@@ -263,7 +265,9 @@ STAGED_FRAME = {
 
 # A page with several save checks gets a separate case on each side of these objective indices.
 CUE_BREAKS = {
-    "cue_cockpit_wheels_6": [5, 9],
+    "cue_cockpit_wheels_1": [6, 11],
+    "cue_cockpit_wheels_4": [5, 10],
+    "cue_cockpit_wheels_6": [5, 9, 13],
     "cue_cockpit_wheels_7": [5],
     "cue_cockpit_wheels_9": [7],
     "cue_cockpit_wheels_10": [5, 9],

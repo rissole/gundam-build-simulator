@@ -253,6 +253,9 @@ func _check(data: Variant) -> String:
 	if data.equipment.get("floor_hoist") is Dictionary and not data.equipment.floor_hoist.has("holds"):data.equipment.floor_hoist.holds = []
 	if fresh.has("finger_drive") and not data.equipment.has("finger_drive"):data.equipment.finger_drive = fresh.finger_drive
 	if fresh.has("range_drive") and not data.equipment.has("range_drive"):data.equipment.range_drive = fresh.range_drive
+	if fresh.has("cockpit_work"):
+		if not data.equipment.has("cockpit_work"):data.equipment.cockpit_work = fresh.cockpit_work
+		elif data.equipment.cockpit_work is Dictionary:data.equipment.cockpit_work.merge({"strokes":false})
 	if data.equipment.get("eye_drive") is Dictionary:
 		data.equipment.eye_drive.merge({"gaze":0.0,"pitch":0.0})
 	if data.equipment.size() != fresh.size() or not fresh.keys().all(func(id):return data.equipment.has(id)):return "equipment changed"

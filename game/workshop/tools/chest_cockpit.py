@@ -19,6 +19,20 @@ STANDS = {
 }
 
 
+# Signed starting offset along the bench assembly's axle, in metres.
+# The second drive repeats the tests without repeating each insertion.
+STROKES = {
+    "ch-402": ("Press the bearing", .055), "ch-404": ("Press the bearing", .045),
+    "ch-406": ("Press the seal", -.04), "ch-408": ("Slide the layshaft", -.095),
+    "ch-409": ("Slide the pinion", -.085), "ch-410": ("Fit the tooth ring", .055),
+    "ch-414": ("Push the key", -.06), "ch-415": ("Slide the axle", -.12),
+    "ch-416": ("Fit the washer", .045), "ch-417": ("Turn the nut", .04),
+    "r-12": ("Fit the ring", .04), "ch-426": ("Fit the release ring", -.04),
+    "or-050": ("Fit the seal", .045), "ch-427": ("Fit the cover", .06),
+    "ch-428": ("Snap the hood", -.065),
+}
+
+
 def offset(source, axis, reach):
     """A point on the entry side, in the piece's own axes."""
     x, y, z, w = source["quaternion"]
@@ -57,12 +71,15 @@ def build(chest, chapters, builds, used, base_manual):
         prior = list(specs)
         needs = prior
         actions, slots, shown = [], [], []
+
+        def operate(cmd, target, verb, **extra):
+            d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=list(specs), **extra)
+            actions.append(dict(op="operate", machine="cockpit_work", command=cmd,
+                                completed_by=dict(machine="cockpit_work", owner="@self", turned=cmd)))
+
         for lot in lots:
             if isinstance(lot, tuple):
-                cmd, target, verb = lot
-                d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=list(specs))
-                actions.append(dict(op="operate", machine="cockpit_work", command=cmd,
-                                    completed_by=dict(machine="cockpit_work", owner="@self", turned=cmd)))
+                operate(*lot)
                 continue
             if isinstance(lot, str):
                 child = definitions[lot]
@@ -95,6 +112,11 @@ def build(chest, chapters, builds, used, base_manual):
                         d["cockpit_gates"][uid] = next(reversed(d["cockpit_actions"]))
                     fit(actions, uid, kind)
                     slots.append(uid)
+                    if owner in ("drive_1", "rim_1") and kind in STROKES:
+                        verb, travel = STROKES[kind]
+                        if kind in ("ch-402", "ch-404") and abs(x) < .665:
+                            travel = -travel
+                        operate("fit:" + uid, uid, verb, linear=[travel, 0, 0])
                 needs = ids
         d["milestones"]["ready"].extend(slots)
         context = [s for s in prior if s in sources]

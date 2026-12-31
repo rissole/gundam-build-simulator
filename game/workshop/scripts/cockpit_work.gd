@@ -164,6 +164,11 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return controls().filter(func(e):return e.action in way)
 
 func _direction(key: String) -> Vector2:
+	var job: Dictionary = jobs[key]
+	if job.has("linear"):
+		var mesh := _mesh(job.owner,job.target)
+		var start := mesh.global_transform*mesh.mesh.get_aabb().get_center()
+		return stroke_direction(start,game.runtime.node(job.owner).global_basis*(-AssemblyRuntime.vec(job.linear)))
 	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
 	if key.begins_with("pull") or key.begins_with("stand"):return Vector2.UP
 	if key=="roll":return Vector2.DOWN if stroke<.2 else Vector2.UP
@@ -184,7 +189,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		grip = action
 	var distance := 54.0 if action.begins_with("lock") or action.begins_with("tap") else 155.0
 	var limit := .2 if action=="roll" and stroke<.2 else 1.0
-	stroke = clampf(stroke+motion.dot(_direction(action))/distance,0,limit)
+	stroke = linear_stroke(stroke,motion,_direction(action),85.0 if jobs[action].has("linear") else distance,limit)
 	_draw()
 	if stroke>=1.0 and action!="roll":work(jobs[action].owner,action)
 
@@ -225,6 +230,11 @@ func _show(owner: String) -> void:
 
 func _pose(owner: String, sid: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+	var fitting := "fit:"+sid
+	if jobs.has(fitting):
+		var left := 1.0-_progress(fitting)
+		pose.origin += AssemblyRuntime.vec(jobs[fitting].linear)*left
+		if sid.begins_with("CH-417"):pose.basis = Basis(Vector3.RIGHT,-TAU*left)*pose.basis
 	var family := sid.get_slice("__",0)
 	if owner==FRAME:
 		if family=="CH-474":
@@ -270,15 +280,25 @@ func _pose(owner: String, sid: String) -> Transform3D:
 	pose.basis = rotation*pose.basis
 	return pose
 
-func capture() -> Dictionary:return {"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
+# In earlier saves the click already seated each of these parts.
+func _previous_fits(data: Dictionary, model: AssemblyModel) -> Dictionary:
+	var complete := {}
+	if not data.strokes:
+		for key in jobs:
+			var job: Dictionary = jobs[key]
+			if job.has("linear") and not model.assemblies[job.owner].slots[job.target].is_empty():complete[key] = true
+	return complete
+
+func capture() -> Dictionary:return {"strokes":true,"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid cockpit movement."]
 	if not data is Dictionary or not data.get("made") is Array or not data.get("grip") is String:return bad
+	if not data.get("strokes") is bool:return bad
 	if not PoseCodec.number(data.get("stroke")) or data.stroke<0 or data.stroke>1:return bad
 	if not PoseCodec.number(data.get("distance")) or data.distance<0 or data.distance>.15:return bad
 	var model := candidate if candidate!=null else game.model as AssemblyModel
-	var seen := {}
+	var seen := _previous_fits(data,model)
 	for cmd in data.made+([] if data.grip.is_empty() else [data.grip]):
 		if not jobs.has(cmd) or seen.has(cmd):return bad
 		var owner: String = jobs[cmd].owner
@@ -291,7 +311,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
-	made.clear()
+	made = _previous_fits(data,game.model)
 	for cmd in data.made:made[cmd] = true
 	grip = data.grip
 	stroke = data.stroke
