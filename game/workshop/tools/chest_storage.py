@@ -50,7 +50,32 @@ DOCK_DRAWERS = {
 DOCK_SHOULDER = {7: "CH-199 CH-185 CH-187 CH-186 CH-182 CH-188",
                  8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
                  1: "CH-153 CH-170"}
-RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154 CH-155 CH-157 CH-158 CH-176 CH-183"]).split())
+# Core door frame. The original aisle six allocation is occupied by the head.
+# Use the free side of the cockpit aisle and the empty upright slots opposite.
+FRAME_SMALL = """CH-328 CH-329 CH-332 CH-334 CH-340 CH-341 CH-342 CH-344 CH-346 CH-347 CH-348
+    CH-349-G D-06022 L-08012 L-08030 L-08050 L-10025 L-10045 L-10060 L-10085 L-16090 CH-196"""
+FRAME_MEDIUM = """CH-321 CH-322-B CH-324-A CH-327 CH-336-D CH-338 CH-339 CH-349-D CH-349-H
+    CH-325 CH-326 CH-324-B"""
+FRAME_SLOTS = {
+    6: "CH-336-A CH-336-B CH-336-C CH-337-A CH-322-A",
+    8: "CH-349-A CH-349-B CH-349-C",
+    9: "CH-331 CH-333 CH-330 CH-349-E",
+}
+
+
+def frame_bays():
+    def drawers(kind, numbers):
+        row = numbers.split()
+        return kind, row + [None]*(len(core_storage.KINDS[kind][1])-len(row))
+
+    return [("L", [None, None]), drawers("h", FRAME_SMALL), drawers("m", FRAME_MEDIUM),
+            ("P", ["CH-335-R"]), ("P", ["CH-335-L"]),
+            ("P", ["CH-323-R"]), ("P", ["CH-323-L"]),
+            ("L", ["CH-337-B-R", "CH-337-B-L"])]
+
+
+FRAME_BACK = [("L", ["CH-190", None]), ("s", ["CH-345-L", "CH-345-R", "CH-349-F"])]
+RELOCATED = {"CH-343-L", "CH-343-R"} | {n for _, row in frame_bays()+FRAME_BACK for n in row if n} | set(" ".join(FRAME_SLOTS.values()).split()) | {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154 CH-155 CH-157 CH-158 CH-176 CH-183"]).split())
 
 
 def plan_with_eye():
@@ -120,7 +145,8 @@ def bays():
     nut = next(fs for side in out.values() for _,fs in side if "N-24" in fs)
     nut[nut.index("N-24")] = None
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
-    shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"][5:] if fams == [None])
+    shelf, tall = out["back"][2][1], out["east"][8][1]
+    assert tall == [None]
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
     live = {item["part_id"] for item in data()["items"]}
     for side, column, index, family in head_places():
@@ -139,7 +165,7 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
-    placed.update(f for _, fs in cockpit() for f in fs if f)
+    placed.update(f for _, fs in cockpit()+frame_bays()+FRAME_BACK for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
@@ -149,7 +175,7 @@ def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     families = {n for _, _, _, n in head_places()}
-    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays(), set(stocked()) - families, FEW, PLUMB)
+    poses = core_storage.shelved(data(), rows+cockpit()+frame_bays()+FRAME_BACK+shoulder_bays(), set(stocked()) - families, FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
@@ -174,7 +200,13 @@ def cockpit():
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
             if row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
-    return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
+    rows = [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
+    for column, numbers in FRAME_SLOTS.items():
+        for i, family in enumerate(numbers.split()):
+            assert rows[column][1][i] is None
+            rows[column][1][i] = family
+    rows.append(("L", ["CH-343-L", "CH-343-R"]))
+    return rows
 
 
 def shoulder_bays():
