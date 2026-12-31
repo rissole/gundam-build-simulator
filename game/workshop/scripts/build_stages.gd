@@ -216,6 +216,13 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,_equipment("dock_gauge").manual_state().withdraw,"Pull the gauge out")
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"loose")
+		"chest_frame_bench":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_frame_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
+				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -480,6 +487,11 @@ func complete(stage: String) -> String:
 			return _chest_grown("powered") if error.is_empty() else error
 		"chest_frame_sides":
 			var error:=supply_rails(9999,"chest_frame_sides")
+			return error
+		"chest_frame_bench":
+			return supply_rails(9999,"chest_frame_bench")
+		"chest_frame_on":
+			var error:=supply_rails(9999,"chest_frame_on")
 			return _pass_base_over() if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
@@ -1104,7 +1116,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					var machine:=_equipment(action.machine)
 					if action.machine=="thread_wind":
 						for key in machine.manual_effect(action):
-							machine.supplied(owner,key.get_slice(".",1))
+							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
 					elif action.machine=="chest_stands":continue
 					else:machine.supplied_command(action.command)

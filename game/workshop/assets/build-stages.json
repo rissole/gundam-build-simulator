@@ -262,6 +262,20 @@
       "you_do": "Build both side plates on the floor stands behind the lift."
     },
     {
+      "id": "chest_frame_bench",
+      "title": "Core frame benches",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the four clamps, both frame halves and the sill."
+    },
+    {
+      "id": "chest_frame_on",
+      "title": "Core frame on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Clamp the frame halves to the legs and fit the sill and hanger posts."
+    },
+    {
       "id": "chest_hub_motor",
       "title": "Shoulder motor",
       "group": "torso",

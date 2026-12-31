@@ -57,7 +57,7 @@ OUT = HERE.parent / "assets" / "leg-engine"
 PATH = OUT / "engine-parts.json"
 ENGINES = "AB"                                       # the two in one calf
 # Numbers whose kind the game has already: the leg's own three, and the chest's seven.
-SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025")}
+SHARED = {n: n.lower() for n in ("R-12", "W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025")}
 CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025"}          # drawn with the chest's own model
 # "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}

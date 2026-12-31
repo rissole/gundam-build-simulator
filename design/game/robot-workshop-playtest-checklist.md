@@ -8458,3 +8458,5 @@ New manual titles, goals and controls
 New equipment and prompts — Armour stand, Chest front, Chest top. New stock cards use the part numbers and names in the chest catalogue. Refusals — “Seal the hatch”, “Join the front”, “Finish the fittings”.
 
 JN4 changed the first front fitting refusal from “Seal the hatch” to “Fit the seat” because the cockpit interior now precedes the front.
+
+JN4 connected the existing Core frame on chapter to the picker. New picker goal “Clamp the frame halves to the legs and fit the sill and hanger posts.”
