@@ -17,6 +17,7 @@ PAGES = {
     "lead": ("Feed the drive lead through the spine.", [], []),
     "bridge": ("Clamp the bridge to the foot and tighten both screws.", ['h-16060:clamp_bridge'], ['bridge_screws']),
     "clevis": ("Seat the three forks and tighten the six screws.", [], ['fork_screws']),
+    "bushes": ("Press the long bush into the wider cheek of each fork and the short bush opposite.", [], ['press_bush']),
 }
 
 
@@ -67,6 +68,9 @@ def build(chest, joint, steps, rests, items):
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)
                 if name=="foot" and kind=="d-16080":
+                    mech.setdefault("strokes",{})[uid] = after[0]
+                    mech["moving"].append(uid)
+                if name=="bushes" and True:
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)
                 if kind.startswith(("h-","c-")) and name!="trial":
