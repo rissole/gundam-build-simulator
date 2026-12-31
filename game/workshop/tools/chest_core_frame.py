@@ -108,3 +108,7 @@ def bench_work(chest, bench, page, definitions):
         spec["milestones"]["ready"].append(root)
         screws = rows["h2"][i::2]
         page(owner, side+" edge screws", "Fasten the three strips from the inside.", [screws], strips, (.3,.4,-1))
+        rim, ring = rows["h3"][i::2]
+        window = page(owner, side+" upper window", "Fit the rim from outside. Roll the frame and screw the ring nut onto the rim.",
+                      [[rim],[ring]], screws, (.3,.4,-1))
+        stroke(window,owner,spec,ring,"wind","Tighten",[0,0,-1],.014,.75,.1,[0,.008])
