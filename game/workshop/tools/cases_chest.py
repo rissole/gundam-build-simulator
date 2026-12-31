@@ -483,7 +483,7 @@ HATCH_WALKS = {
        for stage, size in COCKPIT_PAGES.items() for i in range(1, size+1)},
     **INTAKE_CUES,
     **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i==count else i}"
-       for stage, count in (("back_right",8),("back_left",5),("belly_rails",13))
+       for stage, count in (("chest_lower",1),("chest_shoulder",4),("left_chest_shoulder",4),("back_right",8),("back_left",5),("belly_rails",13))
        for i in range(1,count+1)},
     **{f"cue_top_nose_{i}": f"top_nose:{i}:{9999 if i == 5 else i}" for i in range(1, 6)},
     **{f"cue_top_collar_{i}": f"top_collar:{i}:{9999 if i == 3 else i}" for i in range(1, 4)},

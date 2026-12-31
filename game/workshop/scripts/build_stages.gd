@@ -225,7 +225,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
-		"chest_shoulder":
+		"chest_shoulder","left_chest_shoulder":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,_equipment(shoulder+"socket_fork")._done("collar"),"Lock the plug collar")
 		"chest_lower":
@@ -509,7 +509,7 @@ func complete(stage: String) -> String:
 			return supply_rails(9999,"chest_frame_bench")
 		"chest_frame_on":
 			return supply_rails(9999,"chest_frame_on")
-		"chest_shoulder":return supply_rails(9999,stage)
+		"chest_shoulder","left_chest_shoulder":return supply_rails(9999,stage)
 		"chest_lower":
 			supply_chest_height(_equipment("chest_lift"),"down")
 			return ""

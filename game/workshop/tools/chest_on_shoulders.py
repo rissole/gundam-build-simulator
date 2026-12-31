@@ -53,7 +53,7 @@ def build(chest, doc, steps, trip, lowered):
 
     lower = base["manual"][-1]
     prior = marks["frame_side_r_bolted"] + marks["frame_side_l_bolted"]
-    for index, side in enumerate(["Right"]):
+    for index, side in enumerate(["Right","Left"]):
         prefix, sign = ("",1) if not index else ("left_",-1)
         owner, fork = prefix+"chest_turn", prefix+"socket_fork"
         stage, title = prefix+"chest_shoulder", side+" shoulder on"
