@@ -8579,3 +8579,50 @@ Open player questions. The service crane now pulls the ball. The floor hoist ret
 - Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Tighten both straps and turn the hatch over.”
 
 HX2 intake stock — CH-879-L · Link pin → CH-879-F · Link pin on both intakes. CH-879-D wires now occupy the drawer and CH-879-C cable pipes the open shelf.
+
+## Shoulder flights, back plates and front ties (AS1)
+
+Open for player feedback. All stage titles, picker instructions, page titles and goals below are new. STEP 1 shows at load. Later steps follow in the same chapter.
+
+### Lower the frame
+
+Load “Lower the frame” (`./play.command -- --stage=chest_lower`). Picker text “Lower the frame into the pit.” Chapter “Lower the frame”.
+
+- [ ] STEP 1 OF 1 · Send it down again — Can you follow the frame down from the pendant without losing sight of the pit edge? New goal “Lower the frame into the pit.”
+
+### Right shoulder on
+
+Load “Right shoulder on” (`./play.command -- --stage=chest_shoulder`). Picker text “Crane the socket onto the beam and bolt the tongue down.” Chapter “Right shoulder on”.
+
+- [ ] STEP 1 OF 4 · Into the shoulder — Can you see all three eyes take the load and the stand screws withdraw from the rider deck? New goal “Engage all three eyes. Lift to withdraw the stand screws. Slide the tongue in from the side.”
+- [ ] STEP 2 OF 4 · Two locating pins — From the floor, can you reach both lit pins behind the beam? New goal “Drive both 40 mm pins through the beam from behind.”
+- [ ] STEP 3 OF 4 · Four big bolts — Does the hook stay visibly loaded until the last bolt is tight? New goal “Fit four washers and tighten the M24 bolts from behind. Release the crane.”
+- [ ] STEP 4 OF 4 · Shoulder power — Can you follow the plug from the dock to the underside of the tongue? New goal “Push the dock plug up under the tongue.”
+
+### Left shoulder on
+
+Load “Left shoulder on” (`./play.command -- --stage=left_chest_shoulder`). Picker text “Seat, pin and connect the left socket.” Chapter “Left shoulder on”.
+
+- [ ] STEP 1 OF 4 · Into the shoulder — Is the last sideways slide visible past the left lift post? New goal “Engage all three eyes. Lift to withdraw the stand screws. Slide the tongue in from the side.”
+- [ ] STEP 2 OF 4 · Two locating pins — Can you distinguish the two empty pin holes from the bolt seats? New goal “Drive both 40 mm pins through the beam from behind.”
+- [ ] STEP 3 OF 4 · Four big bolts — Can you reach all four washers with the crane still attached? New goal “Fit four washers and tighten the M24 bolts from behind. Release the crane.”
+- [ ] STEP 4 OF 4 · Shoulder power — Can you see the plug turn up into the socket? New goal “Push the dock plug up under the tongue.”
+
+### Back plates on
+
+Load “Back plates on” (`./play.command -- --stage=chest_backs`). Picker text “Spread the plates and lower both hooks onto the beam.” Chapter “Back plates on”.
+
+- [ ] STEP 1 OF 2 · Spread the plates — Does pulling the hook arm make the two plates line up clearly? New goal “Pull the hook arm to spread both plates.”
+- [ ] STEP 2 OF 2 · Hook on the pair — Can you see both teeth drop into their slots before releasing the crane? New goal “Lower both hooks straight into the shoulder beam.”
+
+### Front ties
+
+Load “Front ties” (`./play.command -- --stage=chest_ties`). Picker text “Build and bolt both ties across the cockpit.” Chapter “Front ties”.
+
+- [ ] STEP 1 OF 5 · Right front tie — Can you reach the lower bar from the trolley beside the pads? New goal “Raise the stands. Fit the lower bar, nut and turnbuckle. Add the left-hand nut and upper bar.”
+- [ ] STEP 2 OF 5 · Right tie on — Does the right tie enter both notches without obscuring the upper bolt? New goal “Crane the tie into both notches. Tighten a bolt at each end before releasing the crane.”
+- [ ] STEP 3 OF 5 · Left front tie — Can you tell which end takes the copper nut? New goal “Raise the stands. Fit the lower bar, nut and turnbuckle. Add the left-hand nut and upper bar.”
+- [ ] STEP 4 OF 5 · Left tie on — Can you see both bolt heads from the floor? New goal “Crane the tie into both notches. Tighten a bolt at each end before releasing the crane.”
+- [ ] STEP 5 OF 5 · Wind the ties — Is it clear when each turnbuckle stops and the lock nuts become available? New goal “Wind each turnbuckle tight and lock both nuts.”
+
+New control and refusal text includes “Spread”, “Plug in”, “Wind”, “Lock the plug collar”, “Tighten all four bolts”, “Spread the plates”, “Shut the cockpit door” and “Bolt the right tie”.
