@@ -496,6 +496,9 @@
 "ch-977-f":{"family":"CH-977-F","variant":"chest","title":"CH-977-F · Rubber ring","short_title":"Rubber ring","finish":"black rubber","carry_class":"pocket","carry":"pocket","kg":0.02,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.0326,0.0326,0.029]}]},
 "ch-977-g":{"family":"CH-977-G","variant":"chest","title":"CH-977-G · Turn stud","short_title":"Turn stud","finish":"dark steel","carry_class":"pocket","carry":"pocket","kg":0.13,"collision_shapes":[{"type":"box","position":[0.0,-5e-05,0.0],"size":[0.026,0.0985,0.026]}]},
 "ch-977-h":{"family":"CH-977-H","variant":"chest","title":"CH-977-H · Turn cup","short_title":"Turn cup","finish":"bronze","carry_class":"pocket","carry":"pocket","kg":0.069,"collision_shapes":[{"type":"box","position":[0.0,-5e-05,0.0],"size":[0.0304,0.0285,0.0304]}]},
+"ch-978-c":{"family":"CH-978-C","variant":"chest","title":"CH-978-C · Cover rib","short_title":"Cover rib","finish":"dark steel","carry_class":"two_hand","carry":"two-hand","kg":16.0,"collision_shapes":[{"type":"box","position":[0.00026,0.0,0.0],"size":[0.82968,1.742,0.03]}]},
+"ch-978-d":{"family":"CH-978-D","variant":"chest","title":"CH-978-D · Knee strip","short_title":"Knee strip","finish":"machined steel","carry_class":"hand","carry":"hand","kg":3.8,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.04325,0.076,0.688]}]},
+"ch-978-e":{"family":"CH-978-E","variant":"chest","title":"CH-978-E · Spring stud","short_title":"Spring stud","finish":"ochre","carry_class":"pocket","carry":"pocket","kg":0.09,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.063,0.0216,0.0216]}]},
 "ch-979-b":{"family":"CH-979-B","variant":"chest","title":"CH-979-B · Snap leaf","short_title":"Snap leaf","finish":"ochre","carry_class":"pocket","carry":"pocket","kg":0.0097,"collision_shapes":[{"type":"box","position":[0.0,-5e-05,-3e-05],"size":[0.014,0.0085,0.01419]}]},
 "ch-981-l":{"family":"CH-981-L","variant":"chest","title":"CH-981-L · Ochre frame, bottom","short_title":"Ochre frame, bottom","finish":"ochre","carry_class":"two_hand","carry":"two-hand","kg":5.1,"collision_shapes":[{"type":"box","position":[0.0,1e-05,0.00103],"size":[0.61999,0.24322,0.16093]}]},
 "ch-981-r":{"family":"CH-981-R","variant":"chest","title":"CH-981-R · Ochre frame, bottom","short_title":"Ochre frame, bottom","finish":"ochre","carry_class":"two_hand","carry":"two-hand","kg":5.1,"collision_shapes":[{"type":"box","position":[0.0,1e-05,0.00103],"size":[0.61999,0.24322,0.16093]}]},
@@ -3543,7 +3546,21 @@
  "milestones":{"ready":["CH-977-A__001","CH-977-B__001","CH-977-B__002","CH-977-C__001","N-08__CH021","N-08__CH022","N-08__CH023","N-08__CH024","CH-977-E__001","CH-977-E__002","CH-977-G__001","CH-977-G__002","R-14__CH001","R-14__CH002"]},
  "manual":[
   {"title":"Under-chest panel","goal":"Bolt the bearers and stiffener to the skin. Fit the pegs and turn studs. Snap both rings into place.","slots":["CH-977-A__001","CH-977-B__001","CH-977-B__002","CH-977-C__001","N-08__CH021","N-08__CH022","N-08__CH023","N-08__CH024","CH-977-E__001","CH-977-E__002","CH-977-G__001","CH-977-G__002","R-14__CH001","R-14__CH002"],"view":"components","diagram_views":[{"title":"Under-chest panel","sources":["CH-977-A__001","CH-977-B__001","CH-977-B__002","CH-977-C__001","N-08__CH021","N-08__CH022","N-08__CH023","N-08__CH024","CH-977-E__001","CH-977-E__002","CH-977-G__001","CH-977-G__002","R-14__CH001","R-14__CH002"],"context":[],"offsets":{},"direction":[0.38,0.32,1],"up":[0,1,0],"context_padding":0.025}],"objectives":[{"op":"fit","slots":["CH-977-A__001"]},{"op":"fit","slots":["CH-977-B__001","CH-977-B__002"]},{"op":"fit","slots":["CH-977-C__001"]},{"op":"fit","slots":["N-08__CH021","N-08__CH022","N-08__CH023","N-08__CH024"]},{"op":"fit","slots":["CH-977-E__001","CH-977-E__002"]},{"op":"fit","slots":["CH-977-G__001","CH-977-G__002"]},{"op":"fit","slots":["R-14__CH001","R-14__CH002"]},{"op":"operate","machine":"armour_drive","command":"plate_pan","completed_by":{"machine":"armour_drive","owner":"@self","turned":"plate_pan"}}]}],
- "armour":{"trials":{"plate_pan":{"target":"R-14__CH002","requires":["R-14__CH002"],"verb":"Snap"}},"gates":{"CH-977-A__001":"plate_bar","CH-977-B__001":"plate_bar","CH-977-B__002":"plate_bar","CH-977-C__001":"plate_bar","N-08__CH021":"plate_bar","N-08__CH022":"plate_bar","N-08__CH023":"plate_bar","N-08__CH024":"plate_bar","CH-977-E__001":"plate_bar","CH-977-E__002":"plate_bar","CH-977-G__001":"plate_bar","CH-977-G__002":"plate_bar","R-14__CH001":"plate_bar","R-14__CH002":"plate_bar"},"sides":{},"moves":{"R-14__CH001":["plate_pan",[0.0,0.02,0.0]],"R-14__CH002":["plate_pan",[0.0,0.02,0.0]]},"bed":[0.73,0.27],"after":"plate_bar"}}},
+ "armour":{"trials":{"plate_pan":{"target":"R-14__CH002","requires":["R-14__CH002"],"verb":"Snap"}},"gates":{"CH-977-A__001":"plate_bar","CH-977-B__001":"plate_bar","CH-977-B__002":"plate_bar","CH-977-C__001":"plate_bar","N-08__CH021":"plate_bar","N-08__CH022":"plate_bar","N-08__CH023":"plate_bar","N-08__CH024":"plate_bar","CH-977-E__001":"plate_bar","CH-977-E__002":"plate_bar","CH-977-G__001":"plate_bar","CH-977-G__002":"plate_bar","R-14__CH001":"plate_bar","R-14__CH002":"plate_bar"},"sides":{},"moves":{"R-14__CH001":["plate_pan",[0.0,0.02,0.0]],"R-14__CH002":["plate_pan",[0.0,0.02,0.0]]},"bed":[0.73,0.27],"after":"plate_bar"}},
+"cover_right":{
+ "title":"Cover right",
+ "carry_class":"equipment",
+ "work_locations":["support:cover_right_stand"],
+ "slots":{
+  "CH-978-E__001":{"accepts":"ch-978-e","label":"CH-978-E · Spring stud","pose_source":"CH-978-E__001","requires":[],"collision_shapes":[]},
+  "CH-978-E__003":{"accepts":"ch-978-e","label":"CH-978-E · Spring stud","pose_source":"CH-978-E__003","requires":["CH-978-E__001"],"collision_shapes":[]},
+  "CH-978-C__001":{"accepts":"ch-978-c","label":"CH-978-C · Cover rib","pose_source":"CH-978-C__001","requires":["CH-978-E__003"]},
+  "CH-978-C__003":{"accepts":"ch-978-c","label":"CH-978-C · Cover rib","pose_source":"CH-978-C__003","requires":["CH-978-C__001"]},
+  "CH-978-D__001":{"accepts":"ch-978-d","label":"CH-978-D · Knee strip","pose_source":"CH-978-D__001","requires":["CH-978-C__003"]}},
+ "milestones":{"ready":["CH-978-E__001","CH-978-E__003","CH-978-C__001","CH-978-C__003","CH-978-D__001"]},
+ "manual":[
+  {"title":"Right cover ribs","goal":"Fit the knee strip and screw the spring studs into the right ribs.","slots":["CH-978-E__001","CH-978-E__003","CH-978-C__001","CH-978-C__003","CH-978-D__001"],"view":"components","diagram_views":[{"title":"Right cover ribs","sources":["CH-978-E__001","CH-978-E__003","CH-978-C__001","CH-978-C__003","CH-978-D__001"],"context":[],"offsets":{},"direction":[0.38,0.32,-1],"up":[0,1,0],"context_padding":0.025}],"objectives":[{"op":"fit","slots":["CH-978-E__001","CH-978-E__003"]},{"op":"fit","slots":["CH-978-C__001","CH-978-C__003"]},{"op":"fit","slots":["CH-978-D__001"]},{"op":"operate","machine":"armour_drive","command":"plate_cribs_right","completed_by":{"machine":"armour_drive","owner":"@self","turned":"plate_cribs_right"}}]}],
+ "armour":{"trials":{"plate_cribs_right":{"target":"CH-978-E__003","requires":["CH-978-D__001"],"verb":"Screw in"}},"gates":{"CH-978-E__001":"plate_pan","CH-978-E__003":"plate_pan","CH-978-C__001":"plate_pan","CH-978-C__003":"plate_pan","CH-978-D__001":"plate_pan"},"sides":{},"moves":{"CH-978-E__001":["plate_cribs_right",[0.35,0.0,0.0]],"CH-978-E__003":["plate_cribs_right",[0.35,0.0,0.0]]},"bed":[0.39,0.39],"after":"plate_pan"}}},
 "builds":[
 {"id":"chest_mount_1","definition":"chest_mount","label":"Cockpit mount","base":"CH-301__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0},
 {"id":"chest_mount_2","definition":"chest_mount","label":"Cockpit mount","base":"CH-301__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0,"behind":"chest_mount_1"},
@@ -5784,7 +5801,12 @@
 {"instance_id":"CH-977-G__001","source_id":"CH-977-G__001","part_id":"CH-977-G","kind":"ch-977-g","location":"bin"},
 {"instance_id":"CH-977-G__002","source_id":"CH-977-G__002","part_id":"CH-977-G","kind":"ch-977-g","location":"bin"},
 {"instance_id":"R-14__CH001","source_id":"R-14__CH001","part_id":"R-14","kind":"r-14","location":"bin"},
-{"instance_id":"R-14__CH002","source_id":"R-14__CH002","part_id":"R-14","kind":"r-14","location":"bin"}],
+{"instance_id":"R-14__CH002","source_id":"R-14__CH002","part_id":"R-14","kind":"r-14","location":"bin"},
+{"instance_id":"CH-978-E__001","source_id":"CH-978-E__001","part_id":"CH-978-E","kind":"ch-978-e","location":"bin"},
+{"instance_id":"CH-978-E__003","source_id":"CH-978-E__003","part_id":"CH-978-E","kind":"ch-978-e","location":"bin"},
+{"instance_id":"CH-978-C__001","source_id":"CH-978-C__001","part_id":"CH-978-C","kind":"ch-978-c","location":"bin"},
+{"instance_id":"CH-978-C__003","source_id":"CH-978-C__003","part_id":"CH-978-C","kind":"ch-978-c","location":"bin"},
+{"instance_id":"CH-978-D__001","source_id":"CH-978-D__001","part_id":"CH-978-D","kind":"ch-978-d","location":"bin"}],
 "sources":{
 "CH-101__001":{"family":"CH-101","model":"chest_flat_beams","node":"CH-101__001","position":[0.83,11.35,0.0],"quaternion":[0.0,0.0,0.0,1.0],"sub":"base"},
 "CH-101__002":{"family":"CH-101","model":"chest_flat_beams","node":"CH-101__002","position":[-0.83,11.35,0.0],"quaternion":[0.0,1.0,0.0,-1e-07],"sub":"base"},
@@ -8008,7 +8030,12 @@
 "CH-977-G__001":{"family":"CH-977-G","model":"chest_belly","node":"CH-977-G__001","position":[0.75,12.4698,-1.79],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
 "CH-977-G__002":{"family":"CH-977-G","model":"chest_belly","node":"CH-977-G__002","position":[-0.75,12.4698,-1.79],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
 "R-14__CH001":{"family":"R-14","model":"chest_rings","node":"R-14__001","position":[0.75,12.4781,-1.79],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
-"R-14__CH002":{"family":"R-14","model":"chest_rings","node":"R-14__002","position":[-0.75,12.4781,-1.79],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"}},
+"R-14__CH002":{"family":"R-14","model":"chest_rings","node":"R-14__002","position":[-0.75,12.4781,-1.79],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
+"CH-978-E__001":{"family":"CH-978-E","model":"chest_round_3","node":"CH-978-E__001","position":[1.299,11.9,-0.5],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
+"CH-978-E__003":{"family":"CH-978-E","model":"chest_round_3","node":"CH-978-E__002","position":[1.299,11.9,0.22],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
+"CH-978-C__001":{"family":"CH-978-C","model":"chest_plates_10","node":"CH-978-C__001","position":[1.5975,12.329,-0.5],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
+"CH-978-C__003":{"family":"CH-978-C","model":"chest_plates_10","node":"CH-978-C__002","position":[1.5975,12.329,0.22],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"},
+"CH-978-D__001":{"family":"CH-978-D","model":"chest_plates_12","node":"CH-978-D__001","position":[1.476,12.3,-0.14],"quaternion":[0.0,0.0,0.0,1.0],"sub":"belly"}},
 "supports":{
 "chest_front_stand":{"assemblies":["chest_front"],"assembly_ids":["chest_front"]},
 "chest_top_stand":{"assemblies":["chest_top"],"assembly_ids":["chest_top"]},
@@ -8019,6 +8046,7 @@
 "belly_middle_stand":{"assemblies":["belly_middle"],"assembly_ids":["belly_middle"]},
 "belly_bottom_stand":{"assemblies":["belly_bottom"],"assembly_ids":["belly_bottom"]},
 "belly_panel_stand":{"assemblies":["belly_panel"],"assembly_ids":["belly_panel"]},
+"cover_right_stand":{"assemblies":["cover_right"],"assembly_ids":["cover_right"]},
 "hatch_front":{"assemblies":["hatch_frame"],"assembly_ids":["hatch_frame"]},
 "hatch_back":{"assemblies":["hatch_frame"],"assembly_ids":["hatch_frame"]},
 "cup_rack":{"assemblies":["chest_cup"],"assembly_ids":["chest_cup"]},
@@ -8205,4 +8233,5 @@
 {"id":"belly_top","definition":"belly_top","label":"Belly top","location":"support:belly_top_stand","frame_offset":[0,-11.95,1.30625],"home":[-10.26,0.87,22.69],"home_rotation_degrees":[-69.444,0,0],"rotation_degrees":[-69.444,0,0]},
 {"id":"belly_middle","definition":"belly_middle","label":"Belly middle","location":"support:belly_middle_stand","frame_offset":[0,-11.95,1.27625],"home":[-7.44,0.87,22.69],"home_rotation_degrees":[-69.444,0,0],"rotation_degrees":[-69.444,0,0]},
 {"id":"belly_bottom","definition":"belly_bottom","label":"Belly bottom","location":"support:belly_bottom_stand","frame_offset":[0,-11.95,1.24625],"home":[-4.89,0.87,22.69],"home_rotation_degrees":[-69.444,0,0],"rotation_degrees":[-69.444,0,0]},
-{"id":"belly_panel","definition":"belly_panel","label":"Belly panel","location":"support:belly_panel_stand","frame_offset":[0,-12.375,1.7],"home":[-3.69,0.94,13.34],"home_rotation_degrees":[-27.324,0,0],"rotation_degrees":[-27.324,0,0]}]}
+{"id":"belly_panel","definition":"belly_panel","label":"Belly panel","location":"support:belly_panel_stand","frame_offset":[0,-12.375,1.7],"home":[-3.69,0.94,13.34],"home_rotation_degrees":[-27.324,0,0],"rotation_degrees":[-27.324,0,0]},
+{"id":"cover_right","definition":"cover_right","label":"Cover right","location":"support:cover_right_stand","frame_offset":[-1.59,-12.32,0.14],"home":[-2.86,1.16,19.39],"home_rotation_degrees":[0,0,0],"rotation_degrees":[0,0,0]}]}
