@@ -367,11 +367,12 @@ func controls() -> Array[Dictionary]:
 				var sid: String = grip.get_meta("slot_id","")
 				if not sid.begins_with(trial.get("grip","CH-981")):continue
 				var clear: Array = trial.get("through",[trial.target]).map(game.runtime.node)
-				if stands.has(str(trial.target)+"_fork"):
+				if game.model.assemblies[trial.target].parent==BASE:
 					# The chest's one collision body holds the piece as plain boxes: judge what the player sees.
 					grip.set_meta("sight_build",BASE)
-					clear = [grip,stands[trial.target+"_fork"]]
-				result.append(control_entry(grip,key,trial.label,.12,{"point":grip.global_position,
+					clear = [grip]
+					if stands.has(str(trial.target)+"_fork"):clear.append(stands[trial.target+"_fork"])
+				result.append(control_entry(grip,key,trial.label,.12,{"point":grip.global_transform*AssemblyRuntime.vec(trial.get("grip_at",[0,0,0])),
 					"allowed":clear,"allow_body_hit":true,"on_build":id,"on_work":true,
 					"outline":true,"input":"drag","drag_verb":trial.verb}))
 			continue

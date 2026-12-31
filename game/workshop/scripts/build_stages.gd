@@ -849,7 +849,11 @@ func _transfer(task: String) -> String:
 	if not error.is_empty():return error
 	supply_rig(crane,true)
 	if task=="joined_1":_equipment("engine_bed").supply(false)
-	return _commands(crane,["up","go:receiver","down"])
+	error=_commands(crane,["up","go:receiver","down"])
+	# A crane that let go still runs its way empty.
+	var load: Dictionary=game.model.assemblies.get(crane.tasks[task].load_uid,{})
+	if error.is_empty() and load.get("location","")=="support:"+crane.tasks[task].source_support:return "service_crane: "+task+" stayed behind."
+	return error
 func _park() -> String:
 	var crane=_equipment("service_crane");supply_rig(crane,false)
 	var error=gantry_front("upper",true)

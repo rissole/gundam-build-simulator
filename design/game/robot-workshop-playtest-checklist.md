@@ -8731,6 +8731,17 @@ New text, 31 December: "Rolling fork" and "Intake stand" (names), "Push in the b
 crane is asked for the chest too early), "Turn studs" → "Seat the panel", "Cover right" → "Right cover", "Belly bottom" →
 "Bottom plate" (and the other plates), "send the intake to the rack" → "send the intake to the intake stand".
 
+### Chest on the waist
+
+Load **Chest delivery** (`./play.command -- --stage=chest`).
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| Third page | Pull the belly down | From a front rope, pull the yellow strap until the belly locks down. | Do you find the strap under the plates from the rope in front, and does following it down feel right? |
+| Fourth page | Two service plugs | Plug both service lines into the waist from the outer rear ropes. | Do both plugs show without hunting? The finished shoulders now close the front ropes there. |
+
+The strap is named "Pull strap" (was "Belly").
+
 New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
 
 New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, and “Ease the strap”.

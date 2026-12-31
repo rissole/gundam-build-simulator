@@ -1,16 +1,18 @@
 extends "res://tests/backpack_struts_input_test.gd"
-## "Two service plugs" finished by a player on the outer front ropes, which no floor
+## "Two service plugs" finished by a player on the outer rear ropes, which no floor
 ## reaches (playtest 2026-12-25: the rebuilt hip had closed over both plugs, and no
 ## place in the workshop could see them): from the "Chest delivery" stage, both plugs
 ## taken from their drawer, each side's rope clipped into, lowered, the plug aimed at
 ## and fitted by keys and clicks, then the manual opens the next page. Supplied: the
-## crane trips and the waist bolts.
+## crane trips and the waist bolts. First the page between them: the belly's plates, pulled down over the waist
+## from the waist rope in front of them.
 const HIP="pelvis"
 const PAGE="Two service plugs"
+const DOWN="Pull the belly down"
 const KIND="ch-service"
 
 func run() -> void:
-	if await start("chest") and await bolted():await services()
+	if await start("chest") and await bolted() and await belly():await services()
 	finish_as("CHEST_SERVICES_INPUT")
 
 ## The chest bolted to the waist and the crane home, as the page before leaves it.
@@ -23,8 +25,27 @@ func bolted() -> bool:
 		stages._fill(HIP,game.runtime.definition(HIP).milestones.chest_secured.filter(func(sid):return sid!="chest"))
 		error=stages._park()
 	await frames(4)
-	expect(error.is_empty() and open_page()==PAGE,"supplied: the chest bolted to the waist; the manual asks for its services: "+error+open_page())
+	expect(error.is_empty() and open_page()==DOWN,"supplied: the chest bolted to the waist; the manual asks for the belly: "+error+open_page())
 	return error.is_empty()
+
+func belly() -> bool:
+	var drive: Node=game.equipment.get_equipment("armour_drive")
+	if not await clip_in("waist_l_11.9"):return false
+	var found: Array=drive.controls().filter(func(entry):return entry.action=="belly_down")
+	expect(found.size()==1,"one grip, the strap")
+	if found.is_empty():return false
+	var plate: Node3D=game.runtime.node("belly_bottom");var before: float=plate.global_position.y
+	var missed: String=await aim(found[0].point,func():return game.target.get("action","")=="belly_down")
+	expect(missed.is_empty(),"the strap is in reach and sight on the rope: "+missed)
+	if not missed.is_empty():return false
+	await driver.drag(Vector2(0,400),12);await frames(3)
+	expect(plate.global_position.y<before-.1 and not drive.made.has("belly_down"),"the plates come down with the hand: %.2f m"%(before-plate.global_position.y))
+	# Let go halfway, the strap hangs lower: follow it down the rope.
+	missed=await aim(drive.controls().filter(func(entry):return entry.action=="belly_down")[0].point,func():return game.target.get("action","")=="belly_down")
+	expect(missed.is_empty(),"and the strap is in reach again lower down: "+missed)
+	await driver.drag(Vector2(0,400),12);await frames(3);driver.key(KEY_W,false)
+	expect(drive.made.has("belly_down") and open_page()==PAGE,"down over the waist, and the manual goes on: "+open_page())
+	return drive.made.has("belly_down") and await climb_out()
 
 func open_page() -> String:return str(game.manual_progress.tracked().get("title",""))
 
@@ -35,14 +56,12 @@ func services() -> void:
 	expect(game.manual_placement_guidance.sources.any(func(found):return found.get("bin","")==KIND),"their drawer glows")
 	for n in 2:driver.tap(KEY_E);await frames(2)
 	expect(game.model.count_at(KIND,"pocket")==2,"two presses of E take both plugs: "+str(game.hud.target_label.text))
-	# The rear sightline is blocked high up. Keep its refusal check, then
-	# make both connections from the new design's outer front positions.
-	if not await clip_in(ROPES[0]):return
-	driver.select_kind(KIND);await frames(2)
-	await told_the_way("chest/service_1")
-	if not await climb_out():return
+	# The finished shoulders close the front ropes over the plugs. The outer rear ones hang past the waist.
 	for n in 2:
-		if not await clip_in(["front_l_10.8","front_r_15.2"][n]):return
+		if not await clip_in(ROPES[n]):return
+		if n==0:
+			driver.select_kind(KIND);await frames(2)
+			await told_the_way("chest/service_1")
 		if not await plug("chest/service_%d"%(n+1)):return
 		if not await climb_out():return
 	expect(game.model.milestone(HIP,"chest_connected"),"both services are in")
@@ -65,7 +84,5 @@ func told_the_way(sid: String) -> void:
 	await hang_at(point,1.0);driver.look(point);await frames(4)
 	var said: String=game.hud.target_label.text.replace("\n"," | ")
 	expect(game.target.get("sid","")==sid and "Go lower" in said,"from above the prompt sends the player down: "+said)
-	driver.key(KEY_C)
-	await until(func():return game.targeting.can_see(point,game.targeting.target_receivers(),true,game.targeting.target_sight_depth()),400)
-	driver.key(KEY_C,false);await rest(10);driver.look(point);await frames(4)
+	await hang_at(point,.3);driver.look(point);await frames(4)
 	expect(not "Go lower" in game.hud.target_label.text and game.camera.global_position.y>point.y-1.0,"and lower down it shows: %s, %.2f m above"%[game.hud.target_label.text.replace("\n"," | "),game.camera.global_position.y-point.y])

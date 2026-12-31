@@ -19,8 +19,9 @@ def build(doc, steps):
     base["milestones"]["flight"] = list(dict.fromkeys(
         [sid for key in BEFORE_FLIGHT for sid in base["milestones"][key]] + ["cockpit_frame", "intake_right", "intake_left"]))
     # The belly flies tucked up. Bolted down, it is pulled over the waist (belly.down).
-    base["facing"]["trials"]["belly_down"] = dict(target="belly_bottom", label="Belly", verb="Pull", grip="CH-951-A",
-        requires=["belly_top"], through=["belly_bottom", "belly_middle", "belly_top"],
+    base["facing"]["trials"]["belly_down"] = dict(target="belly_bottom", label="Pull strap", verb="Pull", grip="CH-958",
+        grip_at=[0,-.12,.0425],  # the end that shows under the plates
+        requires=["belly_top"],
         after=dict(owner="pelvis", milestone="chest_secured"))
     steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (26, 27, 25, 28)])
 
@@ -64,7 +65,7 @@ def receivers(trial, chest, pelvis):
     belly, flight_page, bolts, plugs = pelvis["manual"][25:29]
     down = dict(machine="armour_drive", owner=BASE, turned="belly_down")
     belly.clear()
-    belly.update(title="Pull the belly down", view="components", slots=[], goal="Pull the belly plates down over the waist until they lock.",
+    belly.update(title="Pull the belly down", view="components", slots=[], goal="From a front rope, pull the yellow strap until the belly locks down.",
                  objectives=[dict(op="operate", machine="armour_drive", command="belly_down", completed_by=down)],
                  completed_by=down)
     flight_page.update(title="Fly the chest to the waist", goal="Crane the raised chest onto the waist keys.")
@@ -77,7 +78,7 @@ def receivers(trial, chest, pelvis):
         obj["completed_by"] = landed
     for page, title, goal in (
         (bolts, "Four waist bolts", "Close the upper gantry. Fit a washer and bolt at each corner from the ropes. Release the magnets."),
-        (plugs, "Two service plugs", "Plug both service lines into the waist from the outer front ropes.")):
+        (plugs, "Two service plugs", "Plug both service lines into the waist from the outer rear ropes.")):
         page.update(title=title,goal=goal)
         page.pop("note", None)
         for sid in page["slots"]:

@@ -31,7 +31,7 @@ func _raised(beam: Transform3D) -> Transform3D:
 ## store, 2026-12-26). Between landing and seat: ways_clear.
 ## End -> why it is blocked ("" clear).
 func route_ends(key: String) -> Dictionary:
-	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
+	var keep: String=crane.task;var held: Dictionary=crane.endpoints.duplicate(true);var station: String=crane.station;var phase: String=ride.phase
 	crane._select_route(key);crane.station="source";ride._configure_route()
 	ride.phase="dock"
 	var pickup: Transform3D=crane._station_beam("source",false)
@@ -44,7 +44,7 @@ func route_ends(key: String) -> Dictionary:
 	for end in [["pickup",pickup],["landing",landing],["seat",seat]]:
 		if ends[end[0]].is_empty() and not hall().encloses(ride.bounds_at(end[1])):ends[end[0]]="the platform hangs outside the hall's walls"
 	ride.phase=phase
-	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	_back(keep,station,held)
 	return ends
 
 ## Where the next pieces go up under the hook, the manual has the rider fly it off first. The platform shows where, any
@@ -189,14 +189,19 @@ class Flown extends "res://scripts/build_stages.gd":
 		for key in (flown if own.is_empty() else own):judge.call(key)
 		return super(id,from,to,station)
 
+## The crane as it was before another trip was looked at. Selecting a route stows the magnets: what it held is held again.
+func _back(task: String, station: String, held: Dictionary) -> void:
+	crane._select_route(task);crane.station=station;crane.endpoints=held
+	ride._configure_route();crane._refresh()
+
 ## What is in the way of the hanger, the rider and the platform on a trip, in the world as it stands: at the
 ## ends and on the two legs down. The load is swept as it flies. Empty when clear.
 func rider_faults(key: String) -> Array[String]:
 	var faults: Array[String]=[]
-	var ends: Dictionary=route_ends(key)
-	for end in ends:
-		if not ends[end].is_empty():faults.append("the platform at its "+end+": "+ends[end])
-	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
+	var stops: Dictionary=route_ends(key)
+	for stop in stops:
+		if not stops[stop].is_empty():faults.append("the platform at its "+stop+": "+stops[stop])
+	var keep: String=crane.task;var held: Dictionary=crane.endpoints.duplicate(true);var station: String=crane.station;var phase: String=ride.phase
 	crane._select_route(key);crane.station="source";ride._configure_route();ride.phase="approach"
 	var last: int=crane.route.size()-1
 	for leg in [last-2,last-1]:
@@ -206,7 +211,7 @@ func rider_faults(key: String) -> Array[String]:
 			if not error.is_empty():faults.append("the "+part+(" on the way to the approach: " if leg==last-2 else " on the way down: ")+error)
 	faults.append_array(guide_faults())
 	ride.phase=phase
-	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	_back(keep,station,held)
 	return faults
 
 ## The best side for a trip's platform in the world as it stands, [turn, offset] about its load: the clear place
@@ -264,7 +269,7 @@ func ends_clear(keys: Array, world: String, known: Dictionary = {}) -> void:
 ## Every listed trip's way down (way_down) is clear, except the `known` ones,
 ## which must still be blocked. Run with the crane parked.
 func ways_clear(keys: Array, world: String, known: Array = []) -> void:
-	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
+	var keep: String=crane.task;var held: Dictionary=crane.endpoints.duplicate(true);var station: String=crane.station;var phase: String=ride.phase
 	var blocked: Array[String]=[]
 	for key in keys:
 		crane._select_route(key);crane.station="source";ride._configure_route();ride.phase="approach"
@@ -272,7 +277,7 @@ func ways_clear(keys: Array, world: String, known: Array = []) -> void:
 		if key in known:expect(not found.is_empty(),key+"'s way down is clear now: drop it from the known list")
 		elif not found.is_empty():blocked.append(key+": "+found)
 	ride.phase=phase
-	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	_back(keep,station,held)
 	expect(blocked.is_empty(),"in the "+world+" world, held C lands ridden loads clear of everything: "+"; ".join(blocked))
 
 ## Every ridden trip's ghost hangs in the landing zone over its receiver, from the lift on, whatever its
@@ -286,7 +291,7 @@ func from_the_front() -> bool:
 	return crane.config.spec.has("dock_fork") or not crane.route.slice(1,-1).any(func(at):return ride._flat(at.origin,seat)<=ride.OVER_RECEIVER and at.origin.y>seat.y)
 
 func ghosts_over_receivers() -> void:
-	var keep: String=crane.task;var station: String=crane.station
+	var keep: String=crane.task;var held: Dictionary=crane.endpoints.duplicate(true);var station: String=crane.station
 	var off: Array[String]=[];var front: Array[String]=[]
 	for key in crane.tasks.keys().filter(func(key):return ride.ridden(key)):
 		crane._select_route(key);crane.station="source";ride._configure_route()
@@ -296,7 +301,7 @@ func ghosts_over_receivers() -> void:
 			front.append(key)
 			if flat>WAY_IN:off.append(key+" %.1f m in front"%flat)
 		elif flat>ride.OVER_RECEIVER or at.y<seat.y:off.append(key+" %.1f m beside, %.1f m over"%[flat,at.y-seat.y])
-	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	_back(keep,station,held)
 	print("GHOSTS from the front ",front)
 	expect(off.is_empty(),"every ridden load's ghost hangs over its receiver: "+", ".join(off))
 

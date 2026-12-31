@@ -53,7 +53,8 @@ FLOORS_AT = -11.6  # the band floors lie in the corner west of it, open above
 # them; so far apart that no bearer meets one of the floors'.
 POSTS_AT, POSTS_LINE, STEM = [-11.5, -11.16, -10.845, -10.53], 33.55, .20
 A_FRONT = -10.0    # row A's front line begins beside rack C, whose end stands against the row
-FRONT_LINE = [("CH-221", LIES), ("CH-227", AS_BUILT), ("CH-211", AS_BUILT)]
+# The back plates stand on the open aisle, for the floor hoist; the crane takes the other two from behind rack C2.
+FRONT_LINE = [("CH-227", AS_BUILT), ("CH-221", LIES), ("CH-211", AS_BUILT)]
 # The spine first, west of the backpack's stand: its rider hangs over the walkway south of the row.
 BACK_LINE = ["CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-356", "CH-202"]
 # A module, or its rider, taken low and straight off its stand crosses these: nothing stands higher there.

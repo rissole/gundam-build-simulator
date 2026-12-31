@@ -1,4 +1,5 @@
 {
+  "beam_channel": [330, 2.6],
   "frame_side_l": [220, 2.6],
   "header_1": [340, 3.4],
   "header_2": [310, 3.2],
