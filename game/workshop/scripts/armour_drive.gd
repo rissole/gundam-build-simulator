@@ -10,7 +10,7 @@ var turning := ""
 var stroke := 0.0
 var stands := {}
 
-func setup(workshop: Node) -> void:
+func setup(workshop: Node, floor_hoist: Node) -> void:
 	game = workshop
 	equipment_id = "armour_drive"
 	for id in game.model.assemblies:
@@ -18,7 +18,7 @@ func setup(workshop: Node) -> void:
 		recipes[id] = game.runtime.definition(id).armour
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
-	hoist = game.equipment.get_equipment("floor_hoist")
+	hoist = floor_hoist
 	add_child(straps)
 	straps.setup(game,2)
 	straps.hide()
