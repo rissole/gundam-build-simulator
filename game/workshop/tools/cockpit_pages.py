@@ -47,3 +47,4 @@ SCREENS["m-glass"] = ("Fit the sheet, seal, glass and four clips. Test the main 
 DOOR["piston"] = ("Set both rods on Workbench 3. Tighten the piston nuts and roll on the seals.", [])
 DOOR["tube"] = ("Slide the tubes over the pistons and screw in both eye caps.", [])
 DOOR["gland"] = ("Fit the inner and outer rings and wind on both rod nuts.", [('Wind', 'screw', 'CH-636')])
+DOOR["charge"] = ("Fit both valves and rod eyes. Charge each spring and send the pair to the rack.", [('Charge', 'gas1', 'CH-638'), ('Charge', 'gas2', 'CH-638'), ('Send', 'store', 'CH-632')])
