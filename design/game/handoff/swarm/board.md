@@ -17,7 +17,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| HS11, Astra | `HS1`, `swarm/head-bowl` | Last head packet: pages 70 to 98 made right and green for main; then the head pauses ([HEAD-resume.md](HEAD-resume.md)) |
+| Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
 | HT2, Astra | `JT1`, `swarm/chest-hatch` | The hatch (29 pages). The intakes (28 pages) before it, `85603394a`, are in test on GitHub, then review and main |
 | CK2, Astra | `RV3`, `swarm/cockpit-fixes` | Cockpit wheels and floor (26 pages): the review's four fixes, then main |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
