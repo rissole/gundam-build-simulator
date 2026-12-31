@@ -8579,3 +8579,98 @@ Open player questions. The service crane now pulls the ball. The floor hoist ret
 - Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Tighten both straps and turn the hatch over.”
 
 HX2 intake stock — CH-879-L · Link pin → CH-879-F · Link pin on both intakes. CH-879-D wires now occupy the drawer and CH-879-C cable pipes the open shelf.
+
+## AS2 · Chest armour on the lift
+
+Open for play. The stage titles, picker instructions, page titles and goals below are new. No player verdict yet.
+
+### Chest front on
+
+Load **Chest front on** (`./play.command -- --stage=chest_front_on`). Lower the four hooks onto the front rail.
+
+Go to the **Chest front on** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 2 | Onto the rail | Lift the front by all four threaded eyes. Lower the hooks until the shoes bear. | Can you tell when the shoes take the weight? |
+| STEP 2 OF 2 | Bolts behind the intakes | Fit four washers and tighten the four M24 bolts through the intake openings. | Can you reach both bolt heads inside each mouth? |
+
+### Intakes on
+
+Load **Intakes on** (`./play.command -- --stage=chest_intakes_on`). Roll each stand to the rim and push the intake home.
+
+Go to the **Intakes on** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 6 | Right intake stand | Crane the right intake onto the empty outer stand. | Can you see where the two straps lift the box? |
+| STEP 2 OF 6 | Roll the right stand | Roll the right stand to the rim. | Does the stand stop where you expect? |
+| STEP 3 OF 6 | Push the right intake | Push the right intake off the forks until all four noses catch. | Does the resistance suggest a heavy intake? |
+| STEP 4 OF 6 | Left intake stand | Crane the left intake onto the empty outer stand. | Can you reach the left intake from the crane platform? |
+| STEP 5 OF 6 | Roll the left stand | Roll the left stand to the rim. | Is the left fork clear of the rim? |
+| STEP 6 OF 6 | Push the left intake | Push the left intake off the forks until all four noses catch. | Can you tell when the four noses catch? |
+
+### Hatch on
+
+Load **Hatch on** (`./play.command -- --stage=chest_hatch_on`). Hang the hatch level and pull the handle down.
+
+Go to the **Hatch on** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 6 | The fixed gear | Tighten four M8 screws through the gear into the right hinge lug. | Can you see the four screw heads against the gear? |
+| STEP 2 OF 6 | Hang the hatch | Lift by the upper bar. Bring the hatch level to both lugs. | Does the upper bar keep the hatch level? |
+| STEP 3 OF 6 | Hinge pins | Fit both hinge pins and rings. Plug in the hatch lead. | Can you reach the plug past the hinge? |
+| STEP 4 OF 6 | Swan necks | Pin both pairs of swan necks and clip on the rings. | Can you distinguish the link holes from the hinge holes? |
+| STEP 5 OF 6 | Test the links | Ease the strap a hand’s width. Release the hook once the links hold. | Does the slack make it clear that the links hold? |
+| STEP 6 OF 6 | Pull it shut | Pull the lower ochre handle down through both teeth. | Can you feel the two teeth engage? |
+
+### Chest top on
+
+Load **Chest top on** (`./play.command -- --stage=chest_top_on`). Guide the rings over the posts and bolt the feet down.
+
+Go to the **Chest top on** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 2 | Over the neck | Lower the top on four ring pins. Guide the posts through the rings until the buffers bear. | Can you line up all four posts around the neck? |
+| STEP 2 OF 2 | Side bolts | Fit four washers and tighten the M16 bolts. Release the sling. | Can you reach the last bolt with the sling still on? |
+
+### Intakes and hatch
+
+Load **Intakes and hatch** (`./play.command -- --stage=chest_air_test`). Raise the chest and try the round gauge.
+
+Go to the **Intakes and hatch** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 2 | Bring the chest up | Raise the chest lift. | Is the pendant reachable after the roof lift? |
+| STEP 2 OF 2 | Try the intakes and the hatch | Push the round gauge in, then draw the gauge back. | Can you see both intakes move and the green lamp before withdrawing the gauge? |
+
+### Belly on
+
+Load **Belly on** (`./play.command -- --stage=chest_belly_on`). Hang the rails, fit both covers and tuck the plates up.
+
+Go to the **Belly on** chapter. Step 1 shows on load.
+
+| Step | Page | New goal | Judge |
+| --- | --- | --- | --- |
+| STEP 1 OF 15 | Hang the rails | Hook the rails over the front edge of the floor. | Can you see the hooks clear the floor edge? |
+| STEP 2 OF 15 | Floor jaws | Push both jaws up and tighten the long screws from below. | Can you aim at both screws from below? |
+| STEP 3 OF 15 | Cover hangers | Turn the four T-bolts across the slots. Fit the hangers, nuts and rubber rings. | Can you tell when the T-bolts turn across the slots? |
+| STEP 4 OF 15 | Right cover | Lower the right cover beside the hangers. | Can you line up the right cover with the hangers? |
+| STEP 5 OF 15 | Right studs | Push the right cover until both studs catch. Release the hook. | Does the right cover stop firmly? |
+| STEP 6 OF 15 | Left cover | Lower the left cover beside the hangers. | Does the left cover clear the side of the lift? |
+| STEP 7 OF 15 | Left studs | Push the left cover until both studs catch. Release the hook. | Can you tell when both left studs hold? |
+| STEP 8 OF 15 | Under-chest panel | Bring the panel level with both peg sockets. | Can you see the two peg sockets? |
+| STEP 9 OF 15 | Turn studs | Push both pegs in and turn both studs a quarter turn. Release the sling. | Can you see the quarter turn? |
+| STEP 10 OF 15 | Bottom plate | Bring the bottom plate to the four studs. | Is the bottom plate easy to identify? |
+| STEP 11 OF 15 | Seat the bottom plate | Push the bottom plate onto the studs and lower the plate until the leaves catch. Release the sling. | Can you see the short drop onto the studs? |
+| STEP 12 OF 15 | Middle plate | Bring the middle plate to the four studs. | Does the middle plate clear the bottom plate? |
+| STEP 13 OF 15 | Seat the middle plate | Push the middle plate onto the studs and lower the plate until the leaves catch. Release the sling. | Is the snap into place clear? |
+| STEP 14 OF 15 | Top plate | Bring the top plate to the four studs. | Can you see the top plate’s studs past the panel? |
+| STEP 15 OF 15 | Seat the top plate | Push the top plate onto the studs and lower the plate until the leaves catch. Release the sling. | Does the finished belly look tucked up? |
+
+New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The panel uses Turn. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
+
+New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, “Ease the strap”, “Seat the cover” and “Seat the panel”.
