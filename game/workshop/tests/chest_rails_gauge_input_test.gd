@@ -20,6 +20,9 @@ func run() -> void:
 		var entries: Array=gauge.controls()
 		expect(not entries.is_empty(),"control for "+key)
 		if entries.is_empty():break
+		if gauge.screws.get(key)=="H-10060__CH014":
+			var entry: Dictionary=entries[0]
+			expect(not game.targeting.can_see(entry.point,entry.allowed,entry.allow_body_hit,.065,Vector3(-9.343,.921,9.257)),"nose arm hides the second head")
 		var reached:=await aim_from_floor(key,func():return entries[0].point,func():return target().get("controller")==gauge and target().get("action")==key and game.targeting.offered_key=="Hold E")
 		expect(reached,"reach "+key+" "+shown())
 		if not reached:break
@@ -30,11 +33,14 @@ func run() -> void:
 			var x:=rail.global_position.x
 			await move_mouse(Vector2.UP*155)
 			expect(gauge.caught and gauge.progress>0 and gauge.progress<.2,"the loose chair binds")
+			expect(target().verb=="Pull back" and gauge.contacts.all(func(c):return c.visible),"both keys light and cue reverses under E")
 			expect(not game.equipment.get_equipment("chest_lift").action_error("down").is_empty(),"the gauge blocks lowering")
 			await saves("gauge binding",func(twin):
 				var copy: Node=twin.equipment.get_equipment("dock_gauge")
 				return copy.caught and is_equal_approx(copy.depth(),gauge.depth()) and copy.carriage.global_position.distance_to(gauge.carriage.global_position)<.00001)
 			await move_mouse(Vector2.DOWN*20)
+			expect(target().verb=="Push" and gauge.spring>0,"cue reverses on release under E")
+			await frames(23)
 			expect(gauge.aligned and is_equal_approx(absf(rail.global_position.x-x),.002),"ease back to centre the rails")
 			await move_mouse(Vector2.UP*265)
 			expect(is_equal_approx(gauge.depth(),-.53),"the pilot reaches the socket")
@@ -50,7 +56,7 @@ func run() -> void:
 			await driver.circle(1.25,90,16)
 		driver.key(KEY_E,false)
 		await frames(4)
-		expect(gauge.index==i+1,key+" completes")
+		expect(gauge.index==i+1,key+" completes at "+str(game.camera.global_position)+" progress "+str(gauge.progress))
 		if gauge.index!=i+1:break
 	expect(gauge.index==end,"gauge stops at the right frame")
 	if end==gauge.order.size():expect(not gauge.in_dock() and not gauge.visible,"gauge clear")

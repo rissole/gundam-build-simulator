@@ -19,7 +19,10 @@ var carriage:=Node3D.new()
 var handle: MeshInstance3D
 var nut: RefCounted
 var stroke:=0.0
+var grip_eye:=Vector3.INF
 var dirty:=true
+var contacts: Array[MeshInstance3D]=[]
+var spring:=0.0
 var current: String:
 	get:return order[index] if index<order.size() else ""
 
@@ -54,6 +57,15 @@ func setup(workshop: Node) -> void:
 		var centre:=Vector3(0,-.43,.03).rotated(Vector3.BACK,angle)
 		box(carriage,Vector3(.020,.04,.056),centre,angle)
 		box(carriage,Vector3(.036 if side<0 else .056,.014,.056),centre+Vector3(0,-.011,0).rotated(Vector3.BACK,angle),angle)
+		var contact:=cylinder(carriage,.036,.005,.062,"ff9b26")
+		contact.position+=centre-Vector3.BACK*.03
+		var glow:=contact.material_override as StandardMaterial3D
+		glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.no_depth_test=true
+		glow.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		glow.render_priority=10
+		contact.visible=false
+		contacts.append(contact)
 	# The rest clips onto the ring beyond the wear strip stops.
 	box(self,Vector3(.05,.08,.32),Vector3(0,-.46,1.2),0)
 	box(self,Vector3(.08,.04,.18),Vector3(0,-.52,1.11),0)
@@ -135,8 +147,25 @@ func refresh() -> void:
 		part.transform=screw_pose(cmd)
 	base.set_meta("visual_revision",int(base.get_meta("visual_revision",0))+1)
 
-func physics(_delta: float) -> void:
+func physics(delta: float) -> void:
 	refresh()
+	if handle==null:return
+	var pulse:=.5+.5*sin(Time.get_ticks_msec()*.012)
+	for contact in contacts:
+		contact.visible=caught
+		if caught:contact.material_override.albedo_color=Color(1,.48,.06,.32+.66*pulse)
+	if spring>0:
+		spring=maxf(0,spring-delta)
+		var kick:=sin(PI*spring/.32)
+		handle.position.z=1.50+.078*kick
+		# Exaggerate the short recoil, then settle on the true centres.
+		for id in ["dock_narrow","dock_wide"]:
+			var rail: Node3D=game.runtime.node(id)
+			rail.global_transform=game.runtime.mount_pose(BASE,id,id)
+			rail.position.x+=kick*(-.013 if id=="dock_narrow" else .013)
+	if visible and current=="push" and game.target.get("controller")==self:
+		show_arrows(handle.global_position,Vector2.DOWN if caught else Vector2.UP,false,aligned)
+	else:clear_arrows()
 	if visible and not in_dock():
 		global_transform=game.runtime.frame_transform(BASE)*Transform3D(Basis.IDENTITY,Vector3(0,11.95,0))
 
@@ -150,8 +179,10 @@ func controls() -> Array[Dictionary]:
 	GripButton.set_hold_handler(part,hold.bind(current))
 	var verb:="Tighten" if turning else "Pull back" if caught or current!="push" else "Push"
 	var title: String=game.components.title(game.model.slot_definition(BASE,screws[current]).accepts) if turning else "Round gauge"
-	var spot: Vector3=part.global_position
-	result.append(control_entry(part,current,title,.07,{"point":spot,"allowed":[game.runtime.node(BASE),self],
+	var rail_head:=turning and index>5
+	if rail_head:part.set_meta("sight_build",BASE)
+	var spot: Vector3=part.to_global(Vector3.UP*.008) if rail_head else part.global_position
+	result.append(control_entry(part,current,title,.07,{"point":spot,"allowed":[part] if rail_head else [game.runtime.node(BASE),self],"allow_body_hit":rail_head,
 		"outline":true,"input":"spin","on_build":BASE,"on_work":true,"verb":verb,"drag_target":self}))
 	return result
 
@@ -166,13 +197,23 @@ func drag(_action: String,motion: Vector2,_reset:=false) -> void:
 
 func hold(on: bool,delta: float,key: String) -> void:
 	if not on:
+		grip_eye=Vector3.INF
 		nut.let_go()
 		stroke=0
 		return
 	if key!=current or not action_error(key).is_empty():return
 	if nut.held.is_empty():nut.take(key)
 	if screws.has(key):
-		progress=clampf(progress+nut.turns(delta,_screw(screws[key]).global_position),0,1)
+		var part:=_screw(screws[key])
+		# The tool stays engaged as the head sinks below the lip. A change
+		# of viewpoint needs a fresh sightline before turning any farther.
+		if index>5 and grip_eye.distance_to(game.camera.global_position)>.02:
+			var spot:=part.to_global(Vector3.UP*.008)
+			if game.camera.global_position.distance_to(spot)>game.REACH or not game.targeting.can_see(spot,[part],true):
+				nut.finish()
+				return
+			grip_eye=game.camera.global_position
+		progress=clampf(progress+nut.turns(delta,part.global_position),0,1)
 	else:
 		var input: float=-stroke/300.0 if index==0 else stroke/120.0
 		stroke=0
@@ -183,6 +224,9 @@ func hold(on: bool,delta: float,key: String) -> void:
 			elif caught and progress<=.16:
 				caught=false
 				aligned=true
+				spring=.32
+			var prompt: Dictionary=game.desktop_input.dragged().get("prompt",{})
+			if prompt.get("controller")==self:prompt.verb="Pull back" if caught else "Push"
 		else:progress=clampf(progress+input,0,1)
 	dirty=true
 	if progress>=1:
@@ -215,6 +259,8 @@ func validate(data: Variant,_candidate: AssemblyModel=null,_world: Dictionary={}
 	if data.index==order.size() and data.progress!=0:return ["Invalid gauge"]
 	return []
 func apply(data: Dictionary) -> void:
+	spring=0
+	if handle!=null:handle.position.z=1.50
 	index=int(data.index)
 	progress=data.progress
 	caught=data.caught

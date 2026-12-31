@@ -106,6 +106,11 @@ func _axis(key: String) -> Vector3:
 func _pose(key: String) -> Transform3D:
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
 	var seat := _drawn_pose(key) if place.sid in draw_nuts else _end_pose(key)
+	if place.spec.has("press_offset"):
+		var slide:=minf(1,home[key]/.8)
+		var offset:=AssemblyRuntime.vec(place.spec.press_offset)*minf(1,left/.2)
+		seat.origin+=seat.basis*(offset+_axis(key)*float(place.spec.rise)*(1-slide))
+		return seat
 	return Transform3D(seat.basis*Basis(_axis(key),left*float(place.spec.turns)*TAU*_up(key)),seat.origin+seat.basis*_axis(key)*float(place.spec.rise)*left)
 
 ## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
@@ -197,6 +202,9 @@ func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.gl
 	var middle: Vector3 = at*(_axis(key)*lerpf(places[key].spec.at[0],places[key].spec.at[1],along))
 	return middle+(eye-middle).slide((at.basis*_axis(key)).normalized()).normalized().rotated((at.basis*_axis(key)).normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 
+func pressing(key: String) -> bool:
+	return places[key].spec.has("press_offset") and home[key]>=.8
+
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for key in places:
@@ -208,6 +216,7 @@ func controls() -> Array[Dictionary]:
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.model.slot_definition(places[key].owner,places[key].sid).label if game.model.slot_definition(places[key].owner,places[key].sid).has("assembly") else game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
 			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
+		if pressing(key):result.back().verb="Press down"
 		if places[key].sid in draw_nuts:result.back()["guide_from"]=_draw_view.bind(key)
 	return result
 
@@ -240,7 +249,14 @@ func _wind(on: bool, delta: float, key: String) -> void:
 		travel = grip.turns(delta,_spot(key))/float(places[key].spec.turns)
 	pull = 0.0
 	if travel == 0.0:return
-	home[key] = clampf(home[key]+travel,0.0,1.0)
+	if places[key].spec.has("press_offset") and not pressing(key):
+		home[key]=minf(.8,maxf(0,home[key]+travel*.8))
+		if home[key]>=.799999:
+			home[key]=.8
+			var prompt: Dictionary=game.desktop_input.dragged().get("prompt",{})
+			if prompt.get("action")=="wind:"+key:prompt.verb="Press down"
+	elif pressing(key):home[key]=clampf(home[key]+travel*.2,.8,1)
+	else:home[key] = clampf(home[key]+travel,0.0,1.0)
 	_draw(key)
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 
@@ -252,17 +268,18 @@ func drag(_action: String, motion: Vector2, _reset := false) -> void:
 			"squeeze":pull += motion.x/130.0
 			"drive":pull += motion.y/85.0
 			"press":pull += motion.y/100.0
-			"slide":pull -= motion.y/(110.0 if spec.rise<1.0 else 220.0)
+			"slide":pull += motion.y/100.0 if pressing(grip.held) else -motion.y/(110.0 if spec.rise<1.0 else 220.0)
 			_:pull -= motion.y/220.0
 	else:grip.move(motion)
 
 ## Which way it goes home, from when E is offered at it until it turns.
 func physics(_delta: float) -> void:
 	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
-	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
+	if not places.has(key) or not _open(key) or grip.held == key and grip._shown and not pressing(key):arrows.clear();return
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	if places[key].spec.get("command","") in ["pull","press","drive","slide","squeeze","across"]:
 		var way := -(at.basis*_axis(key)) if places[key].spec.command == "slide" else Vector3.DOWN if places[key].spec.command in ["press","drive"] else Vector3.UP
+		if pressing(key):way=-(at.basis*AssemblyRuntime.vec(places[key].spec.press_offset)).normalized()
 		if places[key].spec.command == "across":way = Vector3.RIGHT*float(places[key].spec.side)
 		if places[key].spec.command == "squeeze":way = game.camera.global_basis.x
 		arrows.along([_spot(key)-way*.15,_spot(key)],game.camera.global_position,.8)

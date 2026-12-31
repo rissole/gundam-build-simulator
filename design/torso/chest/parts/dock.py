@@ -94,7 +94,18 @@ add("N-24", "M24 nut", "hang", nut(R0-.004, BK), "Pulls ring, tubes and frames i
 # --- rails -----------------------------------------------------------------------------------------------------------------
 YR = (-1.10, .55); LS = (-1.06, -.70, -.275, .15, .51)
 chairs = [(a, y) for a in LOW for y in (.48, -.52, MID)]
-ringset("CH-162", "Rail chair", "chairs", lambda s: [bar(ray(.475, *s), ray(.495, *s), .09, .06, up=Y), rod(ray(.495, *s), out(s[0]), .015, .006)], chairs, "The seat a rail lies on; its holes are wide, so the rail can still shift 2 mm", "a peg in the frame, then the rail's screws", "its peg", way=lambda s: [out(s[0], -.09)], mat="steel", apart=(0, 0, .08), cut=[rod(ray(.47, a, y+d), out(a), .03, .007) for a, y in chairs for d in (-.018, .018)])
+def chair(a, y):
+    # A flat rail seat and a cylindrical underside concentric with the cradle.
+    flat = bar(ray(.475, a, y), ray(.495, a, y), .09, .06, up=Y)
+    profile = [(.475, -.045), (.475, .045)]
+    for t in (.045, .03, .015, 0, -.015, -.03, -.045):
+        profile.append((math.sqrt(.495**2-t*t), t))
+    ends = [[ray(r, a, y+d, t) for r, t in profile] for d in (-.03, .03)]
+    u, v = ends
+    faces = ends + [[u[i-1], u[i], v[i], v[i-1]] for i in range(len(u))]
+    return kit._hull(u+v, lambda p: min(flat.depth(p), .495-math.hypot(p[0], p[2]-CZ)), faces)
+
+ringset("CH-162", "Rail chair", "chairs", lambda s: [chair(*s), rod(ray(.494, *s), out(s[0]), .016, .006)], chairs, "The seat a rail lies on; its holes are wide, so the rail can still shift 2 mm", "a peg in the frame, then the rail's screws", "its peg", way=lambda s: [out(s[0], -.09)], mat="steel", apart=(0, 0, .08), cut=[rod(ray(.47, a, y+d), out(a), .03, .007) for a, y in chairs for d in (-.018, .018)])
 for a, w, nm, b, l, s, ap in ((-135, .04, "Narrow", "CH-163", "CH-165", "CH-167", (-.10, -1.5, .02)), (-45, .06, "Wide", "CH-164", "CH-166", "CH-168", (.10, -1.5, .02))):
     h = w/2; ls = [ray(.469, a, y, t*(h+.010)) for y in LS for t in (1, -1)]; rs = [(a, y+d) for y in (.48, -.52, MID) for d in (-.018, .018)]
     sc = [c for o in ls for c in hole(o, out(a, -1), 40, 6, .01)]; up = lambda z: tuple(ap[i]+(0, 0, z)[i] for i in range(3)); way = [(0, -1.75, 0)]

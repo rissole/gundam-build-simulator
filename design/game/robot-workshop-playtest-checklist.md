@@ -7698,3 +7698,13 @@ RVH4 follow-up
 - Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
 - Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
 - The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.
+
+### DK6 · Rail review
+
+Load **Core dock rails** (`./play.command -- --stage=chest_dock_rails`). In **Core dock rails** judge each in order.
+
+- STEP 9 OF 11 · The round gauge — Can you tell when to pull and when to push again while holding E?
+- STEP 10 OF 11 · Tighten by the gauge — Does the floor cue lead to a visible head at each frame?
+- STEP 11 OF 11 · Wear strips — Is the change from sliding to pressing clear? “Slide both bronze strips into the grooves.” → “Slide each bronze strip in and press down into the groove.” New grip action “Press down”.
+
+The reviewer found the shutter tips clear and the bench roll useful. Keep the turn arc and “Wrong side”. The second lip needs the roll earlier than expected.

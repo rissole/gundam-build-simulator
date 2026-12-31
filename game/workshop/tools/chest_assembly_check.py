@@ -390,7 +390,12 @@ class Chest:
             if not free and not getattr(s.designed.get(a.uid) and s.designed[a.uid].piece, "turned", ""):
                 say("no way in", note="no straight way in from any of the six sides")
         if not carry and there:
-            blockers = s.unseen(a, there)
+            # The arm screws are gripped at the start of the 32 mm wind.
+            # Keep the seated mesh for interference and subsequent pieces.
+            grip = a
+            if a.family == "H-12080" and a.sub == "dock":
+                grip = Inst(a.uid, a.family, a.sub, a.mesh, a.R, add(a.T, times(a.R, (0, .032, 0))))
+            blockers = s.unseen(grip, there)
             if blockers is not None: say("cannot be aimed at", note="hidden by " + ", ".join(f"{k} x{n}" for k, n in blockers.most_common(4)))
         return found
 
