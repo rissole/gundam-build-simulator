@@ -579,6 +579,8 @@ func station_return_error(id: String, support_id: String, station: String) -> St
 	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return _use_support(support_id)
 	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
 	var crane_return: bool = definition.get("crane_when_ready",false) and station == definition.only_station and support_id == "crane_rigging" and milestone(id,"ready")
+	if id=="pilot_door" and station=="pilot_door_rack" and support_id=="crane_rigging":
+		crane_return = milestone(id,"ready")
 	if not assemblies[id].history.is_empty() and not crane_return:return Refusal.FITTED
 	for other in assemblies:
 		if assemblies[other].location == "station:"+station:return Refusal.STAND_TAKEN

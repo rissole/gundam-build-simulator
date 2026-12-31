@@ -371,8 +371,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 				if model.assemblies[id].slots[sid]=="":return bad
 			count += 1
 		var tray: Dictionary = model.assemblies[id]
-		var delivered: bool = tray.location=="station:"+id+"_rack" or tray.parent=="cockpit_frame" or tray.location in ["held","support:crane_rigging"] or tray.location=="loose" and not pending
-		if delivered==pending:return bad
+		var racked: bool = tray.location=="station:"+id+"_rack"
+		var installed: bool = tray.parent=="cockpit_frame" and tray.parent_slot==id
+		var travelling: bool = tray.location=="support:crane_rigging" if id==DOOR else tray.location in ["loose","held"]
+		if pending:
+			if racked or installed or tray.location=="support:crane_rigging":return bad
+		elif not (racked or installed or travelling):return bad
 	if count!=data.made.size():return bad
 	return []
 

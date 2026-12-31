@@ -434,6 +434,14 @@ func source_error(_uid: String = "") -> String:
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	return source_error()
 
+func support_secured(_uid: String = "", model: AssemblyModel = null, _state: Dictionary = {}) -> bool:
+	var candidate: AssemblyModel = model if model!=null else game.model
+	return candidate.milestone(FRAME,"pinned")
+
+func detach_error(owner: String, milestone: String = "") -> String:
+	if owner==FRAME and milestone=="pinned" and not support_secured():return "Pin both springs"
+	return ""
+
 func retention_error(_uid: String = "") -> String:
 	return "Pin both springs"
 
