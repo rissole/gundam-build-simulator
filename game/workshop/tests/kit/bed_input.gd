@@ -20,7 +20,7 @@ func aim_from_floor(label: String, point: Callable, seen: Callable, places: Arra
 		await aim(label,point.call(),stand)
 		if seen.call():return true
 	var told := {}
-	for feet in places if not places.is_empty() else floors(point.call()):
+	for feet in clear_first(point.call(),places if not places.is_empty() else floors(point.call())):
 		var probe := PhysicsShapeQueryParameters3D.new()
 		probe.shape = CapsuleShape3D.new();probe.shape.radius = .3;probe.shape.height = 1.7
 		probe.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95);probe.collision_mask = PhysicsLayers.WORLD
@@ -31,6 +31,17 @@ func aim_from_floor(label: String, point: Callable, seen: Callable, places: Arra
 		if not told.has(said):told[said] = feet
 	print("never seen ",label," at ",point.call(),": ",told)
 	return false
+
+## The same places, those with a clear line from the eyes first: standing at one takes a quarter of a second, asking
+## a ray nothing. The others are still tried after them.
+func clear_first(point: Vector3, places: Array) -> Array:
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var clear := func(feet: Vector3) -> bool:
+		var ray := PhysicsRayQueryParameters3D.create(feet+Vector3.UP*1.6,point)
+		ray.exclude = [game.player.get_rid()]
+		var hit := space.intersect_ray(ray)
+		return feet.distance_to(point) < 3.0 and (hit.is_empty() or hit.position.distance_to(point) < .12)
+	return places.filter(clear)+places.filter(func(feet):return not clear.call(feet))
 
 ## Fetches a piece, sees its place glow, aims at it from the floor and clicks it in.
 func put(build: String, sid: String) -> void:
