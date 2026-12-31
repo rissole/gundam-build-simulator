@@ -42,6 +42,7 @@ PAGES = [
     ('belly_rails', 'fixed', 'Fit the stops and click springs. Slide both channels to the stops.', 'Slide', ''),
     ('belly_rails', 'ties', 'Tighten four screws through the cross ties.', 'Tighten', 'H-08025'),
     ('belly_rails', 'straps', 'Fit the four straps and tighten the countersunk screws.', 'Tighten', 'L-06012'),
+    ('belly_rails', 'studs', 'Bolt on the top arms. Screw in the twelve studs.', 'Screw in', 'CH-969'),
 ]
 
 
