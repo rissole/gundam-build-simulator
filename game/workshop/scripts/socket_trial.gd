@@ -37,6 +37,7 @@ var lamp: MeshInstance3D
 var clamps := []
 var tray := []
 var peg: MeshInstance3D
+const JAW_X := -.4045
 var PARK := Vector3(-1.52,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
@@ -77,10 +78,12 @@ func setup(fork: Node) -> void:
 	handle = box(at+Vector3(0,-.19,.08),Vector3(.19,.045,.045),Color.ORANGE)
 	for i in 11:
 		var theta := lerpf(-1.1,1.1,i*.1)
-		var tick := box(at+Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045,
+		var tick := box(at,
 			Vector3(.006,.016,.006),Color.ORANGE if i==10 else Color.WHITE)
-		tick.rotation.z = -theta
+		# The stand changes hands, but both scales climb clockwise.
 		tick.reparent(face)
+		tick.position = Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045
+		tick.rotation.z = -theta
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
 	add_child(dial)
@@ -250,7 +253,7 @@ func build_rack() -> void:
 	for z in [6.472,6.662]:
 		parts.append(box(Vector3(-1.367,.164,z),Vector3(.36,.016,.155)))
 		# Lock against the casting's flat end, leaving the rounded side clear.
-		var jaw := box(Vector3(-1.512,.215,z),Vector3(.042,.113,.168),Color.ORANGE)
+		var jaw := box(Vector3(-1.1075+JAW_X,.215,z),Vector3(.042,.113,.168),Color.ORANGE)
 		saddles.append(jaw)
 		parts.append(jaw)
 	# Both halves have the same flat end. The second peg changes
@@ -297,7 +300,7 @@ func show_rack(_key: String) -> void:
 		var jaw: MeshInstance3D = saddles[i]
 		var open := 1.0-fraction(lock)
 		jaw.rotation.z = 1.05*open
-		jaw.position.x = peg.position.x-.4045-.065*open
+		jaw.position.x = peg.position.x+JAW_X-.065*open
 		jaw.material_override.albedo_color = Color.LIME_GREEN if stand._done(draw) else Color.ORANGE
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		var load: Node3D = game.runtime.node(id)
