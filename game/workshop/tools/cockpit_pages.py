@@ -56,3 +56,4 @@ DOOR["sheet"] = ("Hang the inner sheet and tighten the ten screws.", [('Tighten'
 DOOR["bush"] = ("Fit the shaft bush with both seals and the ring nut.", [])
 DOOR["seal"] = ("Press the door seal into the groove all the way round.", [('Press', 'seal', 'CH-606')])
 DOOR["guides"] = ("Align the four guides and tighten both screws on each.", [])
+DOOR["bolts"] = ("Slide in the springs, push blocks and bolts. Pin the blocks to the bolts.", [])
