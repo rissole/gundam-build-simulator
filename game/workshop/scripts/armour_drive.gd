@@ -99,15 +99,16 @@ func _stand(id: String, side: int) -> void:
 			game.primitives.box(frame,Vector3(.525*end,.405,0),Vector3(.2,.04,.4),steel)
 			game.primitives.box(frame,Vector3(.615*end,.51,0),Vector3(.03,.17,.15),pad)
 		return
+	# Stop 12 cm short of the old tips so the lower face clears both forks.
 	# Fork tops 1.10 m above the floor. Leave a 32 mm throat for the
 	# middle web and a clear path from the front for the slotted shelves.
 	for end in [-1,1]:
 		var x: float = -.25*side+end*.061
 		game.primitives.box(frame,Vector3(x,.625,.56),Vector3(.065,.89,.07),steel)
 		game.primitives.box(frame,Vector3(x,.155,.47),Vector3(.065,.07,.25),steel)
-		game.primitives.box(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9),pad)
+		game.primitives.box(frame,Vector3(x,1.07,.22),Vector3(.09,.06,.78),pad)
 		# The solid stands 4 mm back from the pad, so the web slides down the throat without touching.
-		_solid(frame,Vector3(x+.004*end,1.07,.16),Vector3(.09,.06,.9))
+		_solid(frame,Vector3(x+.004*end,1.07,.22),Vector3(.09,.06,.78))
 
 func _solid(frame: Node3D, at: Vector3, size: Vector3) -> void:
 	var solid := CollisionShape3D.new()
