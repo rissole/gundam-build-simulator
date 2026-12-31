@@ -37,7 +37,8 @@ def offset(source, axis, reach):
     """A point on the entry side, in the piece's own axes."""
     x, y, z, w = source["quaternion"]
     row = ([1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
-           [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)])[axis]
+           [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],
+           [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)])[axis]
     return [round(a*reach, 6) for a in row]
 
 
@@ -71,18 +72,19 @@ def build(chest, chapters, builds, used, base_manual):
         prior = list(specs)
         # Earlier pages form a chain. Avoid repeating the entire hull
         # in every screw and every stroke on the closed cockpit.
-        needs = d["manual"][-1]["slots"] if owner == TRACK and "floor" in d["milestones"] else prior
+        on_floor = owner == TRACK and "floor" in d["milestones"]
+        needs = next(p["slots"] for p in reversed(d["manual"]) if p["slots"]) if on_floor else prior
         actions, slots, shown = [], [], []
 
         def operate(cmd, target, verb, **extra):
-            required = slots[:] or needs if owner == TRACK and "floor" in d["milestones"] else list(specs)
+            required = (slots[:] or needs) if on_floor else list(specs)
             d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=required, **extra)
             actions.append(dict(op="operate", machine="cockpit_work", command=cmd,
                                 completed_by=dict(machine="cockpit_work", owner="@self", turned=cmd)))
 
         for lot in lots:
             if isinstance(lot, tuple):
-                operate(*lot)
+                operate(*lot[:3], **(lot[3] if len(lot)>3 else {}))
                 continue
             if isinstance(lot, str):
                 child = definitions[lot]
@@ -104,7 +106,16 @@ def build(chest, chapters, builds, used, base_manual):
                     if uid == d["root_slot"]:
                         continue
                     x, y, _ = source["position"]
-                    if owner == TRACK or owner in EARS:
+                    if on_floor:
+                        # Aim at the exposed end, including screw heads up on the bows.
+                        path = chest["ways"].get(uid)
+                        if path:
+                            end = path[-1]
+                            axis = max(range(3), key=lambda i: abs(end[i]))
+                            size = chest["parts"][kind]["collision_shapes"][0]["size"]
+                            reach = min(.035, max(size)/2) if max(size) < .15 else .012
+                            spec["target_offset"] = offset(source, axis, reach if end[axis]>0 else -reach)
+                    elif owner == TRACK or owner in EARS:
                         spec["target_offset"] = offset(source, 1, max(0, 12.68-y))
                     else:
                         sign = 1 if owner.endswith("1") else -1
@@ -197,4 +208,13 @@ def build(chest, chapters, builds, used, base_manual):
     steps = []
     chapters["cockpit_cage"] = ["Cockpit cage", steps]
     page(TRACK, "Corner feet", "Set the feet over the four corners and bolt each foot down.", rows["c1"])
+
+    def slide(ids, verb, travel=None):
+        for uid in ids:
+            yield [uid]
+            vector = travel or chest["ways"][uid][-1]
+            yield ("fit:"+uid, uid, verb, dict(linear=[round(v*.4, 5) for v in vector]))
+
+    page(TRACK, "Corner posts", "Lower the posts over the stubs and tap in each pin.",
+         *slide(rows["c2"][:4], "Lower the post"), *slide(rows["c2"][4:], "Tap the pin"))
     return definitions
