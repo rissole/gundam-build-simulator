@@ -8811,3 +8811,10 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 11 OF 13 · Three plugs. Can you reach all three plugs from below? New goal “Push the three plugs in from below.”
 - [ ] Sensor bridge · STEP 12 OF 13 · Bridge home. Can you see the wings snap level at home? New goal “Push the bridge home.”
 - [ ] Sensor bridge · STEP 13 OF 13 · Mast up. Does the mast click into line with the brow slot? New goal “Swing the mast up by its rungs.”
+
+#### HD7 wording record
+
+- New stage refusals include “Carry the second eye to aisle 6” and “Lift the mast”.
+- New bridge grip names include Camera, Yellow knob and Mast.
+- New control actions include Lower the plate, Lift the rib, Lift the pad, Lower the handle, Press the shoes, Push the bolt, Press the cap, Lift the cable, Lower the camera, Turn the camera, Pull the knob, Fold the mast, Lower the finder, Bring the bridge, Lift the bridge, Push the handles, Push the plug and Lift the mast.
+- Newly stocked cards include Angle plug insert, Angle plug shell, Bridge cable clip, Bridge latch spring, Bridge plate, Bridge rib, Bush, Camera cable, Contact pin, Cup, Flat rivet, Flat rubber, Guide bush, Handle, Latch bolt, Latch cover, Latch housing, M10×65 screw, M6×70 screw, Plug cap, Range finder cable, Range finder pad, Runner, Shoe, Spring pin, Tall rubber, Top shoe, Wing and Wing shaft.
