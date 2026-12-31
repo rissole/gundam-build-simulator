@@ -38,6 +38,7 @@ func ready_error() -> String:
 	if absf(game.runtime.node("chest_base").global_position.y+1.05)>.003:return "Align the deck"
 	for i in range(1,5):
 		if base.slots.get("L-16090__CH00"+str(i),"")=="":return "Bolt the side plates"
+		if game.equipment.get_equipment("thread_wind").home.get("chest_base.L-16090__CH00"+str(i),0)<1:return "Tighten both bolts"
 	if not game.model.milestone("cockpit_frame","interior"):return "Finish the interior"
 	if not work.made.has("live_2"):return "Plug in both sticks"
 	if not work.made.has("door_shut"):return "Latch the door"

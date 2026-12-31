@@ -61,14 +61,19 @@ def stroke(step, owner, spec, uid, command, verb, axis, travel, turns, radius, g
     slot["wind"]["at"] = grip
     done = dict(machine="thread_wind", state={"wound:"+owner+"."+uid:True})
     step["completed_by"]["all"].append(done)
+    movement = dict(op="operate",machine="thread_wind",command=command,completed_by=done)
     for i, action in enumerate(step["objectives"]):
+        if action["op"] == "seat" and action["slot"] == uid:
+            step["objectives"].insert(i+1, movement)
+            break
         if action["op"]=="fit" and uid in action["slots"]:
             before, after = action["slots"][:action["slots"].index(uid)+1], action["slots"][action["slots"].index(uid)+1:]
-            step["objectives"][i:i+1] = [dict(op="fit",slots=before),
-                dict(op="operate",machine="thread_wind",command=command,completed_by=done)]
+            step["objectives"][i:i+1] = [dict(op="fit",slots=before), movement]
             if after:
                 step["objectives"].insert(i+2,dict(op="fit",slots=after))
             break
+    else:
+        raise ValueError(f"{owner}.{uid} has no placement before {command}")
 
 
 def bench_work(chest, bench, page, definitions):
@@ -210,3 +215,42 @@ def mounting(chest, page, definitions, built, trip):
     for uid in sleeves:
         wait(uid, [BASE+"."+p for p in posts], "Screw the posts in")
         stroke(step,BASE,base,uid,"press","Press on",[0,0,1],.028,0,.016,[0,.01])
+
+    for i, owner in enumerate(SIDES):
+        side = ("Right","Left")[i]
+        bolts = rows["l6"][i::2]
+        step = page(BASE,side+" side plate on","Roll the "+side.lower()+" plate upright with the skin facing the rear. Crane the slots down over the posts. Tighten both foot bolts before releasing the magnets.",
+                    [[owner],bolts], sleeves if not i else rows["l6"][::2], (.4,.3,1))
+        wait(owner, [BASE+"."+s for s in sleeves], "Fit the sleeves")
+        slots[owner].update(support_required=True,source_supports=["crane_rigging"])
+        # Once ready for the crane, the plate leans 200 mm over 1210 mm.
+        # A full-depth upright box buries the foot bolts behind empty air.
+        # Keep the ladder under the skin and the three projecting contacts.
+        sign = 1 if not i else -1
+        definitions[owner]["mounted_shapes"] = [
+            dict(type="box",position=[0,0,-.019],size=[.84,1.229,.061],rotation_degrees=[9.386,0,0]),
+            dict(type="box",position=[sign*.01,.2315,-.03],size=[.22,.123,.08]),
+            dict(type="box",position=[sign*.01,-.495,-.122],size=[.191,.05,.056]),
+            dict(type="box",position=[-sign*.335,-.095,-.087],size=[.036,.036,.096])]
+        flight = trip(owner,owner)
+        release = flight.pop()
+        flight[-1]["requires_state"] = dict(owner=BASE,slot=owner)
+        step["objectives"][:1] = flight
+        for uid in bolts:
+            slots[uid]["target_offset"] = [0,.012,0]
+            stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.075,.75,.014,[0,.012])
+        step["objectives"].append(release)
+        step["completed_by"]["all"].append(release["completed_by"])
+        built[owner+"_bolted"] = [owner,*bolts]
+
+
+def flights(chest, raised, stands):
+    for i, owner in enumerate(SIDES):
+        root = "CH-335-"+("R","L")[i]+"__001"
+        seat = [round(a+b,5) for a,b in zip(chest["sources"][root]["position"],raised)]
+        yield dict(task=owner,title=("Right","Left")[i]+" side plate",load_uid=owner,
+                   owner="chest_base",slot=owner,held=True,secured=owner+"_bolted",
+                   support=owner+"_pad",payload="assembly",source="chest_stands",station=True,
+                   position=[round(stands[0]+(.787 if not i else -.787),3),1.37,stands[2]],
+                   rotation=[0,0,-90],seat=seat,seat_rotation=[0,0,0],
+                   points={"inner":[-.13,-.13,.02],"outer":[.13,.13,.02]},fork=.72,drop=.065)

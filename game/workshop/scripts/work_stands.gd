@@ -749,6 +749,9 @@ func _point_way() -> void:
 		_ways_age = 0.0
 	for id in near:
 		var way := {}
+		if is_instance_valid(guide) and id in ["frame_side_r_pad","frame_side_l_pad"]:
+			if guide.objective.get("task","")==work_on(id) and guide.objective.get("command","")=="ride_call":
+				way = turn_to(id,Basis(Vector3.RIGHT,-PI/2))
 		for machine in _machines():
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)

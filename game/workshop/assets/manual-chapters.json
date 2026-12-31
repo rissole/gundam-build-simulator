@@ -552,7 +552,7 @@
     {"id": "chest_frame_bench", "title": "Core frame benches", "after": ["chest_frame_sides"],
      "steps": [["frame_lower_r", 0], ["frame_lower_r", 1], ["frame_lower_l", 0], ["frame_lower_l", 1], ["frame_upper_r", 0], ["frame_upper_r", 1], ["frame_upper_l", 0], ["frame_upper_l", 1], ["frame_half_r", 0], ["frame_half_r", 1], ["frame_half_r", 2], ["frame_half_r", 3], ["frame_half_l", 0], ["frame_half_l", 1], ["frame_half_l", 2], ["frame_half_l", 3], ["frame_sill", 0]]},
     {"id": "chest_frame_on", "title": "Core frame on", "after": ["chest_frame_bench"],
-     "steps": [["chest_base", 121], ["chest_base", 122], ["chest_base", 123], ["chest_base", 124], ["chest_base", 125], ["chest_base", 126], ["chest_base", 127], ["chest_base", 128], ["chest_base", 129]]},
+     "steps": [["chest_base", 121], ["chest_base", 122], ["chest_base", 123], ["chest_base", 124], ["chest_base", 125], ["chest_base", 126], ["chest_base", 127], ["chest_base", 128], ["chest_base", 129], ["chest_base", 130], ["chest_base", 131]]},
     {"id": "chest_hub_motor", "title": "Shoulder motor", "after": ["chest_frame_on"],
      "steps": [["chest_hub_motor", 0], ["chest_hub_motor", 1], ["chest_hub_motor", 2], ["chest_hub_motor", 3], ["chest_hub_motor", 4], ["chest_hub_motor", 5], ["chest_hub_motor", 6], ["chest_hub_motor", 7], ["chest_hub_motor", 8], ["chest_hub_motor", 9]]},
     {"id": "chest_turn", "title": "Shoulder joint", "after": ["chest_hub_motor"],

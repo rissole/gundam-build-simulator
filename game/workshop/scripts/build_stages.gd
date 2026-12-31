@@ -1126,7 +1126,12 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 			match action.op:
 				"fit":_fill(owner,action.slots)
 				"seat":
-					var error:=_mount_cylinder(action.slot,owner,action.slot)
+					var error: String
+					if action.has("task"):
+						error = game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						if error=="":error = game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error","")
+						if error=="":game.runtime.mount(owner,action.slot,action.slot)
+					else:error = _mount_cylinder(action.slot,owner,action.slot)
 					if not error.is_empty():return error
 				"operate":
 					var machine:=_equipment(action.machine)
@@ -1134,7 +1139,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 						for key in machine.manual_effect(action):
 							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
-					elif action.machine=="chest_stands":continue
+					elif action.machine in ["service_crane","chest_stands"]:continue
 					else:machine.supplied_command(action.command)
 		for sid in step.definition.slots:
 			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
