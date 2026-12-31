@@ -8749,3 +8749,65 @@ With a waist bolt in hand on the floor, the arrow now leads up to the rope that 
 New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
 
 New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, and “Ease the strap”.
+
+## Head skull
+
+Load **Head skull** with `./play.command -- --stage=head_skull`. Follow **Head skull** in order. Hoops opens on load. All ten questions are open.
+
+- [ ] STEP 1 OF 10 · Hoops — Can you tell where the first hoop rests before letting go?
+- [ ] STEP 2 OF 10 · Bowl rings — Does the upper ring clearly slide under the ledge after the downward lower ring drag?
+- [ ] STEP 3 OF 10 · Bowl, back — Can you see the highest rear screw from the floor?
+- [ ] STEP 4 OF 10 · Bowl, sides — Can you feel the lip catch before the plate drops?
+- [ ] STEP 5 OF 10 · Bowl, front — Does the front plate clear the brow arms visibly as you press?
+- [ ] STEP 6 OF 10 · Crest stud — Can you see the stud advance as you turn?
+- [ ] STEP 7 OF 10 · Lower guard — Does the hook stay visible until the second screw seats?
+- [ ] STEP 8 OF 10 · Middle guard — Can you tell when a quarter turn has caught?
+- [ ] STEP 9 OF 10 · Upper guard — Can you reach the high flanged bolts without losing the row?
+- [ ] STEP 10 OF 10 · Brow — Does the red marker have a clear landing place after the sixth screw?
+
+New picker text — Hang the hoops, close the bowl and fit the guards and brow.
+
+New manual goals and control actions
+
+- Hoops — Hang the hoops. Actions — Hang the hoop.
+- Bowl rings — Lower the bowl rings. Slide the upper rings under the ledges. Actions — Lower the bowl ring, Slide the upper ring.
+- Bowl, back — Lower each back plate and tighten the three screws. → Lower each back plate and fit the screws. Push the driver on the corner screws. Actions — Lower the back plate, Drive the corner screw.
+- Bowl, sides — Hook each side plate over the rings and tighten the screws. → Hook each side plate over the rings and fit the screws. Push the driver on the upper side screws. Actions — Hook the side plate, Drive the side screw (new).
+- Bowl, front — Press in the front plate and fit both screws. Actions — Press the front plate.
+- Crest stud — Screw the crest stud into the frame. Actions — Wind in the crest stud.
+- Lower guard — Lower each guard and tighten the screws. → Lower each guard and fit the screws. Actions — Lower the guard.
+- Middle guard — Lower each guard. Give each stud a quarter turn. Actions — Lower the guard, Turn the stud.
+- Upper guard — Lower each guard. Fit the low screws, then the flanged bolts. Actions — Lower the guard.
+- Brow — Slide the brow onto the arms. Tighten the screws and press on the marker. → Slide the brow onto the arms. Fit the screws and press on the marker. Actions — Slide the brow.
+
+New part cards and grip names — Brow, Brow marker, Crest stud, Front bowl plate, Front corner plate, Lower bowl ring, Lower guard, Lower guard hoop, M10 flanged bolt, M10×20 low screw, M10×30 low screw, M8×20 low screw, Middle guard, Middle guard hoop, Quarter-turn stud, Rear bowl plate, Rear corner plate, Side bowl plate, Upper bowl ring, Upper guard, Upper guard hoop.
+New stage refusal — Fit the brow.
+
+### Second eye · HS10
+
+Load Second eye (`./play.command -- --stage=head_second`). New picker text “Build and test the second camera.”
+
+- [ ] Second eye · STEP 1 OF 6 · Second camera foot (at load). Can you follow the glow from the lock pin to the worm without the first camera’s instructions? New goal “Fit the lock pin, table and worm.”
+- [ ] Second eye · STEP 2 OF 6 · Saddle and glass. Does the seat stay visible when changing from the saddle to the glasses? New goal “Fit the saddle, glass and board plate.”
+- [ ] Second eye · STEP 3 OF 6 · Iris and barrel. Can you distinguish the next leaf as the iris fills? New goal “Fit the iris and barrel.”
+- [ ] Second eye · STEP 4 OF 6 · Focus slide. Can you tell when the board comes onto the rods? New goal “Fit the picture board, rods and focus screw.”
+- [ ] Second eye · STEP 5 OF 6 · Housing and lamps. Can you reach the saddle screws behind the housing? New goal “Fit the gears, housing and lamp carrier.”
+- [ ] Second eye · STEP 6 OF 6 · Second camera test. Does the second eye follow you after the iris opens? New goal “Test the eye and carry the eye to aisle 6.”
+
+### Sensor bridge · HS10
+
+Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text “Fit the eyes and finder, then slide the bridge home.”
+
+- [ ] Sensor bridge · STEP 1 OF 13 · Ribs (at load). Can you reach all twelve rivets from the bench edge? New goal “Rivet the ribs to the plate.”
+- [ ] Sensor bridge · STEP 2 OF 13 · Camera pads and handles. Can you find the handle screws below the plate? New goal “Fit the camera pads and handles.”
+- [ ] Sensor bridge · STEP 3 OF 13 · Runners. Can you see the shoes press into the runners? New goal “Press the shoes into the runners.”
+- [ ] Sensor bridge · STEP 4 OF 13 · Latches. Does the wing snap back when you release the bolt? New goal “Build both latches.”
+- [ ] Sensor bridge · STEP 5 OF 13 · Rubber mounts. Can you see the plate settle on the rubber? New goal “Set the plate on its rubber mounts.”
+- [ ] Sensor bridge · STEP 6 OF 13 · Rear plug. Can you pick out the next contact in the rear plug? New goal “Build the rear plug.”
+- [ ] Sensor bridge · STEP 7 OF 13 · Cables. Can you trace each cable to its plug? New goal “Put the plugs on the cables.”
+- [ ] Sensor bridge · STEP 8 OF 13 · Eyes on the bridge. Can you see the pin drop at the end of each turn? New goal “Lock both cameras on the bridge.”
+- [ ] Sensor bridge · STEP 9 OF 13 · Range finder on the bridge. Can you fold the mast before seating the finder? New goal “Lay the mast down, then screw on the range finder.”
+- [ ] Sensor bridge · STEP 10 OF 13 · Into the rails. Can you feel when the rails take the weight? New goal “Set the bridge in its rails.”
+- [ ] Sensor bridge · STEP 11 OF 13 · Three plugs. Can you reach all three plugs from below? New goal “Push the three plugs in from below.”
+- [ ] Sensor bridge · STEP 12 OF 13 · Bridge home. Can you see the wings snap level at home? New goal “Push the bridge home.”
+- [ ] Sensor bridge · STEP 13 OF 13 · Mast up. Does the mast click into line with the brow slot? New goal “Swing the mast up by its rungs.”

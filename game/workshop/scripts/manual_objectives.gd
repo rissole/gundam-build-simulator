@@ -439,7 +439,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	elif str(value.get("machine",""))=="core_controls" and value.has("state"):
 		var allowed := ["started","locked","tested","core_door_bench","core_hinge_block_bench"]
 		if value.size()!=2 or not value.state is Dictionary or value.state.size()!=1 or not value.state.keys()[0] in allowed or not value.state.values()[0] is bool:found.append(prefix+"invalid core gate")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames","fuel_plug","axle_nut","engine_head","engine_frame","engine_bed","core_controls"]:
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","second_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames","fuel_plug","axle_nut","engine_head","engine_frame","engine_bed","core_controls"]:
 		# A definition that several builds share can't name one of them: that proof would never be true. A build
 		# of its own can be named from any manual: the belly comes down in the hip's.
 		var builds: Dictionary = definitions.get("builds",{})

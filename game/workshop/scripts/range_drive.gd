@@ -35,7 +35,12 @@ func setup(workshop: Node) -> void:
 		if page.sub=="range" and page.page in ["sender","receiver","aim","prism","house","window"]:
 			for sid in page.slots:optics[sid] = true
 
+# Driven by the stand only after the finder has been brought to its pad.
+var bridge_fold := 0.0
+var bridge_pull := 0.0
+
 func inclination() -> float:
+	if game.model.assemblies[ID].parent=="head_frame":return bridge_fold
 	var cmd := pending()
 	if cmd=="press":return maxf(rebound,amount*.45)
 	if cmd in UP:return 1.0-amount
@@ -51,6 +56,7 @@ func pose(sid: String) -> Transform3D:
 	var released_bolt := (cmd in UP or cmd in DOWN) and cmd!="lower"
 	var fitting := made.has("lower") and not made.has("raise")
 	var pull := amount if cmd in PULL else float(released_bolt or fitting)
+	if game.model.assemblies[ID].parent=="head_frame":pull = bridge_pull
 	if family in ["HD-669","HD-672"]:frame.origin.x += .008*pull
 	if family=="HD-670":
 		frame = frame.scaled_local(Vector3(1-.54*pull,1,1))

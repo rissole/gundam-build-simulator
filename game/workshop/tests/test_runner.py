@@ -113,7 +113,7 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(runner.recipe_bases().get(fields[3]), stage, walk)
                 start, end = 0, 9999
                 if len(fields) == 6:
-                    self.assertEqual(fields[3], stage, walk)
+                    self.assertEqual(runner.recipe_bases().get(fields[3], fields[3]), stage, walk)
                     start, end = map(int, fields[4:])
                     self.assertTrue(0 <= start < end <= 9999, walk)
                     self.assertTrue(first == last or end == 9999, walk)

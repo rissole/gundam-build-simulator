@@ -12,6 +12,32 @@ const BASES = {
 	"cockpit_wheels_p9": "cockpit_wheels",
 	"cockpit_wheels_p10": "cockpit_wheels",
 	"cockpit_floor_p13": "cockpit_floor",
+	"head_second_p2": "head_second",
+	"head_second_p3": "head_second",
+	"head_second_p4": "head_second",
+	"head_second_p5": "head_second",
+	"head_second_p6": "head_second",
+	"head_bridge_p2": "head_bridge",
+	"head_bridge_p3": "head_bridge",
+	"head_bridge_p4": "head_bridge",
+	"head_bridge_p5": "head_bridge",
+	"head_bridge_p6": "head_bridge",
+	"head_bridge_p7": "head_bridge",
+	"head_bridge_p8": "head_bridge",
+	"head_bridge_p9": "head_bridge",
+	"head_bridge_p10": "head_bridge",
+	"head_bridge_p11": "head_bridge",
+	"head_bridge_p12": "head_bridge",
+	"head_bridge_p13": "head_bridge",
+	"head_skull_p2": "head_skull",
+	"head_skull_p3": "head_skull",
+	"head_skull_p4": "head_skull",
+	"head_skull_p5": "head_skull",
+	"head_skull_p6": "head_skull",
+	"head_skull_p7": "head_skull",
+	"head_skull_p8": "head_skull",
+	"head_skull_p9": "head_skull",
+	"head_skull_p10": "head_skull",
 	"head_arms_p20": "head_arms",
 	"head_arms_p19": "head_arms",
 	"head_arms_p18": "head_arms",
@@ -46,21 +72,35 @@ static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
 static func known(name: String) -> bool:return is_recipe(name) or name in Stages.ALL
 
+static func head_start(name: String) -> int:
+	return int({"head_bridge":52,"head_skull":42,"head_arms":22,"head_signals":9}.get(base(name),0))
+
 static func head_page(name: String) -> int:
-	var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
-	return first+int(name.get_slice("_p",1))-1
+	return head_start(name)+int(name.get_slice("_p",1))-1
 
 static func advance_head(game: Node, previous: String, name: String) -> String:
 	if base(previous)!=base(name) or head_page(previous)>=head_page(name):return "Head saves out of order"
+	if base(name)=="head_second":
+		return _second(game,head_page(previous),head_page(name))
 	return Stages.new(game)._supply_stand(head_page(previous),head_page(name))
+
+static func _second(game: Node, first: int, end: int) -> String:
+	var stages := Stages.new(game)
+	for page in game.runtime.definition("head_second").manual.slice(first,end):
+		for row in page.objectives:stages._fill("head_second",row.slots)
+	return ""
 
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	if is_recipe(name) and name.begins_with("cockpit_"):
 		return Stages.new(game).supply_cockpit(base(name),int(name.get_slice("_p",1))-1)
+	if base(name)=="head_second":
+		var stages := Stages.new(game)
+		var error := stages._on_stand("head_second")
+		if not error.is_empty():return error
+		return _second(game,0,head_page(name))
 	if name.begins_with("head_"):
-		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
-		return Stages.new(game)._supply_stand(first,head_page(name))
+		return Stages.new(game)._supply_stand(head_start(name),head_page(name))
 	match name:
 		"door_latches":return Stages.new(game).finish_door(23)
 		"door_tails":return Stages.new(game).finish_door(32)
@@ -95,6 +135,13 @@ static func errors(game: Node, name: String) -> Array[String]:
 			var step: Dictionary = chapter.steps[i]
 			if (game.manual_progress.status(step.owner,step.page)=="done")!=(i<first):
 				problems.append("Unexpected cockpit page "+step.title)
+		return problems
+	if base(name)=="head_second":
+		var next := int(name.get_slice("_p",1))-1
+		var pages: Array = game.runtime.definition("head_second").manual
+		for index in pages.size():
+			for sid in pages[index].slots:
+				if game.model.assemblies.head_second.slots[sid].is_empty()!=(index>=next):problems.append("Unexpected camera seat "+sid)
 		return problems
 	if name.begins_with("head_"):
 		var next := head_page(name)

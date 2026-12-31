@@ -146,6 +146,17 @@ def bay_key(column):
 def bench_stock(columns):
     """Fill only vacant places after the other kits have claimed their bins."""
     by_key = {bay_key(c): c for c in columns}
+    # Repurpose the empty three-drawer cabinet in aisle two at the same pitch.
+    cabinet = by_key["foot_2", "west", -3.45, "d"]
+    assert cabinet["families"] == [None]*3 and not cabinet.get("rests")
+    drawers = [None]*len(core_storage.KINDS["h"][1])
+    for side, column, index, family in head_places():
+        if side == "foot_2":
+            assert column == 0 and drawers[index] is None
+            drawers[index] = family
+    cabinet.update(type="h", families=drawers)
+    head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
+    poses = core_storage.shelved(head, [("h", drawers)], set(drawers) - {None})
     shelves = []
     for key, numbers in ADDITIONS.items():
         column = by_key[key]
@@ -156,7 +167,7 @@ def bench_stock(columns):
                 assert not column["families"][i] and not column.get("receives") and str(i) not in column.get("rests", {}), number
                 column["families"][i] = number
         shelves.append((column["type"], row))
-    return core_storage.shelved(data(), shelves)
+    return poses | core_storage.shelved(data(), shelves)
 
 
 def plan_with_eye():
@@ -194,7 +205,9 @@ def plan_with_eye():
                 assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
-    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | {"HD-501", "HD-502", "HD-747", "HD-578-R", "HD-578-L"}
+    # The oversize shells wait on dedicated stand supports like the side beams.
+    supported = {i["part_id"] for i in eye["items"] if i.get("location", "").startswith("support:")}
+    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | supported
     # The neck now fills the first cabinet and one upright slot. Split the
     # unused double bay opposite into drawers and slots of the same width.
     east = plan["bays"]["east"]
@@ -246,6 +259,8 @@ def bays():
     for number in ("OR-010", "H-24200", "H-24300"):
         low[low.index(number)] = None
     for side, column, index, family in head_places():
+        if side == "foot_2":
+            continue
         row = out[side][column][1]
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
         row[index] = family
@@ -272,7 +287,7 @@ def stocked():
 def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
-    families = {n for _, _, _, n in head_places()}
+    families = {n for side, _, _, n in head_places() if side != "foot_2"}
     poses = core_storage.shelved(data(), rows+cockpit()+EAST+BACK+shoulder_bays()+[bay for bay in EXTRA if bay not in EAST_3], set(stocked()) - families, FEW, PLUMB)
     # The top deck stops at 1.95 m. Allow the projecting flange below
     # the ceiling when choosing the side covers' lean.

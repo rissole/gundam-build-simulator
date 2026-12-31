@@ -1183,6 +1183,27 @@
       "you_do": "Build the range finder and try the folding mast."
     },
     {
+      "id": "head_skull",
+      "title": "Head skull",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Hang the hoops, close the bowl and fit the guards and brow."
+    },
+    {
+      "id": "head_second",
+      "title": "Second eye",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build and test the second camera."
+    },
+    {
+      "id": "head_bridge",
+      "title": "Sensor bridge",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Fit the eyes and finder, then slide the bridge home."
+    },
+    {
       "id": "arm_finger",
       "title": "Robot finger",
       "group": "arms",

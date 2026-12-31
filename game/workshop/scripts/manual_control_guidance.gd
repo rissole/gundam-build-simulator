@@ -345,6 +345,8 @@ func update() -> void:
 func _come_to(place: Dictionary) -> Variant:
 	var entry: Dictionary = place.entry;var targeting = game.get("targeting")
 	if targeting == null or not entry.get("on_work",false):return _seen("")
+	# Once the player can grip the work, discard the previous route immediately.
+	if _same(entry,game.target) and targeting.control_accessible(entry):return _seen("")
 	var eye: Vector3 = game.camera.global_position
 	var sees: Callable = entry.get("seen_from",func(from):return targeting.can_see(place.point,entry.get("allowed",[]),entry.get("allow_body_hit",false),entry.get("sight_depth",.065),from))
 	var now := ""

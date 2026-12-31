@@ -253,6 +253,10 @@ func _check(data: Variant) -> String:
 	if data.equipment.get("floor_hoist") is Dictionary and not data.equipment.floor_hoist.has("holds"):data.equipment.floor_hoist.holds = []
 	if fresh.has("finger_drive") and not data.equipment.has("finger_drive"):data.equipment.finger_drive = fresh.finger_drive
 	if fresh.has("range_drive") and not data.equipment.has("range_drive"):data.equipment.range_drive = fresh.range_drive
+	# Earlier stand saves have no magazine travel. A load already gripped
+	# resumes at its manual stroke, otherwise the empty hook fetches it.
+	if data.equipment.get("head_hoist") is Dictionary and not data.equipment.head_hoist.has("feed"):
+		data.equipment.head_hoist.merge({"feed_cmd":"","feed":1.0})
 	if data.equipment.get("eye_drive") is Dictionary:
 		data.equipment.eye_drive.merge({"gaze":0.0,"pitch":0.0})
 	if data.equipment.size() != fresh.size() or not fresh.keys().all(func(id):return data.equipment.has(id)):return "equipment changed"
