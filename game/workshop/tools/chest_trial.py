@@ -10,12 +10,13 @@ PAGES = {
     "ringoff": ("Withdraw the bolts. Hoist the halves back to the timbers and return the ball. Start each bolt in its original hole.", [], ['undo_ring', 'lift_second', 'lift_first', 'recover', 'park_pairs']),
     "dustcap": ("Press the dust cap into the mouth.", [], ['press_cap']),
     "peg": ("Turn the wheel to bring the socket upright. Fit the yellow peg and tighten both screws.", ['ch-845:upright'], ['peg_screws']),
+    "hang": ("Hang both halves and snap the ring onto the peg. Clamp the rack. Sling the outer half first and lock each saddle before releasing the sling. Refit the ring on the rack.", ['r-40:hang_inner,hang_outer'], ['clamp_rack', 'stop_half', 'sling_outer', 'tray_ring', 'draw_outer', 'lock_deep', 'clear_slide', 'sling_inner', 'retract', 'draw_inner', 'lock_near', 'rack_ring', 'stow']),
 }
 
 
 def build(chest, joint, steps, rests, items):
     for half in HALVES:
-        for suffix in ("_rim",):
+        for suffix in ("_rim","_peg","_saddle"):
             rests[half+suffix] = dict(assemblies=[half], assembly_ids=[half])
     rests["trial_hook"] = dict(assemblies=HALVES+["socket_ball"], assembly_ids=HALVES+["socket_ball"])
     mech = joint["joint"]
@@ -57,7 +58,7 @@ def build(chest, joint, steps, rests, items):
                 if kind.startswith(("h-","c-")) and name!="trial":
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)
-                if kind in ("ch-825",):
+                if kind in ("ch-825",) or name=="hang":
                     mech["moving"].append(uid)
                 if kind in ("washer","h-24200"):
                     mech["moving"].append(uid)

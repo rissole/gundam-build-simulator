@@ -6,6 +6,12 @@ const A = "socket_half_1"
 const B = "socket_half_2"
 const HOOK = "trial_hook"
 const ROUTES = {
+	"hang_inner":[A,A+"_bed",A+"_peg"],
+	"hang_outer":[B,B+"_bed",B+"_peg"],
+	"sling_outer":[B,B+"_peg",HOOK],
+	"lock_deep":[B,HOOK,B+"_saddle"],
+	"sling_inner":[A,A+"_peg",HOOK],
+	"lock_near":[A,HOOK,A+"_saddle"],
 	"lift_second":[B,B+"_rim",B+"_bed"],
 	"lift_first":[A,A+"_rim",A+"_bed"],
 	"recover":[BALL,"ball_bowl","ball_cradle"],
@@ -20,6 +26,12 @@ var handle: MeshInstance3D
 var needle: MeshInstance3D
 var cable: Array[MeshInstance3D] = []
 var dial: Label3D
+var rack := StaticBody3D.new()
+var saddles := []
+var stop: MeshInstance3D
+var tray := []
+var peg: MeshInstance3D
+const PARK = Vector3(-1.52,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
@@ -49,13 +61,19 @@ func setup(fork: Node) -> void:
 	dial.pixel_size = .00135
 	dial.font_size = 31
 	# Four holes in a parking plate beside the rim, in their original pattern.
-	box(Vector3(-.2385,1.505,6.97),Vector3(.68,.018,.68))
-	box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06))
+	tray.append(box(Vector3(-.2385,1.505,6.97),Vector3(.68,.018,.68)))
+	tray.append(box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06)))
+	build_rack()
 	for i in 5:cable.append(box(Vector3.ZERO,Vector3(.008,1,.008),Color("43464a")))
 	visible = false
 
 func pose(id: String, place: String) -> Transform3D:
 	var route: Dictionary = Layout.layout().crane.tasks[id]
+	if place.ends_with("_peg") or place.ends_with("_saddle"):
+		var outer := (id==B) != place.ends_with("_saddle")
+		var seat := stand.body.global_transform*Transform3D(Basis.IDENTITY,Vector3(.2103,-.4574,-.632 if outer else -.442))
+		if place.ends_with("_saddle"):seat.origin += rack.position
+		return seat
 	if place.ends_with("_rim"):
 		var flat := Layout.authored_pose(route.receiver_pose)
 		flat.origin = CENTRE-flat.basis*Vector3(.174204,.008984,.17)
@@ -74,6 +92,13 @@ func travel(id: String, start: String, end: String, p: float) -> Transform3D:
 	var over := b
 	over.origin += offset
 	over.origin.y = 3.65
+	if end.ends_with("_peg"):
+		var ahead := b.translated(Vector3.BACK*.62)
+		over.origin.z = ahead.origin.z
+		if p<.16:return a.interpolate_with(high,p/.16)
+		if p<.68:return high.interpolate_with(over,(p-.16)/.52)
+		if p<.86:return over.interpolate_with(ahead,(p-.68)/.18)
+		return ahead.interpolate_with(b,(p-.86)/.14)
 	var near := b.translated(offset+Vector3.UP*.012)
 	var points := [a,high,over,near,b.translated(Vector3.UP*.012),b]
 	var stops := [0.0,.16,.69,.85,.96,1.0]
@@ -93,15 +118,17 @@ func load_path(key: String, progress: float) -> bool:
 	if not ROUTES.has(key):return true
 	var trip: Array = ROUTES[key]
 	var id: String = trip[0]
-	if game.model.assemblies[id].location=="support:"+trip[1]:
+	if trip[1]!=HOOK and game.model.assemblies[id].location=="support:"+trip[1]:
 		if not game.model.transfer_supported_assembly(id,trip[1],HOOK).is_empty():return false
-	if progress>=1:return game.model.transfer_supported_assembly(id,HOOK,trip[2]).is_empty()
+	if progress>=1 and trip[2]!=HOOK:return game.model.transfer_supported_assembly(id,HOOK,trip[2]).is_empty()
 	return true
 
 func update(key: String, p: float) -> void:
 	visible = stand._done("glide") and game.model.milestone(B,"ready")
 	if not visible:return
 	for piece in cable:piece.visible = false
+	for t in tray:t.visible = not stand._done("park_pairs")
+	show_rack(key,p)
 	for id in [A,B]:
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		if place.ends_with("_rim"):game.runtime.node(id).global_transform = pose(id,place)
@@ -111,7 +138,7 @@ func update(key: String, p: float) -> void:
 	needle.position = Vector3(.29,1.31,6.60)+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
 	dial.text = "%d kg"%roundi(500*tension)
 	handle.rotation.x = tension
-	if ROUTES.has(key):
+	if ROUTES.has(key) and not key.begins_with("sling") and not key.begins_with("lock_"):
 		var trip: Array = ROUTES[key]
 		var at := travel(trip[0],trip[1],trip[2],p)
 		var load: Node3D = game.runtime.node(trip[0])
@@ -119,6 +146,9 @@ func update(key: String, p: float) -> void:
 		if trip[0]==BALL:
 			var eye := at*Vector3(0,.723,0)
 			line(0,eye,eye+Vector3.UP*10)
+			return
+		if key.begins_with("hang"):
+			bridle(at)
 			return
 		var hook := at.origin+Vector3.UP*.72
 		for i in 3:
@@ -165,3 +195,82 @@ func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
 	at.origin += axis*.024*left
 	at.basis = Basis(axis,TAU*left)*at.basis
 	return at
+
+func build_rack() -> void:
+	add_child(rack)
+	stop = box(Vector3(-1.11,1.04,6.565),Vector3(.04,.14,.009),Color.ORANGE)
+	var parts := [box(Vector3(-1.29,.11,6.57),Vector3(1.04,.095,.67)),
+		box(Vector3(-1.108,.57,6.335),Vector3(.085,.9,.065))]
+	for x in [-1.7,-.88]:
+		for z in [6.33,6.81]:
+			parts.append(box(Vector3(x,.045,z),Vector3(.1,.09,.12),Color("31363e")))
+	peg = box(Vector3(-1.1075,1,6.55),Vector3(.04,.04,.427),Color.ORANGE)
+	var shaft := CylinderMesh.new()
+	shaft.top_radius = .02
+	shaft.bottom_radius = .02
+	shaft.height = .427
+	peg.mesh = shaft
+	peg.rotation.x = PI/2
+	parts.append(peg)
+	for z in [6.472,6.662]:
+		parts.append(box(Vector3(-1.185,.267,z),Vector3(.35,.226,.155)))
+		var jaw := box(Vector3(-1.01,.4,z),Vector3(.057,.16,.155),Color.ORANGE)
+		saddles.append(jaw)
+		parts.append(jaw)
+	for piece in parts:piece.reparent(rack)
+	var solid := CollisionShape3D.new()
+	solid.shape = BoxShape3D.new()
+	solid.shape.size = Vector3(1.04,1.04,.67)
+	solid.position = Vector3(-1.29,.52,6.57)
+	rack.add_child(solid)
+	rack.visible = false
+	rack.collision_layer = 0
+
+func fraction(key: String) -> float:
+	return 1.0 if stand._done(key) else (stand.stroke if stand._next()==key else 0.0)
+
+func bridle(at: Transform3D) -> void:
+	var top := at*Vector3(-.18,.32,0)
+	var apex := top+Vector3.UP*.52
+	line(0,top-at.basis.z*.1,top+at.basis.z*.1)
+	for i in 2:
+		var offset := at.basis.z*(.094 if i else -.094)
+		line(i+1,top+offset,apex+offset)
+	line(3,apex-at.basis.z*.094,apex+at.basis.z*.094)
+	line(4,apex,apex+Vector3.UP*10)
+
+func show_rack(key: String, p: float) -> void:
+	rack.visible = stand._done("upright")
+	rack.collision_layer = PhysicsLayers.WORLD if rack.visible else 0
+	stop.visible = fraction("stop_half")>fraction("retract")
+	if not rack.visible:return
+	var pull := fraction("draw_outer")+fraction("draw_inner")
+	var slide := smoothstep(.32,.64,pull)-fraction("clear_slide")+smoothstep(1.32,1.64,pull)-fraction("stow")
+	rack.position = PARK+Vector3.RIGHT*1.52*slide
+	for i in 2:
+		var id := B if i==0 else A
+		var lock := "lock_deep" if i==0 else "lock_near"
+		var draw := "draw_outer" if i==0 else "draw_inner"
+		var jaw: MeshInstance3D = saddles[i]
+		jaw.rotation.z = -1.05*(1-fraction(lock))
+		jaw.material_override.albedo_color = Color.LIME_GREEN if stand._done(draw) else Color.ORANGE
+		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
+		var load: Node3D = game.runtime.node(id)
+		if place.ends_with("_peg") or place.ends_with("_saddle"):load.global_transform = pose(id,place)
+		if place!=HOOK or key.begins_with("hang"):continue
+		var t := fraction(draw)
+		var at := pose(id,id+"_peg")
+		var dest := pose(id,id+"_saddle")
+		at.origin.z = lerpf(at.origin.z,7.98,smoothstep(0,.32,t))
+		at.origin.z = lerpf(at.origin.z,dest.origin.z,smoothstep(.64,1,t))
+		load.global_transform = at
+		bridle(at)
+
+func keeper(at: Transform3D) -> Transform3D:
+	if not stand._done("sling_outer"):return at
+	var here: Transform3D = stand.body.global_transform*at
+	var tool := here
+	tool.origin = Vector3(.29,1.47,6.55)
+	var end := here.translated(rack.position)
+	var held := here.interpolate_with(tool,fraction("tray_ring"))
+	return stand.body.global_transform.affine_inverse()*held.interpolate_with(end,fraction("rack_ring"))

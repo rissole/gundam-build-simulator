@@ -28,7 +28,22 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"park_pairs":"Start the four bolts",
 	"press_cap":"Press the dust cap",
 	"upright":"Turn the socket upright",
-	"peg_screws":"Tighten the peg screws"}
+	"peg_screws":"Tighten the peg screws",
+	"hang_inner":"Hang the inner half",
+	"hang_outer":"Hang the outer half",
+	"clamp_rack":"Clamp the rack",
+	"stop_half":"Engage the stop",
+	"sling_outer":"Sling the outer half",
+	"tray_ring":"Remove the spring ring",
+	"draw_outer":"Draw the outer half onto the rack",
+	"lock_deep":"Lock the deep saddle",
+	"clear_slide":"Clear the slide",
+	"sling_inner":"Sling the inner half",
+	"retract":"Retract the stop",
+	"draw_inner":"Draw the inner half onto the rack",
+	"lock_near":"Lock the outer saddle",
+	"rack_ring":"Snap the spring ring onto the rack",
+	"stow":"Park the rack"}
 const PART = {"peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
@@ -120,6 +135,7 @@ func _angle() -> float:
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
 	if recipe.get("strokes",{}).has(sid):return trial.fastener(sid,at,recipe.strokes[sid])
+	if sid=="R-40__CH004":return trial.keeper(at)
 	if sid=="CH-825__001":
 		at.origin += trial.AXIS*.045*(0.0 if _done("press_cap") else (1.0-stroke if _next()=="press_cap" else 1.0))
 		return at
@@ -299,6 +315,9 @@ func _sweep_blocked(action: String) -> bool:
 	return false
 
 func action_error(action: String) -> String:
+	if action=="tray_ring" and not _done("sling_outer"):return "Sling the outer half"
+	if action=="sling_inner" and not _done("lock_deep"):return "Outer half first"
+	if action in ["lock_deep","lock_near"] and _done(action):return "Saddle locked"
 	if not _can_work() or action!=_next():return "Finish the joint"
 	if _sweep_blocked(action):return "Path blocked"
 	if recipe.runs.has(action):return Copy.new(game,recipe.runs[action]).shortage(ID)
@@ -349,6 +368,7 @@ func work(owner: String, command: String) -> void:
 	_show()
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner==ID and sid=="CH-831__001" and not _done("stow"):return "Lock the rack"
 	if owner==ID and sid=="OR-754__CH001" and (not game.model.milestone("socket_half_1","ready") or not game.model.milestone("socket_half_2","ready")):return "Finish the ring"
 	if owner!=ID or not recipe.gates.has(sid) or _done(recipe.gates[sid]):return ""
 	if _done("glide") and not game.model.milestone("socket_half_2","ready"):return "Finish the ring"
