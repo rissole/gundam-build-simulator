@@ -217,4 +217,8 @@ def build(chest, chapters, builds, used, base_manual):
 
     page(TRACK, "Corner posts", "Lower the posts over the stubs and tap in each pin.",
          *slide(rows["c2"][:4], "Lower the post"), *slide(rows["c2"][4:], "Tap the pin"))
+    page(TRACK, "Low walls", "Fit the struts. Drop the sills and rear rails onto their hooks.", rows["c3"][:4],
+         *slide(rows["c3"][4:6], "Lower the sill", [0,.07,0]),
+         *slide(rows["c3"][6:8], "Lower the rail", [0,.07,0]),
+         *slide(rows["c3"][8:], "Lower the sill", [0,.07,0]))
     return definitions
