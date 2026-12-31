@@ -171,3 +171,14 @@ def mounting(chest, page, definitions, built, trip):
             step["completed_by"]["all"].append(done)
             waiting.append(key)
         previous = [owner]
+
+    for i, owner in enumerate(HALVES):
+        side = ("Right","Left")[i]
+        screws = rows["l2"][i::2]
+        step = page(BASE, side+" frame on", "Hang the "+side.lower()+" half on the upper clamp. Tighten two screws at each bar.",
+                    [[owner],screws], previous, (.4,.3,1))
+        wait(owner, waiting, "Tighten both nuts" if not i else "Tighten the frame screws")
+        waiting = [BASE+"."+uid for uid in screws]
+        for uid in screws:
+            stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.022,.5,.009,[0,.01])
+        previous = screws
