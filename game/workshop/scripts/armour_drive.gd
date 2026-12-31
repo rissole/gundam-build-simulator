@@ -114,6 +114,9 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 		stands[id] = frame
 		var steel: Material = game.material(Color("495766"),.48)
 		var pad: Material = game.material(Color("c28a35"),.52)
+		if id.begins_with("cover_"):
+			# A low bed under the bent ribs leaves both screw faces accessible.
+			at.y -= .87
 		if id=="belly_rails":
 			# Clamp from behind, leaving the full stroke clear below.
 			for side in [-1,1]:
@@ -182,7 +185,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var way := AssemblyRuntime.vec(move[1])
 	var axis := way.normalized()
 	var verb: String = recipe.trials[move[0]].verb
-	if verb=="Turn":
+	if move[0]=="plate_bar":
+		pose.origin += Vector3(0,-.01,.00375)*sin(PI*left)
+	elif verb=="Turn":
 		pose.basis = Basis(axis,-left*PI/2)*pose.basis
 		pose.origin += axis*.012*left
 	elif verb in ["Screw in","Tighten"]:

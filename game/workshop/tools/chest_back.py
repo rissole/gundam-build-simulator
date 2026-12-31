@@ -4,10 +4,10 @@ from chest_mounts import bare, fit
 # Design frame centre, stand origin, rotation, half-width and half-depth of the rails.
 BEDS = {
     "belly_rails": ([0,12.1,-1.24], [-4.23,1.36,16.6], [0,0,0], [.72,.26]),
-    "belly_top": ([0,11.95,-1.303], [-10.26,.87,22.69], [-69.444,0,0], [.87,.21]),
-    "belly_middle": ([0,11.95,-1.273], [-7.44,.87,22.69], [-69.444,0,0], [.78,.21]),
-    "belly_bottom": ([0,11.95,-1.243], [-4.89,.87,22.69], [-69.444,0,0], [.68,.21]),
-    "belly_panel": ([0,12.38,-1.65], [-3.69,.94,13.34], [-67,0,0], [.73,.27]),
+    "belly_top": ([0,11.95,-1.30625], [-10.26,.87,22.69], [-69.444,0,0], [.87,.21]),
+    "belly_middle": ([0,11.95,-1.27625], [-7.44,.87,22.69], [-69.444,0,0], [.78,.21]),
+    "belly_bottom": ([0,11.95,-1.24625], [-4.89,.87,22.69], [-69.444,0,0], [.68,.21]),
+    "belly_panel": ([0,12.375,-1.70], [-3.69,.94,13.34], [-27.324,0,0], [.73,.27]),
     "cover_right": ([1.59,12.32,-.14], [-2.86,1.16,19.39], [0,0,0], [.39,.39]),
     "cover_left": ([-1.59,12.32,-.14], [-2.86,1.16,22.05], [0,0,0], [.39,.39]),
     "back_right": ([1.70,13.85,1.505], [-10.35,.91,17.37], [90,0,0], [.63,.96]),
@@ -20,7 +20,7 @@ STAGES = [
     ("belly_rails", "Belly rails", "pull0", "Build the sliding rails and test the catch."),
     ("belly_plates", "Belly plates", "bar", "Build the three plates and pull the strap."),
     ("belly_panel", "Under-chest panel", "pan", "Fit the pegs and turn studs."),
-    ("belly_covers", "Side covers", "cover", "Close both covers over the ribs."),
+    ("belly_covers", "Side covers", "cover_left", "Close both covers over the ribs."),
 ]
 # Owner, design page, instruction, final stroke and grip.
 PAGES = [
@@ -50,6 +50,7 @@ PAGES = [
     ('belly_rails', 'cpins', 'Tap the seven pins through the arms, tabs and lever.', 'Tap', 'D-04030'),
     ('belly_rails', 'parms', 'Fit both cups and rubber rings. Screw the panel arms onto the hooks.', 'Tighten', 'C-12050'),
     ('belly_rails', 'pull0', 'Pull the bottom strap until both slides lock. Hold the thumb tab to return the slides.', 'Pull', ''),
+    ('belly_top', 'ptop', 'Fit the ribs and stringers, tighten four nuts and press in both snap leaves.', 'Press', 'CH-979-B'),
 ]
 
 
@@ -67,7 +68,11 @@ def build(chest, steps, units):
     for owner, key, goal, verb, grip in PAGES:
         if not rows:
             stage, title, last, _ = next(stages)
-        page = book[key]
+        page = book[key.removesuffix("_right").removesuffix("_left")]
+        if owner.startswith("cover_"):
+            side = 1 if owner=="cover_right" else -1
+            ids = [s for s in page["slots"] if chest["sources"][s]["position"][0]*side > 0]
+            page = dict(page, slots=ids, title=owner.split("_")[1].capitalize()+" "+page["title"].lower())
         centre, home, turn, bed = BEDS[owner]
         support = "support:"+owner+"_stand"
         unit = units.setdefault(owner, dict(title=owner.replace("_"," ").capitalize(), carry_class="equipment", work_locations=[support],
@@ -116,6 +121,10 @@ def build(chest, steps, units):
         group = [s for s in ids if s.startswith(grip+"__")] if grip else before
         if key in ("middle","fixed"):
             group = ids[:2]
+        if key=="bar":
+            group = ids[:2]
+        if key in ("b2","e1","cpins","cover_left","cover_right"):
+            group = [s for s in ids if s.startswith(("H-","D-"))]
         assert group, key
         if key == "pull0":
             for code, number, action in ((command,"CH-996-L","Pull"), ("rail_return","CH-973-E","Hold")):
@@ -132,6 +141,8 @@ def build(chest, steps, units):
             group = []
         for uid in group:
             way = (chest["ways"].get(uid) or [[0,0,-.08]])[-1]
+            if key in ("straps","studs"):
+                way = [0,.375,1] if key=="straps" else [0,-.375,-1]
             drive["moves"][uid] = [command, way if any(way) else [0,0,-.08]]
         view = dict(title=page["title"], sources=ids or shown, context=shown if ids else [], offsets={},
                     direction=[.38,.32,1 if owner.startswith("belly") else -1], up=[0,1,0], context_padding=.025)
