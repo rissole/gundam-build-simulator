@@ -38,6 +38,7 @@ PAGES = [
     ('back_left', 'e5', 'Fit the foot arm and rubber foot. Pull the buffer through the left post.', 'Pull', 'CH-948'),
     ('back_left', 'e3', 'Hook both straps to the floor hoist. Raise the frame, lay the skins and lower the frame. Unhook the straps and tighten the screws.', 'Tighten', 'H-08050'),
     ('belly_rails', 'inner', 'Fit the hooks and rollers. Screw the four pins into the inner slides.', 'Screw in', 'CH-966'),
+    ('belly_rails', 'middle', 'Fit the stops, rollers and pins. Slide the middle channels home.', 'Slide', ''),
 ]
 
 
