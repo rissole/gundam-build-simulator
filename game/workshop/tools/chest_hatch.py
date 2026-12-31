@@ -35,6 +35,7 @@ PAGES = {
     "wind": ("Wind the nuts until both forks meet the arms. Lock each pair.", "Wind", "compress", ""),
     "opener-in": ("Set the roller in the saddles and torque the four bolts.", "Torque", "long", ""),
     "lamp": ("Fit the switch and lamp. Plug in the wires and press the switch.", "Press", "light", "CH-894-A"),
+    "back": ("Lay the back plate over the hooks and tighten all ten screws.", "Tighten", "wrench", ""),
 }
 
 def build(chest, steps, builds, trip):
