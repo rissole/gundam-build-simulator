@@ -82,8 +82,9 @@ func _rack(rack: Dictionary, places: Array) -> void:
 		for place in places:
 			if place.bed=="slot":
 				for at in place.stock:
-					if hoops.is_empty():hoops.append(at[0]-.165)
-					hoops.append(at[0]+.165)
+					var half: float = place.get("pitch",.33)*.5
+					if hoops.is_empty():hoops.append(at[0]-half)
+					hoops.append(at[0]+half)
 		_dividers(hoops,z0,z1)
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
@@ -92,6 +93,7 @@ func _rack(rack: Dictionary, places: Array) -> void:
 func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	var z0: float = rack.bounds[2]+.01;var z1: float = rack.bounds[3]-.01
 	var id: String = str(place.kind)
+	if place.get("packing",false):return
 	if place.bed == "slot":
 		for at in place.stock:_build.box("bed_%s_%.2f"%[id,at[0]],Vector3(at[0],(TOP+at[1])/2,(z0+z1)/2),Vector3(.09,at[1]-TOP,z1-z0),"pad","rail_1")
 		return
@@ -220,6 +222,16 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 		bin.add_child(prop);record.props.append(prop)
 		storage._collision(bin,Vector3.ZERO,size)
 		record.solids.append(bin.get_child(-1))
+	if place.get("packing",false):
+		var spacers := StaticBody3D.new()
+		spacers.collision_layer = PhysicsLayers.WORLD
+		frame.add_child(spacers)
+		record.spacers = spacers
+		for dx in place.bearers:
+			var pad := Vector3(.056,.04,size.z*.68)
+			var pos: Vector3 = stock.back()+Vector3(dx,-.02,0)
+			storage._member(spacers,Builder.painted(Builder.plain_box(pad),"pad"),pos)
+			storage._collision(spacers,pos,pad)
 	var pile: bool = stock.size() > 1 and absf(stock[0].y-stock[1].y) > .001
 	if pile:
 		# Rubber strips keep the upper plate off the lower one for the slings.
@@ -275,6 +287,9 @@ func restock(kind: String, count: int) -> void:
 	var record: Dictionary = stocked[kind]
 	var stock: Array[Vector3] = record.stock
 	record.lying = _lying(record)
+	if record.has("spacers"):
+		record.spacers.visible = count>0 or not record.lying.is_empty()
+		record.spacers.collision_layer = PhysicsLayers.WORLD if record.spacers.visible else 0
 	var next: int = clampi(stock.size()-maxi(count,record.lying.size()),0,stock.size()-1)
 	var bin: Node3D = record.bin
 	bin.position = Vector3(stock[next].x+record.aside,stock[next].y,record.edge)

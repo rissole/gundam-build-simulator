@@ -11,6 +11,7 @@ import json
 from functools import lru_cache
 
 import core_storage
+import armour_stock as armour
 
 PLAN = core_storage.ASSETS.parents[2] / "design/game/workshop-upper-body/aisle-6.json"
 COLOUR = "#b39a56"
@@ -44,7 +45,7 @@ def plan_with_eye():
     numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
-            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE + HATCH_HARDWARE else f for f in row["families"]]
+            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE + HATCH_HARDWARE + armour.SMALL else f for f in row["families"]]
     # The camera fills the second cabinet. Keep the displaced cockpit
     # hardware together in the next small drawers in the same aisle.
     hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
@@ -119,6 +120,7 @@ def stocked():
     placed.update(f for _, fs in cockpit() for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
     placed.update(f for _, row in intake_bays() for f in row if f)
+    placed.update(f for _, fs in armour.LONG + armour.ENDS + armour.CORNERS for f in fs if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
@@ -127,7 +129,7 @@ def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     families = {n for _, _, _, n in head_places()}
-    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays()+intake_bays(), set(stocked()) - families, FEW, PLUMB)
+    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays()+intake_bays()+armour.LONG+armour.ENDS+armour.CORNERS, set(stocked()) - families, FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
@@ -173,7 +175,7 @@ def shoulder_bays():
         for row in csv.DictReader(file):
             if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
-            if row["part_no"] in intake:
+            if row["part_no"] in intake or row["part_no"] in armour.SMALL + armour.MEDIUM + armour.FLOOR + [f for _, fs in armour.LONG + armour.ENDS + armour.CORNERS for f in fs]:
                 continue
             if row["part_no"] == "CH-887-D":
                 continue
@@ -196,6 +198,11 @@ def shoulder_bays():
     for family in HATCH_HARDWARE:
         places = rows[4][1]
         places[places.index(None)] = family
+    for kind, numbers in (("h", armour.SMALL), ("m", armour.MEDIUM)):
+        free = ((fs, i) for k, fs in rows if k == kind for i, f in enumerate(fs) if not f)
+        for number in numbers:
+            fs, i = next(free)
+            fs[i] = number
     rows[:3] = [("L", ["CH-887-D", "CH-892-A"]), ("L", ["CH-892-B", "CH-892-C"]), ("P", ["CH-891-A"])]
     return rows
 

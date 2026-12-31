@@ -294,8 +294,72 @@ def socket_row():
     return result
 
 
+# Returns on the same chest skids. The cut sheets stand on their thin
+# edge. Horizontal lifts share a pair of bearers in reverse build order.
+ARMOUR_ROWS = {
+    "armour_webs": [27.58, 35.81, 11.67, 12.82],
+    "armour_front": [23.64, 26.91, 2.14, 5.15],
+    "armour_roof": [34.20, 38.78, 3.28, 4.99],
+}
+RACKS.update(ARMOUR_ROWS)
+TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
+
+
+def armour_rows():
+    out = []
+
+    def stack(rack, x, z, names, turn=AS_BUILT):
+        base = BED
+        for i, short in reversed(list(enumerate(names))):
+            number = "CH-" + short
+            attitude = [0, 0, 90] if short.startswith("995") else AS_BUILT if short == "929" else turn
+            w, h, d = turned(number, attitude)
+            if short.startswith("995"): w, h = h, w
+            stock = pile(number, x, z, h, base)
+            if short == "919-B":
+                stock = [[x+side*.14, base, z] for side in (1, -1)]
+            pads = min(.30, w*.3)
+            row = place(number, rack, "front", stock, attitude, "bearers", bearers=[-pads, pads],
+                        aside=(i-(len(names)-1)/2)*.24, packing=base > BED)
+            row["size"] = [w, h, d]
+            if short in ("902-C", "929"):
+                row["over"] = 1
+            out.append(row)
+            base = stock[0][1]+h+PLY
+
+    stack("armour_front", 24.46, 3.02, ["908-R", "917-R"])
+    stack("armour_front", 26.08, 3.02, ["908-L", "917-L"])
+    stack("armour_front", 25.24, 4.92, ["922"])
+    stack("armour_front", 24.49, 4.35, ["932-A", "995-R", "995-L"])
+    stack("armour_roof", 34.81, 4.14, ["902-C", "929"], ALONG)
+    stack("armour_roof", 36.00, 4.14, ["930-R", "930-L", "931-R", "931-L"], ALONG)
+    stack("armour_roof", 37.43, 4.14, ["919-A", "919-C", "919-E", "933-D"])
+    stack("armour_roof", 38.43, 4.14, ["919-B"])
+    x = 27.60
+    for short in ("901 903 905 902-A 902-B 906-H 909-R 909-L 910-R 910-L 911-R 911-L "
+                  "912-R 912-L 913-R 913-L 914-R 914-L 919-D 933-A").split():
+        number = "CH-"+short
+        w, h, d = parts()[number]["size"]
+        turn = AS_BUILT
+        if short in ("902-A", "902-B", "919-D"):
+            turn, w, h = [0, 0, 90], h, w
+        elif short.startswith(("913", "914")):
+            turn, w, h, d = [0, 90, 90], d, w, h
+        elif short == "933-A":
+            turn, w, h, d = [0, 90, 90], d, w, h
+        elif short in ("903", "906-H"):
+            turn, w, d = ALONG, d, w
+        pitch = max(w+.035, .184)
+        stock = [[x+(i+.5)*pitch, SLOT_BED, 12.79-d/2] for i in range(parts()[number]["count"])]
+        row = place(number, "armour_webs", "back", stock, turn, "slot", pitch=pitch)
+        row["size"] = [w, h, d]
+        out.append(row)
+        x += pitch*len(stock)
+    return out
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + armour_rows()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://csrvuj82k5sgf"
-path="res://.godot/imported/front_fittings.glb-2eef8898df16a41bea0bd82ae6edb433.scn"
+uid="uid://pn600pu8b6x0"
+path="res://.godot/imported/plates_07.glb-5853f6670c5f80bc0fa1478c73b18fc2.scn"
 
 [deps]
 
-source_file="res://assets/chest/rest/front_fittings.glb"
-dest_files=["res://.godot/imported/front_fittings.glb-2eef8898df16a41bea0bd82ae6edb433.scn"]
+source_file="res://assets/chest/plates_07.glb"
+dest_files=["res://.godot/imported/plates_07.glb-5853f6670c5f80bc0fa1478c73b18fc2.scn"]
 
 [params]
 

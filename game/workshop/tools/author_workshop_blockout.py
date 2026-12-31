@@ -19,6 +19,7 @@ import thrust_storage  # noqa: E402  its end wall
 import engine_stands  # noqa: E402  the bed the engines are built on
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import finger_storage as fingers
+import armour_stock
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import chest_neck  # noqa: E402  the neck's trestles and what is built on them
@@ -209,7 +210,7 @@ DEEP_ROOF = CARRY_CLEAR       # underside of the low roof, and the opening's hei
 DEEP_WALL = .3
 LEGS_COLOUR = "#3f8a94"
 DEEP_AISLES = {
- "hip_2": dict(id="cockpit", title="Cockpit", codes="CH", colour=chest_storage.COLOUR, west=chest_storage.cockpit(), east=chest_storage.intake_bays()),
+ "hip_2": dict(id="cockpit", title="Cockpit", codes="CH", colour=chest_storage.COLOUR, west=chest_storage.cockpit(), east=chest_storage.intake_bays(), back=armour_stock.ENDS),
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
           ("c",["LG-342","LG-344","LG-347","LG-348","LG-349","LG-350","LG-351","LG-352","LG-354","LG-P95280","LG-K95",None]),
@@ -220,7 +221,7 @@ DEEP_AISLES = {
     east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
  # The power core's bench parts, then its shell (core_storage.py).
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
- "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=chest_storage.shoulder_bays()),
+ "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1]+armour_stock.LONG, east=chest_storage.shoulder_bays(), back=armour_stock.CORNERS),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),leg_engine_storage.LEGS[0],("m",fingers.M),("c",fingers.C),leg_engine_storage.LEGS[2],("L",[None,None])],
      back=[("X",["LG-260-A","LG-260-B"])],
