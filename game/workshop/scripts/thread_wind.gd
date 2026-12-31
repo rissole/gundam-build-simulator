@@ -1,4 +1,5 @@
 extends "res://scripts/equipment.gd"
+const Motion = preload("res://scripts/hand_motion.gd")
 ## What the crane or the hands only stand in its thread, and the hands then wind home like a union nut (nut_wind.gd):
 ## the chest's lifting posts, the neck's ring nut. Its connection says so: `wind` {rise, turns, at}, how far over its place
 ## it stands before (under it, for a nut wound up from below), in how many turns it goes home, and `at`, from where to where
@@ -109,7 +110,9 @@ func action_error(action: String) -> String:
 
 func _wind(on: bool, delta: float, key: String) -> void:
 	if not on:
-		if grip.held == key:grip.let_go()
+		if grip.held == key:
+			home[key] = Motion.released("thread_wind",Motion.ROWS.fitted_thread,home[key],home[key]>=1.0)
+			grip.let_go()
 		return
 	if grip.held.is_empty():
 		if not action_error("wind:"+key).is_empty():return
@@ -118,7 +121,7 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
 	var turned: float = grip.turns(delta,_spot(key))
 	if turned == 0.0:return
-	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
+	home[key] = Motion.wind(Motion.ROWS.fitted_thread,home[key],turned,float(places[key].spec.turns))
 	_draw(key)
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 
@@ -150,7 +153,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:return objective.get("co
 func action_effect(action: String) -> Dictionary:return {"wound:"+action.trim_prefix("wind:"):true} if places.has(action.trim_prefix("wind:")) else {}
 func manual_control_actions(objective: Dictionary) -> Array:return manual_effect(objective).keys().map(func(state):return "wind:"+str(state).trim_prefix("wound:"))
 
-func capture() -> Dictionary:return {"version":1,"home":home.duplicate()}
+func capture() -> Dictionary:return Motion.snapshot("thread_wind",home).merged({"version":1})
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid winding."]
 	if not data is Dictionary or data.get("version") != 1 or not data.get("home") is Dictionary or data.home.size() != home.size():return bad

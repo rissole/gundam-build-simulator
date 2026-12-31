@@ -1,10 +1,10 @@
 extends WorkshopEquipment
+const Motion = preload("res://scripts/hand_motion.gd")
 ## Hand work on the seat. Commands belong to a specific fitted piece. Removing
 ## that piece also removes its test or stroke, even when a copy replaces it.
 const Target = preload("res://scripts/rig_target.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const SEAT = "pilot_seat"
-const CLICKS = ["sit","snap","release"]
 var world_interactive := true
 var sitting := false
 var releasing := 0.0
@@ -108,24 +108,28 @@ func controls() -> Array[Dictionary]:
 			if other!=first and _available(other):_offer(other,out)
 	return out
 
+static func grip_point(move: Dictionary, pose: Transform3D, centre: Vector3, build_basis: Basis) -> Vector3:
+	var at := pose*centre
+	# Grip the loose half, clear of the frame behind the middle.
+	if move.action=="stretch":at += pose.basis.x*.09
+	if move.action=="tap":at += pose.basis.y*.014
+	if move.action=="thread":at += build_basis.y*.006
+	if move.action in ["slow","jerk"]:at += pose.basis.y*.13
+	if move.action=="sit":at += pose.basis.y*.04
+	return at
+
 func _offer(key: String, out: Array[Dictionary]) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
 	if node == null:return
-	var at := node.global_transform*node.mesh.get_aabb().get_center()
-	# Grip the loose half, clear of the frame behind the middle.
-	if move.action=="stretch":at += node.global_basis.x*.09
-	if move.action=="tap":at += node.global_basis.y*.014
-	if move.action=="thread":at += game.runtime.node(move.build).global_basis.y*.006
-	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
+	var at := grip_point(move,node.global_transform,node.mesh.get_aabb().get_center(),game.runtime.node(move.build).global_basis)
 	var label: String = game.model.definitions.parts[game.model.items[_piece(key)].kind].short_title
-	if move.action=="sit":at += node.global_basis.y*.04
-	if move.action in CLICKS:
+	if Motion.input_for(Motion.ROWS[move.action])=="click":
 		var verb: String = {"sit":"Sit","snap":"Click in","release":"Press"}[move.action]
 		out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
 			"allowed":[game.assembly_node(move.build)],"verb":verb}))
 		return
-	var spin: bool = move.action in ["wind","thread","quarter"]
+	var spin: bool = Motion.input_for(Motion.ROWS[move.action])=="spin"
 	if spin:preload("res://scripts/equipment_button.gd").set_hold_handler(node,_circle.bind(key,node))
 	elif node.has_meta("hold_handler"):node.remove_meta("hold_handler")
 	var verb: String = {"slow":"Pull","quarter":"Circle","thread":"Circle","wind":"Circle"}.get(move.action,str(move.action).capitalize())
@@ -140,7 +144,7 @@ func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
 	if grip.held.is_empty():grip.take(key)
 	if grip.held!=key or grip.spent:return
 	var turns := grip.turns(delta,node.global_position)
-	amount = clampf(amount+turns*(4 if moves[key].action=="quarter" else 1),0,1)
+	amount = Motion.wind(Motion.ROWS[moves[key].action],amount,turns)
 	if amount>=1:grip.finish()
 
 ## Once mounted, a child has no stand of its own to work from. Keep a
@@ -168,21 +172,10 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 	if reset or not action_error(key).is_empty():return
 	held = key
 	var move: Dictionary = moves[key]
-	match move.action:
-		"wind","quarter","thread":
-			grip.move(motion)
-		"lower":amount += motion.y/140
-		"lift":amount -= motion.y/65
-		"push":amount -= motion.y/170
-		"stretch":amount += motion.x/125.0
-		"tap":amount += motion.y/55.0
-		"slow","jerk":
-			var fast := -motion.y>=24
-			if fast and move.action=="slow":refused = true
-			if move.action=="jerk":
-				if fast:amount = 1.0
-			elif not refused:amount -= motion.y/105.0
-	amount = clampf(amount,0,1)
+	var row: Dictionary = Motion.ROWS[move.action]
+	if Motion.input_for(row)=="spin":grip.move(motion)
+	elif Motion.blocked(row,motion):refused = true
+	elif not refused:amount = Motion.slide(row,amount,motion)
 	_present(key,amount)
 
 func _pose(move: Dictionary, t: float) -> Transform3D:
@@ -264,16 +257,16 @@ func _present(key: String, t: float) -> void:
 			other.transform = rest
 	ghost.show_parts([{"node":node,"pose":_pose(move,1)}],key)
 	ghost.global_transform = game.runtime.node(move.build).global_transform
-	var ready: bool = move.action in CLICKS and game.target.get("controller")==self and game.target.get("action")==key and game.targeting.access(game.targeting.target_receivers()).is_empty()
+	var ready: bool = Motion.input_for(Motion.ROWS[move.action])=="click" and game.target.get("controller")==self and game.target.get("action")==key and game.targeting.access(game.targeting.target_receivers()).is_empty()
 	Target.show_ready(ghost.material,t>=1 or ready)
-	if move.action in CLICKS:
+	if Motion.input_for(Motion.ROWS[move.action])=="click":
 		clear_arrows()
 		return
-	var way: Vector2 = {"stretch":Vector2.RIGHT,"tap":Vector2.DOWN,"lower":Vector2.DOWN}.get(move.action,Vector2.UP)
+	var way: Vector2 = Motion.direction(Motion.ROWS[move.action])
 	var point := node.global_transform*node.mesh.get_aabb().get_center()
 	if move.action=="stretch":point += node.global_basis.x*.09
 	if move.action in ["slow","jerk"]:point += node.global_basis.y*.13
-	show_arrows(point,way,move.action in ["thread","wind","quarter"],t>=1)
+	show_arrows(point,way,Motion.input_for(Motion.ROWS[move.action])=="spin",t>=1)
 
 func physics(delta: float) -> void:
 	if moves.is_empty() or game.paused:return
@@ -292,7 +285,7 @@ func physics(delta: float) -> void:
 		var move: Dictionary = moves[held]
 		var success := key==held and amount>=1
 		if key==held:
-			_present(held,0 if not success or move.action in ["slow","jerk"] else 1)
+			_present(held,Motion.released("seat_work",Motion.ROWS[move.action],amount,success))
 			if success:
 				work(move.build,held)
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")
@@ -308,7 +301,7 @@ func physics(delta: float) -> void:
 func request(action: String) -> String:
 	var refusal := action_error(action)
 	if not refusal.is_empty():return refusal
-	if moves[action].action not in CLICKS:return "Hold the control"
+	if Motion.input_for(Motion.ROWS[moves[action].action])!="click":return "Hold the control"
 	work(SEAT,action)
 	if action=="sit_0":_sit()
 	if action=="sit_5":releasing = .32
@@ -330,7 +323,7 @@ func refresh_ghost() -> void:
 	if key.is_empty() or game.hands.occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
-func capture() -> Dictionary:return {"strokes":done.duplicate()}
+func capture() -> Dictionary:return Motion.snapshot("seat_work",done)
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid seat progress"]
 	if not data is Dictionary or not data.get("strokes") is Dictionary:return bad

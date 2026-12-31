@@ -1,4 +1,5 @@
 ROUTINE = (
+    'chest_pages_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',

@@ -30,6 +30,15 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 `parts_hall_test`) keep the full path, as do diagnostics and direct launches
 (2026-12-22: 201 → 162 s CPU over the routine cases run one at a time).
 
+## Chest hand work
+
+For neck box, walls, seat and pedals, add known movements in the authoring
+row and reuse `scripts/hand_motion.gd`. Run `--only chest_pages_test` for
+stock and page data or `--only hand_motion_test` for gesture changes.
+The cue runner drives supported strokes from staged viewpoints. Keep live
+stage cases until their specific checks have replacements. See the
+[trial and limits](../../../design/game/handoff/swarm/PK1-pages.md).
+
 ## On GitHub
 
 `.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
