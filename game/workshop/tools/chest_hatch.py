@@ -36,6 +36,7 @@ PAGES = {
     "opener-in": ("Set the roller in the saddles and torque the four bolts.", "Torque", "long", ""),
     "lamp": ("Fit the switch and lamp. Plug in the wires and press the switch.", "Press", "light", "CH-894-A"),
     "back": ("Lay the back plate over the hooks and tighten all ten screws.", "Tighten", "wrench", ""),
+    "seal": ("Screw on the red knob and press the seal into the groove. Pull the knob to test the catch.", "Pull", "catch", "CH-895-B"),
 }
 
 def build(chest, steps, builds, trip):
