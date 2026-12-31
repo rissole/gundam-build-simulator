@@ -6,6 +6,9 @@ const A = "socket_half_1"
 const B = "socket_half_2"
 const HOOK = "trial_hook"
 const ROUTES = {
+	"lift_second":[B,B+"_rim",B+"_bed"],
+	"lift_first":[A,A+"_rim",A+"_bed"],
+	"recover":[BALL,"ball_bowl","ball_cradle"],
 	"lower_first":[A,A+"_bed",A+"_rim"],
 	"lower_second":[B,B+"_bed",B+"_rim"],
 }
@@ -45,6 +48,9 @@ func setup(fork: Node) -> void:
 	dial.position = at+Vector3(0,-.074,.048)
 	dial.pixel_size = .00135
 	dial.font_size = 31
+	# Four holes in a parking plate beside the rim, in their original pattern.
+	box(Vector3(-.2385,1.505,6.97),Vector3(.68,.018,.68))
+	box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06))
 	for i in 5:cable.append(box(Vector3.ZERO,Vector3(.008,1,.008),Color("43464a")))
 	visible = false
 
@@ -60,6 +66,8 @@ func travel(id: String, start: String, end: String, p: float) -> Transform3D:
 	var a := pose(id,start)
 	var b := pose(id,end)
 	if start.ends_with("_rim"):return travel(id,end,start,1-p)
+	if id==BALL:
+		a.basis = Basis(Vector3.BACK,-.17)
 	var offset := Vector3.BACK*(.57 if id==A else -.57) if end.ends_with("_rim") else Vector3.ZERO
 	var high := a
 	high.origin.y = 3.65
@@ -108,6 +116,10 @@ func update(key: String, p: float) -> void:
 		var at := travel(trip[0],trip[1],trip[2],p)
 		var load: Node3D = game.runtime.node(trip[0])
 		if p>0:load.global_transform = at
+		if trip[0]==BALL:
+			var eye := at*Vector3(0,.723,0)
+			line(0,eye,eye+Vector3.UP*10)
+			return
 		var hook := at.origin+Vector3.UP*.72
 		for i in 3:
 			var eye: Vector3 = at*AssemblyRuntime.vec(Layout.layout().crane.tasks[trip[0]].magnetic_points.values()[i])
@@ -126,6 +138,16 @@ func update(key: String, p: float) -> void:
 
 func hardware(sid: String, at: Transform3D) -> Transform3D:
 	var screw := sid.begins_with("H-")
+	if stand._done("park_pairs"):return at
+	if stand._next() in ["undo_ring","park_pairs"] or stand._done("undo_ring"):
+		var out: float = stand.stroke if stand._next()=="undo_ring" else 1.0
+		if stand._next()=="park_pairs":out = 1-stand.stroke
+		var rise := smoothstep(0,.5,out)
+		var away := smoothstep(.5,1,out)
+		var seat := 0.0 if stand._done("recover") else .006
+		at.origin += AXIS*(seat+(.22 if screw else .012)*rise)+Vector3.BACK*.94*away
+		if screw:at.basis = Basis(AXIS,TAU*rise)*at.basis
+		return at
 	var advance: float = 1.0 if stand._done("drive_ring") else (stand.stroke if stand._next()=="drive_ring" else 0.0)
 	at.origin += AXIS*(.006+(.068*(1-advance) if screw else 0.0))
 	if screw:at.basis = Basis(AXIS,TAU*(1-advance))*at.basis
@@ -133,5 +155,6 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 
 func direction(key: String) -> Vector2:
 	if key=="slack":return Vector2.DOWN
-	if key=="drive_ring":return Vector2.RIGHT
+	if key=="undo_ring":return Vector2.LEFT
+	if key in ["drive_ring","park_pairs"]:return Vector2.RIGHT
 	return Vector2.UP

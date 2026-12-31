@@ -360,6 +360,8 @@
  "cue_chest_ball": 80.0,
  "chest_trial_input_test": 80.0,
  "cue_chest_trial": 80.0,
+ "chest_ringoff_input_test": 80.0,
+ "cue_chest_ringoff": 80.0,
  "cue_chest_halves": 84.0,
  "cue_chest_halves_second": 84.0,
  "cue_chest_halves_close": 84.0,

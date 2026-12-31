@@ -428,7 +428,7 @@ func complete(stage: String) -> String:
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
 		"chest_bearing":return _bearing()
-		"chest_trial":return _socket_pages(31,32)
+		"chest_trial":return _socket_pages(31,33)
 		"chest_halves":return _ring_halves()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()

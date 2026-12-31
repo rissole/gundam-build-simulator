@@ -7,6 +7,7 @@ STAGES = {"trial": ("chest_trial", "Ring trial")}
 PAGES = {
     "trial": ("Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope.",
               ["washer:lower_first,lower_second"], ["drive_ring", "hook_ball", "pull", "slack"]),
+    "ringoff": ("Withdraw the bolts. Hoist the halves back to the timbers and return the ball. Start each bolt in its original hole.", [], ['undo_ring', 'lift_second', 'lift_first', 'recover', 'park_pairs']),
 }
 
 

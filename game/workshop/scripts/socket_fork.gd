@@ -20,7 +20,12 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"drive_ring":"Tighten the ring bolts",
 	"hook_ball":"Hook the ball",
 	"pull":"Pull to 500 kg",
-	"slack":"Ease the rope"}
+	"slack":"Ease the rope",
+	"undo_ring":"Withdraw the ring bolts",
+	"lift_second":"Return the second half",
+	"lift_first":"Return the first half",
+	"recover":"Hoist the test ball",
+	"park_pairs":"Start the four bolts"}
 const PART = {"bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
@@ -357,7 +362,17 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if recipe.is_empty():return [] if data.made==0 and data.stroke==0 else bad
 	var model: AssemblyModel = game.model if candidate==null else candidate
 	if data.stroke>0 and data.made==LABELS.size():return bad
-	if (data.made>LABELS.keys().find("glide") or data.made==LABELS.keys().find("glide") and data.stroke>0) and model.assemblies.socket_ball.location!="support:ball_bowl":return bad
+	if (data.made>LABELS.keys().find("glide") or data.made==LABELS.keys().find("glide") and data.stroke>0) :
+		var position_index: int = LABELS.keys().find("recover")
+		var support := "ball_cradle" if data.made>position_index else ("trial_hook" if data.made==position_index and data.stroke>0 else "ball_bowl")
+		if model.assemblies.socket_ball.location!="support:"+support:return bad
+	if data.made>LABELS.keys().find("lower_first") or data.made==LABELS.keys().find("lower_first") and data.stroke>0:
+		for half in [trial.A,trial.B]:
+			var rest: String = half+"_bed"
+			for i in int(data.made)+int(data.stroke>0):
+				var route: Array = trial.ROUTES.get(LABELS.keys()[i],[])
+				if not route.is_empty() and route[0]==half:rest = route[2] if i<data.made else trial.HOOK
+			if model.assemblies[half].location!="support:"+rest:return bad
 	for i in int(data.made)+int(data.stroke>0):
 		var key: String = LABELS.keys()[i]
 		if not _on(recipe.trials[key],model):return bad
