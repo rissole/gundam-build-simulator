@@ -40,11 +40,15 @@ Shown on that branch, each by its own case or staged run on the Mac:
   RD1 crane trips and loads (the intake stand blocks the foot's way to the leg), RD2 what blocks machines in the hall (arm bench,
   parts trolley), both Astra; RD3 cases that still describe the old block, RD4 hand movements that fail, both Claude agents.
   Every failed case's log: `~/.local/share/christmas-swarm/red-logs`.
+  RD4 is done and merged (`cb8f4193b`, 11 of 11 cases pass).
+- **Found by RD4, stops a player, so it comes before main:** 11 web plates and the whole roof stack can't be fetched, because racks
+  stand before racks. The page walks didn't see it: they take stock without standing there. Lane `RD5` (`swarm/reds-5`,
+  `RD5-packet.md`) moves the hand-carried racks.
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Merge `swarm/reds-1` to `-4`, regenerate in this order with `GODOT_BIN` set: `author_chest_build.py`,
+2. Merge `swarm/reds-1`, `-2`, `-3` and `-5`, regenerate in this order with `GODOT_BIN` set: `author_chest_build.py`,
    `author_workshop_blockout.py`, `author_leg_prototype.py`; fresh saves; then main (batch 70).
 3. Next batch, both finished and waiting: the second booster engine (`swarm/second-engine`, `BE2-handoff.md`: 27 steps, walked)
    and the head's pages 70 to 98 (`swarm/head-join`, `HD7-handoff.md`: 29 pages, walked). Then the wider plan on the
