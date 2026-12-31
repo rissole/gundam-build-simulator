@@ -41,3 +41,7 @@ def build(rows, slots, gate, page):
                 post: ("wind", "Screw in", [0, 0, -1], .020, .75, .012),
                 box: ("slide", "Slide on", [0, 0, -1], .14, 0, .065)})
     slots[box]["wind"]["at"] = [0, .04]
+
+    rail, a, b, back, comb, left, right, *screws = rows["bars"]
+    install("Copper bars", "Screw in the breaker rail. Fit the return bar and comb, then screw both feed bars to the contacts.",
+            [[rail], [a, b], [back], [comb], [left, right], screws], "box", {})
