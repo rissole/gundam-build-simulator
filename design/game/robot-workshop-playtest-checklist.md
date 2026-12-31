@@ -7645,3 +7645,18 @@ Load **Shoulder bearing** (`./play.command -- --stage=chest_bearing`). Stay in *
 | STEP 6 OF 6 · Drop in the test ball | Does the ball slow visibly as the cup takes the weight? | Lower the test ball by the eye. Release the crane and push the handle. |
 
 New picker text “Turn the cup over, fit the bronze liners and grease the bearing.” New controls and refusal guidance include “Turn the cup mouth up”, “Turn the lock nut”, “Pump grease” “Turn the bleed screw” and “Push the ball handle”. The new tool is “Test ball”. The new stock uses the existing part names and numbers.
+
+### Retaining ring
+
+Load “Retaining ring” (`./play.command -- --stage=chest_halves`). These are open player questions for chapter “Retaining ring”.
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 6 · Ring half 1 (opens on load) | Can you see where the crane should set down the half? | Lower the ring half onto the timbers and slide the bronze liner in from the open side. |
+| STEP 2 OF 6 · Ring half 2 | Can you tell which side takes the liner? | Same as step 1 |
+| STEP 3 OF 6 · Joint key 1 | Can you see the screw heads from the open side? | Fit the key and tighten the three screws from the open side. |
+| STEP 4 OF 6 · Joint key 2 | Can you reach the last screw without walking around the timbers? | Same as step 3 |
+| STEP 5 OF 6 · Dust lip 1 | Can you see the lip seat against the bronze? | Press the dust lip inside the small end of the half. |
+| STEP 6 OF 6 · Dust lip 2 | Can you tell both halves are complete? | Same as step 5 |
+
+New picker text “Lower both halves onto the timbers, fit the liners and keys and press in the dust lips.” New crane load “Ring half” and refusals “Push the ball handle” and “Fit the first liner”.

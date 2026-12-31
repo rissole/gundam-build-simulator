@@ -19,7 +19,7 @@ func carry_half(index: int) -> void:
 	expect(crane.next_trip()==id and crane._ready_error(id).is_empty(),"ready for ring "+crane.next_trip()+" "+crane._ready_error(id))
 	ends_clear([id],id)
 	ways_clear([id],id)
-	if await ride_route(id,23.0,Vector3.ZERO,3.5):
+	if await ride_route(id,17.0,Vector3.ZERO,3.5):
 		expect(game.model.assemblies[id].location=="support:"+id+"_bed","the timbers hold the casting")
 		expect(game.runtime.node(id).global_transform.is_equal_approx(crane.receiver_pose),"no jump at release")
 		expect(not game.model.milestone(id,"lined"),"wait for the liner")

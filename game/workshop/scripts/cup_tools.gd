@@ -21,8 +21,8 @@ func setup(workshop: Node) -> void:
 	timbers.visible = false
 	hardware.append(timbers.get_rid())
 	for side in [-1,1]:
-		var at := Vector3(-5.5+.27*side,1.04,19.685)
-		var size := Vector3(.12,.08,1.23)
+		var at := Vector3(-5.5+.422*side,1.04,19.685)
+		var size := Vector3(.096,.08,1.23)
 		var beam := MeshInstance3D.new()
 		var builder = preload("res://scripts/rig_builder.gd")
 		beam.mesh = builder.painted(builder.plain_box(size),"wood")

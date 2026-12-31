@@ -24,6 +24,15 @@ def local(a,b,t):
     return [round(.174204+U*a-V*b,6), round(.008984+V*a+U*b,6), round(.17-t,6)]
 
 
+def curved(bands,centre):
+    """Half-annuli rather than the box across the open joint face."""
+    def point(angle,r,t):
+        return [round(v-w,6) for v,w in zip(local(r*cos(radians(angle)),r*sin(radians(angle)),t),centre)]
+    return [dict(type="convex",points=[point(g,r,t) for t in (lo,hi)
+                                        for r in (inner,outer) for g in (angle,angle+15)])
+            for lo,hi,inner,outer in bands for angle in range(0,180,15)]
+
+
 def table(i):
     sign = 1 if i else -1
     return [round(-5.5+sign*.039018,6),1.17,round(19.685-sign*.369984,6)]
@@ -50,6 +59,8 @@ def build(chest,steps,trip):
         crane = route(i)
         root = pages[0]["slots"][2*i]
         slots = {root:dict(accepts="ch-841", label="Ring half", pose_source=root, requires=[])}
+        slots[root]["collision_shapes"] = curved([(.08,.135,.336,.48),(.135,.20,.303,.48),
+                                                     (.20,.26,.25,.48)], [0,0,0])
         manual = []
         before = [root]
         for n,(name,goal) in enumerate(GOALS):
@@ -64,11 +75,13 @@ def build(chest,steps,trip):
                     label = chest["parts"][kind]["title"]
                     slot = dict(accepts=kind,label=label,pose_source=uid,requires=before)
                     if kind=="ch-842":
-                        slot["target"] = local(0,.308,.195)
+                        slot["target"] = local(0,.055,.17)
+                        centre = [a-b for a,b in zip(chest["sources"][uid]["position"],chest["sources"][root]["position"])]
+                        slot["collision_shapes"] = curved([(.08,.16,.303,.356),(.16,.224,.262,.328)],centre)
                     if n==1:
                         # The wrench comes in along the open joint face.
                         a = .43 if kind!="h-08020" else (.348 if uid==lot[0] else -.348)
-                        slot["target"] = local(a,-.018,.11 if kind=="h-08020" else .17)
+                        slot["target"] = local(a,-.040,.11 if kind=="h-08020" else .17)
                     if n==2:
                         slot["target"] = local(0,.252,.257)
                     slots[uid] = slot

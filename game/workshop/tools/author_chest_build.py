@@ -195,6 +195,9 @@ def mirrored(boxes):
 
 # Bounds of the turned vertices in the sling frame, back in the part frame.
 SOLIDS = {"ch-812": [dict(type="box", position=[-.004071,-.005217,0], rotation_degrees=[0,0,15], size=[.364,.370,.604])],
+          # The open half of the liner slides between the timbers. Align the
+          # carried bounds with the joint face instead of the hanging frame.
+          "ch-842": [dict(type="box", position=[-.042,-.042,0], rotation_degrees=[0,0,chest_halves.ANGLE], size=[.714,.357,.144])],
           "ch-813": [dict(type="box", position=[-.042779,.025726,-.000084], rotation_degrees=[0,0,15], size=[.604,.370,.364])],
           **{kind: solid(boxes) for kind, boxes in chest_frame.SOLIDS.items()}, **{kind: solid(mirrored(chest_frame.SOLIDS[of])) for kind, of in chest_frame.MIRRORED.items()},
           **{kind: solid(boxes) for kind, boxes in {**chest_beam.SOLIDS, **chest_bands.SOLIDS, **chest_neck.SOLIDS, **chest_rail.SOLIDS, "ch-252-l": mirrored(chest_rail.RISER)}.items()},

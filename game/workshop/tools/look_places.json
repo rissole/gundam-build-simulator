@@ -10,6 +10,9 @@
   "spawn-hud"
  ],
  "places": [
+  {"id": "ring-first", "title": "Retaining ring · Ring half 1", "stage": "chest_halves", "page": "Ring half 1", "row": 6, "feet": [-5.5,0,20.995], "look": [-5.5,1.17,20.1], "fov": 60},
+  {"id": "ring-key", "title": "Retaining ring · Joint key 1", "stage": "chest_halves", "page": "Joint key 1", "row": 0, "feet": [-5.5,0,20.995], "look": [-5.1,1.17,20.225], "fov": 50},
+  {"id": "ring-lip", "title": "Retaining ring · Dust lip 2", "stage": "chest_halves", "page": "Dust lip 2", "row": 0, "feet": [-5.5,0,18.375], "look": [-5.5,1.24,19.4], "fov": 55},
   {"id": "bearing-liners", "title": "Shoulder bearing · Bronze liners", "stage": "chest_bearing", "page": "Bronze liners", "row": 2, "feet": [0.45,0,6.4], "look": [-0.24,1.12,6.03], "fov": 59},
   {"id": "bearing-ball", "title": "Shoulder bearing · Drop in the test ball", "stage": "chest_bearing", "page": "Drop in the test ball", "row": 6, "feet": [0.85,0,6.3], "look": [-0.24,1.46,6.03], "fov": 60},
   {"id": "bearing-pump", "title": "Shoulder bearing · First grease", "stage": "chest_bearing", "page": "First grease", "row": 0, "feet": [-0.15,0,7.3], "look": [-0.24,1.12,6.43], "fov": 47},
