@@ -101,8 +101,9 @@ def build(chest, chapters, builds, used, base_manual, interior):
                 ids = list(group)
                 for uid in ids:
                     source = sources[uid]
-                    spec = specs[uid] = dict(accepts=kind, label=chest["parts"][kind]["title"],
-                                             pose_source=uid, requires=needs)
+                    spec = specs[uid] = dict(accepts=kind, pose_source=uid, requires=needs)
+                    if kind in chest["parts"]:
+                        spec["label"] = chest["parts"][kind]["title"]
                     used.append(uid)
                     shown.append(uid)
                     if uid == d["root_slot"]:
@@ -111,7 +112,7 @@ def build(chest, chapters, builds, used, base_manual, interior):
                     if on_floor:
                         # Aim at the exposed end, including screw heads up on the bows.
                         path = chest["ways"].get(uid)
-                        if path:
+                        if path and kind in chest["parts"]:
                             end = path[-1]
                             axis = max(range(3), key=lambda i: abs(end[i]))
                             size = chest["parts"][kind]["collision_shapes"][0]["size"]
@@ -273,4 +274,6 @@ def build(chest, chapters, builds, used, base_manual, interior):
     frame["manual"][-1]["diagram_views"][0].update(sources=install("pedals", "lead"), context=["CH-478__001", "CH-781__001"])
     page(TRACK, "Heel plate", "Lower the heel plate and tighten both screws.", install("pedals", "heel"))
     page(TRACK, "Seat into the cockpit", "Carry the seat upright through the door and set the rails behind the pedals.", "pilot_seat")
+    page(TRACK, "Seat floor bolts", "Fit the washers and tighten the four seat bolts.", install("seat", "bolt"))
+    assert len(steps) == 6
     return definitions
