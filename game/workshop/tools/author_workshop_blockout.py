@@ -2404,7 +2404,8 @@ def chest_base_tasks(layout, data, park):
             task["trial"] = spec["trial"]
             if spec["trial"] != "hook_ball":
                 # Slide the open side round the captive handle before seating.
-                dz = -.57 if spec["trial"] == "lower_first" else .57
+                clearance = .59 if spec.get("hand") else .57
+                dz = -clearance if spec["trial"] == "lower_first" else clearance
                 task.update(**plan(source, seat, lift=lift, approach=[
                     [0,r(5.0-seat[1]),dz],[0,.012,dz],[0,0,0]]))
         if spec.get("side_entry"):
@@ -2433,7 +2434,10 @@ def chest_base_tasks(layout, data, park):
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if "fork" in spec:beside = (1.95,1.45) if key=="hang_ring" else (0,2.5)
         if key.startswith("panel_"):beside = (0,-2.55)
-        if spec.get("hand"):beside = (-2.6,0)
+        if spec.get("hand"):
+            # The left rider must pass north of the neck trestles on both
+            # trips between the stock, the lining timbers and the rim.
+            beside = (-2.45,-2.45) if "socket_half_" in spec["load_uid"] else (-2.6,0)
         if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
         # Keep the deck east of the pads and north of the neck trestles.
         if spec.get("station"):beside = (1.95,1.45)

@@ -286,8 +286,12 @@ func controls() -> Array[Dictionary]:
 		if trial.hoist==null:return result
 		var load: Node3D = game.runtime.node(trial.selected(key))
 		var verb := "Hook on" if not trial.attached() else ("Seat" if key.begins_with("draw") else "Unhook")
+		# The casting origin can be hidden inside the seated test ball.
+		# Aim at the free end of the sling once the hook is in place.
+		var at: Vector3 = load.global_position
+		if trial.attached() or trial.floor_error(key).is_empty():at = trial.hoist.hook()
 		result.append(control_entry(load,key,"Test ball" if trial.selected(key)==trial.BALL else "Ring half",.16,
-			{"verb":verb,"on_work":true,"outline":true,"point":load.global_position,
+			{"verb":verb,"on_work":true,"outline":true,"point":at,
 			"allowed":[body,load,trial.hoist.body,trial.rack],"allow_body_hit":true}))
 		return result
 	var node: MeshInstance3D
@@ -418,6 +422,11 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	else:
 		var length := 540.0 if action=="feed" else (40.0 if action=="push" else 180.0)
 		stroke = minf(1.0,stroke+motion.length()/length)
+	if action.begins_with("run_") or not side.is_empty() and recipe.runs.has(action) and _done("glide"):
+		var lot: Array = recipe.runs[action]
+		var fitted := floori(stroke*lot.size())
+		if fitted>0 and not _on(lot.slice(0,fitted),game.model):
+			if not Copy.new(game,lot.slice(0,fitted)).complete(ID).is_empty():return
 	if action=="feed":
 		var group: Array = recipe.runs.feed
 		var count := mini(group.size()-1,int(stroke*24))
@@ -450,9 +459,24 @@ func placement_error(owner: String, sid: String) -> String:
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
-func manual_proves(condition: Dictionary) -> bool:return condition.get("owner","")==ID and _done(condition.get("turned",""))
+func proof_attached() -> bool:
+	var crane = game.equipment.get_equipment("service_crane")
+	return crane!=null and crane.task==side+"trial_pull" and crane.attached_count()>0
+
+func manual_proves(condition: Dictionary) -> bool:
+	if condition.get("owner","")!=ID or not _done(condition.get("turned","")):return false
+	return condition.turned!="slack" or not proof_attached()
 func manual_state() -> Dictionary:return {"made":made}
+func manual_target(objective: Dictionary) -> Variant:
+	if recipe.is_empty() or objective.get("command","")!=_next():return null
+	if _next() in trial.CRANE:
+		var crane = game.equipment.get_equipment("service_crane")
+		if crane.task==trial.CRANE[_next()]:return crane.ride.manual_target()
+	return null
+
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","")=="slack" and _done("slack") and proof_attached():
+		return game.equipment.get_equipment("service_crane").ride.manual_control_entries("ride_release")
 	if objective.get("command","")==_next() and _next() in trial.FLOOR and trial.hoist!=null:
 		var why: String = trial.floor_error(_next())
 		if not why.is_empty():
@@ -558,7 +582,7 @@ func refresh_ghost() -> void:
 	if recipe.is_empty() or not _done("glide"):return
 	var guide = game.get("manual_control_guidance")
 	var key := _next()
-	if guide==null or guide.machine!=self or guide.objective.get("command","")!=key or key in WHEEL or key.is_empty():
+	if guide==null or guide.machine!=self or guide.objective.get("command","")!=key or key in WHEEL or key in trial.CRANE or key.is_empty():
 		clear_arrows()
 		if trial_target!=null:trial_target.clear()
 		return
@@ -573,4 +597,5 @@ func refresh_ghost() -> void:
 		trial_target = preload("res://scripts/rig_target.gd").new(game.runtime)
 		add_child(trial_target)
 	trial_target.show_target(trial.selected(key),trial.target_pose(key))
-	trial_target.material.set_shader_parameter("glow_color",Color("edc378"))
+	var seated: bool = key in trial.FLOOR and trial.attached() and trial.floor_error(key).is_empty()
+	trial_target.material.set_shader_parameter("glow_color",Color("79ef94") if seated else Color("edc378"))
