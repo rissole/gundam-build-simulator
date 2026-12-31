@@ -1,6 +1,9 @@
 ROUTINE = (
     "head_bridge_98_input_test",
     "head_bridge_95_input_test",
+    # Lift the two cameras from their shared deck, then fold the finder on its pins.
+    "head_bridge_93_input_test",
+    "head_bridge_94_input_test",
     "head_second_85_input_test",
     "head_second_80_input_test",
     "head_skull_70_input_test",
@@ -52,6 +55,8 @@ ROUTINE_RANGE = (
 STAGED = {
     "head_bridge_98_input_test": "head_bridge_p13",
     "head_bridge_95_input_test": "head_bridge_p10",
+    "head_bridge_93_input_test": "head_bridge_p8",
+    "head_bridge_94_input_test": "head_bridge_p9",
     "head_second_85_input_test": "head_second",
     "head_second_80_input_test": "head_second",
     "head_skull_70_input_test": "head_skull",
