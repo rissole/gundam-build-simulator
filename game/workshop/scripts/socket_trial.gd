@@ -38,7 +38,8 @@ var clamps := []
 var tray := []
 var peg: MeshInstance3D
 const JAW_X := -.4045
-var PARK := Vector3(-1.52,0,1.05)
+# Parked beside the chest lift, outside the ground the lift keeps clear.
+var PARK := Vector3(-1.38,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
