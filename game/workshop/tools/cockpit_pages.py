@@ -20,3 +20,4 @@ STICKS["sector"] = ("Mesh the sector with the sensor gear and clamp the split hu
 STICKS["plate"] = ("Screw the wall plate onto all four feet.", [])
 STICKS["tube"] = ("Point the bend towards the front of the cockpit and drive the pin through the tube.", [('Drive', 'pin', 'D-08050')])
 STICKS["swing"] = ("Pull the tube to one stop, let go, then push to the other stop.", [('Pull', 'pull', 'CH-773'), ('Push', 'forward', 'CH-773')])
+STICKS["wires"] = ("Plug in the unit lead and feed the grip wire through the tube.", [])
