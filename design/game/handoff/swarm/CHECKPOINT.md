@@ -54,24 +54,8 @@ Shown on that branch, each by its own case or staged run on the Mac:
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Fresh saves on the merged branch, the red cases again, the full run on GitHub, then main (batch 70). After any merge regenerate in
-   this order with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
-3. Next batch, both finished and waiting: the second booster engine (`swarm/second-engine`, `BE2-handoff.md`: 27 steps, walked)
-   and the head's pages 70 to 98 (`swarm/head-join`, `HD7-handoff.md`: 29 pages, walked). Then the wider plan on the
-   [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)).
-
-## Worth knowing
-
-- A staged run places loads for the crane. `stage_fixtures.gd` now judges the platform for each one, fails on a load it
-  never judged, and a load that stays behind is an error. `FIND_SIDES=file` writes a clear side for each blocked load.
-- Looking at another crane route stows the magnets. A check that does it must give them back (`_back` in
-  `crane_ride_check.gd`), or the next steps run with an empty hook and pass.
-- To run one staged case without making new saves, set `GUNDAM_STAGE_FIXTURES` to a folder of saves and start the case
-  with Godot. A case about a page the old saves never knew needs a fresh save from the stage before.
-
-## Limits
-
-Claude stops at 90% of the week (82% on 1 January, 00:30; resets 4 January). Astra always may run
-without its sandbox on this project (user, 31 December), and to 0%
-(user, 31 December: "I authorise you to completely send astra to 0"); it had 5% at 00:25 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
-chest's outer armour as in the approved design?
+2. The second full run is on GitHub: run 52999860062 on `844b4297f`. Mend its reds by cause, then main (batch 70). After any merge
+   regenerate in this order with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
+   `push.sh` takes the worktree's NAME (`push.sh ST1`) and scans for about nine minutes: check the remote commit before starting a run.
+3. Next batch (71) is merged in worktree BE2, branch `swarm/second-engine`: chest branch, second engine and head pages 70 to 98. The
+   save-free cases pass; its saves are being made. It needs the chest branch's later fixes merged in, a push and its own full run.
