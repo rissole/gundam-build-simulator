@@ -11288,7 +11288,7 @@
           "snap_position": [
             -3.406871,
             1.996955,
-            0.35
+            0.33
           ]
         },
         "left_arm/brace_2_keeper": {
@@ -11299,6 +11299,11 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
+          "target_offset": [
+            -0.004,
+            -0.025,
+            0
+          ],
           "snap_rotation_degrees": [
             75,
             -90,
@@ -11307,7 +11312,7 @@
           "snap_position": [
             -3.406871,
             1.996955,
-            0.145
+            0.125
           ]
         },
         "left_arm/drive_1": {
@@ -12750,7 +12755,7 @@
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
           "target_offset": [
-            0.09,
+            0.205,
             0,
             0
           ],
@@ -12762,7 +12767,7 @@
           "snap_position": [
             -3.436004,
             1.538887,
-            0.360416
+            0.120416
           ]
         },
         "left_arm/drive_2_b_keeper": {
@@ -12781,7 +12786,7 @@
           "snap_position": [
             -3.436004,
             1.538887,
-            0.155416
+            0.325416
           ]
         },
         "left_arm/drive_3": {
@@ -16491,7 +16496,7 @@
           "snap_position": [
             1.746871,
             1.996955,
-            0.35
+            0.33
           ]
         },
         "right_arm/brace_2_keeper": {
@@ -16502,6 +16507,11 @@
           ],
           "label": "SH-K40 · Ø40 pin keeper",
           "access_policy": "mounted",
+          "target_offset": [
+            0.004,
+            -0.025,
+            0
+          ],
           "snap_rotation_degrees": [
             75,
             90,
@@ -16510,7 +16520,7 @@
           "snap_position": [
             1.746871,
             1.996955,
-            0.145
+            0.125
           ]
         },
         "right_arm/drive_1": {
@@ -17953,7 +17963,7 @@
           "label": "SH-P40 · Ø40 shoulder pin",
           "access_policy": "mounted",
           "target_offset": [
-            -0.09,
+            -0.205,
             0,
             0
           ],
@@ -17965,7 +17975,7 @@
           "snap_position": [
             1.776004,
             1.538887,
-            0.360416
+            0.120416
           ]
         },
         "right_arm/drive_2_b_keeper": {
@@ -17984,7 +17994,7 @@
           "snap_position": [
             1.776004,
             1.538887,
-            0.155416
+            0.325416
           ]
         },
         "right_arm/drive_3": {
