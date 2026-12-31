@@ -27,5 +27,7 @@ func run() -> void:
 			var n:=int(key.right(1))
 			expect(gauge.buttons.filter(func(b):return b.material_override.emission_enabled).size()==n,"one more breaker lit")
 			expect(gauge.lamp.material_override.emission_enabled==(n==3),"rear lamp needs all three")
-	expect(gauge.current=="" and not gauge.visible and not gauge.in_dock() and not gauge.lamp.material_override.emission_enabled,"gauge out and lamps dark")
+	# The gauge comes back for the air test, once the roof is on.
+	expect(gauge.current=="air_in" and gauge.controls().is_empty() and not gauge.visible and not gauge.in_dock(),"gauge out and away until the air test")
+	expect(not gauge.lamp.material_override.emission_enabled and not gauge.buttons.any(func(b):return b.material_override.emission_enabled),"lamps dark")
 	finish(named())
