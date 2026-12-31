@@ -113,7 +113,11 @@ func _pose(id: String, sid: String) -> Transform3D:
 				pose = Transform3D(angle,pivot-angle*pivot)*pose
 				pose.origin += DOWN_POST*LEVEL
 			elif part!="CH-883":pose.origin += DOWN_POST*LEVEL
-		var extra := FREE
+		var winding := 1.0 if made.has("hatch_wind") else stroke if turning=="hatch_wind" else 0.0
+		var extra := lerpf(FREE,LEVEL,winding)
+		if part=="N-16":
+			pose.origin += DOWN_POST*extra
+			pose.basis = Basis(DOWN_POST,TAU*96*winding)*pose.basis
 		if sid.begins_with("CH-889-C"):return _spring(pose,extra)
 		if sid.begins_with("CH-889-E"):pose.origin += DOWN_POST*extra
 	if id==CATCH and turning in ["hatch_hooks-ends","hatch_try-catch","hatch_seal"]:
@@ -179,7 +183,7 @@ func refresh_ghost() -> void:
 		for entry in manual_control_entries(guide.objective):
 			var mode: String = recipes[entry.on_build].trials[entry.action].motion
 			show_arrows(entry.point,Vector2.DOWN if mode in ["pin","press","tap"] else Vector2.RIGHT,
-				mode in ["wrench","long","wind","slip","spring"],false)
+				mode in ["wrench","long","wind","slip","spring","compress"],false)
 			return
 	clear_arrows()
 
@@ -195,7 +199,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		turning = action
 		var mode: String = recipes[id].trials[action].motion
 		var distance := absf(motion.y) if mode in ["tap","press","pin"] else motion.length()
-		stroke = minf(1,stroke+distance/(40 if mode in ["pin","tap"] else 185 if mode in ["wind","long"] else 115))
+		stroke = minf(1,stroke+distance/(520 if mode=="compress" else 40 if mode in ["pin","tap"] else 185 if mode in ["wind","long"] else 115))
 		if stroke>=1:
 			if mode in ["spring","catch","light","race"]:returning = true
 			else:work(id,action)
@@ -218,7 +222,7 @@ func work(id: String, key: String) -> void:
 	turning = ""
 	returning = false
 	stroke = 0
-	if id==FRAME:_wrap()
+	if id==FRAME:_show(id)
 
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")

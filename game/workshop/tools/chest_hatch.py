@@ -32,6 +32,7 @@ PAGES = {
     "rods": ("Slide each rod through its fork and spring. Pin two swan necks to each fork.", "Drive", "pin", ""),
     "handles": ("Fit both bars from below. Screw the feet onto the top bar.", "Screw in", "wrench", ""),
     "try-catch": ("Pull the lower bar and let go.", "Pull", "catch", "CH-893-B"),
+    "wind": ("Wind the nuts until both forks meet the arms. Lock each pair.", "Wind", "compress", ""),
 }
 
 def build(chest, steps, builds, trip):
