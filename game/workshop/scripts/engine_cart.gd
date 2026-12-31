@@ -110,8 +110,11 @@ func apply(saved: Dictionary) -> void:
 	travel = saved.travel
 	_restore()
 
+## The finished engine makes way once the next one's first axle is taken, and then goes all the way.
+func _called() -> bool:return travel > 0.0 or game.model.assemblies.booster_axle_3.location != "loose"
+
 func settle() -> void:
-	travel = PARK if _closed() else 0.0
+	travel = PARK if _closed() and _called() else 0.0
 	_restore()
 
 func _restore() -> void:
@@ -159,7 +162,7 @@ func _lane_error() -> String:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	if travel < PARK and _closed() and (travel > 0.0 or game.model.assemblies.booster_axle_3.location != "loose"):
+	if travel < PARK and _closed() and _called():
 		blocked_reason = _lane_error()
 		if not blocked_reason.is_empty():return
 		travel = move_toward(travel,PARK,.65*delta)

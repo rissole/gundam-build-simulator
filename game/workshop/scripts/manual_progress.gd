@@ -53,7 +53,11 @@ func _bind_delivery(entry: Array, start: int) -> void:
 func mark_dirty() -> void:
 	if _queued:return
 	_queued = true
-	_update.call_deferred()
+	_flush.call_deferred()
+
+## Not again if somebody has read it since.
+func _flush() -> void:
+	if _queued:_update()
 
 func _update() -> void:
 	_queued = false

@@ -42,7 +42,10 @@ func fill(owner: String, sid: String) -> void:
 func sync_crane(crane: WalkMachine) -> void:
 	var real = crane.real
 	real.task = str(crane.state.get("task",""));real.station = str(crane.state.get("station","park"));real.raised = bool(crane.state.get("raised",true))
-	if real.tasks.has(real.task):real.uid = real.tasks[real.task].load_uid
+	if real.tasks.has(real.task):
+		var trip: Dictionary = real.tasks[real.task]
+		real.uid = trip.load_uid;real.load_owner = trip.owner;real.slot = trip.slot
+		real.assembly_payload = trip.get("payload","") == "assembly";real.receiver_support = trip.get("receiver_support","")
 	var attached := int(crane.state.get("attached",0))
 	for i in real.END_IDS.size():real.endpoints[real.END_IDS[i]] = {"state":"attached" if i < attached else "stowed","point":""}
 

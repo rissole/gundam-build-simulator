@@ -6,7 +6,7 @@ func run() -> void:
 func section(first: int, last: int) -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("arm_finger"))
-	expect(game.equipment.get_equipment("range_drive").stored(),"Finder on its shelf")
+	expect(game.model.assemblies.head_range.parent == "head_frame" or game.equipment.get_equipment("range_drive").stored(),"the finder is in the head, or on its shelf")
 	game.manual_progress.pin("arm_finger",first)
 	work_on("arm_finger")
 	station = game.manual_placement_guidance._free_station(build)

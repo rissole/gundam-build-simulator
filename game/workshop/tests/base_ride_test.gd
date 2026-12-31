@@ -10,7 +10,7 @@ func run() -> void:
 		head = game.equipment.get_equipment("engine_head")
 		cart = game.equipment.get_equipment("engine_cart")
 		rack = game.equipment.get_equipment("engine_rack")
-		expect(tracked() == [ENGINE,9] and game.model.items[PLATE].location == "support:plate_rack_2" and rack.turned == [rack.TURN,0.0],"the base plate is next, on the rack's second rests: %s %s"%[tracked(),rack.turned])
+		expect(tracked() == [ENGINE,9] and game.model.items[PLATE].location == "support:plate_rack_2" and rack.turned[0] == rack.TURN and rack.turned[1] == 0.0,"the base plate is next, on the rack's second rests: %s %s"%[tracked(),rack.turned])
 		expect(crane.markers.values().any(func(mark):return mark.visible),"it is lit there")
 		var seat: Vector3 = AssemblyRuntime.vec(crane.tasks.base_1.receiver_pose.position)
 		var home: Vector3 = AssemblyRuntime.vec(crane.tasks.base_1.source_pose.position)
