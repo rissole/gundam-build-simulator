@@ -24,6 +24,7 @@ PAGES = [
     ('r1', 'Lower the middle web onto the right forks. Slide the four shelves into the slots.', 'Slide', 'CH-902-D'),
     ('r2', 'Bolt both posts to the shelves. Screw the socket onto the rubber stalk.', 'Screw in', 'CH-906-B'),
     ('r3', 'Seat the inner web on the shelves. Tighten the screws and push in four spacers.', 'Press', 'CH-918-E'),
+    ('r4', 'Fit the yellow pins and press both rubber strips onto the frame.', 'Press', 'CH-918-D'),
 ]
 
 
