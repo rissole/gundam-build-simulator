@@ -14,6 +14,7 @@ STAGES = [
 # Owner, design page, instruction, final stroke and grip.
 PAGES = [
     ("back_right", "b1", "Lay out the three posts. Slide the four ribs between the posts.", "Slide", "CH-937-D"),
+    ('back_right', 'b2', 'Tighten the seven frame screws.', 'Tighten', 'H-10080'),
 ]
 
 
