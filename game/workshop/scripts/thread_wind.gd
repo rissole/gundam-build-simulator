@@ -200,6 +200,8 @@ func _draw(key: String) -> void:
 func _open(key: String) -> bool:
 	if key == "chest_base.CH-199-C__001" and game.model.assemblies.chest_base.slots["CH-199-A__001"].is_empty():return false
 	if home[key] == 1.0 and grip.held != key or not _in(key):return false
+	for before in places[key].spec.get("after_wound",[]):
+		if home[before]<1.0:return false
 	if places[key].spec.has("connector"):
 		for bolt in places[key].spec.after:
 			if home["chest_base."+bolt]<1:return false

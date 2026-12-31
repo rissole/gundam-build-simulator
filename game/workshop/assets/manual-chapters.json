@@ -642,7 +642,7 @@
     {"id": "cockpit_windows", "title": "Cockpit screens", "after": ["cockpit_ride"],
      "steps": [["cockpit_frame", 56], ["cockpit_frame", 57], ["cockpit_frame", 58], ["cockpit_frame", 59], ["cockpit_frame", 60], ["cockpit_frame", 61]]},
     {"id": "chest_ties", "title": "Front ties", "after": ["cockpit_windows"],
-     "steps": [["tie_right", 0], ["chest_base", 142], ["tie_left", 0], ["chest_base", 143]]},
+     "steps": [["tie_right", 0], ["chest_base", 142], ["tie_left", 0], ["chest_base", 143], ["chest_base", 144]]},
     {"id": "front_frame", "title": "Right front frame", "after": ["chest_ties"],
      "steps": [["chest_front", 0], ["chest_front", 1], ["chest_front", 2], ["chest_front", 3], ["chest_front", 4], ["chest_front", 5]]},
     {"id": "front_plates", "title": "Right front armour", "after": ["front_frame"],

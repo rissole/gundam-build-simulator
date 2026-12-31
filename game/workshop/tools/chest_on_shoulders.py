@@ -185,3 +185,21 @@ def build(chest, doc, steps, trip, lowered, stands):
             add(uid,[owner])
             stroke(base["manual"][-1],BASE,base,uid,"wind","Tighten",[0,1,0],.085,.75,.018,[0,.012])
         prior = bolts
+
+    actions = []
+    waiting = [BASE+"."+uid for uid in rows["ties"]]
+    for i,owner in enumerate(("tie_right","tie_left")):
+        ids = rows["tiebuild"][i::2]
+        axis = [-.204595,.978847,0]
+        barrel = owner+"."+ids[2]
+        for uid,spin,direction in ((ids[2],1.5,axis),(ids[1],.5,[0,1,0]),(ids[3],-.5,axis)):
+            key = owner+"."+uid
+            motion = dict(command="wind",verb="Wind" if key==barrel else "Tighten",axis=direction,
+                          rise=0, turns=abs(spin), radius=.035 if key==barrel else .03,at=[-.01,.01],
+                          after_wound=waiting if key==barrel else [barrel])
+            if spin<0:motion["axis"] = [-v for v in direction]
+            doc["assemblies"][owner]["slots"][uid].update(render="separate",wind=motion)
+            actions.append(dict(op="operate",machine="thread_wind",command="wind",
+                                completed_by=dict(machine="thread_wind",state={"wound:"+key:True})))
+    page(stage,chapter,"Wind the ties","Wind each turnbuckle tight and lock both nuts.",[],
+         actions,["tie_right","tie_left"],(.45,.3,-1),completed_by=dict(all=[a["completed_by"] for a in actions]))
