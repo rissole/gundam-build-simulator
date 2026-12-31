@@ -59,10 +59,11 @@ def groups(pages, book, unit):
         ids = [uid for page in pages[:n] for uid in page["slots"]]
         if book is DOOR and key == "outside":
             ids.reverse()  # handle before end screw
-        yield key, title, goal, ids, [] if key == "m-glass" else trials
+        yield key, title, goal, ids, trials
         pages = pages[n:]
     if unit == 5:
-        yield "test", "First light", "Test the main screen and send the screen to the rack.", [], trials
+        goal, trials = book["m-test"]
+        yield "test", "First light", goal, [], trials
 
 
 def target(root, source, book, key):
@@ -96,7 +97,11 @@ def build(chest, steps, builds):
             actions = []
             for uid in ids:
                 kind = kinds[uid]
-                spec = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid, requires=before)
+                # Equal pieces in a row (notably the tiles) fit any open
+                # place. The next kind and the control wait for the full row.
+                same = actions and actions[-1]["kind"] == kind
+                needs = slots[before[0]]["requires"] if same else before
+                spec = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid, requires=needs)
                 if uid != root:
                     spec["collision_shapes"] = []
                     spec["target"] = target(chest["sources"][root], chest["sources"][uid], book, key)
@@ -104,7 +109,7 @@ def build(chest, steps, builds):
                 if last:
                     gates[uid] = last
                 slots[uid] = spec
-                before = [uid]
+                before = before + [uid] if same else [uid]
             for verb, motion, family in motions:
                 last = owner + "_" + key + "_" + motion
                 matches = [s for s in slots if s.split("__")[0] == family]

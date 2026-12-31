@@ -85,3 +85,24 @@ static func connect_hose(parent: Node3D, pair: Node3D, sid: String) -> void:
 		var line: Vector3 = mesh.global_position-start
 		hose.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,line.normalized()))*Basis.from_scale(Vector3(1,line.length(),1)),start+line*.5)
 		hose.show()
+
+
+## Rotate only the bronze surface of the sealed sensor. Keep the kit
+## finish and its wear masks on both the pinion and the fixed case.
+static func pinion(sensor: MeshInstance3D) -> ShaderMaterial:
+	for surface in sensor.mesh.get_surface_count():
+		var stock := sensor.mesh.surface_get_material(surface) as ShaderMaterial
+		if stock==null or not stock.get_shader_parameter("bronze"):continue
+		var moving := stock.duplicate() as ShaderMaterial
+		moving.shader = Shader.new()
+		moving.shader.code = stock.shader.code+"""
+uniform float turn;
+void vertex(){
+	mat2 r=mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn)));
+	VERTEX.yz=r*VERTEX.yz;
+	NORMAL.yz=r*NORMAL.yz;
+}
+"""
+		sensor.set_surface_override_material(surface,moving)
+		return moving
+	return null

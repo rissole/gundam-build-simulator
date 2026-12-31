@@ -7,6 +7,8 @@ const ROCK = ["push","click","heavy","pull","forward"]
 const SPRING_BACK = ["push","click","heavy","pull","forward","trigger","throw","outside","stretch","latch"]
 const ROUND = ["tight","loose","screw","throw","outside","latch","flip"]
 const PIVOT = Vector3(0,.0105,0)
+# Door.py measures 558.1 mm between eyes closed and 494 mm level.
+const GAS_STROKE = .064107
 const LEVER = Vector3(.48,-.6195,0)
 const Screen = preload("res://scripts/cockpit_display.gd")
 var recipes := {}
@@ -17,7 +19,10 @@ var demand := 0.0
 var released := false
 var returning := false
 var lamps := {}
+var pinions := {}
 var fittings: Node3D
+var jaws: Node3D
+var mat: MeshInstance3D
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -37,14 +42,34 @@ func setup(workshop: Node) -> void:
 		var foot := Vector3(22.635,.05,1.75+.48*end)
 		for side in [-1,1]:
 			game.box(self,foot+Vector3(.06*side,.14,0),Vector3(.035,.22,.09),steel,true)
+	# Rubber rests at both ends of each tongue keep the two test leads free.
+	for i in 5:
+		var x := -.024-.103*i
+		var height := .245 if i<2 else .031
+		for end in [-1,1]:
+			var z: float = -10.65+end*(.32 if i==4 else .49)
+			game.box(self,Vector3(x,1.15+height/2,z),Vector3(.085,height,.06),steel)
+			for side in [-1,1]:
+				game.box(self,Vector3(x+.044*side,1.18+height,z),Vector3(.008,.06,.06),steel)
 	fittings = Node3D.new()
 	add_child(fittings)
 	Screen.bottle(fittings,game)
+	var rubber: Material = game.material(Color("222c2f"))
+	mat = game.box(self,Vector3(19.3,.859,4.4),Vector3(1.3,.014,.7),rubber)
+	jaws = Node3D.new()
+	game.stations.bench_3_span.add_child(jaws)
+	jaws.transform = game.station_hold(GAS)
+	for x in [0.0,-.76]:
+		game.box(jaws,Vector3(x,-.11,-.044),Vector3(.114,.075,.035),steel)
+		for side in [-1,1]:
+			game.box(jaws,Vector3(x+.033*side,-.11,-.004),Vector3(.03,.064,.05),rubber)
 	game.model.changed.connect(_tools)
 	_tools()
 
 func _tools() -> void:
 	fittings.visible = game.model.assemblies[GAS].location=="station:bench_3_span"
+	jaws.visible = fittings.visible
+	mat.visible = recipes.keys().any(func(id):return id.begins_with("screen_") and game.model.assemblies[id].location=="station:bench_2_span")
 
 func _rack(id: String) -> Transform3D:
 	# Two stick trays flank the pedals. Five screens stand edge-on above.
@@ -75,6 +100,8 @@ func _rotate(pose: Transform3D, pivot: Vector3, axis: Vector3, angle: float) -> 
 func _stick(id: String, sid: String, pose: Transform3D, motion: String, t: float) -> Transform3D:
 	var part := sid.get_slice("__",0)
 	var rows: Dictionary = recipes[id].rows
+	var drive_pin: String = rows.get("yoke",rows.arms)[-1]
+	var clamp_screw: String = rows.get("sector",rows.sensor)[-1]
 	if part=="CH-769":
 		var tight := 1.0 if made.has(id+"_drag_tight") and not made.has(id+"_drag_loose") else 0.0
 		if motion=="tight":tight = t
@@ -97,7 +124,7 @@ func _stick(id: String, sid: String, pose: Transform3D, motion: String, t: float
 	elif part=="CH-763":
 		pose.origin.x -= .002*minf(1,t*10)
 		return pose
-	elif not (part in ["CH-754","R-20","CH-759","CH-758","CH-767","CH-768","CH-769","CH-770","CH-773","D-08050"] or sid==rows.get("yoke",[""])[-1] or (part=="D-12022" and pose.origin.x<-.03)):
+	elif not (part in ["CH-754","R-20","CH-759","CH-758","CH-767","CH-768","CH-769","CH-770","CH-773","D-08050"] or sid in [drive_pin,clamp_screw]):
 		return pose
 	return _rotate(pose,PIVOT,Vector3.RIGHT,angle)
 
@@ -122,7 +149,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==GAS and (sid in rows.piston or sid.begins_with("CH-637")):
 		var gas := "gas1" if pose.origin.x>-.38 else "gas2"
 		var amount := travel if mode==gas else 1.0 if made.has("door_springs_charge_"+gas) else 0.0
-		pose.origin -= Vector3(0,1,.019713).normalized()*.105*amount
+		pose.origin -= Vector3(0,1,.019713).normalized()*GAS_STROKE*amount
 	if id.begins_with("stick_"):pose = _stick(id,sid,pose,mode,travel)
 	if id==DOOR and mode in ["throw","outside"]:return _door(sid,pose,travel)
 	if mode=="latch" and (sid==trial.target or sid==rows.latch[4]):
@@ -142,6 +169,13 @@ func _show(id: String) -> void:
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
 			mesh.transform = game.runtime.local_slot_pose(id,sid)
+			if sid.begins_with("CH-771") and id.begins_with("stick_"):
+				if not pinions.has(id):pinions[id] = Screen.pinion(mesh)
+				if pinions[id]==null:continue
+				var gear: ShaderMaterial = pinions[id]
+				var mode: String = recipes[id].trials.get(active,{}).get("motion","")
+				gear.set_shader_parameter("turn",(1 if mode=="pull" else -1)*deg_to_rad(15.2)*travel*5.75 if mode in ROCK else 0.0)
+
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -153,8 +187,7 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = mesh.global_position
-			if trial.motion=="light":point = game.components.slot_point(id,trial.target)
-			if trial.motion=="seal":point = game.components.slot_point(id,trial.target)
+			if trial.motion in ["light","seal"]:point = game.components.slot_point(id,trial.target)
 			if trial.motion in ["click","heavy","push"]:point += game.runtime.node(id).global_basis.y*.075
 			if trial.motion in ["pull","forward"]:point += mesh.global_basis.y*.103-mesh.global_basis.z*.085
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],"outline":true}
@@ -255,6 +288,7 @@ func work(id: String, key: String) -> void:
 	var mode: String = recipes[id].trials[key].motion
 	if mode=="flip":game.equipment.get_equipment("work_stands").set_pose("bench_2_span",Basis(Vector3.RIGHT,PI))
 	if mode=="light":_light(id,1)
+	if mode in ["gas1","gas2"]:fittings.get_node("Hose").hide()
 	if mode=="store":
 		var error: String = game.model.move_assembly(id,"station:"+id+"_rack")
 		if not error.is_empty():return
