@@ -2,6 +2,7 @@ extends "res://tests/kit/harness.gd"
 ## One bare bench. Stub the room and the workpiece meshes, keep desktop
 ## dispatch, the controllers' grip/release logic and their save formats.
 const Motion = preload("res://scripts/hand_motion.gd")
+const HandInput = preload("res://tests/kit/hand_input.gd")
 const Wind = preload("res://scripts/nut_wind.gd")
 
 class Bench extends Node3D:
@@ -25,6 +26,11 @@ class Bench extends Node3D:
 	var offered_key := "E"
 	var refusal := ""
 	var denied := false
+	var running := false
+	func _physics_process(delta):
+		if not running:return
+		desktop_input.physics(delta)
+		target.controller.physics(delta)
 	func occupied():return denied
 	func aim_score(_point,_radius):return 0.0
 	func press_error():return target.controller.action_error(target.action)
@@ -102,7 +108,12 @@ func run():
 		seat.done.clear()
 		seat.apply(save)
 		expect(seat.done.get("test")=="piece" and seat.validate(save).is_empty(),action+" restores the fitted piece")
-	pedals()
+		seat.apply({"strokes":{}})
+		b.running = true
+		await HandInput.perform(driver,Motion.ROWS[action])
+		b.running = false
+		expect(seat.done.has("test"),"manual walk input for "+action)
+	await pedals()
 	thread()
 	var passed := checks.all(func(c):return c.passed)
 	print("HAND_MOTION ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -192,6 +203,11 @@ func pedals():
 		var save := pedal.capture()
 		pedal.apply(save)
 		expect(pedal.made.has(action) and pedal.grip.is_empty(),action+" saves complete")
+		pedal.made.erase(action)
+		b.running = true
+		await HandInput.perform(driver,Motion.ROWS[Motion.PEDALS[action]],pedal._direction(action))
+		b.running = false
+		expect(pedal.made.has(action),"manual walk input for pedal "+action)
 
 func thread():
 	var nut := Nut.new()
