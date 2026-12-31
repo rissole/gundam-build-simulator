@@ -22,3 +22,4 @@ STICKS["tube"] = ("Point the bend towards the front of the cockpit and drive the
 STICKS["swing"] = ("Pull the tube to one stop, let go, then push to the other stop.", [('Pull', 'pull', 'CH-773'), ('Push', 'forward', 'CH-773')])
 STICKS["wires"] = ("Plug in the unit lead and feed the grip wire through the tube.", [])
 STICKS["ends"] = ("Hang both covers by their lips.", [])
+STICKS["top"] = ("Slide the top over the tube and tighten the four screws.", [])
