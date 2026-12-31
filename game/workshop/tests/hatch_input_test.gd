@@ -8,9 +8,13 @@ func run() -> void:
 	drive = game.equipment.get_equipment("hatch_drive")
 	for chapter in game.manual_progress._data.chapters:
 		if chapter.id.begins_with("hatch_"):chapter.after = []
-	work_on("hatch_catch")
-	await frames(4)
-	if await take_root():await fit_pages(0,pages().size()-1)
+	if test_part("catch"):
+		work_on("hatch_catch")
+		await frames(4)
+		if await take_root():await fit_pages(0,pages().size()-1)
+	elif test_part("motor"):
+		await frames(4)
+		if await hung("hatch_opener"):await fit_pages(0,0)
 	finish("HATCH_INPUT")
 
 func take_root() -> bool:

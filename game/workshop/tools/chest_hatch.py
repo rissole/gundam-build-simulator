@@ -14,6 +14,7 @@ CHAPTERS = [(CATCH, "Hatch catch", 0, 2), (OPENER, "Hatch opener", 2, 8),
 PAGES = {
     "hooks": ("Lay the catch shaft on Workbench 2. Slide on the lever, arms and hooks and drive the pins.", "Drive", "pin", ""),
     "hooks-ends": ("Push the springs, bushes and blocks together. Turn a hook and let go.", "Turn", "spring", "CH-881-B"),
+    "gears": ("Set the motor on Workbench 3. Tighten the three ring gear screws.", "Tighten", "wrench", ""),
 }
 
 def build(chest, steps, builds, trip):
