@@ -67,7 +67,7 @@ func setup(fork: Node) -> void:
 	tray.append(box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06)))
 	build_rack()
 	for side in [-1,1]:
-		clamps.append(box(Vector3(-1.58,.39,5.77+side*.052),Vector3(.12,.16,.023),Color.ORANGE))
+		clamps.append(box(Vector3(-1.65,.39,5.77+side*.052),Vector3(.22,.16,.023),Color.ORANGE))
 	for i in 5:cable.append(box(Vector3.ZERO,Vector3(.008,1,.008),Color("43464a")))
 	visible = false
 
@@ -306,3 +306,25 @@ func keeper(at: Transform3D) -> Transform3D:
 	var end := here.translated(rack.position)
 	var held := here.interpolate_with(tool,fraction("tray_ring"))
 	return stand.body.global_transform.affine_inverse()*held.interpolate_with(end,fraction("rack_ring"))
+
+# One control moves the winch. The selected load and its destination
+# remain distinct from the control, including on a resumed stroke.
+func selected(key: String) -> String:
+	if ROUTES.has(key):return ROUTES[key][0]
+	match key:
+		"hook_ball","pull","slack":return BALL
+		"draw_outer","tray_ring":return B
+		"draw_inner","retract":return A
+	return ""
+
+func destination(key: String) -> String:
+	if key in ["sling_outer","draw_outer"]:return B+"_saddle"
+	if key in ["sling_inner","draw_inner"]:return A+"_saddle"
+	if ROUTES.has(key) and not key.begins_with("lock_"):return ROUTES[key][2]
+	return ""
+
+func target_pose(key: String) -> Transform3D:
+	var rest := destination(key)
+	var target := pose(selected(key),rest)
+	if rest.ends_with("_saddle"):target.origin.x -= rack.position.x
+	return target

@@ -295,7 +295,10 @@ func controls() -> Array[Dictionary]:
 			break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
+		if key=="clamp_bridge":point = Vector3(-1.76,.39,5.72)
+		if key in ["bridge_screws","plug_screws"]:point += Vector3(-.16,.12,0)
 		if key=="press_cap":point += Vector3(.29,.035,0)
+		if key=="shoe_screws":point = game.components.slot_point(ID,str(node.get_meta("slot_id")))
 		if not _done("glide") and key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Drag" if _done("glide") and key not in WHEEL else "Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR),game.runtime.node("socket_ball")]}))
@@ -480,3 +483,34 @@ func _grease(progress: float) -> void:
 			mesh.surface_set_normal(v.normalized())
 			mesh.surface_add_vertex(drop+v)
 		mesh.surface_end()
+
+var trial_target: Node3D
+
+func manual_offers(objective: Dictionary, owner: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if owner!=ID or not _done("glide") or objective.get("command","")!=_next():return result
+	var load_id: String = trial.selected(_next())
+	if not load_id.is_empty():
+		var load: Node3D = game.runtime.node(load_id)
+		result.append(control_entry(load,"load","",.08,{"point":load.global_position}))
+	return result
+
+func refresh_ghost() -> void:
+	if recipe.is_empty() or not _done("glide"):return
+	var guide = game.get("manual_control_guidance")
+	var key := _next()
+	if guide==null or guide.machine!=self or guide.objective.get("command","")!=key or key in WHEEL or key.is_empty():
+		clear_arrows()
+		if trial_target!=null:trial_target.clear()
+		return
+	var entries := controls()
+	if entries.is_empty():return
+	show_arrows(entries[0].point,trial.direction(key),key=="collar",false)
+	if trial.destination(key).is_empty():
+		if trial_target!=null:trial_target.clear()
+		return
+	if trial_target==null:
+		trial_target = preload("res://scripts/rig_target.gd").new(game.runtime)
+		add_child(trial_target)
+	trial_target.show_target(trial.selected(key),trial.target_pose(key))
+	trial_target.material.set_shader_parameter("glow_color",Color("edc378"))

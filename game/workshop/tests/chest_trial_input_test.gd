@@ -47,3 +47,15 @@ func stroke(key: String) -> void:
 	expect(drive._done(key),"finished "+key)
 	if key=="pull":expect(drive.trial.dial.text=="500 kg","proof load")
 	if key=="slack":expect(drive.trial.dial.text=="0 kg","slack")
+
+# The spine passes below the cup. Use the player's crouch to look
+# under the lip, returning to standing for the next shelf pickup.
+func aim(label: String, point: Vector3, feet: Vector3) -> void:
+	await super(label,point,feet)
+	var low := label not in ["plug_screws","bridge_screws"] and (point.y<.96 or label.contains("H-16050") or label=="shoe_screws") and point.distance_to(CENTER)<2.0
+	if low!=game.crouched:
+		driver.tap(KEY_C)
+		await frames(20)
+		driver.look(point)
+		await frames(3)
+		await bring_carried()
