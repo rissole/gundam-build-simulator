@@ -188,3 +188,5 @@ def build(chest, doc, steps, trip, down, up):
         chest_hatch.flight()["points"], [[0,0,-.35],[0,0,0]], True)
     hardware("hatch", "hang", "Hinge pins", "Fit both hinge pins and rings. Plug in the hatch lead.",
              ["CH-920-R__001","CH-920-L__001"])
+    hardware("hatch", "links", "Swan necks", "Pin both pairs of swan necks and clip on the rings.",
+             ["CH-920-R__001","CH-920-L__001"])
