@@ -217,3 +217,10 @@ def build(chest, doc, steps, trip, down, up):
             for k in ("air_in","air_out")]
     page("Try the intakes and the hatch", "Push the round gauge in, then draw the gauge back.",
          [], test, ["CH-894-B__001","CH-981-R__001","CH-981-L__001"])["completed_by"] = test[-1]["completed_by"]
+
+    chapter("chest_belly_on", "Belly on")
+    fly("belly_rails", "Hang the rails", "Hook the rails over the front edge of the floor.",
+        dict(left=[-.72,.25,0], right=[.72,.25,0]),
+        [[0,.03,-.38875],[0,.03,.01125],[0,0,0]])
+    hardware("belly", "jaw", "Floor jaws", "Push both jaws up and tighten the long screws from below.",
+             ["CH-974-A__001","CH-974-A__002"])
