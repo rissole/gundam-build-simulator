@@ -383,4 +383,6 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
     page(TRACK,"Main screen","Hang the screen on the door studs. Slide down, turn the catch and connect the lintel cable.",
          "screen_main", ("main_drop","CH-681__001","Slide the screen down"),("catch:"+knob,knob,"Turn the catch"),install("screens","m-hang"))
     frame["manual"][-1]["diagram_views"][0].update(context=["CH-625__001","CH-625__002","CH-625__003","CH-585__001"])
+    page(TRACK,"Shut the door","Climb out and pull the door shut.",("final_shut","CH-620__002","Pull down"))
+    frame["manual"][-1]["diagram_views"][0].update(sources=list(interior["pilot_door"]["slots"]),context=[])
     return definitions

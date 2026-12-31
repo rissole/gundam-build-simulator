@@ -455,7 +455,7 @@
       "title": "Cockpit screens",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Fit both pairs of window panels."
+      "you_do": "Fit the window panels and main screen, then shut the door."
     },
     {
       "id": "intake_right_vanes",

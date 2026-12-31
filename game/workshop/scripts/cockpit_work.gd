@@ -116,6 +116,7 @@ func _update_track() -> void:
 
 func _available(cmd: String) -> bool:
 	if made.has(cmd):return false
+	if cmd=="final_shut" and ride.sitting:return false
 	if cmd.begins_with("power_") and ride.sitting:return false
 	var job: Dictionary = jobs[cmd]
 	var owner: String = job.owner
@@ -189,6 +190,7 @@ func action_error(action: String) -> String:
 		if not reason.is_empty():return reason
 	if game.hands.occupied():return Refusal.HANDS_FULL
 	if rise>0:return "Wait for the door"
+	if action=="final_shut" and ride.sitting:return "Climb out"
 	if action in ["door_shut","final_shut","door_open"]:
 		if _crane().uid=="pilot_door" and _crane().attached_count()>0:return Refusal.MAGNETS_OFF
 		var at := track.to_local(game.player.global_position)
@@ -402,7 +404,23 @@ func _eyes() -> void:
 		eye.position = Vector3(.96*(i-1),-.0795,-.055-.025*(1-t))
 		eye.rotation.z = TAU*t
 
+# Keep one end at the lintel as the long leg of the lead swings.
+var lintel_tail: MeshInstance3D
+func _slack() -> void:
+	if is_instance_valid(lintel_tail):lintel_tail.queue_free()
+	if game.model.assemblies[FRAME].slots.get("CH-688__001","")=="":return
+	var socket := Vector3(0,1.856,-1.3452)
+	var plug := _hinged()*Vector3(-.34,1.484,-1.296)
+	var points := []
+	for i in 13:
+		var t := i/12.0
+		points.append(plug.lerp(socket,t)+Vector3(.02,-.08,.035)*sin(PI*t))
+	var shape := Shape.new()
+	shape.tube(points,.004,"red")
+	lintel_tail = shape.commit(track,"LintelLead")
+
 func _door_parts() -> void:
+	_slack()
 	_eyes()
 	if not game.model.assemblies.has("pilot_door"):return
 	for id in ["pilot_door","door_springs","screen_main"]:
