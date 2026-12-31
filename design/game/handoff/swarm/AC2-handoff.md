@@ -14,16 +14,16 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | front_plates | — | 1–7 | 1–7 | 1, 7 | — | — |
 | front_tunnel | — | 1–4 | 1–4 | — | — | — |
 | front_join | — | 1–4 | 1–4 | — | — | — |
-| hatch_catch | — | 1 | 1 | — | — | 2 |
-| hatch_opener | — | 1–2, 5 | 1–2, 5 | — | — | 3–4, 6 |
-| hatch_frame | — | 1–2, 5, 7 | 1–2, 5, 7 | — | — | 3–4, 6 |
-| hatch_works | — | 1, 5–7 | 1, 5–7 | — | — | 2–4, 8–10 |
-| belly_rails | — | 1, 7, 13 | 1, 7, 13 | — | — | 2–6, 8–12 |
-| belly_plates | — | 1–3 | 1–3 | 1 | — | 4 |
+| hatch_catch | — | 1–2 | 1–2 | — | — | — |
+| hatch_opener | — | 1–6 | 1–6 | — | — | — |
+| hatch_frame | — | 1–7 | 1–7 | — | — | — |
+| hatch_works | — | 1–10 | 1–10 | — | — | — |
+| belly_rails | — | 1–13 | 1–13 | 2–3 | — | — |
+| belly_plates | — | 1–4 | 1–3 | 1 | 4 | — |
 | belly_panel | — | 1 | 1 | 1 | — | — |
-| belly_covers | — | 1 | 1 | — | — | 2–4 |
-| chest_ties | — | 1–2, 4–5 | 1–2, 4–5 | 5 | — | 3 |
-| cockpit_windows | — | 1–2, 5–6 | 1–2, 5–6 | — | — | 3–4 |
+| belly_covers | — | 1–4 | 1, 3 | — | 2, 4 | — |
+| chest_ties | — | 1–5 | 1–5 | 5 | — | — |
+| cockpit_windows | — | 1–6 | 1–6 | — | — | — |
 | cockpit_ride | — | 1–2, 4 | 1–2, 4 | — | — | 3 |
 | back_right | — | 1, 4, 7–8 | 1, 4, 7–8 | 7 | — | 2–3, 5–6 |
 | back_left | — | 1, 5 | 1, 5 | 5 | — | 2–4 |
@@ -42,6 +42,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - The walk completed the pump with the hoist parked and the frame still down. It now aligns, raises and lowers the hoist, checking the straps at the hook. The strap webbing could not take an outline, so a shared steel eye carries the cue. Right 7 passed, left 5 reached the screw row but CH027 was hidden. Moving the aim point 70 mm along the axis gave 30 clear views in 130 samples. Left 5 and right 8 passed. Nose 3 and 4 hit the front crossbar at z -0.85 m. Moved the bar behind the nose at z -0.61 m. Nose 2–4 passed. The walk assumed every machine action had an explicit completion condition. It now uses the page owner for a seat without one. Both back delivery pages passed. Shoulder 4 was supplied already plugged before any bolts were fitted. Supply and restore now leave the connector loose until the four bolts are tight. Pages 4 and 3 passed.
 - Roof 2 placed the lifting eyes over air. Moving the eyes onto the ring web 380 mm out gave five clear hoist angles per half in 32 samples. Roof 2 and 3 passed.
 - Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
+- Middle slides and fixed channels hit the support posts. Moved the posts 80 mm behind the work and extended the clamp arms. Rails 2, 3 and 13 passed. The pull strap and four side cover screws still need attention.
 
 ## Player-facing strings
 

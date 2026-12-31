@@ -147,14 +147,15 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 			# A low bed under the bent ribs leaves both screw faces accessible.
 			at.y -= .87
 		if id=="belly_rails":
-			# Clamp from behind, leaving the full stroke clear below.
+			# The middle slide reaches z = .313 at full extension. Keep the
+			# posts behind both the lowered slide and the channel on approach.
 			for side in [-1,1]:
 				var leg := Vector3(.07,at.y,.07)
-				var centre := Vector3(side*.65,at.y/2,.30)
+				var centre := Vector3(side*.65,at.y/2,.38)
 				game.primitives.box(frame,centre,leg,steel)
 				_solid(frame,centre,leg)
 				game.primitives.box(frame,Vector3(side*.65,.04,.15),Vector3(.12,.08,.58),steel)
-				game.primitives.box(frame,Vector3(side*.65,at.y,.17),Vector3(.09,.06,.31),pad)
+				game.primitives.box(frame,Vector3(side*.65,at.y,.21),Vector3(.09,.06,.39),pad)
 		for sign_z in ([] if id=="belly_rails" else [-1,1]):
 			var z: float = bed[1]*sign_z
 			var rail := Vector3(0,at.y-.05,z)
