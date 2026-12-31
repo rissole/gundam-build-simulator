@@ -94,6 +94,7 @@
       "panel_ch_903_002",
       "panel_ch_905_002",
       "panel_ch_917_l_001",
+      "panel_ch_922_001",
       "core",
       "wedge_1",
       "wedge_2",
@@ -3012,6 +3013,29 @@
             "height": 0.67
           },
           "lamp_offsets": []
+        },
+        "panel_ch_922_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -1.8525,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3273,7 +3297,8 @@
           "panel_ch_901_002_rack",
           "panel_ch_903_002_rack",
           "panel_ch_905_002_rack",
-          "panel_ch_917_l_001_rack"
+          "panel_ch_917_l_001_rack",
+          "panel_ch_922_001_rack"
         ]
       },
       "chest_lift": {
@@ -17854,6 +17879,109 @@
             14.165
           ]
         ]
+      },
+      "panel_ch_922_001": {
+        "title": "Front beam",
+        "payload": "part",
+        "load_uid": "CH-922__001",
+        "owner": "chest_top",
+        "slot": "CH-922__001",
+        "source_support": "panel_ch_922_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_922_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.7008,
+            0.0925,
+            0
+          ],
+          "magnet_b": [
+            0.7008,
+            0.0925,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.92,
+            0.3725,
+            25.24
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.94,
+            1.4125,
+            19.96
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -4.92,
+            0.3725,
+            25.24
+          ],
+          [
+            -4.92,
+            5.0,
+            25.24
+          ],
+          [
+            -9.94,
+            5.0,
+            19.96
+          ],
+          [
+            -9.94,
+            1.7325,
+            19.96
+          ],
+          [
+            -9.94,
+            1.4125,
+            19.96
+          ]
+        ]
       }
     },
     "aside": [
@@ -17905,7 +18033,8 @@
       "panel_ch_901_002",
       "panel_ch_903_002",
       "panel_ch_905_002",
-      "panel_ch_917_l_001"
+      "panel_ch_917_l_001",
+      "panel_ch_922_001"
     ]
   },
   "foot_carrier": {
@@ -32663,7 +32792,10 @@
             0.3
           ],
           "aside": 0.0,
-          "packing": false
+          "packing": false,
+          "trips": [
+            "panel_ch_922_001"
+          ]
         },
         {
           "number": "CH-995-L",

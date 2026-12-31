@@ -49,6 +49,7 @@ PAGES = [
     ('t5', 'Drive the four pins from inside the tunnel.', 'Drive', 'D-30150'),
     ('t6', 'Tighten the eight long bolts through the spacers.', 'Tighten', 'H-16150'),
     ('t7', 'Pull the hatch lead through the left wall. Press the socket onto the lead and into the wall.', 'Press', 'CH-919-J'),
+    ('f1', 'Lay the neck beams on the flat stand. Fit the front beam, rear bars and four port plates.', 'Slide', 'CH-924'),
 ]
 
 
