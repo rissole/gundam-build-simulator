@@ -1,4 +1,5 @@
 ROUTINE = (
+    'chest_lead_input_test',
     'chest_foot_input_test',
     'chest_spine_input_test',
     'chest_shoe_input_test',
@@ -158,6 +159,7 @@ STAGED = {
     'chest_shoe_input_test': 'chest_spine',
     'chest_spine_input_test': 'chest_spine',
     'chest_foot_input_test': 'chest_spine',
+    'chest_lead_input_test': 'chest_spine',
     'chest_half_first_input_test': 'chest_halves',
     'chest_half_second_input_test': 'chest_halves',
     'chest_half_liners_input_test': 'chest_halves',
@@ -302,6 +304,7 @@ CUE_WALKS = {
     'cue_chest_shoe': 'chest_spine:1:1',
     'cue_chest_spine': 'chest_spine:2:2',
     'cue_chest_foot': 'chest_spine:3:3',
+    'cue_chest_lead': 'chest_spine:4:4',
     'cue_chest_halves': 'chest_halves:1:1',
     'cue_chest_halves_second': 'chest_halves:2:2',
     'cue_chest_halves_close': 'chest_halves:3:9999',

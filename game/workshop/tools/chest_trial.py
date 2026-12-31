@@ -14,6 +14,7 @@ PAGES = {
     "shoe": ("Seat the spine shoe and tighten the four screws.", [], ['shoe_screws']),
     "spine": ("Slide the tube onto the shoe and drive the pin.", [], ['mallet']),
     "foot": ("Slide the foot onto the tube and push in the pin.", [], ['foot_pin']),
+    "lead": ("Feed the drive lead through the spine.", [], []),
 }
 
 
