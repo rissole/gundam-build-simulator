@@ -34,8 +34,14 @@ func _ready_for(id: String, key: String) -> bool:
 		if game.model.assemblies[id].slots[sid]=="":return false
 	return true
 
+func _pull() -> Basis:
+	return Basis(Vector3.RIGHT,deg_to_rad(15)*stroke)
+
 func _pose(id: String, sid: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
+	if id==CATCH and turning in ["hatch_hooks-ends","hatch_try-catch","hatch_seal"]:
+		if sid.begins_with("CH-881-") or sid.begins_with("D-06036"):
+			return Transform3D(_pull(),Vector3.ZERO)*pose
 	if not recipes[id].trials.has(turning):return pose
 	var trial: Dictionary = recipes[id].trials[turning]
 	if sid!=trial.target:return pose

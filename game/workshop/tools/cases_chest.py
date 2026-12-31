@@ -266,6 +266,7 @@ INTAKE_CUES = {
 }
 CUE_WALKS = {
     **INTAKE_CUES,
+    **{f"cue_hatch_catch_{i}": f"hatch_catch:{i}:{9999 if i == 2 else i}" for i in range(1, 3)},
 
 
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',

@@ -290,6 +290,13 @@
       "you_do": "Fit the guard and filter, then send the intake to the rack."
     },
     {
+      "id": "hatch_catch",
+      "title": "Hatch catch",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Pin the hooks and test the springs."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
