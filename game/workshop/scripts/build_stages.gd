@@ -495,9 +495,7 @@ func complete(stage: String) -> String:
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
 		"chest_dock_rails":return _dock_rails()
-		"chest_dock_power":
-			var error:=supply_rails(9999,"chest_dock_power")
-			return _chest_grown("powered") if error.is_empty() else error
+		"chest_dock_power":return _dock_power()
 		"chest_frame_sides":
 			var error:=supply_rails(9999,"chest_frame_sides")
 			return error
@@ -525,7 +523,7 @@ func complete(stage: String) -> String:
 		"cockpit_controls":return supply_cockpit(stage)
 		"cockpit_hinges":return supply_cockpit(stage)
 		"cockpit_ride":return supply_cockpit(stage)
-		"cockpit_windows":return supply_cockpit(stage)
+		"cockpit_windows":return _cockpit_in()
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","back_right","back_left","belly_rails","belly_plates","belly_panel","belly_covers","top_nose":return supply_armour(stage)
@@ -1113,6 +1111,18 @@ func _dock_rails() -> String:
 	var error:=supply_rails(9999)
 	return _chest_grown("railed") if error.is_empty() else error
 
+func _dock_power() -> String:
+	var error:=supply_rails(9999,"chest_dock_power")
+	return _chest_grown("powered") if error.is_empty() else error
+
+## The ridden-in cockpit leaves with the supplied chest, clear of the head hoist.
+func _cockpit_in() -> String:
+	var error := supply_cockpit("cockpit_windows")
+	if error.is_empty():error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
+	if not error.is_empty():return error
+	game.refresh_assembly_collision("cockpit_frame")
+	return _pass_base_over()
+
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 	if stage=="chest_frame_sides" and count>0:
 		var pads:=_equipment("chest_stands")
@@ -1372,6 +1382,7 @@ func supply_hatch(stage: String, count: int = 25) -> String:
 					if not error.is_empty():return error
 				"operate":
 					if row.machine=="service_crane":
+						if row.command=="ride_call":_observe(_equipment("service_crane"),row.command)
 						if row.command=="ride_land":
 							var error: String = game.model.transfer_supported_assembly(id,"hatch_front","hatch_back")
 							if not error.is_empty():return error

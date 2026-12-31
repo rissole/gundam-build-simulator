@@ -272,6 +272,7 @@ def split(chest, sub, table):
 def document():
     """(what the game loads, the chapters: stage -> [title, its steps])."""
     chest = json.loads(PARTS.read_text())
+    chest_intake.stock_numbers(chest)
     gear, pieces, places = chest_neck.gear()
     chest["parts"].update(gear)
     chest["items"] += pieces
@@ -531,6 +532,7 @@ def document():
                          **{support: dict(assemblies=[chest_socket.BALL], assembly_ids=[chest_socket.BALL])
                             for support in (chest_socket.CRADLE, chest_socket.BOWL)},
                          "turn_stand": {"assemblies": [chest_turn.ID], "assembly_ids": [chest_turn.ID]},
+                         "cockpit_passed": {"assemblies": ["cockpit_frame"], "assembly_ids": ["cockpit_frame"], "kept_out": "passed_over"},
                          PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest

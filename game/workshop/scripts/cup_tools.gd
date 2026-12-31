@@ -78,8 +78,9 @@ func _halves() -> void:
 
 func physics(_delta: float) -> void:
 	if timbers==null:return
-	var ready: bool = game.equipment.get_equipment(side+"socket_fork")._done("glide")
-	if side.is_empty() and game.equipment.get_equipment("socket_fork")._done("stow"):ready = false
+	# Once both halves are on the rack the same trestles take the hatch.
+	var fork := game.equipment.get_equipment(side+"socket_fork") as Node
+	var ready: bool = fork._done("glide") and not fork._done("lock_near")
 	if ready==timbers.visible:return
 	timbers.visible = ready
 	timbers.collision_layer = PhysicsLayers.WORLD if ready else 0

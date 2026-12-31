@@ -8101,7 +8101,7 @@ Load “Hatch frame and armour” with `./play.command -- --stage=hatch_frame`. 
 - STEP 5 OF 7 · Three armour plates — Do both straps visibly hold all three plates?
 - STEP 7 OF 7 · Bolts from behind — Can you tell when the crane can release the hatch?
 
-New picker text — Strap the plates and turn the hatch over.
+Picker text updated in HX2 — Strap the plates and turn the hatch over. → Tighten both straps and turn the hatch over.
 
 New manual titles, goals and controls
 
@@ -8570,3 +8570,12 @@ Open player questions. The service crane now pulls the ball. The floor hoist ret
 | Same stage | Left ring trial · STEP 2 OF 3 · Ring and ball off | Can you draw each half clear of the ball from the hoist bar? |
 | Left ring transfer (`./play.command -- --stage=left_chest_rack`) | Left ring transfer · STEP 2 OF 2 · Ring on its peg | Can you see both jaws close on the flat ends from the control? |
 | Left shoulder plugs (`./play.command -- --stage=left_chest_plugs`) | Left shoulder plugs · STEP 3 OF 3 · Arm plug | Once the collar turns, can you distinguish both parked rings from the two finished sockets? |
+
+## JF1 · Joined chest · 31 December
+
+- Wide rail instruction changed from “Clamp the wide rail on Workbench 4” to “Clamp the wide rail on Workbench 2” to leave the plain wheels on G and H.
+- Outer post stock numbers changed from CH-337-B-L/R to CH-337-L/R. The shared link pin changed from CH-879-L to CH-879-F. Drawing and model references retain the originals.
+- New staged-start error “Finish the cockpit” if the cockpit is incomplete when the supplied chest leaves the track.
+- Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Tighten both straps and turn the hatch over.”
+
+HX2 intake stock — CH-879-L · Link pin → CH-879-F · Link pin on both intakes. CH-879-D wires now occupy the drawer and CH-879-C cable pipes the open shelf.

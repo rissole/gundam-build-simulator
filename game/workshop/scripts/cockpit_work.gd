@@ -329,10 +329,11 @@ func physics(delta: float) -> void:
 				grip = ""
 				stroke = 0
 				_draw()
-	if made.has("light"):
+	if made.has("light") and game.model.kept_out(FRAME).is_empty():
 		rotor_angle = fmod(rotor_angle+delta*14,TAU)
 		_spin_fan()
 		if not is_instance_valid(lit_lens):_switch_light()
+	elif cabin_light.visible:cabin_light.visible = false
 	for owner in coast.keys():
 		coast[owner] = maxf(0,coast[owner]-delta*.45)
 		if owner==FRAME:
@@ -348,7 +349,7 @@ func _spin_fan() -> void:
 
 func _switch_light() -> void:
 	if cabin_light==null:return
-	cabin_light.visible = made.has("light")
+	cabin_light.visible = made.has("light") and game.model.kept_out(FRAME).is_empty()
 	if not cabin_light.visible:
 		if is_instance_valid(lit_lens):lit_lens.material_override = null
 		lit_lens = null

@@ -11,6 +11,7 @@ import json
 from functools import lru_cache
 
 import core_storage
+import chest_intake
 
 PLAN = core_storage.ASSETS.parents[2] / "design/game/workshop-upper-body/aisle-6.json"
 COLOUR = "#b39a56"
@@ -26,7 +27,9 @@ PLUMB = {"CH-111"}
 
 @lru_cache(None)
 def data():
-    return json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
+    stock = json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
+    chest_intake.stock_numbers(stock)
+    return stock
 
 
 COCKPIT_PINS = ["OR-050", "R-25", "D-16080", "D-20100"]
@@ -51,13 +54,13 @@ def bays_for(*groups):
 WEST_2 = bays_for("P 895-C", "P 895-A", "P 891-A")
 EAST_2 = bays_for("P 335-R", "P 335-L", "P 323-R", "P 323-L", "L 892-A 892-B", "L 892-C 190",
                   "f 982-R 984-R 858 984-L 982-L")
-WEST_3 = bays_for("t 337-B-R", "t 337-B-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
+WEST_3 = bays_for("t 337-R", "t 337-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
                   "s 983-R 983-L 343-L", "k 172 173 171 174 175 176", "g - - - - - - - -")
 # The finished intakes need two clear levels, away from the cockpit posts.
 EAST_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168")
 BACK_3 = bays_for("L - -", "g 154 336-A 336-B 336-C 337-A 322-A 345-L 345-R")
 ENGINE_END = bays_for("t 988-R", "t 988-L", "f 990-R 873-R 887-D 873-L 990-L", "g 881-A 890-A 890-D 899-R 899-L 889-C 889-D 889-F")
-BACK_1 = bays_for("s 989-R 989-L 879-D")
+BACK_1 = bays_for("s 989-R 989-L 879-C")
 EXTRA = WEST_2 + EAST_2 + WEST_3 + EAST_3 + BACK_3 + ENGINE_END + BACK_1
 DOCK_DRAWERS = {
     48: "CH-179 CH-180 CH-189 CH-184 H-08016",
@@ -272,6 +275,11 @@ def shelved():
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
+    # The box corners miss the actual backs at the height of the pad.
+    # Offset the rubber face to the web or flange that rests against it.
+    for family, mm in {"551": -3.7, "842": -6.6}.items():
+        rail = poses["CH-"+family]["rail"]
+        rail[1] = round(rail[1]+mm/1000, 4)
     stand = core_storage.shelved(head, rows, families)
     # The arch foot sets the box depth. At rail height the web sits
     # 16 mm farther forward, so bring the rubber up to the web.
@@ -347,15 +355,18 @@ def shoulder_drawers():
     rows = [("L", ["CH-821", "CH-842"]), ("T", ["CH-834"]), ("c", ["CH-848-R"]+[None]*11), ("f", [None]*5), ("f", [None]*5)]
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
-    moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-879-D","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
+    moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
     live = {piece["part_id"] for piece in data()["items"]} - moved - BENCH
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
-            if row["aisle_side"] != "3E" or row["part_no"] not in live:
+            # Coil the pocket wires in the drawer. The rigid cable pipe
+            # takes the open shelf formerly assigned to those wires.
+            family = chest_intake.PIN if row["part_no"] == "CH-879-L" else row["part_no"]
+            if row["aisle_side"] != "3E" or family not in live:
                 continue
             kind, places = rows[5 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
-            places[int(row["place_from"]) - 1] = row["part_no"]
+            places[int(row["place_from"]) - 1] = family
     return rows
 
 

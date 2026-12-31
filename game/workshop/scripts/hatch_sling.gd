@@ -1,8 +1,22 @@
 extends "res://scripts/beam_sling.gd"
-## Both legs follow the outside of the tied plates as the bar rolls them.
+## The two bands stay on the hatch until the bolts hold. The lifting bar
+## picks them up from above and the bands run through the loops as it rolls.
+const BAND_AT := .43
+const HALF_LENGTH := .86
+const FACE := -.081
+const BACK := .091
+const SLOPE := .0706
+
+# Leave room for the long edge under the chain ends when upright.
+func _bar_at(frame: Transform3D) -> Vector3:return frame.origin+Vector3.UP*2.10
+
 func _round(end: Vector3, frame: Transform3D) -> PackedVector3Array:
-	var corners := []
-	for y in [-.86,.86]:
-		for z in [-.14,.10]:
-			corners.append(frame*Vector3(0,y,z-.0706*y))
-	return Straps.round_section(end,corners,func(at):return Vector2(at.z,at.y),func(at):return Vector3(end.x,at.y,at.x))
+	# Intersect the vertical through the centre with the upper run of
+	# the band in hatch coordinates, including the four-degree rake.
+	var up := frame.basis.inverse()*Vector3.UP
+	var normal := up.z+SLOPE*up.y
+	var edge := HALF_LENGTH/maxf(absf(up.y),.00001)
+	var face := (BACK if normal>0 else -FACE)/maxf(absf(normal),.00001)
+	var side := signf(end.x-frame.origin.x)
+	var contact := frame*(Vector3.RIGHT*side*BAND_AT+up*minf(edge,face))
+	return PackedVector3Array([end,contact])

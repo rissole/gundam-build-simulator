@@ -107,7 +107,7 @@ func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	var x: float=(room.x0+room.x1)/2
 	var front:=Vector3(x,.01,hall.hall.z1+.9 if family==LONGEST else room.z1+2.0);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
 	var kind: String=game.storage.by_family[family]
-	var bin: Node3D=game.bins[kind];var point: Vector3=bin.global_transform*Vector3(0,.13,.27)
+	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)
 	expect(point.z<room.z1 and point.z>room.z0,family+" has its place in the new half")
 	driver.stage_pose("in front of "+room.aisle,front,0.0);await frames(4)
 	expect(await driver.walk(Vector3(x,0,point.z)),"walk in through the opening to "+family)

@@ -106,7 +106,8 @@ func fly() -> void:
 	expect(not crane._sweep(ride.load_frame,crane.source_pose.translated(Vector3.DOWN*.5)).is_empty(),"free flight cannot cross the rig")
 	if not await hold(KEY_C,func():return crane.motion=="down" and crane.progress>.91):return
 	var returning: Dictionary = crane.capture()
-	expect(crane.validate(returning).is_empty(),"return with closing clamps validates")
+	var return_errors: Array = crane.validate(returning)
+	expect(return_errors.is_empty(),"return with closing clamps validates: "+str(return_errors))
 	var saved_return: String = game.save.save_now()
 	var resumed: bool = saved_return.is_empty() and game.save.load_saved()
 	await frames(8)

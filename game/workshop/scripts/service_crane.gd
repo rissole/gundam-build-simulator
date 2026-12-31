@@ -1001,6 +1001,12 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	elif _receiver_station()!=_source_station() or from.origin.distance_squared_to(receiver_pose.origin)<from.origin.distance_squared_to(source_pose.origin):
 		# A single machine may own both ends (the hip rig and gantry).
 		ignored.append_array(_receiver_station().hardware)
+	elif config.spec.has("level_contact"):
+		# Turning over on the same trestles can put the seat below the
+		# pickup. Distance alone then favours the pickup all the way down.
+		var height: float = config.spec.level_contact.seat
+		if _level_over(from,receiver_pose,height) and _level_over(to,receiver_pose,height):
+			ignored.append_array(_receiver_station().hardware)
 	# Only the guided first segment mates with the supports. Free flight
 	# must sweep them even when the crane still calls its station "source".
 	if source_leg:

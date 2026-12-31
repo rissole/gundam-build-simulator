@@ -289,6 +289,11 @@ func run() -> void:
 			tool.ID = side+tool.ID
 			tool.LABELS = preload("res://scripts/finished_copy.gd").commands(game.model.definitions.assemblies[tool.ID],machine_id,tool.BASE_LABELS)
 			tool.made = tool.LABELS.size()
+	var hatch=machine(preload("res://scripts/hatch_drive.gd"),"hatch_drive")
+	for id in [hatch.CATCH,hatch.OPENER,hatch.FRAME]:
+		hatch.recipes[id]=game.runtime.definition(id).hatch
+		for command in hatch.recipes[id].trials:hatch.made[command]=true
+	expect(game.model.transfer_supported_assembly(hatch.FRAME,"hatch_front","hatch_back").is_empty(),"the hatch rests rear face up")
 	expect(game.model.assemblies.socket_ball.location=="support:ball_cradle","ball returned after the trial")
 	for id in ["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"]:
 		expect(game.model.transfer_supported_assembly(id,id+"_rack",id+"_saddle").is_empty(),"the travelling rack holds "+id)

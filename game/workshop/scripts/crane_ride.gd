@@ -387,7 +387,8 @@ func _turning() -> Variant:return crane._adapter().turning_target() if crane._ad
 ## its receiver takes in from the side or below (the arms) starts out in front.
 const OVER_RECEIVER := 1.0
 func landing_index() -> int:
-	if crane.config.spec.has("dock_fork") and crane.config.spec.approach.axis[2]!=0:return crane.route.size()-3
+	# Enter under the floor from behind before dropping into the shoes.
+	if crane.config.spec.has("dock_fork"):return crane.route.size()-3
 	var route: Array[Transform3D] = crane.route
 	var before := route.size()-3;var seat: Vector3 = route.back().origin;var last: Vector3 = route[before+1].origin
 	if _flat(route[before].origin,seat) <= OVER_RECEIVER:return before

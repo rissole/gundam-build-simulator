@@ -904,7 +904,13 @@ def main(argv=None) -> int:
         label = review_rules.page_id(aid, index, page) + f" {page.get('title', '')}"
         if machine:
             label = f"{machine} (first worked on {label})"
-        checks[recommend(head_content, aid, index, page_stage.get((aid, index), []), machine)].append(label)
+        stage = page_stage.get((aid, index), [])
+        try:
+            check = recommend(head_content, aid, index, stage, machine)
+        except (LookupError, ValueError, StopIteration):
+            # A page that no rule above names yet: its stage's cue cases work every page.
+            check = ROUTINE + "--only the cue_" + (stage[0] if stage else aid) + "_* cases"
+        checks[check].append(label)
     report["tiers"]["d"] = {"status": "LIST", "checks": checks}
     strings = changed_strings(changed, base, head_src)
     report["strings"] = strings

@@ -421,7 +421,7 @@ TRIP_GROUPS = (
     ("chest_ribs",),
     ("chest_beam",),
     ("chest_frame", "chest_covers"),
-    ("chest_neck", "chest_neck_walls", "chest_neck_on", "chest_dock_cage", "chest_turn", "chest_cup", "chest_bearing", "chest_halves", "chest_trial", "chest_rack", "chest_spine", "chest_forks", "chest_plugs"),
+    ("chest_neck", "chest_neck_walls", "chest_neck_on", "chest_dock_cage", "chest_turn", "chest_cup", "chest_bearing", "chest_halves", "chest_trial", "chest_rack", "chest_spine", "chest_forks", "chest_plugs", "hatch_frame"),
     ("core", "booster_rings", "booster_turnover", "booster_chamber_second"),
     ("booster_frame", "booster_base", "booster_engine_chamber", "backpack"),
     ("left_arm", "right_arm", "pauldrons", "head", "head_sensors"),
@@ -432,6 +432,7 @@ STAGED.update({name: group[0] for name, group in TRIPS.items()})
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'crane_controls_test': ('foot', 'hatch'),
     'deep_aisles_input_test': ('west', 'middle', 'east'),
 }
 
@@ -445,5 +446,6 @@ for source, labels in {**PARTS, **legs.PARTS, **chest.PARTS, **head.PARTS, **cor
             STAGED[name] = STAGED[source]
         if source in FULL_MESHES:
             FULL_MESHES += (name,)
+STAGED["crane_controls_hatch_test"] = "hatch_frame"
 STAGED["chamber_turnover_rings_test"] = "booster_over"
 STAGED["hip_rig_cue_waist_test"] = "hip_waist"

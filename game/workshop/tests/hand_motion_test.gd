@@ -80,7 +80,8 @@ func run():
 	b.runtime = Frame.new(b.model,{})
 	b.runtime.register_node("pedal_dampers",b)
 	b.runtime.nodes.pilot_seat = b
-	b.model.assemblies.pilot_seat = {"slots":{"part":"piece"},"location":"station:bench"}
+	b.model.definitions.assemblies = {"pilot_seat":{"slots":{"part":{}}}}
+	b.model.assemblies.pilot_seat = {"definition":"pilot_seat","slots":{"part":"piece"},"location":"station:bench"}
 	var seat := Seat.new()
 	b.add_child(seat)
 	seat.game = b
@@ -216,17 +217,17 @@ func thread():
 	b.add_child(nut)
 	nut.game = b
 	nut.grip = Wind.new(b)
-	nut.places.test = {"owner":"pilot_seat","sid":"part","spec":{"rise":.02,"turns":2,"radius":.05,"at":[0,.1]}}
-	nut.home.test = 0.0
-	nut.set_meta("hold_handler",nut._wind.bind("test"))
-	b.aim(nut,"wind:test","spin")
+	nut.places["pilot_seat.part"] = {"owner":"pilot_seat","sid":"part","spec":{"rise":.02,"turns":2,"radius":.05,"at":[0,.1]}}
+	nut.home["pilot_seat.part"] = 0.0
+	nut.set_meta("hold_handler",nut._wind.bind("pilot_seat.part"))
+	b.aim(nut,"wind:pilot_seat.part","spin")
 	driver.key(KEY_E)
 	b.desktop_input.physics(.05)
-	expect(nut.home.test==0.0,"E alone never winds a screw")
+	expect(nut.home["pilot_seat.part"]==0.0,"E alone never winds a screw")
 	arc(32)
-	expect(is_equal_approx(nut.home.test,.5),"one circle on a two-turn thread")
+	expect(is_equal_approx(nut.home["pilot_seat.part"],.5),"one circle on a two-turn thread")
 	arc(8,-1)
-	expect(is_equal_approx(nut.home.test,.375),"reverse unwinds")
+	expect(is_equal_approx(nut.home["pilot_seat.part"],.375),"reverse unwinds")
 	var pose := piece.transform
 	expect(is_equal_approx(pose.origin.y,.0125) and not pose.basis.is_equal_approx(Basis.IDENTITY),"partial thread moves its mesh")
 	b.camera.position.z = 4
@@ -234,7 +235,7 @@ func thread():
 	expect(nut.grip.spent and piece.transform.is_equal_approx(pose),"walking out of reach stops winding")
 	driver.key(KEY_E,false)
 	var save := nut.capture()
-	nut.home.test = 0.0
+	nut.home["pilot_seat.part"] = 0.0
 	piece.transform = Transform3D.IDENTITY
 	nut.apply(save)
 	expect(nut.validate(save).is_empty() and piece.transform.is_equal_approx(pose),"partial thread restores its angle and rise")

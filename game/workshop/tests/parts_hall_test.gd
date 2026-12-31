@@ -134,13 +134,13 @@ func sections_of(family: String) -> Array:
 	if family in "CH-753 CH-754 CH-755 CH-760 CH-761 D-08050 H-08012 OR-016 P-02012".split(" "):return ["chest"]
 	if family in "CH-926 CH-932-B CH-954 CH-955 CH-956 CH-957-L CH-957-R CH-958 CH-961 CH-962 CH-964-L CH-964-R CH-965 CH-966 CH-969 CH-970-A CH-970-B CH-970-C CH-970-D CH-970-E CH-972 CH-973-A CH-973-C CH-973-D CH-973-E CH-974-B CH-976-L CH-976-R CH-977-E CH-977-F CH-977-G CH-977-H CH-978-E CH-978-G".split(" "):return ["booster_engines"]
 	# One home per shared number, including the builds waiting in the deep aisles.
-	if family in "CH-989-R CH-989-L CH-879-D".split(" "):return ["leg_drives"]
+	if family in "CH-989-R CH-989-L CH-879-C".split(" "):return ["leg_drives"]
 	if family in "CH-891-A CH-895-A CH-895-C CH-335-R CH-335-L CH-323-R CH-323-L CH-892-A CH-892-B CH-892-C CH-190 CH-982-R CH-984-R CH-858 CH-984-L CH-982-L".split(" "):return ["core_works"]
 	if family in "CH-988-R CH-988-L CH-990-R CH-873-R CH-887-D CH-873-L CH-990-L CH-881-A CH-890-A CH-890-D CH-899-R CH-899-L CH-889-C CH-889-D CH-889-F".split(" "):return ["booster_engines"]
 	if family in "CH-163 CH-165 CH-166 CH-164 CH-172 CH-173 CH-171 CH-174 CH-175 CH-176 CH-153 CH-170 CH-157 CH-155 CH-158 CH-167 CH-154 CH-168 CH-199 CH-185 CH-187 CH-186 CH-182 CH-188 CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120 CH-183".split(" "):return ["core_shell"]
 	if family in "CH-328 CH-329 CH-332 CH-334 CH-340 CH-341 CH-342 CH-344 CH-346 CH-347 CH-348 CH-349-G CH-349-A CH-349-B CH-349-C CH-331 CH-333 CH-330 CH-349-E CH-349-F D-06022 L-08012 L-08030 L-08050 L-10025 L-10045 L-10060 L-10085 L-16090 CH-196 D-06036 P-02016".split(" "):return ["cockpit"]
 	if family.begins_with("CH-3") and int(family.substr(3,3)) in range(321,350):return ["core_shell"]
-	if family in "CH-987-R CH-987-L CH-868 CH-866 CH-879-G CH-879-H CH-879-J CH-871 CH-874 CH-876 CH-878-A CH-878-C CH-879-A CH-879-C CH-879-E CH-885-C CH-885-D CH-885-E CH-895-B".split(" "):return ["cockpit"]
+	if family in "CH-987-R CH-987-L CH-868 CH-866 CH-879-G CH-879-H CH-879-J CH-871 CH-874 CH-876 CH-878-A CH-878-C CH-879-A CH-879-D CH-879-E CH-885-C CH-885-D CH-885-E CH-895-B".split(" "):return ["cockpit"]
 	if family.begins_with("CH-8") and int(family.substr(3,3)) in [881,882,883,884,885,886,887,888,889,890,893,894] and family not in ["CH-885-B","CH-893-A"]:return ["cockpit"]
 	if family.begins_with("CH-8") or family.begins_with("CH-48") or family.begins_with("CH-49") or family in "CH-759 CH-981-R CH-981-L CH-983-R CH-983-L CH-985-L CH-985-R CH-986-L CH-986-R D-40270 OR-010 H-24200 H-24300 N-10 OR-240".split(" "):return ["core_shell"]
 	if family in SHARED:return ["fasteners"]
@@ -151,7 +151,7 @@ func sections_of(family: String) -> Array:
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
 	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()) or Core.data(Core.THRUST).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
-	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
+	if (Core.data(Core.ENGINE).parts.has(family.to_lower()) or family=="H-16040") and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
 	if family in ["H-36090","H-24090","S-36140","S-24090"]:return PREFIX.LG
 	return PREFIX.get(family.get_slice("-",0),[])
@@ -373,6 +373,21 @@ func deep_aisles() -> void:
 	expect(long.size()==6 and long.all(func(c):return is_equal_approx(c.x1-c.x0 if c.face=="back" else c.z1-c.z0,2.4)),"Six bays take parts up to 2.4 m")
 	expect(long.any(func(c):return c.section=="legs" and c.face=="back" and c.families==["LG-260-A","LG-260-B"]),"the mirrored brackets share the end bay in Legs")
 
+## Sheets, bars and lights that the shelf plan asks for in `sections`: a tall
+## bay has one of each sheet and bar, a slotted bay a sheet between its places
+## and a bar per shelf, and every upper shelf a light per 800 mm.
+func _bay_plan(sections: Array) -> Dictionary:
+	var plan := {"divider_166":0,"bar_80":0,"strip":0}
+	for column in hall.columns:
+		var kind: String = column.type
+		if not column.section in sections or column.get("shared_deck",false) or hall.furniture.drawers.has(kind):continue
+		var levels: Array = column.get("levels",hall.furniture.shelves.get(kind,[]))
+		plan.divider_166+=levels.size()*(int(kind=="t")+maxi(hall.furniture.across.get(kind,[]).size()-1,0))
+		if kind in ["t","T","f","g"]:plan.bar_80+=levels.size()
+		var width: float = .8 if kind=="t" else column.x1-column.x0 if column.face in ["front","back"] else column.z1-column.z0
+		if not column.get("arms",false):plan.strip+=levels.filter(func(level):return level>.8).size()*roundi(width/.8)
+	return plan
+
 ## Check the authored opening itself, including the other half of a
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
@@ -396,7 +411,9 @@ func fitted_bays() -> void:
 	var end: AABB = game.storage.fittings.foot_2.end_panel_120.front()*panel.get_aabb()
 	expect(end.get_center().is_equal_approx(Vector3(8.15,1.0675,-1.037)) and is_equal_approx(end.size.x,1.185),"One framed pressing spans the full paired end at the right of aisle 2")
 	expect(counts.front_m==105 and counts.front_m2==10 and counts.front_c==60 and counts.front_d==24,"All four sizes of slate front, including spares")
-	expect(counts.divider_166==2 and counts.bar_80==2 and counts.strip==46,"Tall bays divided and retained, upper shelves lit")
+	var planned := _bay_plan(["foot_2","core_works"])
+	expect(["divider_166","bar_80","strip"].all(func(model):return counts.get(model,0)==planned[model]),
+		"Tall bays divided and retained, upper shelves lit "+str(planned))
 	var missing := []
 	for column in hall.columns:
 		expect(column.section in hall.furniture.sections,"Every bay fitted in "+column.section)

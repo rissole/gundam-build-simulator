@@ -1,11 +1,12 @@
 """Bench-built catch and opener, then the armoured hatch on the neck trestles."""
+from chest_panel import panel_boxes
 from chest_mounts import bare, fit
 
 CATCH, OPENER, FRAME = "hatch_catch", "hatch_opener", "hatch_frame"
 FLIP = "hatch_over"
 CENTRE = [0, 13.703, -2.14]
 # Account for the four-degree rake in the design. The rear faces up on landing.
-START, END = [-5.5, 1.0805, 19.6], [-5.5, 1.0765, 19.6]
+START, END = [-5.5, 1.1205, 19.6], [-5.5, 1.0765, 19.6]
 UP, DOWN = [94, 0, 0], [-86, 0, 0]
 CHAPTERS = [(CATCH, "Hatch catch", 0, 2), (OPENER, "Hatch opener", 2, 8),
             (FRAME, "Hatch frame and armour", 8, 15), ("hatch_works", "Hatch mechanisms", 15, 25)]
@@ -57,6 +58,8 @@ def build(chest, steps, builds, trip):
     pages = [p for p in chest["order"] if p["sub"] == "hatch"]
     assert [p["page"] for p in pages] == list(PAGES)
     chest["parts"]["ch-895-c"].update(collision_shapes=SEAL, handling=dict(distance=.47))
+    raked = {"CH-899-R", "CH-899-L", "CH-891-A", "CH-892-A", "CH-892-B", "CH-892-C", "CH-893-A", "CH-895-A"}
+    panel_boxes(chest, (uid for p in pages for uid in p["slots"]), raked, -4)
     parts, sources = chest["parts"], chest["sources"]
     definitions = {}
     for owner, title, start, end in CHAPTERS[:3]:
@@ -90,7 +93,7 @@ def build(chest, steps, builds, trip):
                 kind = sources[uid]["family"].lower()
                 slot = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
                 if key == "armour-bolts" and uid == ids[0]:
-                    slot.update(requires_state=dict(machine="service_crane", task=FLIP, phase="released"),
+                    slot.update(requires_state=dict(machine="hatch_drive", state=dict(flipped=True)),
                                 state_refusal="Turn the hatch over", fitting_only=True)
                 if frame and not before:
                     slot.update(requires_state={"owner": "chest_base", "slot": "chest_neck"},
@@ -108,9 +111,10 @@ def build(chest, steps, builds, trip):
                     if key == "handles" and kind.startswith("ch-893-"):
                         # Reach under the free ends, beyond the trestles.
                         slot["target"] = [x, y, -.09 - .07*y]
-                    slot["collision_shapes"] = []
-                    if frame and kind in ("ch-890-a", "ch-890-d", "ch-899-r", "ch-899-l", "ch-892-a", "ch-892-b", "ch-892-c", "ch-895-a"):
-                        slot.pop("collision_shapes")
+                    # Keep the raked part profile when fitted too. An empty
+                    # profile falls back to mesh bounds across both bar openings.
+                    if kind.upper() not in raked and kind not in ("ch-890-a", "ch-890-d"):
+                        slot["collision_shapes"] = []
                     fit(actions, uid, kind)
                     wanted.append(uid)
                 slots[uid] = slot
@@ -155,8 +159,9 @@ def parent():
 
 
 def flight():
-    return dict(task=FLIP, title="Hatch", load_uid=FRAME, owner=FRAME, slot="", secured="strapped",
+    # The straps hold the load together. No fastener pins it to the trestles.
+    return dict(task=FLIP, title="Hatch", load_uid=FRAME, owner=FRAME, slot="", secured="",
                 support="hatch_front", receiver_support="hatch_back", position=START, rotation=UP,
                 seat=END, seat_rotation=DOWN, source="hatch_drive", receiver="hatch_drive", payload="assembly",
                 points={"strap_left":[-.25,0,0], "strap_right":[.25,0,0]},
-                handles={"strap_left":[-.5,0,0], "strap_right":[.5,0,0]}, sling=2.5, rolled=[0,0,0], straight=.3)
+                handles={"strap_left":[-.5,0,0], "strap_right":[.5,0,0]}, sling=2.7, rolled=[0,0,0], straight=.3)

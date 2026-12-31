@@ -62,7 +62,7 @@ def build(chest, slots, manual, steps, built, gate, builds, trip):
         return dest["manual"][-1]
 
     page(BASE,"Rail chairs","Drop three chairs into the peg holes on each side.",[rows["chairs"]],built["caged"][-4:])
-    for owner,side,name,station in [(NARROW,0,"Narrow","bench_1_span"),(WIDE,1,"Wide","bench_4_span")]:
+    for owner,side,name,station in [(NARROW,0,"Narrow","bench_1_span"),(WIDE,1,"Wide","bench_2_span")]:
         rail,*lips=rows["rails"][side*3:side*3+3]
         bench(owner,name+" rail",rail,station,[0,90,0])
         page(owner,name+" rail",f"Clamp the {name.lower()} rail on Workbench {station[6]}. Fit both lips.",

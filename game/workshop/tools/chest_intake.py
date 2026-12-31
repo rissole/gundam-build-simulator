@@ -1,6 +1,20 @@
 """Mirrored cartridges on the long hold of Workbench 2."""
 from chest_mounts import bare, fit
 
+# L is the design's link variant. Both intakes use the same pin, so
+# reserve the handed suffixes and use the vacant F on the stock card.
+PIN = "CH-879-F"
+
+
+def stock_numbers(chest):
+    pin = chest["parts"]["ch-879-l"]
+    pin["family"] = PIN
+    pin["title"] = PIN + " · " + pin["short_title"]
+    for item in chest["items"]:
+        if item["kind"] == "ch-879-l":
+            item["part_id"] = PIN
+
+
 # Last hand movement of each page. The repeat keeps the tests and closures.
 PAGES = {
     "frame": ("Lay the bottom rail on Workbench 2. Fit the sides and top, then slide the inner rail home.", "Slide", "slide"),

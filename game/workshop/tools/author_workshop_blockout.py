@@ -185,6 +185,10 @@ HARDWARE = [
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
  dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020","G-01","H-08035"]+chest_storage.HEAD_BANK),
 ]
+# The head and chest share 44 cap screws. Exchange their small drawer
+# for the shorter M10 stock's medium drawer without moving other fronts.
+medium, small = HARDWARE[1]["families"], HARDWARE[2]["families"]
+medium[medium.index("H-10020")], small[small.index("C-12030")] = "C-12030", "H-10020"
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
 WIDTHS = {"L":2, "l":2, "P":2, "X":3, "R":3, "t":.5}   # columns a module takes; every other one takes one
@@ -423,7 +427,7 @@ def aisle_furniture(hall):
     hall["rails"]["CH-895-C"][1] = r(hall["rails"]["CH-895-C"][1]+.105)
     # Bring the dock stock up behind the lip. Move each padded stop with its part.
     for number, depth in {163:.199, 165:.229, 166:.225, 164:.192, 172:.222, 173:.185,
-                          171:.073, 174:.217, 175:.2, 176:.205, 153:.035, 170:.12,
+                          171:.073, 174:.217, 175:.2, 176:.205, 153:.015, 170:.10,
                           157:.125, 155:.220, 158:.150, 167:.222, 154:.228, 168:.215}.items():
         family = f"CH-{number}"
         hall["furniture"]["forward"][family] = depth
@@ -612,8 +616,11 @@ def parts_hall():
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
     shelved = chest_storage.bench_stock(out["columns"]) | core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
-    # The forged plates bear on the rib or skin at rail height.
-    for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L"):
+    # The stop touches the actual sloping sheet, post or intake wall
+    # across the height of the rubber, clear of the outer envelope.
+    for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L",
+                   "CH-337-R", "CH-337-L", "CH-895-A", "CH-895-C",
+                   "CH-892-A", "CH-892-C", "CH-988-R", "CH-988-L"):
         shelved[family]["rail"] = leg_engine_storage.bearing(family, shelved[family], chest_storage.data())
     # The open fork bears on its web, inside the overall bounding box.
     if "HD-573" in shelved:
@@ -2428,7 +2435,7 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"pilot_door":(-2.2,0),"hatch_over":(0,2.7),"socket_half_1":(-2.45,-2.45),"socket_half_2":(-2.45,-2.45),"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"pilot_door":(-2.2,0),"hatch_over":(0,2.7),"socket_half_1":(2.6,0),"socket_half_2":(2.6,0),"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
@@ -2455,6 +2462,9 @@ def chest_base_tasks(layout, data, park):
         # Keep the original drop for the raised rack pickups. The foot turns
         # in straps over fixed trestles, so shorten its drop by 50 mm instead.
         rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
+        # The hatch lands lower than it starts. Leave the same extra 50 mm
+        # under its hanger at the lower stop as for the neck foot.
+        if key == "hatch_over":rise = .05 + max(0, source[1]-seat[1])
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if "rolled" in spec or spec.get("station"):layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
