@@ -10,7 +10,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | top_roof | — | 1–4 | 1–4 | 1–2 | — | — |
 | top_nose | — | 1–5 | 1–5 | 3–4 | — | — |
 | front_frame | 1–2 | 1–6 | 1–6 | — | — | — |
-| front_left | 1–2 | 1, 3–7 | 1, 3–7 | 6–7 | — | — |
+| front_left | 1–2 | 1–7 | 1–7 | 6–7 | — | — |
 | front_plates | — | 1–7 | 1–7 | 1, 7 | — | — |
 | front_tunnel | — | 1–4 | 1–4 | — | — | — |
 | front_join | — | 1–4 | 1–4 | — | — | — |
@@ -41,7 +41,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Ties 5 was skipped because supplied assembly marked all six tie threads wound. Restored the hand placement state for the tie parts. All six winding objectives and ties 4 passed.
 - The walk completed the pump with the hoist parked and the frame still down. It now aligns, raises and lowers the hoist, checking the straps at the hook. The strap webbing could not take an outline, so a shared steel eye carries the cue. Right 7 passed, left 5 reached the screw row but CH027 was hidden. Moving the aim point 70 mm along the axis gave 30 clear views in 130 samples. Left 5 and right 8 passed. Nose 3 and 4 hit the front crossbar at z -0.85 m. Moved the bar behind the nose at z -0.61 m. Nose 2–4 passed. The walk assumed every machine action had an explicit completion condition. It now uses the page owner for a seat without one. Both back delivery pages passed. Shoulder 4 was supplied already plugged before any bolts were fitted. Supply and restore now leave the connector loose until the four bolts are tight. Pages 4 and 3 passed.
 - Roof 2 placed the lifting eyes over air. Moving the eyes onto the ring web 380 mm out gave five clear hoist angles per half in 32 samples. Roof 2 and 3 passed.
-- Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
+- Kept crane_ride_crown_test. The packet described it as unregistered, but cases_boosters.py already registers it at head_sensors. Removed the duplicate entry after runner_contracts detected it. All 35 runner tests passed. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 - Middle slides and fixed channels hit the support posts. Moved the posts 80 mm behind the work and extended the clamp arms. Rails 2, 3 and 13 passed. The pull strap also needed a box aligned to its slope. Belly plates 4 and 3 passed.
 - The cover folds hid four screws behind the upper sheets’ boxes. Checking the actual mesh on both stands cleared the screws on covers 2 and 4.
 - Hook arm screw CH008 was hidden by the back frame box. The probe found 79 clear mesh views in 175 samples at the hole, with only four accepted by the box. Using the assembled mesh on the back stands cleared left 3. Left 4 and right 4 also passed.
