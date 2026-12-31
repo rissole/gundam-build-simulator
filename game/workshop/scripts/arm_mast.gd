@@ -155,6 +155,13 @@ func setup(workshop: Node) -> void:
 	trip.build(self)
 
 func _stow() -> void:
+	# The standalone arm setup replaces the empty door rack at the end
+	# of Workbench 4 with the hand bench rails.
+	var rack: Node3D = game.equipment.get_equipment("cockpit_bench").door_rack
+	rack.hide()
+	for post in rack.find_children("*","StaticBody3D",true,false):
+		post.collision_layer = 0
+		post.collision_mask = 0
 	game.leg_layout.blockout.enable_group("right_arm_store",false)
 	# The left cassette is in the other bay (x 14.1).
 	var body: PhysicsBody3D = game.runtime.node("right_arm")
