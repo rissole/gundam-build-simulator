@@ -65,7 +65,7 @@ func _solid(parked: bool) -> void:
 func _prune() -> void:
 	_solid(game.model.assemblies[SEAT].location=="station:seat_floor")
 	if game.model.assemblies[SEAT].location=="station:seat_floor":work(SEAT,"floor")
-	else:done.erase("floor")
+	# The floor trial remains complete on the way into the cockpit.
 	for key in done.keys():
 		if _piece(key)!=done[key]:done.erase(key)
 
