@@ -125,6 +125,8 @@ func stock_core_test_bays() -> void:
 	game.storage.refresh()
 
 func sections_of(family: String) -> Array:
+	if family in "CH-163 CH-165 CH-166 CH-164 CH-172 CH-173 CH-171 CH-174 CH-175 CH-176 CH-153 CH-170 CH-157 CH-155 CH-158 CH-167 CH-154 CH-168 CH-199 CH-185 CH-187 CH-186 CH-182 CH-188 CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120 CH-183".split(" "):return ["core_shell"]
+	if family.begins_with("CH-3") and int(family.substr(3,3)) in range(321,350) or family in "D-06022 L-08012 L-08030 L-08050 L-10025 L-10045 L-10060 L-10085 L-16090 CH-196 CH-190".split(" "):return ["cockpit"]
 	if family.begins_with("CH-8") or family.begins_with("CH-48") or family.begins_with("CH-49") or family=="OR-240":return ["core_shell"]
 	if family in SHARED:return ["fasteners"]
 	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
@@ -539,7 +541,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(86+4 if screw=="h-06016" else 71+6),"%s includes both pumps, screw rings, chambers, shoulder motors and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(86+4+2+10 if screw=="h-06016" else 71+6+4),"%s includes both pumps, screw rings, chambers, shoulder motors, thrust frame and chest in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

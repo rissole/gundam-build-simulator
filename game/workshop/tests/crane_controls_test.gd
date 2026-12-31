@@ -36,7 +36,14 @@ func run() -> void:
 	var stands: Node3D=game.equipment.get_equipment("chest_stands")
 	stands.apply({"version":1,"height":float(stands.data.rise)});Staging.fill(game,"chest_rail");await frames(4)
 	for key in crane.tasks.keys():
-		if ride.ridden(key) and crane.tasks[key].load_uid not in TRESTLED:clear_view(key)
+		if key!="hang_ring" and ride.ridden(key) and crane.tasks[key].load_uid not in TRESTLED:clear_view(key)
+	# The rail and ring need the same stands. Clear the rail before building the ring.
+	var bed: String=stands.data.builds.chest_rail.bed
+	expect(game.model.transfer_supported_assembly("chest_rail",bed,"crane_rigging").is_empty(),"Lift the rail off the pads")
+	Staging.fill(game,"chest_dock_ring")
+	await frames(4)
+	clear_view("hang_ring")
+	expect(game.model.transfer_supported_assembly("chest_rail","crane_rigging",bed).is_empty(),"Return the test rail")
 	crane.station="park";crane._select_route(ride.trip());ride._configure_route();crane._refresh();await frames(3)
 	await arrival()
 	finish()

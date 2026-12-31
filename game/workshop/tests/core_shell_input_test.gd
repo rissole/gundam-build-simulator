@@ -64,7 +64,7 @@ func aim_saddles() -> bool:
 
 func saved(what: String) -> void:
 	var before := [at(SHELL),game.model.assemblies[SHELL].slots.duplicate(),game.runtime.node(SHELL).global_transform]
-	var path := "user://core_shell_input_test.json"
+	var path := "user://core_shell_input_%d.json"%OS.get_process_id()
 	game.save = Save.new(game,path)
 	expect(game.save.save_now().is_empty(),what+" saves")
 	expect(game.save.load_saved(),what+" loads "+str(Save.notice))

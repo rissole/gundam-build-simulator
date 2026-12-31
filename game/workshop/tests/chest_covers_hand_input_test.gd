@@ -12,7 +12,8 @@ func run() -> void:
 	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")
 	var manual: Array = game.runtime.definition(BASE).manual
 	var first: int = manual.find_custom(func(row):return row.title == "Rib covers")
-	for page in range(first,manual.size()):
+	var last: int = manual.find_custom(func(row):return row.title == "Header lids")
+	for page in range(first,last+1):
 		if manual[page].title not in mine():
 			for sid in manual[page].slots:
 				Staging.fill(game,BASE,[sid]);game.equipment.get_equipment("thread_wind").supplied(BASE,sid)

@@ -949,7 +949,7 @@ func _covers_and_posts() -> String:
 	var threads:=_equipment("thread_wind")
 	var error:=_chest_grown("closed")
 	for key in threads.places:
-		if threads.places[key].owner=="chest_base":threads.supplied("chest_base",threads.places[key].sid)
+		if threads.places[key].owner=="chest_base" and threads._in(key):threads.supplied("chest_base",threads.places[key].sid)
 	return error
 
 ## The neck on its trestles, beside the chest, until a milestone of its own.

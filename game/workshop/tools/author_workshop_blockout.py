@@ -417,8 +417,14 @@ def aisle_furniture(hall):
     # Bring the thin plates to the lip, out from below the upper races.
     hall["furniture"]["forward"].update({"CH-804": .152, "CH-806": .141})
     hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
-    # Stand the two thin lips near the front, a clear slot between them.
-    hall["furniture"]["forward"].update({"CH-165": .18, "CH-166": .18})
+    # Bring the dock stock up behind the lip. Move each padded stop with its part.
+    for number, depth in {163:.199, 165:.229, 166:.225, 164:.192, 172:.222, 173:.185,
+                          171:.073, 174:.217, 175:.2, 176:.205, 153:.14, 170:.185,
+                          157:.125, 155:.220, 158:.150, 167:.222, 154:.228, 168:.215}.items():
+        family = f"CH-{number}"
+        hall["furniture"]["forward"][family] = depth
+        if family in hall["rails"]:
+            hall["rails"][family][1] = r(hall["rails"][family][1]+depth)
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}
@@ -602,6 +608,9 @@ def parts_hall():
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
+    # The forged plates bear on the rib or skin at rail height.
+    for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L"):
+        shelved[family]["rail"] = leg_engine_storage.bearing(family, shelved[family], chest_storage.data())
     # The open fork bears on its web, inside the overall bounding box.
     if "HD-573" in shelved:
         head = json.loads((ASSETS / "head/head-parts.json").read_text())
