@@ -230,6 +230,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("cockpit_frame","cage"),"Finish the cage")
 		"cockpit_controls":
 			_location(errors,"cockpit_frame","station:floor_track")
+		"cockpit_hinges":
+			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_interior":
 			_location(errors,"cockpit_frame","station:floor_track")
 			_need(errors,model.milestone("cockpit_frame","panels"),"Finish the panels")
@@ -489,6 +491,7 @@ func complete(stage: String) -> String:
 		"cockpit_cage":return supply_cockpit(stage)
 		"cockpit_panels":return supply_cockpit(stage)
 		"cockpit_controls":return supply_cockpit(stage)
+		"cockpit_hinges":return supply_cockpit(stage)
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()
@@ -1158,10 +1161,18 @@ func supply_cockpit(stage: String, count := 14, prefix := 0, start_at := 0) -> S
 				fits.clear()
 			match obj.op:
 				"seat":
+					if obj.slot=="pilot_door":
+						var moved: String = game.model.station_to_support(obj.slot,"pilot_door_rack","crane_rigging")
+						if moved!="":return moved
+						var result: Dictionary = game.model.install_supported(id,obj.slot,obj.slot,"crane_rigging")
+						if not result.ok:return result.error
+						game.mount_build(obj.slot)
+						continue
 					var error := _mount_cylinder(obj.slot,id,obj.slot)
 					if not error.is_empty():return error
 				"fit":_fill(id,obj.slots)
 				"operate":
+					if obj.machine=="service_crane":continue
 					_observe(machine,obj.command)
 					machine.work(id,obj.command)
 		if not fits.is_empty():_fill(id,fits)

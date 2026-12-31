@@ -216,7 +216,7 @@ SOLIDS = {"ch-812": [dict(type="box", position=[-.004071,-.005217,0], rotation_d
 STRAIGHT = {"CH-131": 1.0, "CH-132": .9, **chest_frame.STRAIGHT}
 
 
-CLEARED = [*chest_frame.CLEARED, chest_bands.BANDS[1]["over"]]
+CLEARED = ["pilot_door", *chest_frame.CLEARED, chest_bands.BANDS[1]["over"]]
 # What is built on the floor stands and flown over as one load: its first piece, its name, the trip and the milestone
 # that says it is on, and the page of the design it lands on. Its own pages come before that one.
 WHOLE = {chest_beam.BEAM: dict(root=chest_beam.ROOT, title=chest_beam.TITLE, over=chest_beam.BEAM_TASK, land=chest_beam.LAND, rack=chest_beam.RACK, bed=chest_beam.BED, task=chest_beam.CHANNEL_TASK, name="shoulder beam", short="beam"),
@@ -453,7 +453,7 @@ def document():
     used.extend(uid for uid in joint["slots"] if uid in items)
     used.extend(cup["slots"])
     trays = chest_benches.build(chest, steps, builds)
-    cockpit = chest_cockpit.build(chest, steps, builds, used, manual, seat_defs | pedal_defs | trays)
+    cockpit = chest_cockpit.build(chest, steps, builds, used, manual, seat_defs | pedal_defs | trays, trip)
     intakes = chest_intake.build(chest, steps, builds)
     hatch = chest_hatch.build(chest, steps, builds, trip)
     used.extend(uid for tray in trays.values() for uid in tray["slots"])
@@ -501,6 +501,12 @@ def document():
     cranes += [rim_trip, chest_cup.saddle_trip(), chest_cup.crown_trip(chest), ball_trip]
     cranes += [chest_halves.route(i) for i in range(2)]
     cranes.append(chest_hatch.flight())
+    # The post is the load datum. Turn the door level on the way up.
+    cranes.append(dict(task="pilot_door", title="Cockpit door", load_uid="pilot_door", owner="cockpit_frame",
+                       slot="pilot_door", secured="pinned", support="pilot_door_rack", payload="assembly",
+                       position=[22.635,.8185,2.23], rotation=[0,90,0], seat=[-7.88,2.088,5.1795],
+                       seat_rotation=[90,0,0], source="cockpit_work", receiver="cockpit_work",
+                       held=True, clear=[-5,4], points=dict(left=[0,-.0795,-.093], right=[.96,-.0795,-.093])))
     held = {chest_cup.SADDLE: chest_cup.SUPPORT, **{uid: support for uid, _, support in parts.values()}, **chest_neck.held()}
     # Use the picker order for the chapter chain and the staged build.
     stages = [row["id"] for row in json.loads(CHAPTERS.with_name("build-stages.json").read_text())["stages"]]
@@ -521,8 +527,8 @@ def document():
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          **{whole[support]: {"assemblies": [ident], "assembly_ids": [ident]} for ident, whole in parents.items() for support in ("rack", "bed") if whole[support]}, **chest_neck.supports(),
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in held.items()}},
-            "crane_rigging": {"assemblies": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "assembly_ids": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "parts": sorted({items[uid]["kind"] for uid in held}), "item_ids": list(held)},
-            "crane_parts": {crane["load_uid"]: {"owner": crane["owner"], "slot": crane["slot"], "support": crane["support"], "stock_position": crane["position"], "delivery_support": RIGGING} for crane in cranes if crane["slot"] and crane["slot"] != chest_beam.BEAM},
+            "crane_rigging": {"assemblies": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME, "pilot_door"], "assembly_ids": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME, "pilot_door"], "parts": sorted({items[uid]["kind"] for uid in held}), "item_ids": list(held)},
+            "crane_parts": {crane["load_uid"]: {"owner": crane["owner"], "slot": crane["slot"], "support": crane["support"], "stock_position": crane["position"], "delivery_support": RIGGING} for crane in cranes if crane["slot"] and crane["slot"] not in (chest_beam.BEAM,"pilot_door")},
             "cranes": cranes,
             # What the floor stands carry (chest_stands.gd).
             "stands": {ident: {key: whole[key] for key in ("bed", "rack", "task", "over", "name", "short")} for ident, whole in parents.items()},

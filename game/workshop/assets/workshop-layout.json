@@ -92,6 +92,7 @@
       "socket_half_1",
       "socket_half_2",
       "hatch_over",
+      "pilot_door",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2967,6 +2968,35 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "pilot_door": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.2,
+          "deck_y": -2.119,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "clear": [
+            -5,
+            2.154,
+            4
+          ],
+          "lamp_offsets": []
         }
       }
     },
@@ -3226,7 +3256,8 @@
           "ball_cradle",
           "socket_half_1_rack",
           "socket_half_2_rack",
-          "hatch_front"
+          "hatch_front",
+          "pilot_door_rack"
         ]
       },
       "chest_lift": {
@@ -17683,6 +17714,148 @@
             19.315016
           ]
         ]
+      },
+      "pilot_door": {
+        "title": "Cockpit door",
+        "payload": "assembly",
+        "load_uid": "pilot_door",
+        "owner": "cockpit_frame",
+        "slot": "pilot_door",
+        "source_support": "pilot_door_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cockpit_work",
+        "secured": {
+          "milestone": "pinned"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            0,
+            -0.0795,
+            -0.093
+          ],
+          "right": [
+            0.96,
+            -0.0795,
+            -0.093
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            22.635,
+            0.8185,
+            2.23
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.88,
+            2.088,
+            5.1795
+          ],
+          "rotation_degrees": [
+            90,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            22.635,
+            0.8185,
+            2.23
+          ],
+          [
+            22.635,
+            2.2185,
+            2.23
+          ],
+          [
+            22.635,
+            5.0,
+            2.23
+          ],
+          [
+            -7.88,
+            5.0,
+            5.1795
+          ],
+          [
+            -7.88,
+            2.588,
+            5.1795
+          ],
+          [
+            -7.88,
+            2.088,
+            5.1795
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            90,
+            0,
+            0
+          ],
+          [
+            90,
+            0,
+            0
+          ],
+          [
+            90,
+            0,
+            0
+          ],
+          [
+            90,
+            0,
+            0
+          ]
+        ],
+        "source_station": true,
+        "source_equipment": "cockpit_work"
       }
     },
     "aside": [
@@ -17732,7 +17905,8 @@
       "socket_ball",
       "socket_half_1",
       "socket_half_2",
-      "hatch_over"
+      "hatch_over",
+      "pilot_door"
     ]
   },
   "foot_carrier": {
@@ -24859,10 +25033,10 @@
             "BP-155",
             "BP-160",
             "CH-778-C",
-            null,
-            null,
-            null,
-            null,
+            "CH-628",
+            "CH-629",
+            "CH-630",
+            "CH-641",
             null,
             null,
             null,

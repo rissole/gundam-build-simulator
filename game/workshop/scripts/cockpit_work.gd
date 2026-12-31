@@ -1,4 +1,4 @@
-extends WorkshopEquipment
+extends CraneParticipant
 ## Bench gear trains and the short manual coast on the lift's fixed track.
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const FRAME = "cockpit_frame"
@@ -37,7 +37,7 @@ func setup(workshop: Node, lift: Node = null) -> void:
 			jobs[key].owner = owner
 		for sid in spec.slots:
 			if spec.slots[sid].has("hand_hold"):ears[sid] = spec.slots[sid].hand_hold
-			if spec.slots[sid].has("accepts") or sid.begins_with("stick_"):
+			if spec.slots[sid].has("accepts") or sid.begins_with("stick_") or sid in ["pilot_door","door_springs","screen_main"]:
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
 	if game.model.assemblies.has("pedal_plate"):
 		game.runtime.mounted_poses["pedal_plate.CH-798__001"] = _lead_pose
@@ -138,13 +138,20 @@ func controls() -> Array[Dictionary]:
 	for key in jobs:
 		if not _available(key):continue
 		var job: Dictionary = jobs[key]
-		var mesh := _mesh(job.owner,job.target)
+		var mesh := _mesh("pilot_door" if key.begins_with("eye_") else job.owner,job.target)
+		if key.begins_with("eye_"):
+			if game.model.assemblies.pilot_door.location!="station:pilot_door_rack":continue
+			_eyes()
+			mesh = eyes[key]
 		if mesh==null:continue
 		var point := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		var allowed := []
 		for owner in game.runtime.descendants(job.owner):allowed.append(game.assembly_node(owner))
 		if key.begins_with("tight:") or key.begins_with("live_") or key.begins_with("lower_"):
 			point.x = rest.x+(.36 if point.x>rest.x else -.36)
+		if key.begins_with("eye_"):
+			point = mesh.global_transform*Vector3(0,0,-.054)
+			allowed = [game.runtime.node("pilot_door")]
 		if key=="plug":point = mesh.global_transform*Vector3(0,0,.078)
 		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
 		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
@@ -178,6 +185,10 @@ func action_error(action: String) -> String:
 		var reason := _track_error(FRAME)
 		if not reason.is_empty():return reason
 	if game.hands.occupied():return Refusal.HANDS_FULL
+	if action in ["door_shut","final_shut"]:
+		if _crane().uid=="pilot_door" and _crane().attached_count()>0:return Refusal.MAGNETS_OFF
+		var at := track.to_local(game.player.global_position)
+		if absf(at.x)<.75 and at.z<.2 and at.z> -3.25:return "Step aside"
 	if action=="ride" and _available(action):return ride.ready_error()
 	return "" if jobs.has(action) and _available(action) else "Already there"
 
@@ -245,6 +256,7 @@ func _direction(key: String) -> Vector2:
 	if key=="plug":
 		var mesh := _mesh(FRAME,"CH-798")
 		return stroke_direction(mesh.global_position,Vector3.BACK*.035)
+	if key in ["door_shut","final_shut"]:return Vector2.DOWN
 	if key.begins_with("lower_"):return Vector2.DOWN
 	if key.begins_with("live_"):return Vector2.UP
 	if key=="light":return Vector2.UP
@@ -339,7 +351,63 @@ func _lead_pose() -> Transform3D:
 		pose.basis = Basis.from_scale(Vector3(1,1,1-slack/.17677))*pose.basis
 	return pose
 
+# In the rear beam's axes the hinge runs through (0,1.836,-1.43).
+const HINGE = Vector3(0,1.836,-1.43)
+const FOOT = Vector3(0,1.316,-1.467)
+const FORK = Vector3(0,1.874,-1.456)
+var rise := 0.0
+
+func _opening() -> float:
+	if made.has("door_open"):return (1-rise)*(1-_progress("final_shut"))
+	return 1-_progress("door_shut")
+
+func _hinged() -> Transform3D:
+	var turn := Basis(Vector3.RIGHT,PI*.5*_opening())
+	return Transform3D(turn,HINGE-turn*HINGE)
+
+func _spring(rod: bool) -> Transform3D:
+	var foot := _hinged()*FOOT
+	var turn := Basis(Quaternion((FORK-FOOT).normalized(),(FORK-foot).normalized()))
+	return Transform3D(turn,FORK-turn*FORK if rod else foot-turn*FOOT)
+
+var eyes := {}
+func _eyes() -> void:
+	if not game.model.assemblies.has("pilot_door"):return
+	var door: Node3D = game.runtime.node("pilot_door")
+	for i in [1,2]:
+		var key := "eye_"+str(i)
+		if not eyes.has(key):
+			var shape := Shape.new()
+			shape.rod(Vector3(0,0,.015),Vector3(0,0,-.028),.009,"steel")
+			var points := []
+			for k in 17:points.append(Vector3(.028*sin(k*PI/8),0,-.054+.028*cos(k*PI/8)))
+			shape.tube(points,.007,"yellow")
+			eyes[key] = shape.commit(door,key)
+		var eye: Node3D = eyes[key]
+		var t := _progress(key)
+		eye.visible = (t>0 or _available(key)) and not game.model.milestone(FRAME,"pinned")
+		eye.position = Vector3(.96*(i-1),-.0795,-.055-.025*(1-t))
+		eye.rotation.z = TAU*t
+
+func _door_parts() -> void:
+	_eyes()
+	if not game.model.assemblies.has("pilot_door"):return
+	for id in ["pilot_door","door_springs","screen_main"]:
+		if game.model.assemblies[id].parent!=FRAME:continue
+		game.runtime.node(id).global_transform = game.runtime.slot_pose(FRAME,id)
+		if id!="screen_main":game.equipment.get_equipment("cockpit_bench")._show(id)
+
+func source_error(_uid: String = "") -> String:
+	return "" if made.has("eye_2") else "Fit both eyes"
+
+func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	return source_error()
+
+func retention_error(_uid: String = "") -> String:
+	return "Pin both springs"
+
 func _draw() -> void:
+	_door_parts()
 	for sid in ["stick_1","stick_2"]:
 		if game.model.assemblies.has(sid) and game.model.assemblies[sid].parent==FRAME:
 			game.runtime.node(sid).global_transform = game.runtime.slot_pose(FRAME,sid)
@@ -364,6 +432,9 @@ func _pose(owner: String, sid: String) -> Transform3D:
 		if sid.begins_with("CH-417"):pose.basis = Basis(Vector3.RIGHT,-TAU*left)*pose.basis
 	var family := sid.get_slice("__",0)
 	if owner==FRAME:
+		if sid=="pilot_door":return _hinged()*pose
+		if sid=="door_springs":return _spring(true)*pose
+		if (family in ["CH-641","R-10"] and pose.origin.y<1.7):return _hinged()*pose
 		if sid.begins_with("stick_"):pose.origin.y += .024*(1-_progress("lower_"+sid.right(1)))
 		if jobs.has("tight:"+sid):
 			var left := 1.0-_progress("tight:"+sid)

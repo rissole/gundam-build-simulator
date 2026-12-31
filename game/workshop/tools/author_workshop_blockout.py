@@ -2343,6 +2343,9 @@ def chest_base_tasks(layout, data, park):
         key, source, seat = spec["task"], spec["position"], spec["seat"]
         assembly, straight = spec["load_uid"] == spec["owner"], spec.get("straight", .5)
         lift, turned = [up(r(5.0-source[1]))], {}
+        if key == "pilot_door":
+            lift.insert(0, up(1.4))
+            turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
         if "sling" in spec:  # It rolls upright in its straps, clear of the stands it left.
             lift.insert(0, up(.9))
             turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
@@ -2355,6 +2358,7 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if key == "pilot_door":layout["crane"]["tasks"][key]["source_station"] = True
         if "fork" in spec:
             # The last two legs enter under the cockpit floor and lower the
             # cradle into the shoes. The ring travels level onto its rods.
@@ -2385,7 +2389,7 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"hatch_over":(0,2.7),"socket_half_1":(-2.45,-2.45),"socket_half_2":(-2.45,-2.45),"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"pilot_door":(-2.2,0),"hatch_over":(0,2.7),"socket_half_1":(-2.45,-2.45),"socket_half_2":(-2.45,-2.45),"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)

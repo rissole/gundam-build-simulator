@@ -146,6 +146,14 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var trial: Dictionary = recipes[id].trials.get(active,{})
 	var mode: String = trial.get("motion","")
 	var rows: Dictionary = recipes[id].rows
+	if game.model.assemblies[id].parent=="cockpit_frame":
+		var work = game.equipment.get_equipment("cockpit_work")
+		if id==DOOR:
+			return _door(sid,pose,smoothstep(0,.055,work._opening()))
+		if id==GAS:
+			if sid in rows.piston or sid.begins_with("CH-637"):return pose
+			var root: Transform3D = game.runtime.local_slot_pose("cockpit_frame",GAS,false)
+			return (work._spring(true)*root).affine_inverse()*work._spring(false)*root*pose
 	if id==GAS and (sid in rows.piston or sid.begins_with("CH-637")):
 		var gas := "gas1" if pose.origin.x>-.38 else "gas2"
 		var amount := travel if mode==gas else 1.0 if made.has("door_springs_charge_"+gas) else 0.0
@@ -310,7 +318,7 @@ func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if not recipes.has(id) or game.model.bare_piece(id):return ""
 	if _next(id)=="":
-		if id.begins_with("stick_"):return ""
+		if id.begins_with("stick_") or id==GAS:return ""
 		return "Use the crane" if id==DOOR else "On the rack"
 	return "Finish the test" if _ready_for(id,_next(id)) else "Finish the build"
 

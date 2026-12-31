@@ -32,7 +32,7 @@ def trays(chest):
                [0, .276, -.11] if main else [0, -.237, .096])
     pages = rows("door")
     yield "door_springs", "Door gas springs", pages[:4], DOOR, 1, "bench_3_span", [90, 0, 0], [.38, 0, .055]
-    yield "pilot_door", "Cockpit door", pages[4:], DOOR, 1, "bench_4_span", [90, 0, 0], [-.48, 0, 0]
+    yield "pilot_door", "Cockpit door", pages[4:26], DOOR, 1, "bench_4_span", [90, 0, 0], [-.48, 0, 0]
 
 
 def groups(pages, book, unit):

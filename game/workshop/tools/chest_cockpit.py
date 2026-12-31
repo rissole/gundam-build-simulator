@@ -42,7 +42,7 @@ def offset(source, axis, reach):
     return [round(a*reach, 6) for a in row]
 
 
-def build(chest, chapters, builds, used, base_manual, interior):
+def build(chest, chapters, builds, used, base_manual, interior, trip):
     rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels", "cage")}
     kinds = {item["instance_id"]: item["kind"] for item in chest["items"]}
     definitions = {}
@@ -323,4 +323,28 @@ def build(chest, chapters, builds, used, base_manual, interior):
                         sources=frame["manual"][index]["slots"] if index==steps[-5][1] else
                                 list(interior[stick]["slots"]) if index==steps[-3][1] else
                                 screws if index==steps[-2][1] else [leads[i]])
+    steps = []
+    chapters["cockpit_hinges"] = ["Hang the cockpit door", steps]
+    plates, pins, clips = (install("door",key) for key in ("plates","hang","springs"))
+    page(TRACK, "Hinge plates", "Bolt the plates to the lintel with four washers and screws.", plates)
+    for n in (1,2):
+        page(TRACK, ("Left" if n==1 else "Right")+" lifting eye", "Screw the lifting eye into the door post on the rack.",
+             ("eye_"+str(n),"CH-601-"+("L" if n==1 else "R")+"__001","Screw in the eye"))
+    page(TRACK, "Door to the hinges", "Lift the door from the rack and fly the door level to the hinge plates.", "pilot_door")
+    frame["slots"]["pilot_door"].update(support_required=True,source_supports=["crane_rigging"])
+    flight = trip("pilot_door","pilot_door")
+    frame["manual"][-1].update(machine_scope={"service_crane":{"task":"pilot_door"}},objectives=flight[:5])
+    page(TRACK, "Hinge pins", "Slip in four washers, push both hinge pins through and fit both rings.", pins)
+    page(TRACK, "Gas springs", "Set both short springs between the forks with the rods towards the lintel.", "door_springs")
+    page(TRACK, "Spring pins", "Pin both ends of each spring and fit all four rings.", clips)
+    frame["milestones"]["pinned"] = pins + clips
+    page(TRACK, "Release the door", "Release the magnets and fly the hook clear of the door.")
+    frame["manual"][-1].update(machine_scope={"service_crane":{"task":"pilot_door"}},objectives=flight[5:])
+    page(TRACK, "Latch the door", "Stand clear and pull the door down until both bolts snap home.",
+         ("door_shut","CH-620__002","Pull down"))
+    for i,(_,index) in enumerate(steps):
+        view = frame["manual"][index]["diagram_views"][0]
+        view.update(direction=[.65,.45,-1],context=["CH-511__001","CH-511__002"]+([] if i==0 else plates))
+        if i in (1,2,7,8):
+            view.update(sources=list(interior["pilot_door"]["slots"]),context=[])
     return definitions
