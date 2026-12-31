@@ -6,6 +6,8 @@ const OPENER := "hatch_opener"
 const FRAME := "hatch_frame"
 const Bands = preload("res://scripts/load_straps.gd")
 var bands: Bands
+const Layout = preload("res://scripts/hangar_layout.gd")
+var sling: Node3D
 var recipes := {}
 var made := {}
 var turning := ""
@@ -25,6 +27,9 @@ func setup(workshop: Node) -> void:
 		bands = Bands.new()
 		bands.setup(game,2)
 		game.runtime.node(FRAME).add_child(bands)
+		sling = preload("res://scripts/hatch_sling.gd").new()
+		add_child(sling)
+		sling.setup(self)
 		game.model.changed.connect(_lay)
 		_lay.call_deferred()
 
@@ -35,7 +40,11 @@ func _lay() -> void:
 	if not is_instance_valid(body):return
 	body.visible = true
 	body.collision_layer = PhysicsLayers.LOOSE_PARTS
-	var pose := body.global_transform
+	var task: Dictionary = Layout.layout().crane.tasks.hatch_over
+	var pose: Transform3D = Layout.authored_pose(task.source_pose if at=="support:hatch_front" else task.receiver_pose)
+	body.global_transform = pose
+	var trestles: Node3D = game.runtime.node("chest_gear")
+	if is_instance_valid(trestles):hardware = [trestles.get_rid()]
 	body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
 
@@ -152,7 +161,9 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		_show(id)
 
 func physics(delta: float) -> void:
-	if game.paused or not returning:return
+	if game.paused:return
+	if sling!=null:sling.step(delta)
+	if not returning:return
 	stroke = move_toward(stroke,0,delta*4)
 	for id in recipes:
 		if recipes[id].trials.has(turning):
@@ -227,3 +238,20 @@ func apply(data: Dictionary) -> void:
 	stroke = data.stroke
 	returning = data.returning
 	for id in recipes:_show(id)
+
+# Both supports are the same pair of trestles. The crane can unhook
+# on landing. The two bands stay on until the plate bolts are tight.
+func receiving_error(uid: String = "", _destination: String = "") -> String:
+	return "" if uid==FRAME else Refusal.WRONG_LOAD
+
+func seat_holds(_uid: String = "") -> bool:return true
+
+func source_error(_uid: String = "") -> String:
+	return "" if made.has("hatch_recess") else "Fit both recesses"
+
+func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
+func end_transform(frame: Transform3D,index: int) -> Transform3D:return sling.end_transform(frame,index)
+func cable_position(frame: Transform3D,index: int) -> Vector3:return sling.end_transform(frame,index).origin+Vector3.UP*.045
+func rig_solids(frame: Transform3D,_amount: float = 0.0) -> Array[Dictionary]:return sling.solids(frame)
+func refresh_rig() -> void:sling.pose()
+func settle() -> void:sling.settle()

@@ -266,6 +266,7 @@ INTAKE_CUES = {
 }
 CUE_WALKS = {
     **INTAKE_CUES,
+    **{f"cue_hatch_frame_{i}": f"hatch_frame:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
     **{f"cue_hatch_opener_{i}": f"hatch_opener:{i}:{9999 if i == 6 else i}" for i in range(1, 7)},
     **{f"cue_hatch_catch_{i}": f"hatch_catch:{i}:{9999 if i == 2 else i}" for i in range(1, 3)},
 

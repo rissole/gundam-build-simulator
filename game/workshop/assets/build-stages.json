@@ -304,6 +304,13 @@
       "you_do": "Build the roller and turn the pinion."
     },
     {
+      "id": "hatch_frame",
+      "title": "Hatch frame and armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Strap the plates and turn the hatch over."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

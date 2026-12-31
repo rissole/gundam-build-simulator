@@ -26,6 +26,7 @@ PAGES = {
     "rubber": ("Lay the rubber sheet across the ribs and smooth the sheet flat.", "Smooth", "smooth", ""),
     "armour": ("Set the three armour plates down and draw both straps tight.", "Strap", "strap", ""),
     "recess": ("Press the ochre recesses into the plates.", "Press", "press", ""),
+    "armour-bolts": ("Turn the hatch over with the crane. Tighten the twelve bolts from behind and release the straps.", "Tighten", "wrench", ""),
 }
 
 def build(chest, steps, builds, trip):

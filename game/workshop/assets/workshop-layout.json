@@ -85,6 +85,7 @@
       "socket_rim",
       "socket_saddle",
       "socket_crown",
+      "hatch_over",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2795,6 +2796,30 @@
           },
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "hatch_over": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -3.501,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.65
+          },
+          "lift_through": 2,
+          "lamp_offsets": []
         }
       }
     },
@@ -3047,7 +3072,8 @@
           "chest_neck_bed",
           "cup_rack",
           "socket_saddle_rack",
-          "cup_trestles"
+          "cup_trestles",
+          "hatch_front"
         ]
       },
       "chest_lift": {
@@ -16622,6 +16648,188 @@
           ]
         ],
         "source_equipment": "cup_tools"
+      },
+      "hatch_over": {
+        "title": "Hatch",
+        "payload": "assembly",
+        "load_uid": "hatch_frame",
+        "owner": "hatch_frame",
+        "slot": "",
+        "source_support": "hatch_front",
+        "support": "crane_rigging",
+        "receiver_equipment": "hatch_drive",
+        "receiver_support": "hatch_back",
+        "secured": {
+          "milestone": "strapped"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_left": [
+            -0.25,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.071,
+            19.6
+          ],
+          "rotation_degrees": [
+            86,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.5,
+            1.118,
+            19.6
+          ],
+          "rotation_degrees": [
+            -94,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.3
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.071,
+            19.6
+          ],
+          [
+            -5.5,
+            1.971,
+            19.6
+          ],
+          [
+            -5.5,
+            2.871,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            1.418,
+            19.6
+          ],
+          [
+            -5.5,
+            1.118,
+            19.6
+          ]
+        ],
+        "route_rotations": [
+          [
+            86,
+            0,
+            0
+          ],
+          [
+            86,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -94,
+            0,
+            0
+          ],
+          [
+            -94,
+            0,
+            0
+          ],
+          [
+            -94,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "hatch_drive",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.3,
+          "rests": []
+        },
+        "rig_adapter": "hatch_drive",
+        "handle_points": {
+          "strap_left": [
+            -0.5,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.5,
+            0,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
       }
     },
     "aside": [
@@ -16664,7 +16872,8 @@
       "neck_on",
       "socket_rim",
       "socket_saddle",
-      "socket_crown"
+      "socket_crown",
+      "hatch_over"
     ]
   },
   "foot_carrier": {
