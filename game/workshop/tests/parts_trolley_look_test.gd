@@ -95,7 +95,7 @@ func rack() -> void:
 			for pair in shown:
 				var mesh: PackedVector3Array=faces(pair)
 				for entry in trolley.cargo:
-					var part: AABB=trolley._box_of(entry);part=part.grow(-minf(.002,part.size.y/4));part.size.y-=minf(trolley.FIT,part.size.y/4)
+					var part: AABB=within(trolley._box_of(entry));part.size.y-=minf(trolley.FIT,part.size.y/4)
 					for i in range(0,mesh.size(),3):
 						if crosses(part,mesh[i],mesh[i+1],mesh[i+2]):wrong["%s in %s"%[pair.name,kind]]=true;break
 				for other in shown:
@@ -125,6 +125,11 @@ func arms() -> Array:
 	for at in faces(trolley._arms[0]):
 		if at.z>trolley.RACK_Z+.05:sides[int(at.x>0)]=maxf(sides[int(at.x>0)],at.y)
 	return sides
+
+## A box 2 mm in from every side, or a quarter of the way where it is thinner than that leaves room for.
+func within(box: AABB) -> AABB:
+	var off:=(box.size/4).min(Vector3.ONE*.002)
+	return AABB(box.position+off,box.size-off*2)
 
 func crosses(room: AABB, a: Vector3, b: Vector3, c: Vector3) -> bool:
 	if [a,b,c].any(func(at):return room.has_point(at)) or [[a,b],[b,c],[c,a]].any(func(edge):return room.intersects_segment(edge[0],edge[1])!=null):return true

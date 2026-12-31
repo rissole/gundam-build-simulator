@@ -12,8 +12,8 @@ func section(first: int, last: int) -> void:
 	latch = game.equipment.get_equipment("range_drive")
 	await frames(4)
 	if first==0:
-		expect(game.model.assemblies.chest_base.location=="support:chest_passed","The supplied chest has left the lift")
-		expect(game.model.assemblies.cockpit_frame.location=="support:cockpit_passed","The cockpit has left the track with the chest")
+		expect(game.model.assemblies.chest_base.parent=="pelvis","The supplied chest has left the lift for the waist: "+at("chest_base"))
+		expect(game.model.assemblies.cockpit_frame.parent=="chest_base","The cockpit has left the track in the chest: "+at("cockpit_frame"))
 		driver.stage_pose("Clear of the hoist lane",Vector3(-9.95,0,-6.25))
 		await frames(4)
 		check_head_lane()

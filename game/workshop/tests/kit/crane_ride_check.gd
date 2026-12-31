@@ -252,23 +252,29 @@ func ways_clear(keys: Array, world: String, known: Array = []) -> void:
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	expect(blocked.is_empty(),"in the "+world+" world, held C lands ridden loads clear of everything: "+"; ".join(blocked))
 
-## Every ridden trip's ghost hangs in the landing zone over its receiver, from the
-## lift on, whatever its route's number of points; the arms' hangs in front of the
-## shoulder their guide takes them into, and the front thigh plate's in front of the
-## leg: the hip is over its seat. The arm rig's hung over its own
-## pickup, 18 m away (2026-12-26). Run with the crane parked.
-const FROM_THE_FRONT := ["left_arm","right_arm","front_plate"]
+## Every ridden trip's ghost hangs in the landing zone over its receiver, from the lift on, whatever its
+## route's number of points: the arm rig's hung over its own pickup, 18 m away (2026-12-26). A load whose
+## route never hangs over its seat goes in from the front instead (an arm into its shoulder, the front thigh
+## plate under the hip), as does one with a dock_fork (a cradle under the chest's floor): its ghost hangs
+## there, before the way in. Run with the crane parked.
+const WAY_IN := 7.0
+func from_the_front() -> bool:
+	var seat: Vector3=crane.route.back().origin
+	return crane.config.spec.has("dock_fork") or not crane.route.slice(1,-1).any(func(at):return ride._flat(at.origin,seat)<=ride.OVER_RECEIVER and at.origin.y>seat.y)
+
 func ghosts_over_receivers() -> void:
 	var keep: String=crane.task;var station: String=crane.station
-	var off: Array[String]=[]
+	var off: Array[String]=[];var front: Array[String]=[]
 	for key in crane.tasks.keys().filter(func(key):return ride.ridden(key)):
 		crane._select_route(key);crane.station="source";ride._configure_route()
 		var at: Vector3=ride.landing().origin;var seat: Vector3=crane.route.back().origin
-		var flat: float=Vector2(at.x-seat.x,at.z-seat.z).length()
-		if key in FROM_THE_FRONT:
-			if flat>7.0:off.append(key+" %.1f m in front"%flat)
+		var flat: float=ride._flat(at,seat)
+		if from_the_front():
+			front.append(key)
+			if flat>WAY_IN:off.append(key+" %.1f m in front"%flat)
 		elif flat>ride.OVER_RECEIVER or at.y<seat.y:off.append(key+" %.1f m beside, %.1f m over"%[flat,at.y-seat.y])
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	print("GHOSTS from the front ",front)
 	expect(off.is_empty(),"every ridden load's ghost hangs over its receiver: "+", ".join(off))
 
 ## Held keys take the hook or the load to `goal`, as the platform controls send them.
