@@ -22,7 +22,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | CO1, Astra | `CS1`, `swarm/cockpit-bench` | Pilot's sticks (28), screens (21), cockpit door (30): the bench pages; starts on the hatch's branch |
 | CK3, Astra | `RV3`, `swarm/cockpit-fixes` | Cockpit's cage (15); wheels and floor (26) fixed after review, in test |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK6, Astra | `CP6`, `swarm/chest-dock` | Core dock, pages 1 to 28 built and joined with main (`9b7d69cb1`, in test); the rails' review, pages 29 to 31 and 35 to 37, then the core frame |
+| DK7, Astra | `CP6`, `swarm/chest-dock` | Core dock built (34 of 37; 32 to 34 wait for the coil cables), core frame 5 of 23; first the 16 real red cases of the full run, then the frame |
 | Page kit | branch `swarm/page-kit`, `69989b9c5` | Shared hand movements and the check of whole chapters from data: built, in test; then main. Retiring old cases (PK2) waits for the Astra reset |
 | SK2, Astra | `CK1`, `swarm/shoulder-sockets` | First shoulder socket, pages 22 to 37 (13 to 21 built) |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
