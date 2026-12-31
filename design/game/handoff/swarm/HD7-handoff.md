@@ -10,11 +10,11 @@ Count each objective index once from successful headless cue walks. The walk che
 |---:|---|---:|---|---|
 | 70 | Hoops | 6/6 | Pass | — |
 | 71 | Bowl rings | 4/4 | Pass | — |
-| 72 | Bowl, back | 0/10 | Pending | — |
-| 73 | Bowl, sides | 0/10 | Pending | — |
-| 74 | Bowl, front | 0/2 | Pending | — |
-| 75 | Crest stud | 0/2 | Pending | — |
-| 76 | Lower guard | 0/4 | Pending | — |
+| 72 | Bowl, back | 10/10 | Pass | — |
+| 73 | Bowl, sides | 10/10 | Pass | — |
+| 74 | Bowl, front | 2/2 | Pass | — |
+| 75 | Crest stud | 2/2 | Pass | — |
+| 76 | Lower guard | 4/4 | Pass | — |
 | 77 | Middle guard | 0/22 | Pending | HD-102 clears HD-112 |
 | 78 | Upper guard | 0/6 | Pending | HD-101 clears HD-111 and HD-570 |
 | 79 | Brow | 0/3 | Pending | — |
@@ -23,20 +23,20 @@ Count each objective index once from successful headless cue walks. The walk che
 | 82 | Iris and barrel | 13/13 | Pass | — |
 | 83 | Focus slide | 13/13 | Pass | — |
 | 84 | Housing and lamps | 13/13 | Pass | — |
-| 85 | Second camera test | 1/12 | Pending | — |
+| 85 | Second camera test | 12/12 | Pass | — |
 | 86 | Ribs | 4/4 | Pass | Bridge drawers in aisle two |
 | 87 | Camera pads and handles | 8/8 | Pass | — |
-| 88 | Runners | 0/6 | Pending | — |
-| 89 | Latches | 0/13 | Pending | — |
-| 90 | Rubber mounts | 0/19 | Pending | — |
-| 91 | Rear plug | 0/10 | Pending | — |
-| 92 | Cables | 0/6 | Pending | — |
-| 93 | Eyes on the bridge | 0/6 | Pending | — |
-| 94 | Range finder on the bridge | 0/5 | Pending | — |
-| 95 | Into the rails | 0/3 | Pending | — |
-| 96 | Three plugs | 0/3 | Pending | — |
-| 97 | Bridge home | 0/1 | Pending | — |
-| 98 | Mast up | 0/1 | Pending | — |
+| 88 | Runners | 6/6 | Pass | — |
+| 89 | Latches | 13/13 | Pass | — |
+| 90 | Rubber mounts | 19/19 | Pass | — |
+| 91 | Rear plug | 10/10 | Pass | — |
+| 92 | Cables | 6/6 | Pass | — |
+| 93 | Eyes on the bridge | 6/6 | Pass | — |
+| 94 | Range finder on the bridge | 5/5 | Pass | — |
+| 95 | Into the rails | 3/3 | Pass | — |
+| 96 | Three plugs | 3/3 | Pass | — |
+| 97 | Bridge home | 1/1 | Pass | — |
+| 98 | Mast up | 1/1 | Pass | — |
 
 ## Evidence
 
