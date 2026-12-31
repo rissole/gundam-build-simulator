@@ -20,6 +20,7 @@ PAGES = [
     ('back_right', 'b8', 'Screw in the foot arm, fit the rubber foot and pull the buffer through the post.', 'Pull', 'CH-948'),
     ('back_right', 'b4', 'Bolt the bronze tooth and crown to the frame.', 'Tighten', 'H-12120'),
     ('back_right', 'b6', 'Hook both straps to the floor hoist. Pump the frame up, lay the skins face down and lower the frame. Unhook the straps.', 'Unhook', ''),
+    ('back_right', 'b7', 'Tighten the thirteen skin screws from inside.', 'Tighten', 'H-08050'),
 ]
 
 
