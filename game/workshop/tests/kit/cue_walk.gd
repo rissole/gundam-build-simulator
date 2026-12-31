@@ -509,7 +509,7 @@ func hold(owner: String, sid: String, state: String) -> void:
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
 	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
-	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid,{"owner":owner,"sid":sid})
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
@@ -548,7 +548,14 @@ func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> 
 	# manual update just as the end of the pickup frame would.
 	if progress._queued:sync()
 	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
-	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node) or not _pointed(crane.console_hand.global_position):
+	var back: bool=guide.leading and guide.marked==crane.console_node and _glows(crane.console_node) and _pointed(crane.console_hand.global_position)
+	# Work the ropes serve is led to a rope instead. The game judges one rope a frame.
+	var rope: Node=game.equipment.get_equipment("rope_access")
+	if not back and rope!=null and _hangs(point,{"owner":owner,"sid":sid}):
+		for k in rope.stations.size():guide.update()
+		for entry in rope.access_control_entries(guide.objective,guide.objective_owner,guide.machine):
+			if guide.marked==entry.node and _pointed(entry.get("point",entry.node.global_position)):back=true
+	if not back:
 		fault(at,state,sid+": no lit way back to the crane deck from the floor (lead %s, mark %s, glow %s, arrow %s, asked %s)"%[guide.leading,guide.marked,_glows(crane.console_node),game.manual_cue_marker.pointed,guide.asked_entries().map(func(entry):return entry.action)])
 	game.player.global_position=feet;_camera(was)
 
@@ -564,7 +571,7 @@ func _hold_on_trolley(at: Dictionary, owner: String, sid: String, kind: String, 
 	if park_beside(game,owner,sid):
 		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
 		else:fault(at,state,"with %s on the trolley its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
-		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid,{"owner":owner,"sid":sid})
 	else:fault(at,state,"the trolley has no room beside the place of %s"%kind)
 	game.model.slide_part(uid,"trolley","bin");cart._reconcile();cart._stand(was)
 
@@ -592,7 +599,7 @@ func _hold_on_hoist(at: Dictionary, owner: String, sid: String, kind: String, st
 	if hang_beside(game,owner,sid,uid):
 		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
 		else:fault(at,state,"with %s on the hook its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
-		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid,{"owner":owner,"sid":sid})
 		_across(at,owner,sid,uid,state)
 	else:fault(at,state,"the floor hoist has no room beside the place of %s: %s"%[kind,hoist._met])
 	game.model.set_item_location(uid,"bin");hoist.apply(was)
@@ -662,7 +669,7 @@ func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> 
 	game.model.move_assembly(id,was);sync()
 
 ## Tries stands round `point` until one shows the ready ghost with what is in hand.
-func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, named: String = "") -> bool:
+func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, named: String = "", slot: Dictionary = {}) -> bool:
 	var seen:=row(at)
 	seen.tries+=1
 	var was: Transform3D=game.camera.global_transform
@@ -703,7 +710,7 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		reasons[why]=int(reasons.get(why,0))+1
 	_camera(was)
 	game.target={}
-	var roped:=not ready and _hangs(point)
+	var roped:=not ready and _hangs(point,slot)
 	if roped:ready=true;seen.roped=int(seen.get("roped",0))+1
 	if ready:
 		seen.greens+=1
@@ -716,13 +723,14 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 	return ready
 
 ## Whether a player hanging on one of the gantry's ropes reaches and sees `point`, by the
-## game's own prediction (rope_access.gd serves()).
-func _hangs(point: Vector3, allowed: Array = [], body_hit: bool = true) -> bool:
+## game's own prediction (rope_access.gd serves()). A slot brings the sight rule the game uses for it.
+func _hangs(point: Vector3, slot: Dictionary) -> bool:
 	var rope: Node=game.equipment.get_equipment("rope_access")
 	if rope==null:return false
 	for id in rope.stations:
 		rope._prediction_budget=1
-		if rope.serves(id,{"point":point,"allowed":allowed,"body_hit":body_hit,"depth":.065}):return true
+		var target: Dictionary={"point":point} if not slot.is_empty() else {"point":point,"allowed":[],"body_hit":true,"depth":.065}
+		if rope.serves(id,target.merged(slot)):return true
 	return false
 
 func _eye(eye: Vector3, point: Vector3) -> void:

@@ -25,6 +25,7 @@ const BOARDING_DUCK = 0.75
 const EYE = 1.63
 const SAMPLE_STEP = 0.3
 const PREDICTIONS_PER_FRAME = 1
+const FROM_BELOW := "Clip in from below"
 var blockout: Node3D
 var stations: Dictionary = {}
 var ropes: Dictionary = {}
@@ -256,7 +257,7 @@ func action_error(action: String) -> String:
 			if attached():return "Unclip the rope"
 			if not on_floor():return "Stand on a floor"
 			if parts[0]=="end":return "" if ropes[id].deployed else "Clip in from above"
-			if absf(game.player.global_position.y-deck_height(id))>.12:return "Clip in from below"
+			if absf(game.player.global_position.y-deck_height(id))>.12:return FROM_BELOW
 			return ""
 	return "Unknown rope control."
 
@@ -369,7 +370,10 @@ func access_control_entries(objective: Dictionary, owner: String, machine: Node)
 			if not _serves_from(id,line,target):continue
 			if stations[id].edge=="front" and access!=null and not access.front_closed("upper"):
 				if not close_cued:result.append_array(access.manual_control_entries({"command":"upper_close"}));close_cued=true
-			elif action_error(entry.action).is_empty():result.append(entry)
+			else:
+				var error:=action_error(entry.action)
+				# With a part to fit, it is still the way there from a lower floor: the arrow leads up to it.
+				if error.is_empty() or error==FROM_BELOW and target.has("sid"):result.append(entry)
 			break
 	return result
 
@@ -418,7 +422,7 @@ func _predict_service(line: Vector3, target: Dictionary) -> bool:
 		var feet=plumb-Vector3.UP*EYE
 		var straight=horizontal(point-plumb).normalized()
 		# A player who swings in a little to one side sees past what hides the point dead ahead.
-		for turn in [0.0,.2,-.2,.4,-.4]:
+		for turn in [0.0,.2,-.2]:
 			var direction=straight.rotated(Vector3.UP,turn)
 			# An empty-air extreme is transient; it cannot replace a held working
 			# pose. Only a surface the same input can brace against qualifies.

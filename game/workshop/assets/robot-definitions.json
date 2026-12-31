@@ -6744,6 +6744,11 @@
             "chest"
           ],
           "label": "CH-W36 · M36 waist washer",
+          "target_offset": [
+            0,
+            0.07,
+            0
+          ],
           "requires_state": {
             "machine": "workshop_access",
             "state": {
@@ -6762,7 +6767,7 @@
           "label": "CH-H36160 · M36 × 160 waist bolt",
           "target_offset": [
             0,
-            0.036,
+            0.07,
             0
           ],
           "requires_state": {
@@ -6781,6 +6786,11 @@
             "chest"
           ],
           "label": "CH-W36 · M36 waist washer",
+          "target_offset": [
+            0,
+            0.07,
+            0.05
+          ],
           "requires_state": {
             "machine": "workshop_access",
             "state": {
@@ -6799,8 +6809,8 @@
           "label": "CH-H36160 · M36 × 160 waist bolt",
           "target_offset": [
             0,
-            0.036,
-            0
+            0.07,
+            0.05
           ],
           "requires_state": {
             "machine": "workshop_access",
@@ -6818,6 +6828,11 @@
             "chest"
           ],
           "label": "CH-W36 · M36 waist washer",
+          "target_offset": [
+            0,
+            0.07,
+            0
+          ],
           "requires_state": {
             "machine": "workshop_access",
             "state": {
@@ -6836,7 +6851,7 @@
           "label": "CH-H36160 · M36 × 160 waist bolt",
           "target_offset": [
             0,
-            0.036,
+            0.07,
             0
           ],
           "requires_state": {
@@ -6855,6 +6870,11 @@
             "chest"
           ],
           "label": "CH-W36 · M36 waist washer",
+          "target_offset": [
+            0,
+            0.07,
+            0.05
+          ],
           "requires_state": {
             "machine": "workshop_access",
             "state": {
@@ -6873,8 +6893,8 @@
           "label": "CH-H36160 · M36 × 160 waist bolt",
           "target_offset": [
             0,
-            0.036,
-            0
+            0.07,
+            0.05
           ],
           "requires_state": {
             "machine": "workshop_access",

@@ -8742,6 +8742,10 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
 
 The strap is named "Pull strap" (was "Belly").
 
+Two goals reworded, on **Chest front on** and **Chest top on**: "Lower the hooks until the shoes bear." → "Lower it until its hooks sit on the rail."; "Lower the top on four ring pins. Guide the posts through the rings until the buffers bear." → "Lift the top by its four ring pins. Lower it until the rings sit over the posts."
+
+With a waist bolt in hand on the floor, the arrow now leads up to the rope that reaches it (was: to the bolt itself, 12 m up). Judge on **Chest delivery**, second page, "Four waist bolts": do you know where to go from the floor?
+
 New controls include Roll intake stand, Push intake, Lower strap, Pull handle and the cover and plate pushes. The gauge reuses Push and Pull back. New stock cards show CH-896, CH-897 and CH-898.
 
 New refusals include “Hang the front”, “Fit the bolts”, “Tighten the bolts”, “Close the hatch”, “Finish the armour”, “Finish the hatch”, and “Ease the strap”.

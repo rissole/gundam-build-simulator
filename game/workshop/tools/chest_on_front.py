@@ -99,7 +99,7 @@ def build(chest, doc, steps, trip, down, up):
 
     rows = []
     chapter("chest_front_on", "Chest front on")
-    fly(FRONT, "Onto the rail", "Lift the front by all four threaded eyes. Lower the hooks until the shoes bear.",
+    fly(FRONT, "Onto the rail", "Lift the front by all four threaded eyes. Lower it until its hooks sit on the rail.",
         {"eye_"+str(i): [x,1.215,.56] for i,x in enumerate((-.87,.87,-1.49,1.49))},
         [[0,.15,-.30],[0,.15,0],[0,0,0]])
 
@@ -121,7 +121,7 @@ def build(chest, doc, steps, trip, down, up):
             slots[uid] = spec
             fit(actions, uid, kind)
             if uid.startswith("W-24"):
-                spec["target_offset"] = [0,.07,0]  # The hole itself is hidden behind the rail's lip.
+                spec["target_offset"] = [0,.12 if uid.endswith("CH037") else .07,0]  # The hole itself is hidden behind the rail's lip.
             if uid.startswith(("H-","N-")):
                 spec["target_offset"] = [0,.07 if uid.startswith("H-24100") else .015,0]
                 threaded.append(uid)
@@ -211,7 +211,7 @@ def build(chest, doc, steps, trip, down, up):
          [close], ["CH-893-B__002","CH-892-C__001"])["completed_by"] = close["completed_by"]
 
     chapter("chest_top_on", "Chest top on")
-    fly(TOP, "Over the neck", "Lower the top on four ring pins. Guide the posts through the rings until the buffers bear.",
+    fly(TOP, "Over the neck", "Lift the top by its four ring pins. Lower it until the rings sit over the posts.",
         {"ring_"+str(i): [x,.23,z] for i,(x,z) in enumerate(((-1.15,-.20),(1.15,-.20),(-1.15,1.10),(1.15,1.10)))},
         [[0,1.9,0],[0,0,0]], True)
     drive["gates"][TOP] = "close_hatch"

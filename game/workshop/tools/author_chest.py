@@ -104,8 +104,10 @@ def extend(trial, kinds, pelvis, layout, diagram):
         w=f"CH-W36__{n:03}";b=f"CH-H36160__{n:03}"
         source(w,[x,2.203,z],[tube([0,0,0],.033,.019,.006)],False)
         source(b,[x,2.206,z],[tube([0,-.08,0],.018,0,.16),tube([0,.018,0],.027,0,.036)],False)
-        ws=connection(f"chest/washer_{n}","ch-w36",w,["chest"])
-        hardware += [ws,connection(f"chest/bolt_{n}","ch-m36-160",b,[ws],target_offset=[0,.036,0])]
+        # Aimed at just over the head, the rear pair a little to the outside: seen from two ropes or more.
+        aim=[0,.07,0 if n in (1,3) else .05]
+        ws=connection(f"chest/washer_{n}","ch-w36",w,["chest"],target_offset=aim)
+        hardware += [ws,connection(f"chest/bolt_{n}","ch-m36-160",b,[ws],target_offset=aim)]
     services=[]
     for n,side in enumerate([-1,1],1):
         uid=f"CH-SERVICE__{n:03}"
