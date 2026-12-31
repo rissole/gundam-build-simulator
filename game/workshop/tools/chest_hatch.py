@@ -33,6 +33,7 @@ PAGES = {
     "handles": ("Fit both bars from below. Screw the feet onto the top bar.", "Screw in", "wrench", ""),
     "try-catch": ("Pull the lower bar and let go.", "Pull", "catch", "CH-893-B"),
     "wind": ("Wind the nuts until both forks meet the arms. Lock each pair.", "Wind", "compress", ""),
+    "opener-in": ("Set the roller in the saddles and torque the four bolts.", "Torque", "long", ""),
 }
 
 def build(chest, steps, builds, trip):
