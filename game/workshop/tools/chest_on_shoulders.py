@@ -7,10 +7,23 @@ DOWN = dict(machine="chest_lift", state=dict(lowered=True))
 
 def build(chest, doc, steps, trip, lowered):
     base = doc["assemblies"][BASE]
+    def pieces(ids):
+        result = []
+        for uid in ids:
+            if uid in doc["assemblies"]:
+                for spec in doc["assemblies"][uid]["slots"].values():
+                    if "assembly" in spec:
+                        result.extend(pieces([spec["assembly"]]))
+                    else:
+                        result.append(spec["pose_source"])
+            else:
+                result.append(uid)
+        return result
+
     def page(stage, chapter, title, goal, slots, actions, context, view=(.5,.45,1), **extra):
         rows = steps.setdefault(stage, [chapter, []])[1]
         rows.append([BASE, len(base["manual"])])
-        diagram = dict(title=title, sources=slots or context, context=context if slots else [],
+        diagram = dict(title=title, sources=pieces(slots or context), context=pieces(context) if slots else [],
                        offsets={}, direction=view, up=[0,1,0], context_padding=.06)
         base["manual"].append(dict(title=title, goal=goal, slots=slots, objectives=actions,
                                    view="components", diagram_views=[diagram], **extra))
@@ -36,14 +49,15 @@ def build(chest, doc, steps, trip, lowered):
         parent = next(p for p in doc["parents"] if p["id"]==owner)
         center = [-v for v in parent["frame_offset"]]
         root = chest["sources"][base["frame_source"]]["position"]
-        slots[owner] = dict(assembly=owner, milestone="ready", label=title, requires=prior,
+        slots[owner] = dict(assembly=owner, milestone="ready", pose_source=pieces([owner])[0], label=title, requires=prior,
                             snap_position=[round(a-b,6) for a,b in zip(center,root)],
                             source_supports=["crane_rigging"], support_required=True, fitting_only=True,
                             requires_state=DOWN, state_refusal="Lower the chest lift")
         for key in ("assembly_ids","assemblies"):
             if owner not in doc["crane_rigging"][key]:
                 doc["crane_rigging"][key].append(owner)
-        at = next(i for i,c in enumerate(doc["cranes"]) if c["task"]=="pilot_door")
+        before = "left_socket_rim" if owner=="chest_turn" else "pilot_door"
+        at = next(i for i,c in enumerate(doc["cranes"]) if c["task"]==before)
         doc["cranes"].insert(at, dict(task=owner, title=title, load_uid=owner, owner=BASE, slot=owner,
             secured=secured, support=parent["location"][8:], payload="assembly", position=parent["home"],
             seat=[round(a+b,6) for a,b in zip(center,lowered)], seat_rotation=[0,0,0], points=points, **options))
@@ -101,3 +115,28 @@ def build(chest, doc, steps, trip, lowered):
              [dict(op="operate",machine="thread_wind",command="slide",completed_by=done)],
              [owner,plug],(sign,-.8,.4),completed_by=done)
         prior = bolts
+
+    # The two beds keep their footprints. Face the plates in flight order
+    # and spread them from 3.07 to 3.40 m before picking up the pair.
+    right, left = "back_right","back_left"
+    beds = {p["id"]:p for p in doc["parents"]}
+    beds[right]["home"], beds[left]["home"] = beds[left]["home"], beds[right]["home"]
+    pair = doc["assemblies"][right]
+    pair["slots"][left] = dict(assembly=left,milestone="ready",label="Left back plate",
+        snap_position=[-3.4,0,0],pose_source=pieces([left])[0],requires=pair["milestones"]["ready"][:],
+        support_required=True,source_supports=["back_left_stand"])
+    pair["milestones"]["ready"].append(left)
+    pair["armour"]["trials"]["pair_backs"] = dict(target="CH-938__001", requires=["CH-938__001"],verb="Spread")
+    steps["chest_backs"] = ["Back plates on",[[right,len(pair["manual"])]]]
+    pair["manual"].append(dict(title="Spread the plates",goal="Pull the hook arm to spread both plates.",
+        slots=[left],view="components",objectives=[dict(op="seat",slot=left,via=dict(machine="armour_drive",command="pair_backs"))],
+        diagram_views=[dict(title="Spread the plates",sources=pieces([left]),context=pieces([right])[:-len(pieces([left]))],
+                            offsets={},direction=[.4,.3,1],up=[0,1,0])]))
+    marks["backs_hooked"] = [right]
+    flight = land(right,"Back plates",marks["chest_turn_bolted"]+marks["left_chest_turn_bolted"],
+                  "backs_hooked",dict(right=[-.475,1.1,-.19],left=[-2.925,1.1,-.19]),
+                  source="armour_drive",rotation=[90,0,0],roll_up=True,straight=.65)
+    route = next(c for c in doc["cranes"] if c["task"]==right)
+    route["position"] = [-7.115,.91,17.41]
+    page("chest_backs","Back plates on","Hook on the pair","Lower both hooks straight into the shoulder beam.",
+         [right],flight,["chest_beam"],completed_by=flight[-1]["completed_by"])

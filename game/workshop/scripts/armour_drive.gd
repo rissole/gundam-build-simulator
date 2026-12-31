@@ -149,7 +149,15 @@ func _lay() -> void:
 	for id in recipes:
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
-		if game.model.assemblies[id].location!="support:"+id+"_stand":continue
+		if game.model.assemblies[id].location!="support:"+id+"_stand":
+			if id.begins_with("back_") and stands.has(id) and game.model.assemblies.back_right.location!="support:back_right_stand":
+				stands[id].visible=false
+				stands[id].collision_layer=0
+			continue
+		if id.begins_with("back_"):
+			var spread: float = 1.0 if made.has("pair_backs") else stroke if turning=="pair_backs" else 0.0
+			body.global_position.x = -7.28+.165*spread if id=="back_right" else -10.35-.165*spread
+			body.global_position.z = 17.37+.04*spread
 		var available: bool = game.model.milestone("cockpit_frame","ready") if id==FRONT else made.has("rail_return")
 		if id=="back_right":available = game.model.milestone("cockpit_frame","panels")
 		elif recipes[id].has("bed"):
@@ -227,6 +235,7 @@ func _next(id: String) -> String:
 	return ""
 
 func _ready_for(id: String, key: String) -> bool:
+	if key=="pair_backs" and not made.has("plate_e3"):return false
 	if key.is_empty() or (turning!="" and turning!=key):return false
 	for sid in recipes[id].trials[key].requires:
 		if game.model.assemblies[id].slots[sid]=="":return false
@@ -296,10 +305,14 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		turning = action
 		stroke = minf(1,stroke+motion.length()/(440 if action in [JOIN,"plate_pull0"] else 115))
 		if stroke>=1:work(id,action)
+		elif key=="pair_backs":_lay()
 		else:_show(id)
 
 func work(id: String, key: String) -> void:
 	if key!=_next(id) or not _ready_for(id,key):return
+	if key=="pair_backs":
+		if not game.model.install_supported(id,"back_left","back_left","back_left_stand").ok:return
+		game.runtime.mount(id,"back_left","back_left")
 	made[key] = true
 	turning = ""
 	stroke = 0
@@ -307,6 +320,9 @@ func work(id: String, key: String) -> void:
 	_show(id)
 	_lay()
 	game.components.invalidate_candidate_geometry()
+
+func source_error(uid: String = "") -> String:
+	return "Spread the plates" if uid=="back_right" and not made.has("pair_backs") else ""
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	for id in recipes:

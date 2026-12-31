@@ -225,6 +225,8 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_backs":
+			_need(errors,_equipment("armour_drive").made.has("plate_e3"),"Tighten the skin screws")
 		"chest_shoulder","left_chest_shoulder":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,_equipment(shoulder+"socket_fork")._done("collar"),"Lock the plug collar")
@@ -510,6 +512,10 @@ func complete(stage: String) -> String:
 		"chest_frame_on":
 			return supply_rails(9999,"chest_frame_on")
 		"chest_shoulder","left_chest_shoulder":return supply_rails(9999,stage)
+		"chest_backs":
+			_equipment("armour_drive").work("back_right","pair_backs")
+			var error:=supply_rails(9999,stage)
+			return _pass_base_over() if error.is_empty() else error
 		"chest_lower":
 			supply_chest_height(_equipment("chest_lift"),"down")
 			return ""
@@ -1147,6 +1153,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 				"fit":_fill(owner,action.slots)
 				"seat":
 					var error: String
+					if action.get("via",{}).get("command")=="pair_backs":continue
 					if action.has("task"):
 						var origin: String = game.model.assemblies[action.slot].location
 						if origin.begins_with("support:"):
