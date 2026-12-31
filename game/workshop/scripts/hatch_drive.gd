@@ -42,6 +42,19 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==CATCH and turning in ["hatch_hooks-ends","hatch_try-catch","hatch_seal"]:
 		if sid.begins_with("CH-881-") or sid.begins_with("D-06036"):
 			return Transform3D(_pull(),Vector3.ZERO)*pose
+	if id==OPENER and turning=="hatch_planets":
+		# The 18 tooth sun runs against a fixed 66 tooth ring. The
+		# carrier of each round drives the next sun.
+		var angle := TAU*12*((2-stroke) if returning else stroke)
+		var family := sid.get_slice("__",0)
+		if family=="CH-885-C":return Transform3D(Basis(Vector3.RIGHT,angle),Vector3.ZERO)*pose
+		if family in ["CH-885-D","CH-885-E"]:
+			var index := int(sid.get_slice("__",1))-1
+			var stage := floori(index/3.0) if family=="CH-885-D" else index
+			var orbit := angle*pow(18.0/84,stage+1)
+			pose = Transform3D(Basis(Vector3.RIGHT,orbit),Vector3.ZERO)*pose
+			if family=="CH-885-D":pose.basis = Basis(Vector3.RIGHT,-orbit*66/24)*pose.basis
+			return pose
 	if not recipes[id].trials.has(turning):return pose
 	var trial: Dictionary = recipes[id].trials[turning]
 	if sid!=trial.target:return pose

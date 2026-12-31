@@ -15,6 +15,7 @@ PAGES = {
     "hooks": ("Lay the catch shaft on Workbench 2. Slide on the lever, arms and hooks and drive the pins.", "Drive", "pin", ""),
     "hooks-ends": ("Push the springs, bushes and blocks together. Turn a hook and let go.", "Turn", "spring", "CH-881-B"),
     "gears": ("Set the motor on Workbench 3. Tighten the three ring gear screws.", "Tighten", "wrench", ""),
+    "planets": ("Fit the motor gear. Drop in three planets and a carrier. Repeat twice, then run the motor.", "Test", "race", "CH-885-E"),
 }
 
 def build(chest, steps, builds, trip):
@@ -85,7 +86,7 @@ def build(chest, steps, builds, trip):
         else:
             definition.update(carry_class="two_hand", interaction="components", root_slot=root, frame_source=root,
                               work_locations=["station"], bench_span=True, only_station="bench_2_span" if owner == CATCH else "bench_3_span",
-                              station_hold=dict(rotation_degrees=[-90,0,0], position=[0 if owner == CATCH else -.228,0,0], turns=False),
+                              station_hold=dict(rotation_degrees=[90,0,0], position=[0 if owner == CATCH else -.228,0,0], turns=False),
                               handling=dict(distance=.8))
             builds.append(dict(id=owner, definition=owner, label=title, base=root, home=[0]*3,
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
