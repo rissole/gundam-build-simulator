@@ -8095,3 +8095,4 @@ New refusals — “Finish the catch”, “Finish the opener”, “Finish the 
 - Wide rail instruction changed from “Clamp the wide rail on Workbench 4” to “Clamp the wide rail on Workbench 2” to leave the plain wheels on G and H.
 - Outer post stock numbers changed from CH-337-B-L/R to CH-337-L/R. The shared link pin changed from CH-879-L to CH-879-F. Drawing and model references retain the originals.
 - New staged-start error “Finish the cockpit” if the cockpit is incomplete when the supplied chest leaves the track.
+- Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Secure the plates with straps and turn the hatch over.”

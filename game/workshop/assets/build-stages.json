@@ -301,7 +301,7 @@
       "title": "Ring trial",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Test the ring with the crane and close the cup."
+      "you_do": "Check the ring with the crane and close the cup."
     },
     {
       "id": "chest_rack",
@@ -427,7 +427,7 @@
       "title": "Hatch frame and armour",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Strap the plates and turn the hatch over."
+      "you_do": "Secure the plates with straps and turn the hatch over."
     },
     {
       "id": "hatch_works",
