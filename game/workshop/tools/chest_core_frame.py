@@ -37,3 +37,7 @@ def build(chest, bench, page, definitions):
             [ladder[:4], ladder[4:]])
         screws = rows["p3"][index::2]
         add("side plate screws", "Screw the posts and ribs to the skin from inside.", [screws[:6], screws[6:]])
+
+        hanger, a, b, foot, c, d, rubber = rows["p4"][index::2]
+        add("hanger and foot", "Bolt the hanger to the upper rib and the foot to the lower rib. Fit the foot pad.",
+            [[hanger], [a, b], [foot], [c, d], [rubber]])
