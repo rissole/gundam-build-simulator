@@ -48,3 +48,4 @@ DOOR["piston"] = ("Set both rods on Workbench 3. Tighten the piston nuts and rol
 DOOR["tube"] = ("Slide the tubes over the pistons and screw in both eye caps.", [])
 DOOR["gland"] = ("Fit the inner and outer rings and wind on both rod nuts.", [('Wind', 'screw', 'CH-636')])
 DOOR["charge"] = ("Fit both valves and rod eyes. Charge each spring and send the pair to the rack.", [('Charge', 'gas1', 'CH-638'), ('Charge', 'gas2', 'CH-638'), ('Send', 'store', 'CH-632')])
+DOOR["posts"] = ("Clamp the left post on Workbench 4 and tap in all eight rail keys.", [('Tap', 'pin', 'CH-604')])
