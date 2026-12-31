@@ -38,6 +38,7 @@ PAGES = [
     ('l1b', 'Bolt the posts on and screw in the socket.', 'Screw in', 'CH-906-B'),
     ('l1c', 'Fit the inner web, screws and spacers.', 'Press', 'CH-918-E'),
     ('l2', 'Fit the pins and strips. Bolt both hooks to the shoes.', 'Tighten', 'H-16030'),
+    ('l2b', 'Connect the intake lead. Clip the thin hatch lead to the inner web.', 'Clip', 'CH-906-J'),
 ]
 
 
