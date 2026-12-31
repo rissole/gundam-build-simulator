@@ -23,7 +23,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Joined chest | `RV3`, `swarm/chest-join`, `ef65d0c75` | **On its way into main.** Joined: cockpit, first shoulder socket, dock and frame sides, intakes and hatch, page kit. Full run 52883627278, long tests 52883626493. Before main: the hatch's faults (HX1), a review, green runs |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | Stopped for the limit | `CP6`, `swarm/chest-dock`, `57f8b6062` | Dock fixes done (`bb1e7a935`, in the join). Core frame bench pages after it; the last commit is an unchecked checkpoint (`DK7-packet.md`) |
-| Page kit | branch `swarm/page-kit`, `69989b9c5` | Shared hand movements and the check of whole chapters from data: built, in test; then main. Retiring old cases (PK2) waits for the Astra reset |
+| Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
 | Stopped for the limit | `CK1`, `swarm/shoulder-sockets`, `3cc378400` | Own winch taken out, second shoulder built by data (`3eb2db9a7`). Last commit is an unchecked checkpoint: left rack's jaw was on the wrong side, layout one island over the limit (`SK3-packet.md`) |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
@@ -35,7 +35,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Next into main:** the joined chest (JN3), about 165 pages; then what FR1, CO1, SK3 and DK7 add. The head waits (HEAD-resume.md).
 
-**Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, running on `swarm/page-kit`): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
+**Asked for by the user, 31 Dec: pages from data, less testing** (PK1, in main since batch 69): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
 
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
