@@ -204,7 +204,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_2b_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test', 'manual_order_7_test', 'manual_order_8_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     *boosters.ROUTINE,
     *legs.ROUTINE_ENGINE,
@@ -307,6 +307,8 @@ STAGED = {
     'crane_ride_hip_waist_test': 'hip_waist',
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
+    'chest_content_test': 'chest',
+    'shoulder_content_test': 'chest',
     'crane_ride_arm_rig_test': 'left_arm',
     'arm_preflight_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
@@ -350,11 +352,12 @@ STAGED = {
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
     'manual_order_2_test': 'foot',
-    'manual_order_2b_test': 'foot',
     'manual_order_3_test': 'foot',
     'manual_order_4_test': 'foot',
     'manual_order_5_test': 'foot',
     'manual_order_6_test': 'foot',
+    'manual_order_7_test': 'foot',
+    'manual_order_8_test': 'foot',
     'empty_stands_test': 'complete',
 }
 

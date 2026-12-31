@@ -1,8 +1,7 @@
 extends "res://tests/manual_walk_test.gd"
 ## Follows the robot manual as a player does, one row of the page it has open at
-## a time, from a fresh workshop to the finished robot, in six parts. Part 2 uses
-## two cases to keep the 772-row section within budget. The open page must always be the first
-## unfinished one: never past it (review 2026-12-25: the leg rig, left standing
+## a time, from a fresh workshop to the finished robot, in eight equal parts. The
+## open page must always be the first unfinished one: never past it (review 2026-12-25: the leg rig, left standing
 ## as a later page wants it, took the manual there three times) and never back to
 ## one already done.
 ## The machines rest where the last page left them; nothing tidies them between
@@ -23,7 +22,7 @@ var reached:=-1
 ## The pages this case follows, as shares of the manual, cut at a chapter's start.
 ## Every row asks the whole manual again, so the time grows with its square; a
 ## later case does the pages before its own quickly.
-func share() -> Array:return [0,1,4]
+func share() -> Array:return [0,1,8]
 func cut(part: int) -> int:
 	var order: Array=progress._order
 	if part<=0:return 0

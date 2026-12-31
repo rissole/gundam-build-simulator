@@ -6,6 +6,8 @@ extends RefCounted
 ## Each refresh binds them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
+## Stands for a page's rows until they are read.
+const UNREAD = {"current":0}
 
 var game: Node
 var pinned: Dictionary = {}:
@@ -28,7 +30,7 @@ func _init(workshop: Node) -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
 	if parsed is Dictionary:_data = parsed
 	if game.model.assemblies.has("chest_base"):
-		var start: int = game.runtime.definition("chest_base").delivery_start
+		var start: int = game.model.definitions.assemblies[game.model.assemblies.chest_base.definition].delivery_start
 		for chapter in _data.chapters:
 			for entry in chapter.get("steps",[]):_bind_delivery(entry,start)
 		for procedure in _data.procedures.values():_bind_delivery(procedure.first,start)
@@ -201,8 +203,15 @@ func refresh() -> void:
 			var key := _key(machine.equipment_id,i)
 			_status[key] = "done" if active<0 or i<active else ("in_progress" if i==active else "locked")
 		return
+	# A page with a piece still to fit is not done, so its rows are only read
+	# below, if the page is open, or when somebody asks: evaluation().
 	var evaluations: Array = []
-	for step in flat:evaluations.append(Objectives.evaluate(game,str(step.owner),step.page))
+	var empty: Array[bool] = []
+	var states: Dictionary = {}
+	for step in flat:
+		var filled: Dictionary = game.model.assemblies[step.owner].slots
+		empty.append(_tracked_slots(step.page).any(func(sid):return str(filled.get(sid,"")).is_empty()))
+		evaluations.append(UNREAD if empty[-1] else Objectives.evaluate(game,str(step.owner),step.page,states))
 	var done: Array = Objectives.done_states(game,flat,evaluations)
 	for i in rows.size():
 		if done[i]:done_for[str(rows[i].chapter.id)] = int(done_for[str(rows[i].chapter.id)])+1
@@ -218,22 +227,26 @@ func refresh() -> void:
 		if str(row.chapter.id) != chapter_id:
 			chapter_id = str(row.chapter.id)
 			waiting = false
-		var evaluation: Dictionary = evaluations[i]
+		var key := _key(str(row.owner),int(row.page))
 		var state := "ready"
 		if done[i]:state = "done"
 		elif _locked(row,i,done,finished):state = "locked"
-		elif _started(row,evaluation,waiting and not _pinned(row)):state = "in_progress"
+		else:
+			if empty[i]:evaluations[i] = Objectives.evaluate(game,str(row.owner),row.definition,states)
+			if _started(row,evaluations[i],waiting and not _pinned(row)):state = "in_progress"
 		if state in ["ready","in_progress"]:waiting = true
-		_status[_key(str(row.owner),int(row.page))] = state
-		_evaluation[_key(str(row.owner),int(row.page))] = evaluation
+		_status[key] = state
+		if not is_same(evaluations[i],UNREAD):_evaluation[key] = evaluations[i]
 	_tracked = null
 
 func status(owner: String, page: int) -> String:
 	return str(_status.get(_key(owner,page),""))
 
 func evaluation(owner: String, page: int) -> Dictionary:
-	var found = _evaluation.get(_key(owner,page),{})
-	return found if found is Dictionary else {}
+	var key := _key(owner,page)
+	if _status.has(key) and not _evaluation.has(key) and standalone()==null:
+		_evaluation[key] = Objectives.evaluate(game,owner,_manual(owner)[page])
+	return _evaluation.get(key,{})
 
 func tracked() -> Dictionary:
 	if _tracked == null:_tracked = _find_tracked()
