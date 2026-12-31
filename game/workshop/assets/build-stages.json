@@ -332,6 +332,13 @@
       "you_do": "Lock the plates around the right intake."
     },
     {
+      "id": "front_left",
+      "title": "Left front armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the left half and clip in the hatch lead."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
