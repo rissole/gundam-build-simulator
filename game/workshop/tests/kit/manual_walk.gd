@@ -56,6 +56,12 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 	if stage in ["chest_dock_rails","chest_dock_power","chest_frame_sides","chest_frame_bench","chest_frame_on","chest_ties","chest_front_on","chest_intakes_on","chest_hatch_on","chest_top_on","chest_air_test","chest_belly_on"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_rails(from-1,stage)
 		if not error.is_empty():faults.append(error);return
+		if stage=="chest_ties":
+			# Staging.fill winds every installed thread. Leave the turnbuckles
+			# and locknuts loose until both ties are bolted to the chest.
+			for step in _steps().slice(0,from-1):
+				if step.owner in ["tie_right","tie_left"]:
+					for sid in step.definition.slots:placed(step.owner,sid)
 		if stage=="chest_dock_rails" and from==10:
 			var gauge: Node=stages._equipment("dock_gauge")
 			for i in first_row:gauge.supplied_command(gauge.current)

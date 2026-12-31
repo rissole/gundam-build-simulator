@@ -22,13 +22,13 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | belly_plates | — | 1–3 | 1–3 | 1 | — | 4 |
 | belly_panel | — | 1 | 1 | 1 | — | — |
 | belly_covers | — | 1 | 1 | — | — | 2–4 |
-| chest_ties | — | 1–2, 4–5 | 1–2, 4 | — | 5 | 3 |
+| chest_ties | — | 1–2, 4–5 | 1–2, 4–5 | 5 | — | 3 |
 | cockpit_windows | — | 1–2, 5–6 | 1–2, 5–6 | — | — | 3–4 |
-| cockpit_ride | — | 1 | 1 | — | — | 2–4 |
-| back_right | — | — | — | — | — | 1–8 |
-| back_left | — | — | — | — | — | 1–5 |
-| chest_backs | — | — | — | — | — | 1–2 |
-| left_chest_shoulder | — | — | — | — | — | 1–4 |
+| cockpit_ride | — | 1–2, 4 | 1–2, 4 | — | — | 3 |
+| back_right | — | 1, 4, 7 | 1, 4 | — | 7 | 2–3, 5–6, 8 |
+| back_left | — | 1 | 1 | — | — | 2–5 |
+| chest_backs | — | 1–2 | — | — | 1–2 | — |
+| left_chest_shoulder | — | 1–2 | 1–2 | — | — | 3–4 |
 | left_chest_rack | — | — | — | — | — | 1–2 |
 
 ## Findings
@@ -38,7 +38,8 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Both neck beams hit the stand on exact contact. Moved the rails under both ends and recessed the collision face 1 mm. Frame pages 1 and 2 passed. Roof 1 hit a web shoe at x -8.424 m. Shifted the roof stand 15 cm west. Roof 1, frame 1 and collar 3 passed there.
 - Front armour boxes hid cams, trim and a screw. Applied the same visible mesh check to the front on its stand. Left 7 and plates 7 passed. Plates 1 cams passed. Both chin plates now hang from the forward rim and clear the chest lift at an angle. Lowered the outer stand rails, with the lower jaws retracting when the hooks engage. Front plates 1 and 2 and frame 1 passed. Left 6 accepted the chin. Both upper forks overlapped the lower face plate by 90 mm. Shortened the tips by 120 mm. Left 6 and 7 and plates 3 passed.
 - The skins’ axis-aligned boxes hit the rails and hid ribs and fittings. Measured bounds in the bed frame from the exported vertices. Plates 1–3 and panel 1 passed with oriented boxes.
-- Ties 5 skipped all winding. Investigating.
+- Ties 5 was skipped because supplied assembly marked all six tie threads wound. Restored the hand placement state for the tie parts. All six winding objectives and ties 4 passed.
+- Back skins 7 has a hidden upper plate and unhook cue. Both back delivery pages stopped because the walk expected an explicit completion condition on a seat.
 - Roof 2 placed the lifting eyes over air. Moving the eyes onto the ring web 380 mm out gave five clear hoist angles per half in 32 samples. Roof 2 and 3 passed.
 - Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 
