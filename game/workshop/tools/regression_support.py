@@ -490,7 +490,8 @@ def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: di
         groups.setdefault(available[name].stage, []).append(name)
     parts: list[tuple[list[str], set[str], float]] = [([], set(), 0.0) for _ in range(count)]
     # About three long cases. Use smaller batches for small named runs.
-    batch_size = min(200, sum(map(weigh, chosen)) / count)
+    average = sum(map(weigh, chosen)) / count
+    batch_size = min(300, average)
     for stage in sorted(groups, key=lambda stage: -len(setups(stage))):
         needs = setups(stage)
         batch = []
@@ -503,7 +504,12 @@ def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: di
             # An unbuilt save can also leave workers waiting. Prefer reuse
             # when loads are close, but charge the real setup cost only once.
             setup = [sum(weigh(job) for job in sorted(needs - jobs)) for _, jobs, _ in parts]
-            i = min(range(count), key=lambda j: parts[j][2] + 1.5 * setup[j])
+            # Fill most of an existing fixture's share before duplicating
+            # the chain on another worker. Leave room for independent cases
+            # that can run while the later saves are being made.
+            reuse = [j for j in range(count) if stage and needs <= parts[j][1]
+                     and parts[j][2] + weight < .7 * average]
+            i = min(reuse or range(count), key=lambda j: parts[j][2] + 2 * setup[j])
             names, jobs, load = parts[i]
             names.extend(batch)
             parts[i] = names, jobs | needs, load + setup[i] + weight

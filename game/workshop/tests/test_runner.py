@@ -81,11 +81,16 @@ class RunnerTests(unittest.TestCase):
         walks = [walk.split(':') for walk in CUE_WALKS.values()]
         split = [fields for fields in walks if len(fields) > 4]
         frame = json.loads((TOOLS.parent/'assets/head/eye-build.json').read_text())['assemblies']['head_frame']
-        self.assertEqual([row[:4] for row in split], [['head_skull', '8', '8', 'head_skull_p8']]*2)
-        self.assertEqual([i for row in split for i in range(int(row[4]), int(row[5]))],
-                         list(range(len(frame['manual'][49]['objectives']))))
+        pages = (3, 4, 8)
+        self.assertEqual([row[:4] for row in split],
+                         [['head_skull', str(p), str(p), f'head_skull_p{p}'] for p in pages for _ in range(2)])
+        for page in pages:
+            rows = [row for row in split if int(row[1]) == page]
+            self.assertTrue(all(len(row) == 6 and int(row[4]) < int(row[5]) for row in rows))
+            self.assertEqual([i for row in rows for i in range(int(row[4]), int(row[5]))],
+                             list(range(len(frame['manual'][41 + page]['objectives']))))
         for stage in walked:
-            parts = [row[1:3] for row in walks if row[0] == stage and row not in split[1:]]
+            parts = [row[1:3] for row in walks if row[0] == stage and row not in split[1::2]]
             if parts != [[]]:
                 ends = sorted((int(start), int(end)) for start, end in parts)
                 self.assertEqual([start for start, _ in ends], [1] + [end + 1 for _, end in ends[:-1]], stage)
