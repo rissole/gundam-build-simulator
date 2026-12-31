@@ -203,3 +203,6 @@ def build(chest, doc, steps, trip, down, up):
         {"ring_"+str(i): [x,.23,z] for i,(x,z) in enumerate(((-1.15,-.20),(1.15,-.20),(-1.15,1.10),(1.15,1.10)))},
         [[0,1.9,0],[0,0,0]], True)
     drive["gates"][TOP] = "close_hatch"
+    hardware("top", "m2", "Side bolts", "Fit four washers and tighten the M16 bolts. Release the sling.",
+             [s for s in doc["assemblies"][TOP]["slots"] if s.startswith("CH-927")], "mount_"+TOP, True)
+    base["milestones"]["roof_secured"] = design["top","m2"][4:]
