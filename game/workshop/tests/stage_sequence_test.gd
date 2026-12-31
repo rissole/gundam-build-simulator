@@ -1,8 +1,9 @@
 extends "res://tests/kit/harness.gd"
-## Shared forward sequence only; this is supplied mechanical progress.
+## Shared forward sequence in one session; this is supplied mechanical progress.
+## kit/stage_fixtures.gd completes every stage, with the same checks, whenever the staged saves are made.
 const Stages=preload("res://scripts/build_stages.gd")
 
-## Where the second half takes over (stage_sequence_later_test).
+## Up to the power core: everything on the robot's legs and the chest, without a reload.
 const HALF:="core_shell"
 
 func _initialize() -> void:call_deferred("run")

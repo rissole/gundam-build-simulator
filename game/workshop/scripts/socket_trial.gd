@@ -36,7 +36,9 @@ var lamp: MeshInstance3D
 var clamps := []
 var tray := []
 var peg: MeshInstance3D
-const PARK = Vector3(-1.52,0,1.05)
+# Parked beside the chest lift, outside the ground the lift keeps clear.
+const DRAW = 1.38
+const PARK = Vector3(-DRAW,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
@@ -294,7 +296,7 @@ func show_rack(key: String) -> void:
 	peg.material_override.albedo_color = Color.LIME_GREEN if stand._done("draw_inner") or stand._done("draw_outer") and not stand._done("clear_slide") else Color.ORANGE
 	var pull := fraction("draw_outer")+fraction("draw_inner")
 	var slide := smoothstep(.32,.64,pull)-fraction("clear_slide")+smoothstep(1.32,1.64,pull)-fraction("stow")
-	rack.position = PARK+Vector3.RIGHT*1.52*slide
+	rack.position = PARK+Vector3.RIGHT*DRAW*slide
 	for i in 2:
 		var id := B if i==0 else A
 		var lock := "lock_deep" if i==0 else "lock_near"

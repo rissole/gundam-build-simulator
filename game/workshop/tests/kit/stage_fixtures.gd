@@ -10,6 +10,7 @@ extends "res://tests/kit/harness.gd"
 const Stages = preload("res://scripts/build_stages.gd")
 const Save = preload("res://scripts/workshop_save.gd")
 const Recipes = preload("res://tests/kit/stage_recipes.gd")
+const LiftGround = preload("res://tests/kit/lift_ground.gd")
 const FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 
 func _initialize() -> void:call_deferred("run")
@@ -37,10 +38,17 @@ func run() -> void:
 				first = 0
 				game = await boot_workshop()
 			var stages = Stages.new(game)
+			# A landing lamp hides when nothing solid is under it (crane_ride.gd _stands).
+			var crane: Node = game.equipment.get_equipment("service_crane")
+			var floating := {}
+			crane.changed.connect(func():
+				if crane.ride.lamp_state == "green" and crane.ride.lamps.any(func(lamp):return not lamp.visible):floating[crane.task] = true)
 			for stage in stages.stages().slice(first):
 				var errors: Array[String] = stages.stage_errors(stage)
 				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
 				if not errors.is_empty():break
+				var standing: Array = LiftGround.standing(game)
+				expect(standing.is_empty(),stage+": nothing stands in the chest lift's ground: "+", ".join(standing))
 				var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
 				expect(missing.is_empty(),stage+" builds have their solids: "+str(missing))
 				if stage in ["chest_hub_motor","core","chest_dock_rails"]:
@@ -59,6 +67,7 @@ func run() -> void:
 				expect(error.is_empty(),stage+" completes: "+error)
 				if not error.is_empty():break
 				await process_frame
+			expect(floating.is_empty(),"the landing lamps stand on something as each load is down: "+str(floating.keys()))
 			game.free();game = null
 			await frames(2)
 		expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
