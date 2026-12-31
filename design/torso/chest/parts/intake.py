@@ -174,6 +174,7 @@ STAT = [yr(1.505, 1.565, .0543, .045)]
 for i in range(6): t = math.radians(60*i); STAT.append(rb((math.cos(t), 0, math.sin(t)), (-math.sin(t), 0, math.cos(t)), .0345, .0462, .006, 1.512, 1.558))
 add("CH-870", "Iron core", "coils", STAT, "Six teeth that become magnets when the coils are on", "slide", "The bench", [back(.2)], mat="dark", made="iron sheets, stacked")
 spread("CH-871", 6, 0, lambda ra, ta: ([rb(ra, ta, .0365, .0447, .011, 1.507, 1.563)], [rb(ra, ta, .02, .06, .0063, 1.5117, 1.5583)], [tuple(-.02*c-(.2 if j == 1 else 0)*0 for j, c in enumerate(ra))]), "Coil", "coils", "Copper wire: switch the current on and its tooth pulls", "push on", "A tight fit on its tooth", mat="copper", carry="pocket", made="copper wire")
+fits("CH-871", "CH-870", "the coil presses onto its iron tooth")
 add("CH-872", "Motor case", "case", [yr(1.480, 1.592, .064, .0546), yr(1.588, 1.600, .064, .0115), yr(1.572, 1.589, .026, .0211)], "Holds the core still and the front bearing in line", "press", "It drops over the core", [back(.0), (0, .10, 0)], mat="frame", carry="hand", made="aluminium")
 add("CH-402@fan", "Bearing 20×42", "case", [yr(1.5757, 1.5877, .021, .0101)], "Lets the shaft spin and holds it in line", "press", "Its seat", [back(.2)], mat="steel", carry="pocket", tool="mallet", ready="A sealed ball bearing, 42 mm")
 add("CH-874", "Fan shaft", "drum", [yr(1.4835, 1.690, .010), yr(1.5635, 1.568, .013)], "Carries the magnets at one end, the blades at the other", "slide", "Your hand", [back(.25)], mat="steel")
@@ -218,8 +219,9 @@ add("CH-879-E", "Plug", "wiring", [rod(cy(1.350), Y, .034, .020)], "Finds the ch
 # --- filter drawer, seal --------------------------------------------------------------------------------------------------
 F0, F1 = Dw(.0245), Dw(.0385, .089, .030); y0, y1 = YP+.0015, 1.7900
 add("CH-873", "Filter drawer", "drawer", [loft(fl(q, y0), fl(q, y1)) for q in ringof(F0, F1)]+[loft(fl(q, 1.7862), fl(q, y1)) for q in ringof(Dw(.038, .0885, .0295), Dw(.045, .096, .037))], "Slides out of the top, so the filter can be cleaned", "slide", "The bench; at last, the chest's own edge over it", [tuple(.95*c for c in lean)], mat="frame", carry="two-hand", made="aluminium", cut=[loft(fl(q, 1.735), fl(q, 1.775)) for q in [[(m[0]+a, m[1]+b) for m in [((IN_I[2][0]+IN_I[3][0])/2, (IN_I[2][1]+IN_I[3][1])/2)] for a, b in ((-.05, -.06), (.05, -.034), (.05, .02), (-.05, -.006))]]], hands=True)
-IN = Dw(.0392, .0897, .0307); lift = [tuple(.95*c-(0 if i != 1 else 0) for i, c in enumerate(lean))]
-wy = [tuple(.95*c for c in lean)]
+IN = Dw(.0392, .0897, .0307)
+# Load the loose drawer from behind before sliding it down the runs.
+wy = [back(.065)]
 add("CH-879-G", "Stone mesh", "drawer", [loft(fl(IN, 1.7818), fl(IN, 1.7858))], "Stops stones and birds", "slide", "The drawer's edge", wy, mat="dark", carry="hand", made="woven wire")
 add("CH-879-H", "Filter", "drawer", [loft(fl(IN, 1.738), fl(IN, 1.7814))], "Folded paper: stops dust", "slide", "The drawer", wy, mat="ivory", carry="hand", made="folded paper")
 add("CH-879-J", "Wire spring", "drawer", [loft(fl(q, 1.7335), fl(q, 1.7376)) for q in ringof(IN, Dw(.0432, .0937, .0347))], "Springs into the drawer and holds the filter down", "spring wire", "It pushes outwards", wy, mat="yellow", carry="pocket", made="spring wire")
@@ -266,6 +268,7 @@ FIXED = frontskin()+[box(1.36, 2.18, 1.12, 1.20, 13.4, 14.8), rod((1.55, 1.20, 1
 for p in list(P):
     if p.pn.startswith("CH-859"): FITS += [(p.pn, f"neighbour {i}", "the nose springs in as it passes the skin's edge") for i in (1, 2, 3, 4)]
 FITS = [*FITS, *[(f"CH-859@{k}", "neighbour 2", "a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind") for k in range(4)]]
+FITS.extend((n, "CH-873-L", why) for n, receiver, why in list(FITS) if receiver == "CH-873")
 SUB = kit.Sub("intake", "Intake (one of two)", ((851, 879), (981, 990)), (1.359, 2.181, 1.349, 2.13, 13.499, 14.701), PAGES, P, fits=FITS, fixed=FIXED, mount=[(0, .75, 0)], view=(35, 20), units=2, second="mirror")
 def turning():
     every = [q for p in P for q in p.placed]; ok = {frozenset(f[:2]) for f in FITS if not f[2].startswith("turned aside")}; bad = set(); base = lambda q: q.key.split("@")[0]

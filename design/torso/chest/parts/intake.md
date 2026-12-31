@@ -85,6 +85,8 @@ Everything else is the same part in both:
 - Free room behind the hole back to Y+1.35, straight along Y.
 - A socket on the back wall at (1.514, 13.673), Ø52 at most, its face at Y+1.349, floating a few millimetres. Clear of both bolts and of the line you see them along.
 
+The coils press onto the iron teeth. The strap foot is screwed down, with no intended squeeze against the bottom rail. Load the mesh, paper and wire from behind the loose drawer on either side, then slide all four pieces down the runs together.
+
 **Workshop:** a felt mat; drawers for about 20 kinds of small part. No fixture.
 **Modelling:** the frame's inner lip is part of the ochre rails but painted dark. Moving groups: three vanes with arms and link; the fan with hub, shaft and drum; catch noses.
 

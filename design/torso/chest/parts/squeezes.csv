@@ -44,8 +44,11 @@ intake,CH-879-D,CH-865,1.5,10,"the soft wires are threaded past, not pushed stra
 intake,CH-879-D,CH-866@1,1.5,5,"the soft wires are threaded past, not pushed straight"
 intake,CH-879-E,CH-879-D,8,5,the wires end inside the plug
 intake,CH-879-G,CH-873-R,1.5,8.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-879-G,CH-873-L,1.5,8.5,"goes into the drawer from behind, before the drawer slides in"
 intake,CH-879-H,CH-873-R,1.5,35.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-879-H,CH-873-L,1.5,35.5,"goes into the drawer from behind, before the drawer slides in"
 intake,CH-879-J,CH-873-R,1.5,11.5,"goes into the drawer from behind, before the drawer slides in"
+intake,CH-879-J,CH-873-L,1.5,11.5,"goes into the drawer from behind, before the drawer slides in"
 intake,CH-859@0,neighbour 2,1.5,3.5,"a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind"
 intake,CH-859@1,neighbour 2,1.5,3.5,"a sprung nose: the opening's edge pushes it back as the intake goes in, and it jumps out behind"
 intake,CH-859@2,neighbour 4,1.5,3,the nose springs in as it passes the skin's edge

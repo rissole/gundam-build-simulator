@@ -123,7 +123,11 @@ class DeepAisles(unittest.TestCase):
                      if c["section"] == "core_shell" and c["face"] == "east"]
         wanted = chest_storage.shoulder_bays()
         self.assertEqual([(c["type"], c["families"]) for c in shoulders[:len(wanted)]], wanted)
-        self.assertEqual(set(at) | {f for c in cockpit + shoulders for f in c["families"] if f}, set(chest_storage.stocked()))
+        intakes = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"]
+                   if c["section"] == "cockpit" and c["face"] == "east"]
+        wanted = chest_storage.intake_bays()
+        self.assertEqual([(c["type"], c["families"]) for c in intakes[:len(wanted)]], wanted)
+        self.assertEqual(set(at) | {f for c in cockpit + intakes + shoulders for f in c["families"] if f}, set(chest_storage.stocked()))
 
 
 def slots_of(modules):
