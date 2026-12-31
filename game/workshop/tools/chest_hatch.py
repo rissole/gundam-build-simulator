@@ -30,6 +30,7 @@ PAGES = {
     "catch-in": ("Lower the catch arms through the slots and tighten the block bolts with the long wrench.", "Tighten", "long", ""),
     "springs": ("Lay a spring in each post and push in the guide tubes and caps.", "Push", "press", ""),
     "rods": ("Slide each rod through its fork and spring. Pin two swan necks to each fork.", "Drive", "pin", ""),
+    "handles": ("Fit both bars from below. Screw the feet onto the top bar.", "Screw in", "wrench", ""),
 }
 
 def build(chest, steps, builds, trip):
