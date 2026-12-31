@@ -47,8 +47,11 @@ All 29 pages passed in 16 headless cue walks. The 240 distinct objectives exclud
 - The first walk of page 85 passed while the final input case failed. The second foot slid along its longest world dimension and over the aisle when the first camera occupied the deck centre. `17f2fe110` searches across the deck. With the first camera centred, the final case passed 26 checks including shelf completion and the first camera staying put. The 12 cues passed again.
 - `1be67e8e3` separates the new cabinet from the aisle six plan. Six stale chest section expectations now name the individual authored bays. The CH-282 rail follows the back of its flange, closing a 9.8 mm gap. Parts hall passed 1,718 checks, layout passed 10 and the geometry review tool passed 27 unit tests.
 - The manual walk, completion, objectives, core parts and head motion suites passed. Both halves of 77 and 78 and the left crossing passed, including a mid-trip reload, hook and load timing, grip availability and shelf advance. Camera transfer, finder lift and fold, and rail entry passed on 93–95.
+- Across `next.log`, `rerun.log` and `further.log`, 28 distinct routine cases passed after repairs. These include both halves of 70 and 80, brow 79, all four splits of 85, mast 98 with grip restore, first-eye storage and pickup after reload, placement approach, pickup surfaces and targeting. The privacy scan through the stage continuity commit flagged zero of 742 file versions.
 - The ordered generators and checks ran with the stand composed through `author_eye.py`. All 15 generator checks in the serial branch review passed. Lettering checked 2,031 cards and 30 signs. The part image check passed for the merged catalogue. The scratch assets matched the checkout.
 - Logs, route sampling and scratch saves are in `$SWARM_SCRATCH/HD7`. The default plan selected the diagnostic `stage_launch` for removed assets and rejected that name. Use named routine checks. The shipped text test flags the unchanged pelvis goal “From a front rope, pull the yellow strap until the belly locks down.” The verb follows the introductory phrase. Keep this separate from the new head text.
+
+During fixture setup a nested model image check briefly overlapped the fixture process before the single-process window ended. The generator chain was stopped and subsequent checks ran serially.
 
 ## Stage continuity
 
@@ -56,4 +59,4 @@ All six additional walks passed. Existing Head fitting (`head`) covered pages 1�
 
 ## Before main
 
-Resolve the inherited pelvis wording finding with the chest integration. The serial run exceeded the 60-second warning threshold. The slowest case in the first batch was the left guard crossing at 53.7 seconds. Keep the warning open and check timings on CI. The integration run still needs fresh fixtures and the shared suite after the chest lands. No diagnostics, rendered review, player signoff or push.
+Resolve the inherited pelvis wording finding with the chest integration. The serial batches of 16 and 12 cases exceeded the 60-second warning threshold. The slowest case in the first batch was the left guard crossing at 53.7 seconds. Keep the warning open and check timings on CI. The integration run still needs fresh fixtures and the shared suite after the chest lands. No diagnostics, rendered review, player signoff or push.
