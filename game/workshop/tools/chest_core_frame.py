@@ -52,7 +52,6 @@ BENCH_TITLE = "Core frame benches"
 CLAMPS = ("frame_lower_r", "frame_lower_l", "frame_upper_r", "frame_upper_l")
 HALVES = ("frame_half_r", "frame_half_l")
 SILL = "frame_sill"
-BENCH = CLAMPS
 
 
 def stroke(step, owner, spec, uid, command, verb, axis, travel, turns, radius, grip):
@@ -95,3 +94,15 @@ def bench_work(chest, bench, page, definitions):
                 for uid in (long,short)]}
         for uid in (nut,other):
             stroke(nuts, owner, spec, uid, "wind", "Start", [0,-1,0], .006, .375, .014, [0,.01])
+
+    for i, owner in enumerate(HALVES):
+        side = ("Right","Left")[i]
+        root = rows["h1"][i]
+        bench(owner, side+" frame half", root, ("prep7","prep8")[i], [0,0,0])
+        spec = definitions[owner]
+        spec["station_hold"]["turns"] = False
+        spec["handling"]["distance"] = 1.35
+        strips = rows["h1"][2+i::2]
+        page(owner, side+" frame edges", "Lay the "+side.lower()+" half on stand "+"EF"[i]+". Fit the three edge strips inside the opening.",
+             [[root],strips], direction=(.3,.4,-1))
+        spec["milestones"]["ready"].append(root)
