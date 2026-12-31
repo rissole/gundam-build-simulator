@@ -36,20 +36,19 @@ Shown on that branch, each by its own case or staged run on the Mac:
 - **72 ran into the 180 s limit, one cause:** every frame worked out every empty hole on a moving part in the whole hall, so all
   tests took 1.46 times as long and the game was slower for the player as well. Mended on the branch: aiming takes 9 ms a frame
   instead of 29 (main: 13.5), with the same list of holes in 54 views. Not yet shown on GitHub.
-- **70 are real, by cause in four lanes** (packets `RD1` to `RD4` on the branch, each its own worktree and branch `swarm/reds-N`):
-  RD1 crane trips and loads (the intake stand blocks the foot's way to the leg), RD2 what blocks machines in the hall (arm bench,
-  parts trolley), both Astra; RD3 cases that still describe the old block, RD4 hand movements that fail, both Claude agents.
-  Every failed case's log: `~/.local/share/christmas-swarm/red-logs`.
-  RD4 is done and merged (`cb8f4193b`, 11 of 11 cases pass).
-- **Found by RD4, stops a player, so it comes before main:** 11 web plates and the whole roof stack can't be fetched, because racks
-  stand before racks. The page walks didn't see it: they take stock without standing there. Lane `RD5` (`swarm/reds-5`,
-  `RD5-packet.md`) moves the hand-carried racks.
+- **70 are real.** Four lanes mended them by cause (RD1 crane trips, RD2 the hall, RD3 cases about the old block, RD4 hand movements)
+  and RD5 moved racks so that a player can walk to every number. All five are merged on the branch (`6e5708c2a`); each case passed in
+  its lane, and nine hall checks pass on the merged code. Handoffs `RD1` to `RD5` are on the branch.
+- Both RD1 and RD2 moved the intake stand; RD2's place is kept (west end of the chamber bed). The foot, cup and intake trips have to be
+  judged again on it: the fresh saves and `trips_foot` do that.
+- **Known and left:** the ready-made arms' ring bolts and drives stand in the built shoulder. The arm the player builds replaces
+  them; `shoulder_content_test` names exactly these.
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Merge `swarm/reds-1`, `-2`, `-3` and `-5`, regenerate in this order with `GODOT_BIN` set: `author_chest_build.py`,
-   `author_workshop_blockout.py`, `author_leg_prototype.py`; fresh saves; then main (batch 70).
+2. Fresh saves on the merged branch, the red cases again, the full run on GitHub, then main (batch 70). After any merge regenerate in
+   this order with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
 3. Next batch, both finished and waiting: the second booster engine (`swarm/second-engine`, `BE2-handoff.md`: 27 steps, walked)
    and the head's pages 70 to 98 (`swarm/head-join`, `HD7-handoff.md`: 29 pages, walked). Then the wider plan on the
    [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)).
