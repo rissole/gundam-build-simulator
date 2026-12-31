@@ -35,6 +35,8 @@ Other known red cases of the last joined run: `crane_ride_arm_rig_test`, `axle_b
 
 ## The tests: what is known
 
+Full handoff: [TESTS-handoff.md](TESTS-handoff.md).
+
 - Any change to scripts, assets or `tests/kit` makes every staged save stale; making them all takes well over ten minutes on the Mac.
 - On GitHub one job makes the saves for 32 routine parts. Several cases still pass 180 s. Not tried: `--jobs 3` instead of 4.
 - Stages place most crane loads directly, so a stage that "completes" does not prove that its loads can be flown.
