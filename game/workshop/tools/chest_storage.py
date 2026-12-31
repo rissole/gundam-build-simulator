@@ -133,6 +133,7 @@ ADDITIONS = {
 BENCH = {n for row in ADDITIONS.values() for n in row.split() if n != "-"}
 BENCH.update(data()["floor"])
 RELOCATED.update(BENCH)
+RELOCATED.update(("CH-281","CH-282","CH-283","CH-284"))
 
 
 def bay_key(column):
@@ -246,6 +247,9 @@ def bays():
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
         row[index] = family
         live.add(family)
+    # The upper bar lies on the spare long shelf, the lower beside the intake.
+    assert out["east"][9][1][2] is None
+    out["east"][9][1][2] = "CH-282"
     return out
 
 
@@ -336,7 +340,7 @@ def cockpit():
     rows = [columns[z] for z in sorted(columns, reverse=True) if z >= -19.45]
     assert not any(rows[11][1])
     rows[11] = FRAME_SLOTS
-    rows[10][1][3:] = ["CH-879-G", None, "CH-879-H", None, "CH-879-J"]
+    rows[10][1][3:] = ["CH-879-G", None, "CH-879-H", "CH-281", "CH-879-J"]
     rows[5][1][1:5] = ["CH-987-R", "CH-987-L", "CH-868", "CH-866"]
     rows[2][1][13:35] = FRAME_SMALL.split()
     # Aisle three's two rear cabinets give way to upright dock rails.
@@ -402,6 +406,7 @@ def shoulder_bays():
     rows[6:8] = EAST_3
     rows[8][1][16:21] = "CH-194 CH-192 CH-193 CH-193-F CH-191".split()
     rows[9][1][:21] = FRAME_MEDIUM.split() + "CH-197 CH-151 R-120 CH-864-L CH-864-R CH-985-L CH-985-R CH-986-L CH-986-R".split()
+    second[7], second[9] = "CH-283", "CH-284"
     first[2:4] = ["CH-170", "CH-183"]
     second[3] = "CH-879-B"
     return rows
