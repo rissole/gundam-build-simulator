@@ -19,7 +19,7 @@
   "mount_belly_rails": [0, 2.4],
   "mount_belly_top": [0, 2.4],
   "mount_chest_front": [280, 3.4],
-  "mount_chest_top": [90, 3.8],
+  "mount_chest_top": [0, 3.4],
   "mount_cover_left": [150, 3.4],
   "mount_cover_right": [50, 2.6],
   "mount_hatch_frame": [320, 2.6],
