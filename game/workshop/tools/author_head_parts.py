@@ -32,6 +32,7 @@ with (ROOT/"design/head/parts/build.csv").open() as stream:
             STOCK.add((row["file"], row["page"]))
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
+from part_numbers import PART_NUMBERS
 from parts_models import CARRY, Mesh, POCKET_KG, box_miss, flat, publish
 
 sys.path.insert(0, str(MODELS / "src"))
@@ -167,6 +168,7 @@ def kind(number, p, mesh):
     carry = "hand" if p.carry == "pocket" and kg > POCKET_KG else p.carry
     if carry == "crane" and p.tool == "floor hoist":
         carry = "hoist"
+    number = PART_NUMBERS.get(number, number)  # the flanged bolt's model and pieces keep the working name
     return dict(family=number, variant="head", title=f"{number} · {name}", short_title=name,
                 finish=D.finish(p)[0], carry_class=CARRY[carry], carry=carry, kg=float("%.3g" % kg),
                 collision_shapes=[dict(type="box", position=flat(center), size=flat(size))])
@@ -264,7 +266,7 @@ def author():
                                high=local([q.hi[0]+dx, q.hi[2], -q.lo[1]]))
                     doc["missing"][uid] = rec
                 if doc is stock and sub != 'stand':
-                    item = dict(instance_id=uid, source_id=uid, part_id=number, kind=key)
+                    item = dict(instance_id=uid, source_id=uid, part_id=PART_NUMBERS.get(number, number), kind=key)
                     if number in ("HD-501", "HD-502", "HD-747"):
                         item["location"] = "support:head_" + number[-3:]
                     if number in ("HD-578-R", "HD-578-L") or (

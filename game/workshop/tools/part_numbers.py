@@ -42,6 +42,7 @@ PART_NUMBERS = {
     "PC-H8X20": "PC-H8020",
     "PC-H16X30": "PC-H16030",
     "PC-D12X25": "PC-D12025",
+    "H-10020F": "H-10020-A",   # the head's flanged one
 }
 FORMAT = re.compile(r"[A-Z]+(-[A-Z])?-[A-Z]?\d+(-[A-Z])?")
 TEXT_FIELDS = {"title", "short_title", "label", "goal", "body", "text"}

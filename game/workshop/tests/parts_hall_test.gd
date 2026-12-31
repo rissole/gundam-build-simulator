@@ -599,10 +599,10 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	# All sources, including the chest. The supplied lower calf engine
 	# already carries two of the M6 screws and five of the M8 screws.
-	var loose := {"h-06016":58+81-2+4,"h-08025":72+32-5}
+	var loose := {"h-06016":58+81-2+4+8,"h-08025":72+32-5+6}
 	for screw in loose:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==loose[screw],"%s includes both pumps, screw rings, chambers, shoulder motors, thrust frame, cameras and chest in the shared drawer: %d"%[screw,total])
+		expect(total==loose[screw],"%s includes both engines, pumps, screw rings, chambers, shoulder motors, thrust frame, cameras and chest in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

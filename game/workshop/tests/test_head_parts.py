@@ -22,6 +22,8 @@ def load(path):
     return json.loads(path.read_text(), object_pairs_hook=unique)
 
 
+from part_numbers import PART_NUMBERS
+
 class HeadParts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -90,8 +92,9 @@ class HeadParts(unittest.TestCase):
                 self.assertNotIn(number, ("OR-150", "H-10020"))
                 continue
             part = d["parts"][key]
-            self.assertEqual(part["family"], number)
-            self.assertEqual(part["title"], number+" · "+part["short_title"])
+            shown = PART_NUMBERS.get(number, number)
+            self.assertEqual(part["family"], shown)
+            self.assertEqual(part["title"], shown+" · "+part["short_title"])
             self.assertIn(len(part["short_title"].split()), (1, 2, 3))
             self.assertNotIn("@", part["title"])
             self.assertGreater(part["kg"], 0)

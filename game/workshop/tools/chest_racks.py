@@ -266,7 +266,7 @@ def shoulder_row():
         out.append(flat)
     # On edge from here to row A, each in a slot as wide as it needs.
     at = 30.16
-    for number in ("CH-803", "R-732", "OR-754", "CH-825", "CH-808", "CH-827-R", "CH-827-L"):
+    for number in ("CH-803", "R-732", "OR-754", "CH-825", "CH-808"):
         x, y, z = parts()[number]["size"]
         ring = number in ("R-732", "OR-754", "CH-825")
         tilt = number == "CH-803"
@@ -331,7 +331,7 @@ ARMOUR_ROWS = {
     "armour_backs": [-1.27, 2.24, 37.735, 38.77],
     # These two stand against the west wall by the entrance, from the crane column on. South of row A they stood where the crane's rider
     # hangs for every load of that row, and hid the rear lifting posts.
-    "armour_belly": [4.45, 7.47, 13.05, 13.83],
+    "armour_belly": [4.45, 7.81, 13.05, 13.83],
     "armour_covers": [1.43, 4.445, 12.775, 13.83],
     # The crane's three only. What hands take can't stand here: the wall column leaves 330 mm.
     "armour_webs": [27.58, 28.72, 11.67, 12.82],
@@ -425,7 +425,7 @@ def armour_rows():
     # share the existing slot beds. Keep the tags along the accessible edge.
     for rack, names, face in (("armour_strips", armour_stock.STRIPS + armour_stock.BELLY[-2:] + armour_stock.BACKS[:1], "front"),
                               ("armour_backs", ["CH-919-B", "CH-919-D"] + armour_stock.BACKS[1:], "front"),
-                              ("armour_belly", armour_stock.BELLY[:8] + ["CH-933-A", "CH-686", "CH-687"], "front"),
+                              ("armour_belly", armour_stock.BELLY[:8] + ["CH-933-A", "CH-686", "CH-687", "CH-827-R", "CH-827-L"], "front"),  # the last two: the engines' rack shuts the end of C1
                               ("armour_covers", armour_stock.BELLY[8:-2] + ["CH-605", "CH-606", "CH-622"], "front")):
         x, end, near, far = RACKS[rack]
         x += .025
