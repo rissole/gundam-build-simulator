@@ -108,18 +108,22 @@ func controls() -> Array[Dictionary]:
 			if other!=first and _available(other):_offer(other,out)
 	return out
 
+static func grip_point(move: Dictionary, pose: Transform3D, centre: Vector3, build_basis: Basis) -> Vector3:
+	var at := pose*centre
+	# Grip the loose half, clear of the frame behind the middle.
+	if move.action=="stretch":at += pose.basis.x*.09
+	if move.action=="tap":at += pose.basis.y*.014
+	if move.action=="thread":at += build_basis.y*.006
+	if move.action in ["slow","jerk"]:at += pose.basis.y*.13
+	if move.action=="sit":at += pose.basis.y*.04
+	return at
+
 func _offer(key: String, out: Array[Dictionary]) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
 	if node == null:return
-	var at := node.global_transform*node.mesh.get_aabb().get_center()
-	# Grip the loose half, clear of the frame behind the middle.
-	if move.action=="stretch":at += node.global_basis.x*.09
-	if move.action=="tap":at += node.global_basis.y*.014
-	if move.action=="thread":at += game.runtime.node(move.build).global_basis.y*.006
-	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
+	var at := grip_point(move,node.global_transform,node.mesh.get_aabb().get_center(),game.runtime.node(move.build).global_basis)
 	var label: String = game.model.definitions.parts[game.model.items[_piece(key)].kind].short_title
-	if move.action=="sit":at += node.global_basis.y*.04
 	if Motion.input_for(Motion.ROWS[move.action])=="click":
 		var verb: String = {"sit":"Sit","snap":"Click in","release":"Press"}[move.action]
 		out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
