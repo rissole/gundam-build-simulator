@@ -20,7 +20,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
 | FR1, Astra | `JT1`, `swarm/chest-hatch` | The chest's front (28 pages), then top (18). Before it on the branch and in test: intakes (28), hatch (25 of 29; the last four need the standing chest) |
 | CO1, Astra | `CS1`, `swarm/cockpit-bench` | Pilot's sticks (28), screens (21), cockpit door (30): the bench pages; starts on the hatch's branch |
-| CK3, Astra | `RV3`, `swarm/cockpit-fixes` | Cockpit's cage (15); wheels and floor (26) fixed after review, in test |
+| JN3, Astra | `RV3`, `swarm/chest-join` | **On its way into main:** joins the cockpit (wheels, floor, cage, interior: 47 pages, `8cd06c5ae`), first shoulder socket (`c150fdac5`), core dock and frame sides (`a4ef983e9`), intakes and hatch (`3ceb2a372`), page kit; then one full run, one review |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK7, Astra | `CP6`, `swarm/chest-dock` | Core dock built (34 of 37; 32 to 34 wait for the coil cables), core frame 5 of 23; first the 16 real red cases of the full run, then the frame |
 | Page kit | branch `swarm/page-kit`, `69989b9c5` | Shared hand movements and the check of whole chapters from data: built, in test; then main. Retiring old cases (PK2) waits for the Astra reset |
@@ -33,7 +33,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 
-**Next into main:** core dock cables and cage, the cockpit's wheels and floor, the head to page 98; in the order they turn green.
+**Next into main:** the joined chest (JN3), about 165 pages; then what FR1, CO1, SK3 and DK7 add. The head waits (HEAD-resume.md).
 
 **Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, running on `swarm/page-kit`): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
 
