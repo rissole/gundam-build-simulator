@@ -123,7 +123,8 @@ func run() -> void:
 
 func before_control(controller: Node, action: String) -> void:
 	if stage=="hatch_frame" and controller==crane and action=="ride_call":check_crane("hatch_over")
-	if action=="cup_up":check_crane("socket_crown")
+	if action=="cup_up":
+		check_crane("left_socket_crown" if controller==game.equipment.get_equipment("left_socket_fork") else "socket_crown")
 	if controller==crane and action=="down" and crane.station=="source":check_crane(crane.task)
 
 func fill(owner: String, permitted: Array) -> void:
