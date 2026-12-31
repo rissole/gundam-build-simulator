@@ -285,7 +285,7 @@ func physics(delta: float) -> void:
 		var move: Dictionary = moves[held]
 		var success := key==held and amount>=1
 		if key==held:
-			_present(held,0 if not success or move.action in ["slow","jerk"] else 1)
+			_present(held,Motion.released("seat_work",Motion.ROWS[move.action],amount,success))
 			if success:
 				work(move.build,held)
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")
@@ -323,7 +323,7 @@ func refresh_ghost() -> void:
 	if key.is_empty() or game.hands.occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
-func capture() -> Dictionary:return {"strokes":done.duplicate()}
+func capture() -> Dictionary:return Motion.snapshot("seat_work",done)
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid seat progress"]
 	if not data is Dictionary or not data.get("strokes") is Dictionary:return bad

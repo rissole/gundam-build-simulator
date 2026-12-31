@@ -41,6 +41,20 @@ func run():
 		if stands.stands.has(record.support):stands._set_solid(stands.stands[record.support],false,true)
 	expect(prior_loads.size()==6,"both legs have taken shin, fork and spar")
 	access = Access.new(game)
+	for action in Motion.ROWS:
+		var row: Dictionary = Motion.ROWS[action]
+		match Motion.input_for(row):
+			"spin":
+				if row.turns is String:
+					if row.turns!="slot":fault(action,"missing turns")
+				elif not is_finite(row.turns) or row.turns<=0:fault(action,"invalid turns")
+			"drag":
+				if not row.get("axis") is Vector2 or not row.axis.is_finite():fault(action,"invalid direction")
+				if row.get("pixels",row.get("trigger",0))<=0 or row.get("rate",1)<=0:fault(action,"invalid travel or resistance")
+			"click","carry":pass
+			_:fault(action,"unknown input")
+	for cmd in Motion.PEDALS:
+		if not Motion.ROWS.has(Motion.PEDALS[cmd]):fault(cmd,"unknown pedal motion")
 	var chapters: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json")).chapters
 	for id in CHAPTERS:
 		var before := pages
@@ -112,10 +126,11 @@ func check_page(owner: String,index: int):
 		shelf(d.slots[d.root_slot].accepts,d.root_slot,true)
 	var cued := []
 	for obj in page.get("objectives",[]):
+		if obj.get("op") not in ["fit","seat","operate"]:fault(owner,"unknown objective");continue
 		if obj.op=="operate":
 			control(owner,obj,at,seen)
 			continue
-		var group: Array = [obj.slot] if obj.op=="seat" else obj.get("slots",[])
+		var group: Array = [obj.get("slot","")] if obj.op=="seat" else obj.get("slots",[])
 		if group.is_empty():fault(owner,"no cue for "+obj.op)
 		for sid in group:
 			if not d.slots.has(sid):fault(sid,"unknown slot");continue
@@ -138,9 +153,15 @@ func part(owner: String,sid: String,slot: Dictionary,at: Transform3D):
 		if not fitted.get(prior.owner,{}).has(prior.slot):fault(sid,"unmet support "+prior.slot)
 	for key in gate.get("state",{}):
 		if not wound.has(key):fault(sid,"unmet gate "+key)
-	if not game.source.has(slot.pose_source):fault(sid,"no mesh to light");return
+	if not game.source.has(slot.get("pose_source","")):fault(sid,"no mesh to light");return
 	var pose: Transform3D = at*game.runtime.local_slot_pose(owner,sid)
-	var centre: Vector3 = game.components._seat_bounds(slot.pose_source).get_center()
+	var bounds: AABB = game.components._seat_bounds(slot.pose_source)
+	if (pose*bounds).position.y<0:
+		for vertex in game.source[slot.pose_source].mesh.get_faces():
+			if (pose*vertex).y<-.00001:
+				fault(sid,"part through floor")
+				break
+	var centre := bounds.get_center()
 	var point: Vector3 = pose*(AssemblyRuntime.vec(slot.target_offset) if slot.has("target_offset") else centre)
 	if not access.reaches(point):
 		fault(sid,"no clear seat approach at "+str(point))
@@ -160,6 +181,7 @@ func part(owner: String,sid: String,slot: Dictionary,at: Transform3D):
 		if w.get("turns",0)<=0 or w.get("rise",0)==0 or w.get("radius",0)<=0 or w.get("at",[]).size()!=2 or slot.get("render")!="separate":fault(sid,"incomplete winding")
 
 func control(owner: String,obj: Dictionary,at: Transform3D,seen: Dictionary):
+	if not obj.has("machine") or not obj.has("command"):fault(owner,"missing machine or command");return
 	var m = game.equipment.get_equipment(obj.machine)
 	var cmd: String = obj.command
 	if m==null or cmd not in m.manual_commands() or obj.get("completed_by",{}).is_empty():
@@ -170,7 +192,7 @@ func control(owner: String,obj: Dictionary,at: Transform3D,seen: Dictionary):
 	match obj.machine:
 		"seat_work":
 			var move: Dictionary = m.moves[cmd]
-			if not Motion.ROWS.has(move.get("action","")) or not seen.has(move.get("sid","")) or move.build!=owner:
+			if move.get("label","").is_empty() or not Motion.ROWS.has(move.get("action","")) or not seen.has(move.get("sid","")) or move.build!=owner:
 				fault(cmd,"unknown gesture or missing grip "+move.get("sid",""))
 				return
 			if move.action=="place":return
@@ -179,6 +201,15 @@ func control(owner: String,obj: Dictionary,at: Transform3D,seen: Dictionary):
 		"pedal_bench":
 			if not Motion.PEDALS.has(cmd):fault(cmd,"missing gesture");return
 			if cmd=="rack":return
+			if cmd in m.STOMP:
+				# The side brackets support the axle and never turn with a pedal.
+				var leg: int = m._leg(cmd)
+				var rest: float = m.down[leg]
+				m.down[leg] = 1.0
+				for sid in m.rows.brackets:
+					var fixed: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+					if not game.runtime.local_slot_pose(owner,sid).is_equal_approx(fixed):fault(sid,"bracket moves with "+cmd)
+				m.down[leg] = rest
 			var grip: Array = m._part(cmd)
 			var base := at
 			if grip[0]!=owner:base *= game.runtime.local_slot_pose(owner,grip[0])

@@ -271,8 +271,8 @@ func physics(delta: float) -> void:
 		var held: Dictionary = game.desktop_input.dragged()
 		if held.get("controller") != self or held.get("action") != grip:
 			if travel >= 1.0:made[grip] = true
+			travel = Motion.released("pedal_bench",Motion.ROWS[Motion.PEDALS[grip]],travel,travel>=1.0)
 			grip = ""
-			travel = 0.0
 			demand = 0.0
 		else:
 			if grip in ["push","slow"] and travel == 0.0 and demand > 0:age = 0.0
@@ -295,7 +295,7 @@ func supplied(owner: String, sid: String) -> void:
 	if owner == AIR and sid in rows.spring:
 		for command in TRIAL:made[command] = true
 
-func capture() -> Dictionary:return {"made":made.keys()}
+func capture() -> Dictionary:return Motion.snapshot("pedal_bench",made)
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid pedal test."]

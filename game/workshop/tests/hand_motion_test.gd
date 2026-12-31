@@ -65,7 +65,6 @@ class Pedal extends "res://scripts/pedal_bench.gd":
 class Nut extends "res://scripts/thread_wind.gd":
 	func _spot(_key: String) -> Vector3:return Vector3.ZERO
 	func _open(_key: String) -> bool:return true
-	func _draw(key: String) -> void:transform = _pose(key)
 
 class Frame extends AssemblyRuntime:
 	func local_slot_pose(_owner: String,_sid: String,_mounted := true) -> Transform3D:return Transform3D.IDENTITY
@@ -210,6 +209,9 @@ func pedals():
 		expect(pedal.made.has(action),"manual walk input for pedal "+action)
 
 func thread():
+	var piece := MeshInstance3D.new()
+	piece.set_meta("slot_id","part")
+	b.add_child(piece)
 	var nut := Nut.new()
 	b.add_child(nut)
 	nut.game = b
@@ -220,17 +222,19 @@ func thread():
 	b.aim(nut,"wind:test","spin")
 	driver.key(KEY_E)
 	b.desktop_input.physics(.05)
+	expect(nut.home.test==0.0,"E alone never winds a screw")
 	arc(32)
 	expect(is_equal_approx(nut.home.test,.5),"one circle on a two-turn thread")
 	arc(8,-1)
 	expect(is_equal_approx(nut.home.test,.375),"reverse unwinds")
-	var pose := nut.transform
+	var pose := piece.transform
+	expect(is_equal_approx(pose.origin.y,.0125) and not pose.basis.is_equal_approx(Basis.IDENTITY),"partial thread moves its mesh")
 	b.camera.position.z = 4
 	arc(8)
-	expect(nut.grip.spent and nut.transform.is_equal_approx(pose),"walking out of reach stops winding")
+	expect(nut.grip.spent and piece.transform.is_equal_approx(pose),"walking out of reach stops winding")
 	driver.key(KEY_E,false)
 	var save := nut.capture()
 	nut.home.test = 0.0
-	nut.transform = Transform3D.IDENTITY
+	piece.transform = Transform3D.IDENTITY
 	nut.apply(save)
-	expect(nut.validate(save).is_empty() and nut.transform.is_equal_approx(pose),"partial thread restores its angle and rise")
+	expect(nut.validate(save).is_empty() and piece.transform.is_equal_approx(pose),"partial thread restores its angle and rise")
