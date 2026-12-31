@@ -100,6 +100,16 @@ func _spring(pose: Transform3D, extra: float) -> Transform3D:
 func _pose(id: String, sid: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
 	if id==FRAME:
+		# Before the chest takes the links, the forks bear against the
+		# arm feet. Rotate each pair about its own fork pin (linkage(94)).
+		var part := sid.get_slice("__",0)
+		if part in ["CH-889-F","CH-889-G","D-16042","CH-889-H","CH-883"] and pose.origin.z>-.06:
+			if part in ["CH-889-H","CH-883"] and (part!="CH-883" or absf(pose.origin.x)<.50):
+				var pivot := Vector3(0,.648,-.006)
+				var angle := Basis(Vector3.RIGHT,-.214154)
+				pose = Transform3D(angle,pivot-angle*pivot)*pose
+				pose.origin += DOWN_POST*LEVEL
+			elif part!="CH-883":pose.origin += DOWN_POST*LEVEL
 		var extra := FREE
 		if sid.begins_with("CH-889-C"):return _spring(pose,extra)
 		if sid.begins_with("CH-889-E"):pose.origin += DOWN_POST*extra
@@ -127,7 +137,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var trial: Dictionary = recipes[id].trials[turning]
 	if sid!=trial.target:return pose
 	match trial.motion:
-		"pin","press":pose.origin.z += .028*(1-stroke)*(-1 if turning=="hatch_recess" else 1)
+		"pin","press":
+			if turning=="hatch_rods":pose.origin.x -= .04*(1-stroke)
+			else:pose.origin.z += .028*(1-stroke)*(-1 if turning=="hatch_recess" else 1)
 		"tap":pose.origin.z -= .04*(1-stroke)
 		"smooth":pose.origin.z -= .035*(1-stroke)
 		"slide":pose.origin.x += (.21 if id==OPENER else -.08)*(1-stroke)

@@ -29,6 +29,7 @@ PAGES = {
     "armour-bolts": ("Turn the hatch over with the crane. Tighten the twelve bolts from behind and release the straps.", "Tighten", "wrench", ""),
     "catch-in": ("Lower the catch arms through the slots and tighten the block bolts with the long wrench.", "Tighten", "long", ""),
     "springs": ("Lay a spring in each post and push in the guide tubes and caps.", "Push", "press", ""),
+    "rods": ("Slide each rod through its fork and spring. Pin two swan necks to each fork.", "Drive", "pin", ""),
 }
 
 def build(chest, steps, builds, trip):
