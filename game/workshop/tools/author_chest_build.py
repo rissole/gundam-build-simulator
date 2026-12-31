@@ -17,6 +17,7 @@ import chest_bands
 import chest_beam
 import chest_dock
 import chest_cage
+import chest_core_frame
 import chest_rails
 import chest_frame
 import chest_mounts
@@ -501,6 +502,7 @@ def document():
         cranes.append(cradle)
     if chest_cage.RING in parents:
         cranes.append(chest_cage.flight(FLOOR_STANDS, STANDS))
+    cranes.extend(chest_core_frame.flights(chest, STANDS, FLOOR_STANDS))
     first, parts = CRANES["side_beam_1"][2], {task: load for task, load in CRANES.items() if load[0] != ROOT_UID and load[0] in slots}
     cranes += [rim_trip, chest_cup.saddle_trip(), chest_cup.crown_trip(chest), ball_trip]
     cranes += [chest_halves.route(i) for i in range(2)]
@@ -525,7 +527,7 @@ def document():
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          **{whole[support]: {"assemblies": [ident], "assembly_ids": [ident]} for ident, whole in parents.items() for support in ("rack", "bed") if whole[support]}, **chest_neck.supports(),
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in held.items()}},
-            "crane_rigging": {"assemblies": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "assembly_ids": [BUILD, *parents, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "parts": sorted({items[uid]["kind"] for uid in held}), "item_ids": list(held)},
+            "crane_rigging": {"assemblies": [BUILD, *parents, *chest_core_frame.SIDES, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "assembly_ids": [BUILD, *parents, *chest_core_frame.SIDES, *chest_neck.FLOWN, chest_cup.ID, chest_socket.BALL, *ring, chest_hatch.FRAME], "parts": sorted({items[uid]["kind"] for uid in held}), "item_ids": list(held)},
             "crane_parts": {crane["load_uid"]: {"owner": crane["owner"], "slot": crane["slot"], "support": crane["support"], "stock_position": crane["position"], "delivery_support": RIGGING} for crane in cranes if crane["slot"] and crane["slot"] != chest_beam.BEAM},
             "cranes": cranes,
             # What the floor stands carry (chest_stands.gd).

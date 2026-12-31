@@ -2382,7 +2382,14 @@ def chest_base_tasks(layout, data, park):
             behind = r(12.10-seat[2])
             approach = [[0,drop,behind],[0,drop,0] if drop else [0,0,.18],[0,0,0]]
             task = layout["crane"]["tasks"][key]
-            task.update(plan(source,seat,lift=lift,approach=approach))
+            if spec.get("station"):
+                # Lift clear before rolling the plate from the pad to hanging attitude.
+                behind = .6
+                approach = [[0,drop,behind],[0,drop,0],[0,0,0]]
+                lift.insert(0, up(.85))
+                turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
+                task["source_station"] = True
+            task.update(plan(source,seat,lift=lift,approach=approach,**turned))
             task.update(dock_fork=spec["fork"], rig_adapter="chest_lift",
                         rig_center_offset=[0,0,spec["fork"]], spreader_points=[[x,0,0] for x,_,z in spec["points"].values()])
             task["approach"] = dict(axis=[0,-1,0] if drop else [0,0,-1],distance=drop or .18)
@@ -2424,6 +2431,8 @@ def chest_base_tasks(layout, data, park):
         if key.startswith("panel_"):beside = (0,-2.55)
         if spec.get("hand"):beside = (-2.6,0)
         if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
+        # Keep the deck east of the pads and north of the neck trestles.
+        if spec.get("station"):beside = (1.95,1.45)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
@@ -2440,7 +2449,7 @@ def chest_base_tasks(layout, data, park):
         rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
-        if "rolled" in spec:layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
+        if "rolled" in spec or spec.get("station"):layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
         if spec.get("held"):layout["crane"]["ride"]["routes"][key]["seat_holds"] = False  # the crane holds it until it is fastened
         if "clear" in spec:  # Its deck on the floor there: the rider steps off.
             route = layout["crane"]["ride"]["routes"][key]

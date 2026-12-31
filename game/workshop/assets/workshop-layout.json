@@ -85,6 +85,8 @@
       "cradle_front",
       "cradle_rear",
       "hang_ring",
+      "frame_side_r",
+      "frame_side_l",
       "socket_rim",
       "socket_saddle",
       "socket_crown",
@@ -3497,6 +3499,56 @@
             "height": 0.8
           },
           "lamp_offsets": []
+        },
+        "frame_side_r": {
+          "side": [
+            0.802462,
+            0,
+            0.596703
+          ],
+          "offset": 2.430021,
+          "deck_y": -2.62,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "frame_side_l": {
+          "side": [
+            0.802462,
+            0,
+            0.596703
+          ],
+          "offset": 2.430021,
+          "deck_y": -2.62,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
         }
       }
     },
@@ -3750,6 +3802,8 @@
           "chest_cradle_1",
           "chest_cradle_2",
           "chest_ring_bed",
+          "frame_side_r_pad",
+          "frame_side_l_pad",
           "cup_rack",
           "socket_saddle_rack",
           "cup_trestles",
@@ -20539,6 +20593,348 @@
         ],
         "hand": "left_",
         "trial": "hook_ball"
+      },
+      "frame_side_r": {
+        "title": "Right side plate",
+        "payload": "assembly",
+        "load_uid": "frame_side_r",
+        "owner": "chest_base",
+        "slot": "frame_side_r",
+        "source_support": "frame_side_r_pad",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "frame_side_r_bolted"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "inner": [
+            -0.13,
+            -0.13,
+            0.02
+          ],
+          "outer": [
+            0.13,
+            0.13,
+            0.02
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -6.313,
+            1.37,
+            15.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.22,
+            1.745,
+            11.6799
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.065
+        },
+        "route_positions": [
+          [
+            -6.313,
+            1.37,
+            15.4
+          ],
+          [
+            -6.313,
+            2.22,
+            15.4
+          ],
+          [
+            -6.313,
+            5.0,
+            15.4
+          ],
+          [
+            -6.22,
+            5.0,
+            12.2799
+          ],
+          [
+            -6.22,
+            1.81,
+            12.2799
+          ],
+          [
+            -6.22,
+            1.81,
+            11.6799
+          ],
+          [
+            -6.22,
+            1.745,
+            11.6799
+          ]
+        ],
+        "source_station": true,
+        "route_rotations": [
+          [
+            0,
+            0,
+            -90
+          ],
+          [
+            0,
+            0,
+            -90
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "dock_fork": 0.72,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          0.72
+        ],
+        "spreader_points": [
+          [
+            -0.13,
+            0,
+            0
+          ],
+          [
+            0.13,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_stands"
+      },
+      "frame_side_l": {
+        "title": "Left side plate",
+        "payload": "assembly",
+        "load_uid": "frame_side_l",
+        "owner": "chest_base",
+        "slot": "frame_side_l",
+        "source_support": "frame_side_l_pad",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "frame_side_l_bolted"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "inner": [
+            -0.13,
+            -0.13,
+            0.02
+          ],
+          "outer": [
+            0.13,
+            0.13,
+            0.02
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.887,
+            1.37,
+            15.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.58,
+            1.745,
+            11.6799
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.065
+        },
+        "route_positions": [
+          [
+            -7.887,
+            1.37,
+            15.4
+          ],
+          [
+            -7.887,
+            2.22,
+            15.4
+          ],
+          [
+            -7.887,
+            5.0,
+            15.4
+          ],
+          [
+            -8.58,
+            5.0,
+            12.2799
+          ],
+          [
+            -8.58,
+            1.81,
+            12.2799
+          ],
+          [
+            -8.58,
+            1.81,
+            11.6799
+          ],
+          [
+            -8.58,
+            1.745,
+            11.6799
+          ]
+        ],
+        "source_station": true,
+        "route_rotations": [
+          [
+            0,
+            0,
+            -90
+          ],
+          [
+            0,
+            0,
+            -90
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "dock_fork": 0.72,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          0.72
+        ],
+        "spreader_points": [
+          [
+            -0.13,
+            0,
+            0
+          ],
+          [
+            0.13,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_stands"
       }
     },
     "aside": [
@@ -20582,6 +20978,8 @@
       "cradle_front",
       "cradle_rear",
       "hang_ring",
+      "frame_side_r",
+      "frame_side_l",
       "socket_rim",
       "socket_saddle",
       "socket_crown",
