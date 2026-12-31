@@ -1328,6 +1328,7 @@ func supply_hatch(stage: String, count: int = 25) -> String:
 					if not error.is_empty():return error
 				"operate":
 					if row.machine=="service_crane":
+						if row.command=="ride_call":_observe(_equipment("service_crane"),row.command)
 						if row.command=="ride_land":
 							var error: String = game.model.transfer_supported_assembly(id,"hatch_front","hatch_back")
 							if not error.is_empty():return error

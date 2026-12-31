@@ -4,6 +4,7 @@ extends CraneParticipant
 const CATCH := "hatch_catch"
 const OPENER := "hatch_opener"
 const FRAME := "hatch_frame"
+const Sling = preload("res://scripts/hatch_sling.gd")
 const Bands = preload("res://scripts/load_straps.gd")
 var bands: Bands
 var bearers: Node3D
@@ -30,11 +31,11 @@ func setup(workshop: Node) -> void:
 		bearers = Node3D.new()
 		add_child(bearers)
 		for side in [-1,1]:
-			game.primitives.box(bearers,Vector3(-5.5+.39*side,1.035,19.6),Vector3(.065,.07,1.58),game.material(Color("695644"),.88))
+			game.primitives.box(bearers,Vector3(-5.5+.39*side,1.055,19.6),Vector3(.065,.11,1.58),game.material(Color("695644"),.88))
 		bands = Bands.new()
 		bands.setup(game,2)
 		game.runtime.node(FRAME).add_child(bands)
-		sling = preload("res://scripts/hatch_sling.gd").new()
+		sling = Sling.new()
 		add_child(sling)
 		sling.setup(self)
 		game.model.changed.connect(_lay)
@@ -42,7 +43,7 @@ func setup(workshop: Node) -> void:
 
 func _lay() -> void:
 	var at: String = game.model.assemblies[FRAME].location
-	bearers.visible = at=="support:hatch_front" and game.model.milestone("chest_gear","ready") and game.model.assemblies.chest_neck.parent=="chest_base"
+	bearers.visible = at=="support:hatch_front" and game.model.milestone("chest_gear","ready") and game.model.assemblies.chest_neck.parent=="chest_base" and game.model.assemblies.socket_half_1.location=="support:socket_half_1_saddle"
 	if not at in ["support:hatch_front","support:hatch_back"]:return
 	var body: AnimatableBody3D = game.runtime.node(FRAME)
 	if not is_instance_valid(body):return
@@ -63,8 +64,10 @@ func _wrap() -> void:
 	var length := stroke if turning=="hatch_armour" else 1.0
 	for i in 2:
 		var path := PackedVector3Array()
-		for corner in [Vector2(-.86,-.081),Vector2(.86,-.081),Vector2(.86,.091),Vector2(-.86,.091),Vector2(-.86,-.081)]:
-			path.append(Vector3(-.32+.64*i,corner.x,corner.y-.0706*corner.x))
+		var x := Sling.BAND_AT*(-1 if i==0 else 1)
+		var y := Sling.HALF_LENGTH
+		for corner in [Vector2(-y,Sling.FACE),Vector2(y,Sling.FACE),Vector2(y,Sling.BACK),Vector2(-y,Sling.BACK),Vector2(-y,Sling.FACE)]:
+			path.append(Vector3(x,corner.x,corner.y-Sling.SLOPE*corner.x))
 		bands.lay(i,path,Vector3.RIGHT,Bands.length(path)*length)
 
 func _next(id: String) -> String:
@@ -259,7 +262,9 @@ func manual_proves(condition: Dictionary) -> bool:
 	var id: String = condition.get("owner","")
 	var key: String = condition.get("turned","")
 	return recipes.has(id) and recipes[id].trials.has(key) and made.has(key)
-func manual_state() -> Dictionary:return made.duplicate()
+func manual_state() -> Dictionary:
+	# The crane leaves the hatch rear face up on its trestles.
+	return made.merged({"flipped":game.model.assemblies.has(FRAME) and game.model.assemblies[FRAME].location=="support:hatch_back"})
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action==objective.get("command",""))
 func capture() -> Dictionary:return {"made":made.duplicate(),"turning":turning,"stroke":stroke,"returning":returning}
@@ -300,7 +305,7 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 func seat_holds(_uid: String = "") -> bool:return true
 
 func source_error(_uid: String = "") -> String:
-	return "" if made.has("hatch_recess") else "Fit both recesses"
+	return "" if made.has("hatch_recess") and game.model.milestone(FRAME,"strapped") else "Fit both recesses"
 
 func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
 func end_transform(frame: Transform3D,index: int) -> Transform3D:return sling.end_transform(frame,index)

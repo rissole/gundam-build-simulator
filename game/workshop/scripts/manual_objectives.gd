@@ -433,6 +433,8 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
 	elif value.get("machine")=="cup_tools" and value.has("state"):
 		if value.size()!=2 or value.state not in [{"landed":true},{"closed":true}]:found.append(prefix+"invalid cup gate")
+	elif value.get("machine")=="hatch_drive" and value.has("state"):
+		if value.size()!=2 or value.state!={"flipped":true}:found.append(prefix+"invalid hatch gate")
 	elif str(value.get("machine",""))=="core_controls" and value.has("state"):
 		var allowed := ["started","locked","tested","core_door_bench","core_hinge_block_bench"]
 		if value.size()!=2 or not value.state is Dictionary or value.state.size()!=1 or not value.state.keys()[0] in allowed or not value.state.values()[0] is bool:found.append(prefix+"invalid core gate")

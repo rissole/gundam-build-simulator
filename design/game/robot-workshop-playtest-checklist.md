@@ -8054,7 +8054,7 @@ Load “Hatch frame and armour” with `./play.command -- --stage=hatch_frame`. 
 - STEP 5 OF 7 · Three armour plates — Do both straps visibly hold all three plates?
 - STEP 7 OF 7 · Bolts from behind — Can you tell when the crane can release the hatch?
 
-New picker text — Strap the plates and turn the hatch over.
+Picker text updated in HX2 — Strap the plates and turn the hatch over. → Tighten both straps and turn the hatch over.
 
 New manual titles, goals and controls
 
@@ -8097,4 +8097,6 @@ New refusals — “Finish the catch”, “Finish the opener”, “Finish the 
 - Wide rail instruction changed from “Clamp the wide rail on Workbench 4” to “Clamp the wide rail on Workbench 2” to leave the plain wheels on G and H.
 - Outer post stock numbers changed from CH-337-B-L/R to CH-337-L/R. The shared link pin changed from CH-879-L to CH-879-F. Drawing and model references retain the originals.
 - New staged-start error “Finish the cockpit” if the cockpit is incomplete when the supplied chest leaves the track.
-- Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Secure the plates with straps and turn the hatch over.”
+- Stage instructions changed from “Test the ring with the crane and close the cup.” to “Check the ring with the crane and close the cup.” and from “Strap the plates and turn the hatch over.” to “Tighten both straps and turn the hatch over.”
+
+HX2 intake stock — CH-879-L · Link pin → CH-879-F · Link pin on both intakes. CH-879-D wires now occupy the drawer and CH-879-C cable pipes the open shelf.

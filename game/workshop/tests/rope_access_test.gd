@@ -54,6 +54,7 @@ class World extends Node3D:
 class HandStub extends RefCounted:
 	var full=false
 	func occupied() -> bool:return full
+	func payload_holder():return null
 class Progress extends RefCounted:
 	signal updated
 	var _queued=false

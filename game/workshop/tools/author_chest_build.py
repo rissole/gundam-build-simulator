@@ -267,6 +267,7 @@ def split(chest, sub, table):
 def document():
     """(what the game loads, the chapters: stage -> [title, its steps])."""
     chest = json.loads(PARTS.read_text())
+    chest_intake.stock_numbers(chest)
     gear, pieces, places = chest_neck.gear()
     chest["parts"].update(gear)
     chest["items"] += pieces

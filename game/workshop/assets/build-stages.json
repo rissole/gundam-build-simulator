@@ -427,7 +427,7 @@
       "title": "Hatch frame and armour",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Secure the plates with straps and turn the hatch over."
+      "you_do": "Tighten both straps and turn the hatch over."
     },
     {
       "id": "hatch_works",

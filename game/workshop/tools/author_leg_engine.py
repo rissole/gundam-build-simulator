@@ -57,8 +57,8 @@ OUT = HERE.parent / "assets" / "leg-engine"
 PATH = OUT / "engine-parts.json"
 ENGINES = "AB"                                       # the two in one calf
 # Numbers whose kind the game has already: the leg's own three, and the chest's seven.
-SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025")}
-CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025"}          # drawn with the chest's own model
+SHARED = {n: n.lower() for n in ("W-12", "H-12030", "H-12040", "N-36", "H-06016", "H-08030", "H-10025", "H-10030", "W-10", "H-08025", "H-16040", "H-10050", "H-06050", "R-12")}
+CHEST = {"W-12", "N-36", "H-06016", "H-08030", "H-10025", "H-16040", "H-10050", "H-06050"}          # drawn with the chest's own model
 # "trolley": the chamber and the retaining ring go by hand like the finished engine, which the leg's step carries in both.
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "trolley": "two_hand", "crane": "equipment"}
 POCKET = {"H-24050", "LG-638"}                       # by hand in the design; eight and six on a page, and lighter than the M24 screws the game pockets
@@ -260,11 +260,14 @@ def author():
                 sources[uid] = dict(family=number, model=node["model"], node=node["node"], position=flat(at), quaternion=to_quaternion(A), sub=sub)
                 if piece.way[:-1]: ways[uid] = [flat(godot(q.turn(w))) for w in piece.way[:-1]]
             if number not in hard and max(piece.size) > .03: hard[number] = solids(piece, q, A, at)
+            box = lambda: dict(type="box", position=[neat((a + b) / 2) for a, b in zip(node["low"], node["high"])], size=[neat(b - a) for a, b in zip(node["low"], node["high"])])
+            # The chest's ring lies flat the other way, so the engine's seats keep a box of their own.
+            if number == "R-12": hard[number] = [box()]
             if number in kinds or number in SHARED: continue
-            size = [b - a for a, b in zip(node["low"], node["high"])]; dense = next((d for k, d in kit.DENSITY if k in piece.made), 7800)
+            dense = next((d for k, d in kit.DENSITY if k in piece.made), 7800)
             spec = steel_spec(number, piece)
             kinds[number] = dict(family=number, variant="leg-engine", title=f"{number} \u00b7 {named(piece)}", short_title=named(piece), finish=node["finish"] or ("black rubber" if number.startswith("OR-") else "machined steel"), carry_class="pocket" if number in POCKET else CARRY[piece.carry], carry=piece.carry,
-                                 kg=float("%.2g" % (node["volume"] * dense)), collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(node["low"], node["high"])], size=[neat(v) for v in size])], **({"standard_hardware": spec} if spec else {}))
+                                 kg=float("%.2g" % (node["volume"] * dense)), collision_shapes=[box()], **({"standard_hardware": spec} if spec else {}))
         order.append(dict(sub=sub, page=page.id, title=page.title, control=page.control, where=page.where, waits=subs[sub].waits(next(i for i, g in enumerate(subs[sub].pages) if g is page)), slots=slots))
     parts = {k.lower(): v for k, v in kinds.items()}; audit_standard_hardware(parts)
     every = {uid.replace("__EA", f"__E{e}"): dict(s) for e in ENGINES for uid, s in sources.items()}

@@ -187,12 +187,9 @@ class Seats:
             else:
                 mesh, A, at = s.drawn(number, q); there = q if go == (IDENTITY, [0, 0, 0]) else None
                 T, shift = go; A, at, way = mul(T, A), [a + b for a, b in zip(act(T, at), shift)], [act(T, w) for w in way]
-            # Keep the drawing and mesh names. Stock has one suffix for
-            # handedness, and the common link pin has no handed variant.
+            # Keep the drawing and mesh names. Stock has one suffix for handedness.
             if number in HANDED:
                 number = ("CH-337" if number == "CH-337-B" else number) + ("-R" if at[0] > 0 else "-L")
-            elif number == "CH-879-L":
-                number = "CH-879-F"
             out.append((number, mesh, A, at, there, way))
         return out
 
