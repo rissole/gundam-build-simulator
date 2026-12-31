@@ -18,3 +18,4 @@ STICKS["drag"] = ("Stack the ring, disc and spring. Tighten the nut, try the yok
 STICKS["sensor"] = ("Screw the angle sensor to the back of the first cheek.", [])
 STICKS["sector"] = ("Mesh the sector with the sensor gear and clamp the split hub.", [])
 STICKS["plate"] = ("Screw the wall plate onto all four feet.", [])
+STICKS["tube"] = ("Point the bend towards the front of the cockpit and drive the pin through the tube.", [('Drive', 'pin', 'D-08050')])
