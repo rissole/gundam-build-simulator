@@ -676,6 +676,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
         return ROUTINE + ("chest_forks_crane_input_test" if by == "crane" and "eader" not in title else f"chest_ribs_{by}_input_test") + f" {hand}"
     if stage == "cockpit_wheels":return ROUTINE + "cockpit_drive_input_test cockpit_press_input_test cockpit_brake_input_test"
+    if stage == "cockpit_cage":return ROUTINE + "cockpit_light_input_test"
     if stage == "cockpit_floor":return ROUTINE + "cockpit_roll_input_test cockpit_stud_input_test cockpit_floor_hold_test"
     if stage == "chest_cup":
         if index == 5:return ROUTINE + "chest_cup_bolts_input_test"
