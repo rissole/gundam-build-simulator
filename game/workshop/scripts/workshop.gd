@@ -642,6 +642,15 @@ func refresh_assembly_collision(owner: String) -> void:
 	if not runtime or not runtime.nodes.has(owner):return
 	var root: String = model.top_level(owner)
 	var carrier: CollisionObject3D = runtime.node(root)
+	var passed: bool = model.kept_out(root) == "passed_over"
+	if carrier is RigidBody3D:
+		if passed:
+			carrier.freeze = true
+			carrier.set_meta("passed_over",true)
+			carrier.hide()
+		elif carrier.has_meta("passed_over"):
+			carrier.remove_meta("passed_over")
+			carrier.show()
 	var wanted := _wanted_solids(root)
 	var same: bool = _solids(carrier) == carrier.get_meta("solids_made",[null]) and _same_solids(wanted,carrier.get_meta("solids_wanted",[]))
 	for member in runtime.descendants(root):
@@ -649,8 +658,8 @@ func refresh_assembly_collision(owner: String) -> void:
 		# Child bodies are frozen scene frames. The top owner carries the compound,
 		# so carrying cannot leave competing solid child bodies behind.
 		if body is RigidBody3D:
-			body.collision_layer = PhysicsLayers.LOOSE_PARTS if member == root else 0
-			body.collision_mask = WORLD_MASK if member == root else 0
+			body.collision_layer = PhysicsLayers.LOOSE_PARTS if member == root and not passed else 0
+			body.collision_mask = WORLD_MASK if member == root and not passed else 0
 		if member != root and not _solids(body).is_empty():same = false
 	if same:return
 	# Each solid put on or off a body costs as much as all it holds, so a piece whose solids

@@ -9197,6 +9197,7 @@
 "ball_cradle":{"assemblies":["socket_ball"],"assembly_ids":["socket_ball"]},
 "ball_bowl":{"assemblies":["socket_ball"],"assembly_ids":["socket_ball"]},
 "turn_stand":{"assemblies":["chest_turn"],"assembly_ids":["chest_turn"]},
+"cockpit_passed":{"assemblies":["cockpit_frame"],"assembly_ids":["cockpit_frame"],"kept_out":"passed_over"},
 "chest_passed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"],"kept_out":"passed_over"},
 "chest_lift_bed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"]},
 "parts_trolley":{"parts":["ch-104","ch-105","ch-106","ch-120-l","ch-120-r","ch-138","ch-153","ch-201","ch-203","ch-204-l","ch-204-r","ch-212","ch-214","ch-222","ch-224","ch-233","ch-236","ch-243","ch-251","ch-351","ch-352","ch-353","ch-361","ch-364","ch-365","ch-803"],"place":"trolley"},

@@ -484,7 +484,15 @@ func complete(stage: String) -> String:
 		"cockpit_wheels":return supply_cockpit(stage)
 		"cockpit_cage":return supply_cockpit(stage)
 		"cockpit_panels":return supply_cockpit(stage)
-		"cockpit_interior":return supply_cockpit(stage)
+		"cockpit_interior":
+			var error := supply_cockpit(stage)
+			if not error.is_empty():return error
+			# Later starts use the supplied chest. Its finished cockpit goes
+			# with it, leaving the floor track clear for the head hoist.
+			if not game.model.milestone("cockpit_frame","ready"):return "Finish the cockpit"
+			error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
+			if error.is_empty():game.refresh_assembly_collision("cockpit_frame")
+			return error
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()
 		"chest_trial":return _socket_pages(31,34)
