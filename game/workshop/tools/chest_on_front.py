@@ -186,3 +186,5 @@ def build(chest, doc, steps, trip, down, up):
     sling = "mount_"+hatch
     fly(hatch, "Hang the hatch", "Lift by the upper bar. Bring the hatch level to both lugs.",
         chest_hatch.flight()["points"], [[0,0,-.35],[0,0,0]], True)
+    hardware("hatch", "hang", "Hinge pins", "Fit both hinge pins and rings. Plug in the hatch lead.",
+             ["CH-920-R__001","CH-920-L__001"])
