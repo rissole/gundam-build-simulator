@@ -1,0 +1,7 @@
+"""Bench operations in the design's order. A trial names the part under the hand.
+Repeated units use the same fittings and shorter groups in chest_cockpit.py.
+"""
+STICKS = {}
+SCREENS = {}
+DOOR = {}
+STICKS["bearing"] = ("Set the first cheek on stand C. Tap the bearing flush.", [('Tap', 'bearing', 'CH-753')])
