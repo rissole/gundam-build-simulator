@@ -106,8 +106,8 @@ func _pose(id: String, sid: String) -> Transform3D:
 		if turning in ["hatch_try-catch","hatch_seal"] and (part in ["CH-895-B","H-06080"] or (part=="CH-893-B" and pose.origin.y<0)):
 			var shaft: Vector3 = game.runtime.local_slot_pose(FRAME,CATCH,false).origin
 			return Transform3D(_pull(),shaft-_pull()*shaft)*pose
-		if part in ["CH-889-F","CH-889-G","D-16042","CH-889-H","CH-883"] and pose.origin.z>-.06:
-			if part in ["CH-889-H","CH-883"] and (part!="CH-883" or absf(pose.origin.x)<.50):
+		if part in ["CH-889-F","CH-889-G","D-16042","CH-889-H","CH-883"]:
+			if part=="CH-889-H" or (part=="CH-883" and absf(pose.origin.x)<.50):
 				var pivot := Vector3(0,.648,-.006)
 				var angle := Basis(Vector3.RIGHT,-.214154)
 				pose = Transform3D(angle,pivot-angle*pivot)*pose
@@ -140,6 +140,11 @@ func _pose(id: String, sid: String) -> Transform3D:
 			pose = Transform3D(Basis(Vector3.RIGHT,orbit),Vector3.ZERO)*pose
 			if family=="CH-885-D":pose.basis = Basis(Vector3.RIGHT,-orbit*66/24)*pose.basis
 			return pose
+	# Hold the two demonstration wedges proud until the tap starts.
+	if id==FRAME and sid.begins_with("CH-890-C") and turning=="":
+		var pending := _next(id)
+		if pending in ["hatch_first_wedge","hatch_wedges"] and recipes[id].trials[pending].target==sid:
+			pose.origin.z -= .04
 	if not recipes[id].trials.has(turning):return pose
 	var trial: Dictionary = recipes[id].trials[turning]
 	if sid!=trial.target:return pose

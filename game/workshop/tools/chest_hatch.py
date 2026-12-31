@@ -39,20 +39,34 @@ PAGES = {
     "seal": ("Screw on the red knob and press the seal into the groove. Pull the knob to test the catch.", "Pull", "catch", "CH-895-B"),
 }
 
+
+# The rubber is open through the middle. Four strips follow the rake of
+# the stock mesh so carrying the loop does not carry a solid door.
+SEAL = [dict(type="box", size=[1.165, .017, .008], position=[0, side*.8165, -side*.0571],
+             rotation_degrees=[-4,0,0]) for side in (-1,1)] + [
+        dict(type="box", size=[.017, 1.62, .008], position=[side*.574, 0, 0],
+             rotation_degrees=[-4,0,0]) for side in (-1,1)]
+
+
+def operate(key):
+    return dict(op="operate", machine="hatch_drive", command=key,
+                completed_by=dict(machine="hatch_drive", owner="@self", turned=key))
+
+
 def build(chest, steps, builds, trip):
     pages = [p for p in chest["order"] if p["sub"] == "hatch"]
+    assert [p["page"] for p in pages] == list(PAGES)
+    chest["parts"]["ch-895-c"].update(collision_shapes=SEAL, handling=dict(distance=.47))
     parts, sources = chest["parts"], chest["sources"]
     definitions = {}
     for owner, title, start, end in CHAPTERS[:3]:
-        if len(PAGES) <= start:
-            break
         frame = owner == FRAME
         root = None if frame else pages[start]["slots"][0]
         origin = CENTRE if frame else sources[root]["position"]
         slots, trials, gates, manual = {}, {}, {}, []
         before, shown = [], []
         gate = ""
-        for index in range(start, min(len(PAGES), 25 if frame else end)):
+        for index in range(start, len(pages) if frame else end):
             p = pages[index]
             key, name, ids = p["page"], p["title"], p["slots"]
             goal, verb, motion, grip = PAGES[key]
@@ -87,6 +101,8 @@ def build(chest, steps, builds, trip):
                     x, y, z = [round(a-b, 5) for a, b in zip(sources[uid]["position"], origin)]
                     # Pick from the exposed face, clear of the receiver.
                     slot["target"] = [x, y, (-.105 if index < 14 else .125) - .07*y] if frame else [x, y, max(.085,z)]
+                    if kind == "ch-895-c":
+                        slot["target"] = [0, -.81, .15]
                     if kind in ("ch-889-e","n-16"):
                         slot["target"] = [x, round(y-.245,5), round(.125-.07*(y-.245),5)]
                     if key == "handles" and kind.startswith("ch-893-"):
@@ -99,12 +115,15 @@ def build(chest, steps, builds, trip):
                     wanted.append(uid)
                 slots[uid] = slot
                 before = [uid]
+                if key == "wedges" and uid == ids[0]:
+                    gate = "hatch_first_wedge"
+                    trials[gate] = dict(target=uid, requires=before, verb=verb, motion=motion)
+                    actions.append(operate(gate))
             drawn.extend(ids)
             gate = "hatch_" + key
             target = next((s for s in reversed(slots) if s.startswith(grip+"__")), before[0]) if grip else before[0]
             trials[gate] = dict(target=target, requires=before, verb=verb, motion=motion)
-            actions.append(dict(op="operate", machine="hatch_drive", command=gate,
-                                completed_by=dict(machine="hatch_drive", owner="@self", turned=gate)))
+            actions.append(operate(gate))
             view = dict(title=name, sources=drawn or shown, context=shown[:] if drawn else [], offsets={},
                         direction=[.32,.32,-1 if frame and index < 14 else 1], up=[0,1,0], context_padding=.025)
             manual.append(dict(title=name, goal=goal, slots=wanted, view="components",
@@ -114,7 +133,7 @@ def build(chest, steps, builds, trip):
                           milestones=dict(ready=list(slots)), hatch=dict(trials=trials, gates=gates))
         if frame:
             definition.update(carry_class="equipment", work_locations=["support:hatch_front", "support:hatch_back"])
-            definition["milestones"]["strapped"] = [s for p in pages[8:min(len(PAGES),14)] for s in p["slots"]]
+            definition["milestones"]["strapped"] = [s for p in pages[8:14] for s in p["slots"]]
         else:
             definition.update(carry_class="two_hand", interaction="components", root_slot=root, frame_source=root,
                               work_locations=["station"], bench_span=True, only_station="bench_2_span" if owner == CATCH else "bench_3_span",
@@ -124,10 +143,9 @@ def build(chest, steps, builds, trip):
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
         definitions[owner] = definition
     for stage, title, start, end in CHAPTERS:
-        if len(PAGES) > start:
-            owner = FRAME if start >= 8 else stage
-            first = start-8 if owner == FRAME else 0
-            steps[stage] = [title, [[owner, i] for i in range(first, first+min(end,len(PAGES))-start)]]
+        owner = FRAME if start >= 8 else stage
+        first = start-8 if owner == FRAME else 0
+        steps[stage] = [title, [[owner, i] for i in range(first, first+end-start)]]
     return definitions
 
 
