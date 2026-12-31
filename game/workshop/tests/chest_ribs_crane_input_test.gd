@@ -58,7 +58,8 @@ var barred:=false
 func in_the_way() -> void:
 	barred=true
 	var hoist: Node3D=game.equipment.get_equipment("floor_hoist");var was: Transform3D=hoist.global_transform
-	hoist._stand(Transform3D(Basis.IDENTITY,Vector3(-5.85,0,13.63)));await frames(4)
+	var deck: Vector3=ride._deck_transform(crane._load_beam(crane.route.back()))*ride.platform.position
+	hoist._stand(Transform3D(Basis.IDENTITY,Vector3(deck.x,0,deck.z)));await frames(4)
 	var landing: Variant=game.manual_cue_marker.pointed
 	var why: Array[String]=[]
 	await super.hold_key(KEY_C,func():

@@ -27,6 +27,7 @@ func walk(part: PackedStringArray) -> void:
 	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999,stop,start)
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
+	print("CLOCK ",", ".join(walk_.clock.keys().map(func(part_):return "%s %d ms"%[part_,walk_.clock[part_]/1000])))
 	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded, %d parts taken first in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,walk_.others,Time.get_ticks_msec()-began])
 	# The last click can still be playing when its scene exits. Only wait for
 	# active one-shots and bound the wait even if the audio driver stalls.

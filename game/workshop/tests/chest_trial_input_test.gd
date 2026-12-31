@@ -157,9 +157,10 @@ func magnets(ride: Node) -> void:
 	driver.tap(KEY_E)
 	await frames(3)
 
-func park_hook(at: Vector3) -> void:
+func park_hook(at: Vector3, turn := 0.0) -> void:
 	var hoist: Node = drive.trial.hoist
-	var frame := Transform3D(Basis.IDENTITY,Vector3(at.x,0,at.z+hoist.data.reach))
+	var way := Basis(Vector3.UP,turn)
+	var frame := Transform3D(way,Vector3(at.x,0,at.z)+way*Vector3.BACK*float(hoist.data.reach))
 	hoist._stand(frame)
 	hoist.height = at.y
 	hoist._pose()
@@ -186,7 +187,8 @@ func floor_trip(key: String) -> void:
 	if key in ["recover","draw_outer"]:await saves(key+" under load")
 	var goal: Vector3 = trial.hook_at(id,trial.target_pose(key),drive._done("upright"))
 	if key.begins_with("lift") or key=="recover":
-		await park_hook(goal+Vector3.UP*.12)
+		# The ball's cradle is at the north end of its rack, its shelves south of it.
+		await park_hook(goal+Vector3.UP*.12,PI if key=="recover" else 0.0)
 		await lower_to(goal.y)
 	else:await park_hook(goal)
 	await sling(key)

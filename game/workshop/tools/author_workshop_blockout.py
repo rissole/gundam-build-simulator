@@ -935,8 +935,8 @@ def floor_hoist():
     for kind, load in loads.items():
         for row in (load, *load.get("copies", {}).values()):
             row["kg"] = stock[kind]["kg"]
-    # Down to where the flattest load with two eyes, the neck's bottom plate, lies on the floor.
-    return dict(home=FLOOR_HOIST, hook=[.395, 2.75], reach=1.55, stroke=.12,
+    # Down to where the flattest load with two eyes, the upper shelf plate on its spread sling, lies on the floor.
+    return dict(home=FLOOR_HOIST, hook=[.345, 2.75], reach=1.55, stroke=.12,
                 solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
                                   [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
                                   [-.37, .37, .95, 1.054, .54, .614],
@@ -2505,7 +2505,7 @@ def chest_base_tasks(layout, data, park):
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
         if key == "neck_spoke":wait = [.27,.035,2.14]
-        if key == "mount_chest_top":wait = [0,.035,2.30]
+        if key in ("mount_chest_top", "header_1"):wait = [0,.035,2.30]
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
@@ -2906,6 +2906,7 @@ def module_store_rides(rides):
     # Keep the pauldron rider inside C1 to clear the gantry on approach.
     # The wider baseplate pickup needs its rider outside the rack.
     rides["left_pauldron"].update(offset=2.3)
+    rides["right_pauldron"].update(side=[1,0,0],offset=3.65)
     rides["head_baseplate_to_fixture"].update(offset=6.65)
     for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)

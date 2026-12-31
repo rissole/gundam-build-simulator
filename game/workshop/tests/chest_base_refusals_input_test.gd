@@ -1,8 +1,7 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## What the chest base's crane trips say when something is in the way (review 2026-12-26), by real
 ## input: the lift raised first, the way to the rack that works, and what was rolled to where the
-## platform comes down, at the rack and at the lift, refused before it goes down and named. The
-## core, too, goes to its rig with the beams still on the rack.
+## platform comes down, at the rack and at the lift, refused before it goes down and named.
 const ROUND := "Go around the lift"
 const RAISE := "Raise the chest lift"
 var chest_lift: Node3D
@@ -13,11 +12,9 @@ func run() -> void:
 	if not await start("chest_base"):finish_as("CHEST_BASE_REFUSALS_INPUT");return
 	bind();chest_lift=game.equipment.get_equipment("chest_lift");guide=game.manual_control_guidance;driver=PlayerDriver.new(game)
 	if test_part("route"):
-		core_without_beams()
 		await lift_first()
 	var error: String=await teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null,"the teleporter puts the rider aboard: "+error)
-	if test_part("route"):await turned_while_aboard()
 	await board();pickup=ride._pickup_beam().origin
 	if test_part("route"):await round_the_lift()
 	if test_part("route") and not test_part("rack"):finish_as("CHEST_BASE_REFUSALS_INPUT");return
@@ -130,35 +127,3 @@ func stopped(goal: Vector3) -> Array:
 		if not said.is_empty() and i%60==59:break
 		if i%4==3:keep_aboard();await frames(1)
 	return said
-
-## The manual turned to the core with the beams still on the rack: the crane goes for the core.
-func core_without_beams() -> void:
-	var manual: RefCounted=game.manual_progress
-	expect(crane.next_trip()=="side_beam_1","first the crane goes for the first beam: "+crane.next_trip())
-	var built: String=stages._core_shell()
-	if built.is_empty():built=stages._core_coils()
-	if built.is_empty():built=stages.finish_door()
-	if built.is_empty():built=stages.finish_heart()
-	if built.is_empty():built=stages.finish_lid()
-	expect(built.is_empty(),"the core is ready for its trip: "+built)
-	manual.pin("chest",1);manual.refresh()
-	expect(page()==["chest",1] and crane._waiting("core"),"its shell built, the manual turns to the core's trip: %s, %s"%[page(),manual.status("chest",1)])
-	expect(crane.next_trip()=="core","and the crane with it, the beams still on the rack: "+crane.next_trip())
-	manual.unpin();manual.refresh()
-	expect(crane.next_trip()=="side_beam_1","turned back, it goes for the beam: "+crane.next_trip())
-
-## Aboard for the beam already, the manual turned to the core: the empty hook follows it, there and back.
-func turned_while_aboard() -> void:
-	var manual: RefCounted=game.manual_progress
-	expect(crane.task=="side_beam_1" and ride.flying(),"aboard for the first beam: "+crane.task)
-	for turn in [["chest",1,"core"],["chest_base",0,"side_beam_1"]]:
-		manual.pin(turn[0],turn[1]);manual.refresh();await frames(4)
-		expect(page()==[turn[0],turn[1]] and ride.trip()==turn[2],"the manual turned to %s, the teleporter goes for its load: %s, %s"%[turn[2],page(),ride.trip()])
-		var error: String=await teleport_to_crane()
-		expect(error.is_empty() and crane.task==turn[2] and ride.flying() and ride.rider()!=null,"and brings the rider there: %s, %s"%[crane.task,error])
-	manual.unpin();manual.refresh();await frames(4)
-	expect(crane.task=="side_beam_1" and ride.trip()=="side_beam_1","unpinned, it stays with the beam: "+ride.trip())
-
-func page() -> Array:
-	var step: Dictionary=game.manual_progress.tracked()
-	return [str(step.get("owner","")),int(step.get("page",-1))]

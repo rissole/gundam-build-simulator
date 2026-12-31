@@ -170,3 +170,14 @@ func check_head_lane() -> void:
 	for cm in range(100,801):
 		if hoist._depth(Transform3D(Basis.IDENTITY,Vector3(-7.5,0,cm*.01)))>0:blocked.append(cm)
 	expect(blocked.is_empty(),"Empty hoist clears the finished head at x = -7.5, blocked cm "+str(blocked.slice(0,3)))
+	# The bench comes up on floor where racks stood before.
+	var bench: StaticBody3D = game.equipment.get_equipment("head_hoist").bench
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var within := {}
+	for col in bench.find_children("*","CollisionShape3D",false,false):
+		if col.disabled or not col.shape is BoxShape3D:continue
+		var query := PhysicsShapeQueryParameters3D.new();query.shape = BoxShape3D.new();query.shape.size = (col.shape.size-Vector3.ONE*.02).max(Vector3.ONE*.005)
+		query.transform = col.global_transform;query.collision_mask = PhysicsLayers.WORLD;query.exclude = [bench.get_rid()]
+		for hit in space.intersect_shape(query,16):
+			if hit.collider.global_position.y > -.5 and hit.collider.has_meta("player_name"):within[str(hit.collider.get_meta("player_name"))] = true
+	expect(within.is_empty(),"The head's bench stands in nothing: "+str(within.keys()))

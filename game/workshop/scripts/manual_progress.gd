@@ -21,6 +21,8 @@ var _claims: Array[String] = []
 var _bound: Dictionary = {}
 var _data: Dictionary = {}
 var _status: Dictionary = {}
+## The rows are a machine's own, which has no pages to read (standalone()).
+var _alone := false
 var _evaluation: Dictionary = {}
 var _order: Array[Dictionary] = []
 var _queued: bool = false
@@ -193,6 +195,7 @@ func refresh() -> void:
 			flat.append({"owner":step.owner,"page":step.definition})
 			rows.append({"owner":step.owner,"authored":step.authored,"page":int(step.page),"title":str(step.title),"definition":step.definition,"chapter":chapter,"index":index+1,"count":count})
 	var machine := standalone()
+	_alone = machine!=null
 	if machine!=null:
 		_order = rows
 		_status.clear()
@@ -244,7 +247,7 @@ func status(owner: String, page: int) -> String:
 
 func evaluation(owner: String, page: int) -> Dictionary:
 	var key := _key(owner,page)
-	if _status.has(key) and not _evaluation.has(key) and standalone()==null:
+	if _status.has(key) and not _evaluation.has(key) and not _alone:
 		_evaluation[key] = Objectives.evaluate(game,owner,_manual(owner)[page])
 	return _evaluation.get(key,{})
 

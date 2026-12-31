@@ -137,8 +137,9 @@ func glows(kind: String) -> bool:return shelf_glows(game,kind)
 ## Turned to the open floor in front of its place, the player walks off with the part.
 func walked_off(sid: String) -> bool:
 	var bin: Node3D=game.bins[CALF[sid][0]];var from: Vector3=game.player.global_position
-	# Out of the parts hall by its aisle, or straight ahead from an end bay.
-	var way:=Vector3.BACK
+	# Out of the parts hall by its aisle, or straight ahead from an end bay; the brow
+	# plates' rack stands before the inner stay's.
+	var way:=Vector3.LEFT if sid=="inner_calf_stay" else Vector3.BACK
 	driver.look(game.camera.global_position+way*5);await frames(30)
 	driver.key(KEY_W);await frames(75);driver.key(KEY_W,false);await frames(4)
 	var gone: float=(game.player.global_position-from).dot(way)

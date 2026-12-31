@@ -454,6 +454,10 @@ func add_load_hulls(hulls: Array, frame: Transform3D, rise: float) -> void:
 		contacts.append(game.runtime.node(stand.ID).get_rid())
 		for other in [A,B]:
 			if game.model.assemblies[other].location.ends_with("_peg"):contacts.append(game.runtime.node(other).get_rid())
+	if id==BALL and stand._next()=="recover":
+		# Home, it sinks between the two rubber pads on its rack.
+		var home: Vector3 = hook_at(id,target_pose("recover"),stand._done("upright"))
+		if ((hook-home)*Vector3(1,0,1)).length()<.1:contacts.append(game.storage.racks.get_node("ChestRackC1/ChestRackC1Solid").get_rid())
 	hulls.append([size,at,at,contacts])
 
 func pose_load() -> void:

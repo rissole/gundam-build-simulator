@@ -25,6 +25,7 @@ var data: Dictionary
 var stocked := {}
 var _build := Builder.new()
 var _body: StaticBody3D
+var _stowed := false
 
 func setup(shelves: Node) -> void:
 	storage = shelves;name = "ChestRacks"
@@ -98,6 +99,17 @@ func _rack(rack: Dictionary, places: Array) -> void:
 			_member("ball_pad_"+str(side),Vector3(24.06+.19*side,.225,4.67),Vector3(.05,.09,.5),"pad","rail_1")
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
+
+## The head's bench comes up where the brow and cheek plates stood: by then they are all on the chest.
+func _stow() -> void:
+	var head: Node = storage.game.equipment.get_equipment("head_hoist") if storage.game.get("equipment") != null else null
+	if _stowed or head == null or head.bench == null:return
+	_stowed = true
+	for id in ["armour_front","armour_crossbar"]:
+		var frame: Node3D = get_node(id.to_pascal_case())
+		frame.hide()
+		for body in frame.find_children("*","CollisionObject3D",true,false):
+			body.collision_layer = 0;body.collision_mask = 0
 
 ## What a number's pieces lie or stand on.
 func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
@@ -290,6 +302,7 @@ func loads(kind: String) -> Array:
 func refresh() -> void:
 	for kind in stocked:
 		if not stocked[kind].trips.is_empty() and _lying(stocked[kind]) != stocked[kind].lying:restock(kind,storage.stock_counts.get(kind,0))
+	_stow()
 
 ## `count` pieces of a kind are left: they stand where they stood, and the bin is at the next one.
 func restock(kind: String, count: int) -> void:
