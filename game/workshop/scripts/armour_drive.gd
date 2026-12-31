@@ -43,6 +43,7 @@ func _stand(id: String, side: int) -> void:
 			game.primitives.box(frame,Vector3(x,.1+leg/2,z),Vector3(.072,leg,.072),steel)
 			game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
 			if roof:
+				_solid(frame,Vector3(x,high/2,z),Vector3(.14,high,.15))
 				game.primitives.box(frame,Vector3(x,.05,z),Vector3(.14,.10,.15),rubber)
 				continue
 			var wheel := MeshInstance3D.new()
@@ -59,19 +60,43 @@ func _stand(id: String, side: int) -> void:
 		game.primitives.box(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
-			game.primitives.box(frame,Vector3(0,high-.015,z*.75),Vector3(width*2,.03,.05),steel)
+			var rail := Vector3(0,high-.015,z*.75)
+			game.primitives.box(frame,rail,Vector3(width*2,.03,.05),steel)
+			_solid(frame,rail,Vector3(width*2,.03,.05))
+			_solid(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06))
+			for end in [-1,1]:
+				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
+				game.primitives.box(frame,Vector3(end*1.60,high+.08,z),Vector3(.04,.16,.09),steel)
 		if not roof and side!=0:
 			var fork := Vector3(-.25*side,high-.025,z)
 			game.primitives.box(frame,fork,Vector3(.22,.07,.14),pad)
 			for jaw in [-1,1]:
 				game.primitives.box(frame,fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
+	frame.set_meta("player_name","Armour stand")
+	if roof:return
+	_solid(frame,Vector3.UP*high/2,Vector3(2*width+.08,high,2*depth+.08))
+	if side==0:
+		# Stops outside the tunnel floor, below the spacer tubes.
+		for end in [-1,1]:
+			game.primitives.box(frame,Vector3(.525*end,.405,0),Vector3(.2,.04,.4),steel)
+			game.primitives.box(frame,Vector3(.615*end,.51,0),Vector3(.03,.17,.15),pad)
+		return
+	# Fork tops 1.10 m above the floor. Leave a 32 mm throat for the
+	# middle web and a clear path from the front for the slotted shelves.
+	for end in [-1,1]:
+		var x: float = -.25*side+end*.061
+		game.primitives.box(frame,Vector3(x,.66,.56),Vector3(.065,.82,.07),steel)
+		game.primitives.box(frame,Vector3(x,.25,.47),Vector3(.065,.07,.25),steel)
+		game.primitives.box(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9),pad)
+		_solid(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9))
+
+func _solid(frame: Node3D, at: Vector3, size: Vector3) -> void:
 	var solid := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2*width+.08,high,2*depth+.08)
+	box.size = size
 	solid.shape = box
-	solid.position.y = high/2
+	solid.position = at
 	frame.add_child(solid)
-	frame.set_meta("player_name","Armour stand")
 
 func _lay() -> void:
 	for id in recipes:
@@ -124,7 +149,7 @@ func _show(id: String) -> void:
 			mesh.transform = _pose(id,sid)
 	# Refresh the solids on release and after restore. During the push
 	# the stands carry their own collision and the web follows the drag.
-	if turning==JOIN:
+	if turning==JOIN and id==FRONT:
 		for col in game.runtime.node(id).get_children():
 			if not col is CollisionShape3D:continue
 			var uid: String = col.get_meta("physical_uid","")
@@ -159,6 +184,9 @@ func controls() -> Array[Dictionary]:
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
 			if key==JOIN:point.z += .545
+			# The four folded plates are gripped at the upper lip.
+			if key=="roof_r1":point.y += .125
+			if key=="roof_n2":point.y += .33
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],
 				"outline":true,"input":"drag","drag_verb":trial.verb}
 			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.065,extra))
@@ -261,4 +289,3 @@ func apply(data: Dictionary) -> void:
 		_show(id)
 		game.refresh_assembly_collision(id)
 	game.components.invalidate_candidate_geometry()
-

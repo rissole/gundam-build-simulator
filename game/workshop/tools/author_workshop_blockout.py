@@ -892,8 +892,11 @@ def floor_hoist():
         if part["carry"] != "hoist":
             continue
         w, h, d = part["collision_shapes"][0]["size"]
+        # The upper shelf goes in at 2.375 m. Spread the sling to
+        # keep the hook below its stop through the horizontal slide.
+        span = .25 if family == "CH-902-C" else .18
         def eyes(sign):
-            return dict(normal=[0, sign, 0], eyes=[[s*.18 if w>d else 0, sign*h/2, 0 if w>d else s*.18] for s in (-1, 1)])
+            return dict(normal=[0, sign, 0], eyes=[[s*span if w>d else 0, sign*h/2, 0 if w>d else s*span] for s in (-1, 1)])
         load = loads[family.lower()] = eyes(1)
         if family in ("CH-902-C", "CH-929"):
             load["copies"] = {family+"__002": eyes(-1)}
