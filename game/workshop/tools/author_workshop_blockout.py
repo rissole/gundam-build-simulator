@@ -2501,6 +2501,7 @@ def chest_base_tasks(layout, data, park):
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
         if key == "neck_spoke":wait = [.27,.035,2.14]
+        if key == "mount_chest_top":wait = [0,.035,2.30]
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.

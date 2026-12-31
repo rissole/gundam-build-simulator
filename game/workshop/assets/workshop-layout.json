@@ -3784,16 +3784,16 @@
         },
         "mount_chest_top": {
           "side": [
-            0.173648,
+            1.0,
             0,
-            -0.984808
+            0.0
           ],
-          "offset": 3.4,
+          "offset": 3.8,
           "deck_y": -2.8,
           "boarding_offset": [
-            -0.15,
+            0,
             0.035,
-            2.0
+            2.3
           ],
           "pickup_capture": {
             "radius": 0.6,
