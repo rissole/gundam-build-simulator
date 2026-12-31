@@ -2389,6 +2389,20 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        # The shelves are already fitted. Enter behind them with the posts,
+        # from the open inner edge with each web, and in front with the brow.
+        # Keep the broad folded brow entirely outside the frame on descent.
+        if key.startswith(("panel_ch_903_", "panel_ch_905_", "panel_ch_917_")):
+            task = layout["crane"]["tasks"][key]
+            if key.startswith("panel_ch_903_"):
+                entry = [0, 0, .4]
+            elif key.startswith("panel_ch_905_"):
+                entry = [-.4 if key.endswith("_001") else .4, 0, 0]
+            else:
+                entry = [0, .05, -1.2]
+            distance = math.hypot(*entry)
+            task["approach"] = dict(axis=[r(-v/distance) for v in entry], distance=r(distance))
+            task.update(plan(source,seat,lift=lift,approach=[[entry[0],r(5.0-seat[1]),entry[2]],entry,[0,0,0]]))
         if "armour_entry" in spec:
             task = layout["crane"]["tasks"][key]
             if "mate_within" in spec:task["mate_within"] = spec["mate_within"]
