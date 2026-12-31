@@ -54,3 +54,4 @@ DOOR["second"] = ("Press the right post onto the free ends of the rails.", [('Pr
 DOOR["pins"] = ("Drive a cross pin through each rail key.", [('Drive', 'pin', 'D-06030')])
 DOOR["sheet"] = ("Hang the inner sheet and tighten the ten screws.", [('Tighten', 'screw', 'H-06012')])
 DOOR["bush"] = ("Fit the shaft bush with both seals and the ring nut.", [])
+DOOR["seal"] = ("Press the door seal into the groove all the way round.", [('Press', 'seal', 'CH-606')])
