@@ -65,7 +65,7 @@ def select(paths, cases, seconds):
         elif key in ("run_review", "review_rules", "player_text"):
             names = ["test_review_rules"]
         elif path == "play.command":
-            names = ["test_play_command", "stage_launch"]
+            names = ["test_play_command", "workshop_smoke_test"]
         elif rel.startswith("tests/"):
             names = {"test_source_assets": ["source_assets"]}.get(key, [])
         elif rel.startswith("assets/") and item.suffix == ".json" and (
@@ -73,7 +73,7 @@ def select(paths, cases, seconds):
             names = ["test_pages"]
         if not names and (path.startswith(PREFIX) or path.startswith("models/")):
             if not (ROOT / path).exists():
-                names = ["runner_contracts"] if rel.startswith("tests/") else ["stage_launch"]
+                names = ["runner_contracts"] if rel.startswith("tests/") else ["workshop_smoke_test"]
             else:
                 remaining.append(path)
                 continue
@@ -94,7 +94,7 @@ def select(paths, cases, seconds):
             hits = readers[path.removeprefix(PREFIX).removesuffix(".import")]
             if not hits:
                 unmatched.append(path)
-                hits = ["stage_launch"] if path.startswith((PREFIX + "scripts/", PREFIX + "scenes/")) or "/assets/" in path else ["runner_contracts"]
+                hits = ["workshop_smoke_test"] if path.startswith((PREFIX + "scripts/", PREFIX + "scenes/")) or "/assets/" in path else ["runner_contracts"]
             for name in sorted(hits, key=rank)[:2]:
                 selected.setdefault(name, path)
     return selected, sorted(deferred - selected.keys()), unmatched
