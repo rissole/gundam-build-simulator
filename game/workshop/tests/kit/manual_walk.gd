@@ -440,6 +440,31 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
 				if not m.stored():return "The build missed its shelf"
+			if id=="armour_drive" and m.recipes.get(owner,{}).has("sling"):
+				var sling: Dictionary=m.recipes[owner].sling
+				var hoist: Node3D=m.hoist
+				var apex: Vector3=m._apex(owner)
+				if command==sling.hook:
+					# Line up over the straps before attachment. Leaving the hoist
+					# at its parking spot stretches the straps across the hall.
+					hoist.height=apex.y
+					hoist._stand(Transform3D(Basis.IDENTITY,Vector3(apex.x,0,apex.z+hoist.data.reach)))
+					hoist._pose()
+					if hoist._depth(hoist.global_transform)>0:return "hoist blocked by "+str(hoist._met)
+				if command in [sling.raised,sling.release]:
+					# Raising the frame, not just completing the pump objective,
+					# opens the space where the three skins go.
+					var lift:=.50 if command==sling.raised else 0.0
+					var blocked: String=hoist._in_the_way(hoist.global_transform,apex.y+lift-hoist.height)
+					if not blocked.is_empty():return blocked
+					hoist.height=apex.y+lift
+					hoist._pose()
+					if command==sling.raised:return ""
+				if command in [sling.hook,sling.release]:
+					var error: String=m._hook_error(owner,command)
+					if not error.is_empty():return error
+					sync()
+					probe("at the hook")
 			# A page may work a piece of another build: the strap on the waist's page is the chest's.
 			var whose: String=objective.get("completed_by",{}).get("owner","@self")
 			m.work(owner if whose=="@self" else whose,command)

@@ -28,6 +28,17 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 	straps = preload("res://scripts/load_straps.gd").new()
 	add_child(straps)
 	straps.setup(game,2)
+	# The two webbing loops share one steel eye. The outline can follow
+	# this grip independently of the MultiMesh used to draw the straps.
+	var eye := TorusMesh.new()
+	eye.inner_radius = .045
+	eye.outer_radius = .06
+	eye.rings = 24
+	eye.ring_segments = 8
+	strap_eye.mesh = eye
+	strap_eye.material_override = game.material(Color("99a7ad"),.36)
+	strap_eye.rotation.x = PI/2
+	straps.add_child(strap_eye)
 	straps.hide()
 	game.model.changed.connect(_lay)
 	_lay.call_deferred()
@@ -415,7 +426,7 @@ func controls() -> Array[Dictionary]:
 			if key=="roof_n2":point.y += .33
 			if trial.verb in ["Hook on","Unhook"]:
 				point = hoist.hook() if id==slung else _apex(id)
-				result.append(control_entry(straps,key,"Straps",.12,{"point":point,"outline":true,
+				result.append(control_entry(strap_eye,key,"Straps",.12,{"point":point,"outline":true,
 					"allowed":[hoist.body,game.assembly_node(id)],"allow_body_hit":true,
 					"on_build":id,"on_work":true,"input":"drag","drag_verb":trial.verb}))
 				continue
@@ -590,6 +601,7 @@ func apply(data: Dictionary) -> void:
 var hoist: Node
 var previous_fixture: Node
 var straps: MultiMeshInstance3D
+var strap_eye := MeshInstance3D.new()
 var slung := ""
 var rise := 0.0
 
@@ -635,6 +647,8 @@ func _sync_hook() -> void:
 	elif waiting!="":_loops(waiting,_apex(waiting))
 
 func _loops(id: String, top: Vector3) -> void:
+	strap_eye.global_position = top-Vector3.UP*.045
+	top -= Vector3.UP*.098
 	var side: float = recipes[id].sling.side
 	for i in 2:
 		var base: Vector3 = game.assembly_node(id).global_position+Vector3((-.475 if i==0 else .47)*side,rise+.048,.65)
