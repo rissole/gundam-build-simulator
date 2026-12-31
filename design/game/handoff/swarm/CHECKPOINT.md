@@ -3,6 +3,32 @@
 **The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
 the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70).**
 
+## Start here (1 January, 09:30 AEDT)
+
+One thing is in flight: **the second full run of batch 71**, GitHub 53041418292 on `150df7b3b`.
+
+- Attempt 1 has no result: all 49 save jobs passed, but GitHub's machine was a third slower and the job met its 20 minute limit in the
+  same second, so no test part started. Attempt 2 is the same commit, started 08:52 AEDT; the last full run of the branch took an hour.
+- **At 09:26 half its parts were done, one red:** part 22, `engine_star_test`: "one more click drives every remaining screw" and "one pocket
+  identity per hole". Cause not looked at yet. Read the other parts when the run has ended.
+- **Once green:** merge the branch to main as batch 71 (review and affected tests first, by the board's merge rule), update this file and the
+  [board](board.md), then item 4 below.
+- **Red:** `reds.sh 53041418292 DIR PART...` prints the red cases of each red part. Mend them on BE2, run each case on the Mac, and only
+  then the next full run.
+- **Don't dispatch a blank run on `swarm/second-engine` while this one runs:** it cancels it. The branch has moved on past `150df7b3b`
+  by the workflow, the runner and documents only, so the run still speaks for the game.
+- **Main** has batch 70 and no full run of it yet. Its scheduled one starts at 00:17 UTC (11:17 AEDT): read it, the chest is judged there.
+
+**New: GitHub keeps the staged saves between runs** (user: yes, 1 January). Shown on GitHub with a short chain of five
+saves (run 53046100606): cut off by its limit it kept the four whose jobs had passed, the rerun made the fifth, the next made none. Not yet
+seen with all 49. How it works:
+[TESTING.md](../../../../game/workshop/tests/TESTING.md), "Staged-save fixtures". Main gets it with batch 71. The gain is reruns and
+changes to tests, tools and documents; any change to game code, layout or parts still makes all saves again, 14 to 18 of the 20 minutes.
+If a full run meets the limit again, rerun its failed jobs: it carries on (on main only once batch 71 is there). The limit itself stays (AGENTS.md).
+
+The helper scripts (`push.sh`, `reds.sh`, `wait-runs.sh`, `gh-test.sh`, `new-worktree.sh`, `astra-lead.sh`) are kept outside the project
+in `~/.local/share/christmas-swarm/checkpoint-2027-01-01`. Three of them, `astra-*.sh` and `gh-test.sh`, name the old scratch folder: set it first.
+
 ## Where the chest is
 
 On main: the chest and the core are the player's own build, and they go onto the robot. Backpack, both arms and head are still blocks;
@@ -57,11 +83,12 @@ Shown before the merge, each by its own case or staged run on the Mac:
    `chest_beam_fixings_input_test`, out of time: it walked to spots with no view of the part. The hand cases ask a ray first now
    (`kit/bed_input.gd`, `3912025f2`), and all 145 cases that use the helper pass on the Mac. There was no fifth full run; main's own next one
    covers it.
-3. **Batch 71** in worktree BE2, branch `swarm/second-engine`: the second engine and head pages 70 to 98. First full run 53027261153 on
-   `69256dc4a`: 28 red. Causes found: the finger cases expect the range finder on its shelf, and the head has it by then; the engine cart
-   parked itself on a load; `manual_order` swapped the crane's load by halves; the plate rack has four tiers now; eight walks ran out of time.
-   Mends are in BE2. Then its second full run, then main. After any merge regenerate in this order with `GODOT_BIN` set:
-   `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a fault.
+3. **Batch 71** in worktree BE2, branch `swarm/second-engine`: the second engine and head pages 70 to 98 (`swarm/head-join` and
+   `swarm/head-bowl` are both in it). First full run 53027261153 on `69256dc4a`: 28 red in 11 of 32 parts. Causes found: the finger cases
+   expect the range finder on its shelf, and the head has it by then; the engine cart parked itself on a load; `manual_order` swapped the
+   crane's load by halves; the plate rack has four tiers now; eight walks ran out of time. Mended in `56f110eea` and `150df7b3b`.
+   **Second full run: 53041418292 on `150df7b3b`, attempt 2, see "Start here".** After any merge regenerate in this order with `GODOT_BIN`
+   set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a fault.
    `push.sh` takes the worktree's NAME (`push.sh BE2`) and scans for about nine minutes: check the remote commit before a run.
 4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
    ([HEAD-resume.md](HEAD-resume.md)).
