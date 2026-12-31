@@ -73,7 +73,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 		stages.supply_cables(from-1)
 		await _ticks(3)
 		sync()
-	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
+	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_controls","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)

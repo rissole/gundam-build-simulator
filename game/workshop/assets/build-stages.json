@@ -402,6 +402,13 @@
       "you_do": "Reverse the tube bend for the other wall."
     },
     {
+      "id": "cockpit_controls",
+      "title": "Cockpit controls",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Hang both sticks and plug in the leads."
+    },
+    {
       "id": "pilot_door",
       "title": "Cockpit door",
       "group": "torso",

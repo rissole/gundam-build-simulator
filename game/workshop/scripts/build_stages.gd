@@ -228,6 +228,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("cockpit_work").made.has("light"),"Press the lens")
 			_location(errors,"cockpit_frame","station:floor_track")
 			_need(errors,model.milestone("cockpit_frame","cage"),"Finish the cage")
+		"cockpit_controls":
+			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_interior":
 			_location(errors,"cockpit_frame","station:floor_track")
 			_need(errors,model.milestone("cockpit_frame","panels"),"Finish the panels")
@@ -486,6 +488,7 @@ func complete(stage: String) -> String:
 		"cockpit_wheels":return supply_cockpit(stage)
 		"cockpit_cage":return supply_cockpit(stage)
 		"cockpit_panels":return supply_cockpit(stage)
+		"cockpit_controls":return supply_cockpit(stage)
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()

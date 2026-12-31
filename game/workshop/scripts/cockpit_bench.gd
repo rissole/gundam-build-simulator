@@ -150,7 +150,16 @@ func _pose(id: String, sid: String) -> Transform3D:
 		var gas := "gas1" if pose.origin.x>-.38 else "gas2"
 		var amount := travel if mode==gas else 1.0 if made.has("door_springs_charge_"+gas) else 0.0
 		pose.origin -= Vector3(0,1,.019713).normalized()*GAS_STROKE*amount
-	if id.begins_with("stick_"):pose = _stick(id,sid,pose,mode,travel)
+	if id.begins_with("stick_"):
+		if game.model.assemblies[id].parent=="cockpit_frame":
+			var lever: float = game.equipment.get_equipment("cockpit_work").ride.lever
+			# The second wall plate faces the other way. The grip still
+			# moves towards the pilot on both sides.
+			var angle := deg_to_rad(15.2)*lever*(1 if id=="stick_1" else -1)
+			if sid in rows.trigger or sid in rows.grip or sid in rows.tube:
+				return _rotate(pose,PIVOT,Vector3.RIGHT,angle)
+			return _stick(id,sid,pose,"forward" if angle>0 else "pull",absf(lever))
+		pose = _stick(id,sid,pose,mode,travel)
 	if id==DOOR and mode in ["throw","outside"]:return _door(sid,pose,travel)
 	if mode=="latch" and (sid==trial.target or sid==rows.latch[4]):
 		return _rotate(pose,Vector3(0,-.0055,.375),Vector3.RIGHT,PI*.5*travel)
@@ -300,7 +309,9 @@ func work(id: String, key: String) -> void:
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if not recipes.has(id) or game.model.bare_piece(id):return ""
-	if _next(id)=="":return "Use the crane" if id==DOOR else "On the rack"
+	if _next(id)=="":
+		if id.begins_with("stick_"):return ""
+		return "Use the crane" if id==DOOR else "On the rack"
 	return "Finish the test" if _ready_for(id,_next(id)) else "Finish the build"
 
 func placement_error(owner: String, sid: String) -> String:
@@ -345,7 +356,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 			for sid in recipes[id].trials[key].requires:
 				if model.assemblies[id].slots[sid]=="":return bad
 			count += 1
-		if (model.assemblies[id].location=="station:"+id+"_rack")==pending:return bad
+		var tray: Dictionary = model.assemblies[id]
+		var delivered: bool = tray.location=="station:"+id+"_rack" or tray.parent=="cockpit_frame" or tray.location in ["held","support:crane_rigging"] or tray.location=="loose" and not pending
+		if delivered==pending:return bad
 	if count!=data.made.size():return bad
 	return []
 

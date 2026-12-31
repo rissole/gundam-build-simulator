@@ -37,7 +37,7 @@ func setup(workshop: Node, lift: Node = null) -> void:
 			jobs[key].owner = owner
 		for sid in spec.slots:
 			if spec.slots[sid].has("hand_hold"):ears[sid] = spec.slots[sid].hand_hold
-			if spec.slots[sid].has("accepts"):
+			if spec.slots[sid].has("accepts") or sid.begins_with("stick_"):
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
 	if game.model.assemblies.has("pedal_plate"):
 		game.runtime.mounted_poses["pedal_plate.CH-798__001"] = _lead_pose
@@ -143,6 +143,8 @@ func controls() -> Array[Dictionary]:
 		var point := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		var allowed := []
 		for owner in game.runtime.descendants(job.owner):allowed.append(game.assembly_node(owner))
+		if key.begins_with("tight:") or key.begins_with("live_") or key.begins_with("lower_"):
+			point.x = rest.x+(.36 if point.x>rest.x else -.36)
 		if key=="plug":point = mesh.global_transform*Vector3(0,0,.078)
 		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
 		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
@@ -243,6 +245,8 @@ func _direction(key: String) -> Vector2:
 	if key=="plug":
 		var mesh := _mesh(FRAME,"CH-798")
 		return stroke_direction(mesh.global_position,Vector3.BACK*.035)
+	if key.begins_with("lower_"):return Vector2.DOWN
+	if key.begins_with("live_"):return Vector2.UP
 	if key=="light":return Vector2.UP
 	if key.begins_with("pull"):return Vector2.UP
 	if key.begins_with("wedge") or key.begins_with("stand"):
@@ -336,6 +340,9 @@ func _lead_pose() -> Transform3D:
 	return pose
 
 func _draw() -> void:
+	for sid in ["stick_1","stick_2"]:
+		if game.model.assemblies.has(sid) and game.model.assemblies[sid].parent==FRAME:
+			game.runtime.node(sid).global_transform = game.runtime.slot_pose(FRAME,sid)
 	if game.model.assemblies.has("pedal_plate") and game.model.assemblies.pedal_plate.parent==FRAME:
 		var lead := _mesh("pedal_plate","CH-798")
 		if lead!=null:lead.transform = _lead_pose()
@@ -357,6 +364,15 @@ func _pose(owner: String, sid: String) -> Transform3D:
 		if sid.begins_with("CH-417"):pose.basis = Basis(Vector3.RIGHT,-TAU*left)*pose.basis
 	var family := sid.get_slice("__",0)
 	if owner==FRAME:
+		if sid.begins_with("stick_"):pose.origin.y += .024*(1-_progress("lower_"+sid.right(1)))
+		if jobs.has("tight:"+sid):
+			var left := 1.0-_progress("tight:"+sid)
+			pose.origin.x -= signf(pose.origin.x)*.005*left
+			pose.basis = Basis(Vector3.RIGHT,TAU*left)*pose.basis
+		if family=="CH-778-C":
+			var loose := .03*(1-_progress("live_"+sid.right(1)))
+			pose.origin.y -= loose*.5
+			pose.basis = Basis.from_scale(Vector3(1,1+loose/.1,1))*pose.basis
 		if family=="CH-543":
 			var left := 1.0-_progress("lens")
 			pose.basis = Basis(Vector3.UP,-PI*.5*left)*pose.basis

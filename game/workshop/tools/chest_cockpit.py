@@ -301,4 +301,26 @@ def build(chest, chapters, builds, used, base_manual, interior):
         if index == 5:
             view["context"] += install("seat", "rails")
     assert len(steps) == 6
+    frame["milestones"]["interior"] = frame["milestones"]["ready"][:]
+    steps = []
+    chapters["cockpit_controls"] = ["Cockpit controls", steps]
+    rails, leads = install("sticks","rail"), install("sticks","lead")
+    for i, side in enumerate(("Right","Left")):
+        screws = rails[4*i:4*i+4]
+        n = str(i+1)
+        stick = "stick_"+n
+        page(TRACK, side+" rail screws", "Fit both washers and leave the screw heads 5 mm out.", screws)
+        page(TRACK, side+" wall lead", "Plug the lead into the socket under the rail.", [leads[i]])
+        page(TRACK, side+" stick", "Carry the stick to the rail and slide the keyholes down over both heads.",
+             stick, ("lower_"+n, "CH-751__00"+n, "Slide the stick down"))
+        page(TRACK, side+" rail lock", "Tighten both rail screws.",
+             *[("tight:"+s, s, "Tighten the screw") for s in screws[2:]])
+        page(TRACK, side+" stick plug", "Push the free plug into the stick.", ("live_"+n,leads[i],"Push the plug"))
+        for (_, index) in steps[-5:]:
+            view = frame["manual"][index]["diagram_views"][0]
+            view.update(direction=[-1 if not i else 1,.35,-.65],
+                        context=["CH-581__00"+n,"CH-582__00"+n]+screws,
+                        sources=frame["manual"][index]["slots"] if index==steps[-5][1] else
+                                list(interior[stick]["slots"]) if index==steps[-3][1] else
+                                screws if index==steps[-2][1] else [leads[i]])
     return definitions
