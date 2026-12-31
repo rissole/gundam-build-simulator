@@ -340,6 +340,7 @@ func check_hoist(owner: String, sid: String, title: String) -> void:
 		# Work from the nearest aisle. The collar halves leave opposite
 		# ends of the roof. Back away from the left rear corner diagonally.
 		if sid.begins_with("CH-929"):direction=Vector3.RIGHT if sid.ends_with("001") else Vector3.LEFT
+		elif sid.begins_with("CH-930-R"):direction=Vector3.FORWARD.rotated(Vector3.UP,PI/12) # Beside the finished front.
 		elif sid.begins_with("CH-931"):direction=Vector3.BACK.rotated(Vector3.UP,PI/6 if "-L" in sid else 0.0)
 		else:direction=Vector3.FORWARD
 	elif stage=="chest_neck":
