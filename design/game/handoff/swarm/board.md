@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**STOPPED by the user, 31 December, evening, to get the tests under control. Nothing runs; start nothing. Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.**
+
 **State of 31 December, 9:50 AEDT.** Main is at **merge 68 `b96952166`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**, 68 **the shoulder cup, the head's arms and top**, tests in 24 parts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **Priority (user, 31 Dec): "i still want the chest and power core prioritised on the robot before the head".** Free lanes go to the chest, in the order of `design/torso/chest/direction.md`; the head after. **The head is paused with its own pickup page: [HEAD-resume.md](HEAD-resume.md).**
@@ -18,13 +20,12 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
-| FR1, Astra | `JT1`, `swarm/chest-hatch` | The chest's front (28 pages), then top (18). Before it on the branch and in test: intakes (28), hatch (25 of 29; the last four need the standing chest) |
-| CO1, Astra | `CS1`, `swarm/cockpit-bench` | Pilot's sticks (28), screens (21), cockpit door (30): the bench pages; starts on the hatch's branch |
-| CK3, Astra | `RV3`, `swarm/cockpit-fixes` | Cockpit's cage (15); wheels and floor (26) fixed after review, in test |
-| JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK6, Astra | `CP6`, `swarm/chest-dock` | Core dock, pages 1 to 28 built and joined with main (`9b7d69cb1`, in test); the rails' review, pages 29 to 31 and 35 to 37, then the core frame |
-| Page kit | branch `swarm/page-kit`, `69989b9c5` | Shared hand movements and the check of whole chapters from data: built, in test; then main. Retiring old cases (PK2) waits for the Astra reset |
-| SK2, Astra | `CK1`, `swarm/shoulder-sockets` | First shoulder socket, pages 22 to 37 (13 to 21 built) |
+| AS3, Astra | `CS1`, `swarm/on-waist` | **The chest onto the robot:** flight to the waist, four bolts, service plugs, then the finished grey chest and its stand go and every later stage finds its place on the real chest |
+| AS1, Astra | `CK1`, `swarm/on-shoulders` | Both shoulders, the back plates and the front ties onto the standing chest |
+| Joined chest | `RV3`, `swarm/chest-join`, `068ca0797` | **On its way into main:** the bench pages of the chest with every fault of `JOIN-reds.md` and `HATCH-reds.md` that JF1 and HX2 mended. Fourth full run 52906980848, long tests 52906992371. Then a review and batch 70 |
+| AS2, Astra | `CP6`, `swarm/on-front` | Front, both intakes, hatch, top and belly onto the standing chest |
+| Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
+| JN5, Astra | `ST1`, `swarm/chest-ride` | **Everything finished on one branch** (base `68164f425`: sticks, screens, door, armour, core frame, second shoulder, the cockpit's ride). Mends what is still red in its data and shelves. The three lanes above start from here |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
@@ -33,13 +34,17 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 
-**Next into main:** core dock cables and cage, the cockpit's wheels and floor, the head to page 98; in the order they turn green.
+**Next into main:** the joined chest (JN3), about 165 pages; then what FR1, CO1, SK3 and DK7 add. The head waits (HEAD-resume.md).
 
-**Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, running on `swarm/page-kit`): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
+**Asked for by the user, 31 Dec: pages from data, less testing** (PK1, in main since batch 69): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
 
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
-**Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
+**After the joins: the standing chest.** All that is left of the chest then needs the pieces together: skeleton up, cockpit wired and ridden in, sockets and backs on, front, intakes, hatch, top, belly, onto the waist (`parts/whole.py`, `ORDER`). Each lane's handoff (SK2, HT2, FR1, CO1, DK6, CK3) lists what its last pages need.
+
+**Open look question to the user (31 Dec, 13:10):** smooth the raised rectangles off the chest's outer armour (front, top, hatch, cockpit cage), as in the approved design? Nothing changes until answered.
+
+**Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 10% (user, 31 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
 
 **Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the part pictures on drawers and cards, the pedals, the ribs, the booster turnover, the engine stands and racks, the whole head, the running eye, the seat, the power core, elbow and forearm frame, wrist, forearm shells, shoulder motor and joint.
 
@@ -64,7 +69,7 @@ What a builder has to know from the playtest lane (PT1 to PT15, all on main):
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
-2. **Quota.** The weekly reserve is Codex's only: 20% (user, 30 Dec; 35% before). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
+2. **Quota.** The weekly reserve is Codex's only: 10% (user, 31 Dec; 20% before). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. The scratch folder is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
