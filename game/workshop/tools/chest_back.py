@@ -3,6 +3,13 @@ from chest_mounts import bare, fit
 
 # Design frame centre, stand origin, rotation, half-width and half-depth of the rails.
 BEDS = {
+    "belly_rails": ([0,12.1,-1.24], [-4.23,1.36,16.6], [0,0,0], [.72,.26]),
+    "belly_top": ([0,11.95,-1.303], [-10.26,.87,22.69], [-69.444,0,0], [.87,.21]),
+    "belly_middle": ([0,11.95,-1.273], [-7.44,.87,22.69], [-69.444,0,0], [.78,.21]),
+    "belly_bottom": ([0,11.95,-1.243], [-4.89,.87,22.69], [-69.444,0,0], [.68,.21]),
+    "belly_panel": ([0,12.38,-1.65], [-3.69,.94,13.34], [-67,0,0], [.73,.27]),
+    "cover_right": ([1.59,12.32,-.14], [-2.86,1.16,19.39], [0,0,0], [.39,.39]),
+    "cover_left": ([-1.59,12.32,-.14], [-2.86,1.16,22.05], [0,0,0], [.39,.39]),
     "back_right": ([1.70,13.85,1.505], [-10.35,.91,17.37], [90,0,0], [.63,.96]),
     "back_left": ([-1.70,13.85,1.505], [-7.28,.91,17.37], [90,0,0], [.63,.96]),
 }
@@ -10,6 +17,10 @@ BEDS = {
 STAGES = [
     ("back_right", "Right back plate", "b7", "Build the frame and lower it onto the skins."),
     ("back_left", "Left back plate", "e3", "Clamp the left skins and screw the frame down."),
+    ("belly_rails", "Belly rails", "pull0", "Build the sliding rails and test the catch."),
+    ("belly_plates", "Belly plates", "bar", "Build the three plates and pull the strap."),
+    ("belly_panel", "Under-chest panel", "pan", "Fit the pegs and turn studs."),
+    ("belly_covers", "Side covers", "cover", "Close both covers over the ribs."),
 ]
 # Owner, design page, instruction, final stroke and grip.
 PAGES = [
@@ -26,6 +37,7 @@ PAGES = [
     ('back_left', 'e4', 'Bring the hook arm on the trolley. Bolt on the arm, tooth and crown.', 'Tighten', 'H-12120'),
     ('back_left', 'e5', 'Fit the foot arm and rubber foot. Pull the buffer through the left post.', 'Pull', 'CH-948'),
     ('back_left', 'e3', 'Hook both straps to the floor hoist. Raise the frame, lay the skins and lower the frame. Unhook the straps and tighten the screws.', 'Tighten', 'H-08050'),
+    ('belly_rails', 'inner', 'Fit the hooks and rollers. Screw the four pins into the inner slides.', 'Screw in', 'CH-966'),
 ]
 
 
@@ -46,13 +58,19 @@ def build(chest, steps, units):
         page = book[key]
         centre, home, turn, bed = BEDS[owner]
         support = "support:"+owner+"_stand"
-        unit = units.setdefault(owner, dict(title=title, carry_class="equipment", work_locations=[support],
+        unit = units.setdefault(owner, dict(title=owner.replace("_"," ").capitalize(), carry_class="equipment", work_locations=[support],
             slots={}, milestones={}, manual=[], armour=dict(trials={}, gates={}, sides={}, moves={}, bed=bed, after=prior)))
         slots, drive = unit["slots"], unit["armour"]
         shown = list(slots)
         before = shown[-1:]
         actions = []
         ids = page["slots"]
+        if owner=="belly_rails":
+            drive.setdefault("slides", {})
+            for i, uid in enumerate(ids):
+                lot = slide(key, i, uid)
+                if lot:
+                    drive["slides"][uid] = lot
         command = "plate_"+key
         skins = key in ("b6", "e3")
         if skins:
@@ -84,6 +102,8 @@ def build(chest, steps, units):
                 drive["trials"][release] = dict(target=arm, requires=before, verb="Unhook")
                 actions.append(operate(release))
         group = [s for s in ids if s.startswith(grip+"__")] if grip else before
+        if key in ("middle","fixed"):
+            group = ids[:2]
         assert group, key
         if key != "b6":
             drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
@@ -95,7 +115,7 @@ def build(chest, steps, units):
             way = (chest["ways"].get(uid) or [[0,0,-.08]])[-1]
             drive["moves"][uid] = [command, way if any(way) else [0,0,-.08]]
         view = dict(title=page["title"], sources=ids or shown, context=shown if ids else [], offsets={},
-                    direction=[.38,.32,-1], up=[0,1,0], context_padding=.025)
+                    direction=[.38,.32,1 if owner.startswith("belly") else -1], up=[0,1,0], context_padding=.025)
         rows.append([owner, len(unit["manual"])])
         unit["manual"].append(dict(title=page["title"], goal=goal, slots=ids, view="components",
                                    diagram_views=[view], objectives=bare(actions)))
@@ -109,3 +129,16 @@ def build(chest, steps, units):
 def operate(command):
     return dict(op="operate", machine="armour_drive", command=command,
                 completed_by=dict(machine="armour_drive", owner="@self", turned=command))
+
+
+def slide(key, index, uid):
+    """Moving groups from belly.py. Stops and rollers travel with their own channel."""
+    if key == "inner" or uid.startswith("CH-970-E__"):
+        return 2
+    if key == "middle":
+        return 1
+    if key == "straps":
+        return 2 if index in (0,1,4,5,6,7) else 1
+    if key == "studs" and index >= 4:
+        return (2,0,1)[(index-4)//4]
+    return 0

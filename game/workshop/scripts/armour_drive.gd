@@ -114,7 +114,16 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 		stands[id] = frame
 		var steel: Material = game.material(Color("495766"),.48)
 		var pad: Material = game.material(Color("c28a35"),.52)
-		for sign_z in [-1,1]:
+		if id=="belly_rails":
+			# Clamp from behind, leaving the full stroke clear below.
+			for side in [-1,1]:
+				var leg := Vector3(.07,at.y,.07)
+				var centre := Vector3(side*.65,at.y/2,.30)
+				game.primitives.box(frame,centre,leg,steel)
+				_solid(frame,centre,leg)
+				game.primitives.box(frame,Vector3(side*.65,.04,.15),Vector3(.12,.08,.58),steel)
+				game.primitives.box(frame,Vector3(side*.65,at.y,.17),Vector3(.09,.06,.31),pad)
+		for sign_z in ([] if id=="belly_rails" else [-1,1]):
 			var z: float = bed[1]*sign_z
 			var rail := Vector3(0,at.y-.05,z)
 			var size := Vector3(2*bed[0]+.12,.08,.07)
@@ -179,7 +188,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 		pose.basis = Basis(axis,left*TAU)*pose.basis
 		pose.origin += axis*.018*left
 	else:
-		pose.origin += way.limit_length(.075)*left
+		pose.origin += way.limit_length(.32 if move[0] in ["plate_middle","plate_fixed","plate_shaft"] else .075)*left
 	return pose
 
 func _show(id: String) -> void:
