@@ -32,3 +32,4 @@ SCREENS["latch"] = ("Fit the knobs, drag rings, arms and spring rings. Turn a kn
 SCREENS["back"] = ("Fasten the back plate and turn the frame face up.", [('Turn', 'flip', 'CH-658')])
 SCREENS["works"] = ("Plug in the leads. Fit the posts, driver board, fan, rubber buttons and sockets.", [])
 SCREENS["bar"] = ("Seat the feed bar and hook in all five tile rails.", [])
+SCREENS["strip"] = ("Press a copper strip into each rail.", [])
