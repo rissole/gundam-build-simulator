@@ -4,7 +4,7 @@ Local branch `swarm/head-join` starts at `8d939202e`. Merge `146c7a4c9` preserve
 
 ## Manual walks
 
-Count each objective index once from successful headless cue walks. The walk checks live guidance and save restoration while supplying the intervening work. The [playtest checklist](../../robot-workshop-playtest-checklist.md#head-skull) keeps player findings separate and lists new chapter titles, goals, grip names, actions, cards and refusals. No HD7 wording changes beyond the merge.
+All 29 pages passed in 16 headless cue walks. The 240 distinct objectives exclude repeated setup on the split guard page and previews of the following page. The walk checks live guidance and save restoration while supplying the intervening work. The [playtest checklist](../../robot-workshop-playtest-checklist.md#head-skull) keeps player findings separate and lists new chapter titles, goals, grip names, actions, cards and refusals. No HD7 wording changes beyond the merge.
 
 | Page | Manual | Walked / objectives | Result | Repair or outstanding cause |
 |---:|---|---:|---|---|
@@ -15,9 +15,9 @@ Count each objective index once from successful headless cue walks. The walk che
 | 74 | Bowl, front | 2/2 | Pass | — |
 | 75 | Crest stud | 2/2 | Pass | — |
 | 76 | Lower guard | 4/4 | Pass | — |
-| 77 | Middle guard | 0/22 | Pending | HD-102 clears HD-112 |
-| 78 | Upper guard | 0/6 | Pending | HD-101 clears HD-111 and HD-570 |
-| 79 | Brow | 0/3 | Pending | — |
+| 77 | Middle guard | 22/22 | Pass | HD-102 clears HD-112 |
+| 78 | Upper guard | 6/6 | Pass | HD-101 clears HD-111 and HD-570 |
+| 79 | Brow | 3/3 | Pass | — |
 | 80 | Second camera foot | 18/18 | Pass | Shared cabinet stock |
 | 81 | Saddle and glass | 17/17 | Pass | — |
 | 82 | Iris and barrel | 13/13 | Pass | — |
@@ -48,4 +48,4 @@ Count each objective index once from successful headless cue walks. The walk che
 
 ## Before main
 
-Finish pending walks, guard inputs and branch checks. Separate rendered review, whole-suite verification and merge belong to the integration lead. No push.
+Finish downstream stage walks, input cases and branch checks. Separate rendered review, whole-suite verification and merge belong to the integration lead. No push.
