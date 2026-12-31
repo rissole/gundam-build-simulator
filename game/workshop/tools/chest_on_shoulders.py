@@ -79,3 +79,12 @@ def build(chest, doc, steps, trip, lowered):
                     stroke(base["manual"][-1],BASE,base,uid,command,"Drive" if drive else "Tighten",
                            [0,1,0],depth,0 if drive else .75,.02,[0,.012])
         fasten("Two locating pins","Drive both 40 mm pins through the beam from behind.",pins,[owner],pins,"drive",.24)
+        fasten("Four big bolts","Fit four washers and tighten the M24 bolts from behind. Release the crane.",
+               washers+bolts,pins,bolts,"wind",.26)
+        for uid in washers:
+            slots[uid]["requires_state"] = dict(all=[dict(machine="thread_wind",state={"wound:"+BASE+"."+pin:True},
+                                                          refusal="Drive both pins") for pin in pins])
+        for uid in bolts:
+            slots[uid]["requires"] = washers
+        base["manual"][-1]["objectives"].append(release)
+        base["manual"][-1]["completed_by"]["all"].append(release["completed_by"])
