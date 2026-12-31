@@ -7,7 +7,8 @@ hook lifts away, and the four bolts and the plug are done from the two rear rope
 
 **What was wrong**
 
-- Nothing blocked the way past 0.85 m. The last scripted run had simply stopped at the first stop.
+- Nothing blocked the way past 0.85 m: on `faf931533` the supplied drive already reached the seat. The case was red
+  because it looked for the core on `chest`, which is now `chest_base`.
 - A blocked core said nothing while C was held: each tick wiped the reason (`core_guide.gd` `ride_drive`).
 - The pass list also covered the crane's yoke and bridge, which nobody had compared. As boxes the yoke stops at 2.09 m;
   its real model is clear. `core_passage.py` now judges both, and the dock's own parts up to the last 70 mm.
@@ -27,12 +28,11 @@ whole flight from the stand by held keys passed once in a scratch run, before th
 
 **Open**
 
-- `core_crane_ends_test` took 73 to 132 s with other lanes running (load 9 to 26), over the 60 s warning. Two boots and
-  the drive itself take most of it. Not measured on an idle Mac.
+- `core_crane_ends_test` took 51 s at load 7, but 73 to 132 s at load 9 to 26, over the 60 s warning.
 - The block backpack stands up to 0.3 m inside the chest's rear armour (CH-937 to CH-945) and rear posts (CH-233, 236),
   so its hinge refuses to close. It does clear the core. The old check here was narrowed to the core. The backpack's own
   stage needs a new seat; not run.
-- Red before this work, from the joined chest: `crane_gantry_test` and `manual_completion_test` (the old id `chest`; both
+- Red, from the joined chest by their messages (not rerun on the starting commit): `crane_gantry_test` and `manual_completion_test` (the old id `chest`; both
   stop before their core checks), `manual_objectives_test` (armour pages), `test_workshop_layout` (CH-282).
 - `core_delivery_test` (opt-in) is stale: it never opens the gantry. The case above covers its way in and back.
 - Staged saves are stale after this. Generated: only `core-passage.json`, for the new inputs. No layout or images.
