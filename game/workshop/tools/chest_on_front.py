@@ -258,3 +258,5 @@ def build(chest, doc, steps, trip, down, up):
     catch("left")
     lower("belly_panel", "Under-chest panel", "Bring the panel level with both peg sockets.",
           [0,0,-.50], dict(left=[-.54,0,0],right=[.54,0,0]))
+    finish("belly_panel", "Turn studs", "Push both pegs in and turn both studs a quarter turn. Release the sling.",
+           "Turn", "CH-977-G")

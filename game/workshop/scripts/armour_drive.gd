@@ -212,6 +212,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==slung and sid in recipe.sling.frame:pose.origin.z -= rise
 	pose.origin.x += float(recipe.sides.get(sid,0))*_spread()
 	if id=="belly_rails":pose = _slide(pose,sid,recipe)
+	if id=="belly_panel" and sid.begins_with("CH-977-G") and game.model.assemblies[id].parent==BASE:
+		var turn := smoothstep(.72,1,_amount("seat_belly_panel"))
+		pose.basis = Basis(Vector3.UP,PI*.5*turn)*pose.basis
 	if not recipe.moves.has(sid):return pose
 	var move: Array = recipe.moves[sid]
 	if made.has(move[0]):return pose
@@ -238,6 +241,10 @@ func _show(id: String) -> void:
 		for sid in game.runtime.assembly_slots(BASE):
 			if game.model.assemblies[BASE].slots[sid]=="" or not game.model.slot_definition(BASE,sid).has("start_offset"):continue
 			game.runtime.node(sid).global_transform = game.runtime.mount_pose(BASE,sid,sid)
+			if sid=="belly_panel":
+				for mesh in game.runtime.node(sid).get_children():
+					var pin: String = mesh.get_meta("slot_id","")
+					if mesh is MeshInstance3D and pin.begins_with("CH-977-G"):mesh.transform = _pose(sid,pin)
 		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
 		_lay()
 		return
@@ -601,5 +608,6 @@ func _landing(sid: String) -> Transform3D:
 	if sid.begins_with("belly_") and sid!="belly_panel":
 		var lip := Vector3(0,.015,.005625)
 		offset = offset.lerp(lip,minf(1,amount/.85)) if amount<.85 else lip*(1-amount)/.15
+	elif sid=="belly_panel":offset *= 1-minf(1,amount/.72)
 	else:offset *= 1-amount
 	return game.runtime.local_slot_pose(BASE,sid,false).translated(offset)
