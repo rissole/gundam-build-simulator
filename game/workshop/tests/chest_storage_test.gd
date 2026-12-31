@@ -15,7 +15,7 @@ func run() -> void:
 	slots()
 	# The four mounts start from their bases, in their drawer: taken as builds (mount_bench_test).
 	var bases := chest.filter(func(kind):return game.model.count_at(kind,"bin")==0)
-	expect(bases==["ch-301","ch-401","ch-411","ch-412","ch-163","ch-164","ch-176","ch-453","ch-451","ch-335-r","ch-335-l","ch-781","ch-715","ch-722","ch-981-r","ch-981-l","ch-881-a","ch-885-a"],"only the assembly bases start outside stock: "+str(bases))
+	expect(bases==["ch-301","ch-401","ch-411","ch-412","ch-163","ch-164","ch-176","ch-453","ch-451","ch-335-r","ch-335-l","ch-781","ch-751","ch-715","ch-722","ch-601-l","ch-981-r","ch-981-l","ch-881-a","ch-885-a"],"only the assembly bases start outside stock: "+str(bases))
 	chest = chest.filter(func(kind):return kind not in bases)
 	looked_at()
 	long_parts()
@@ -36,7 +36,7 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
 	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") != "leg_drives" if kind=="h-16040" else game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","fasteners"])
-	expect(chest.size()==681 and homeless.is_empty() and elsewhere.is_empty(),"681 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
+	expect(chest.size()==783 and homeless.is_empty() and elsewhere.is_empty(),"783 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
 	# Every piece is in the game once: stock on its shelf or rack, or a piece the base is built from.
@@ -48,7 +48,7 @@ func homes() -> void:
 		if not supply.floor.has(item.part_id):pieces += 1
 		if held.count(item.instance_id)!=1 or not game.model.items.has(item.instance_id):absent.append(item.instance_id)
 		elif not built.has(item.instance_id) and game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
-	expect(pieces==2937 and absent.is_empty(),"2937 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
+	expect(pieces==3655 and absent.is_empty(),"3655 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
 
 ## Every part on an open shelf stands inside its own place, on its floor, clear of the sheets beside it.
 func slots() -> void:
@@ -108,13 +108,14 @@ func long_parts() -> void:
 		for far in [1.2,1.6,2.0]:
 			for side in [-.6,0.0,.6]:
 				var samples := []
-				for part in [-.4,0.0,.4]:
+				for part in ([-.4,0.0,.4,-.495,.495] if kind in ["ch-606","ch-895-c"] else [-.4,0.0,.4]):
 					var spot := box.get_center()
 					spot[axis] += part*box.size[axis]
+					if kind=="ch-895-c" and absf(part)>.49:spot.z -= spot.y*tan(deg_to_rad(4))
 					samples.append(spot)
 				# The original rays can all pass through the hole in a seal.
 				# Include actual rubber faces around the perimeter as well.
-				if kind in ["ch-879-k","ch-895-c"]:
+				if kind in ["ch-606","ch-879-k","ch-895-c"]:
 					var faces := prop.mesh.get_faces()
 					for i in range(0,faces.size(),3*maxi(1,faces.size()/36)):
 						samples.append((faces[i]+faces[i+1]+faces[i+2])/3.0)

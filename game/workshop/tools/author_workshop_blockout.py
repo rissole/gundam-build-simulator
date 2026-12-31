@@ -610,7 +610,7 @@ def parts_hall():
     opposite = next(c for c in out["columns"] if "PD-100-B" in c["families"])
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
-    shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
+    shelved = chest_storage.bench_stock(out["columns"]) | core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     # The forged plates bear on the rib or skin at rail height.
     for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L"):
         shelved[family]["rail"] = leg_engine_storage.bearing(family, shelved[family], chest_storage.data())

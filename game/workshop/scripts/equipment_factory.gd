@@ -68,6 +68,7 @@ func _init(workshop: Node) -> void:
 		_row("engine_head",preload("res://scripts/engine_head.gd"),49,49,_setup_with_crane),
 		_row("thread_wind",preload("res://scripts/thread_wind.gd"),50,50,_setup_plain),
 		_row("seat_work",preload("res://scripts/seat_work.gd"),51,51,_setup_plain),
+		_row("cockpit_bench",preload("res://scripts/cockpit_bench.gd"),52,52,_setup_plain),
 		_row("pedal_bench",preload("res://scripts/pedal_bench.gd"),52,52,_setup_plain),
 		_row("engine_frame",preload("res://scripts/engine_frame.gd"),53,53,_setup_with_cart),
 		_row("head_stand",preload("res://scripts/head_stand.gd"),54,54,_setup_plain),

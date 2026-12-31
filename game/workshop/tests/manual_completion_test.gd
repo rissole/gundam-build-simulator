@@ -273,6 +273,11 @@ func run() -> void:
 		for cmd in game.runtime.definition(owner).get("cockpit_actions",{}):cockpit.made[cmd]=true
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	for command in pedal.LABELS:pedal.made[command]=true
+	var bench=machine(preload("res://scripts/cockpit_bench.gd"),"cockpit_bench")
+	for id in game.model.assemblies:
+		if not game.runtime.definition(id).has("cockpit"):continue
+		bench.recipes[id]=game.runtime.definition(id).cockpit
+		for command in bench.recipes[id].trials:bench.made[command]=true
 	var intake=machine(preload("res://scripts/intake_drive.gd"),"intake_drive")
 	for id in intake.IDS:
 		intake.recipes[id]=game.runtime.definition(id).intake

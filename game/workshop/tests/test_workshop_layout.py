@@ -108,22 +108,31 @@ class DeepAisles(unittest.TestCase):
         plan = chest_storage.plan_with_eye()["bays"]
         for side, column, index, family in chest_storage.head_places():
             plan[side][column]["families"][index] = family
-        columns = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"] if c["section"] == "chest"]
+        hall = json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]
+        # Check each shared bin exactly, then compare the underlying kits to their plans.
+        shared = {chest_storage.bay_key(c): c for c in hall["columns"]}
+        for key, numbers in chest_storage.ADDITIONS.items():
+            row = shared[key]["families"]
+            self.assertEqual(len(numbers.split()), len(row))
+            for i, number in enumerate(numbers.split()):
+                if number != "-":
+                    self.assertEqual(row[i], number)
+                    row[i] = None
+        columns = [c for c in hall["columns"] if c["section"] == "chest"]
         at = {f: (c["face"], c["z1"] if c["face"] != "back" else "end wall", c["type"], i) for c in columns for i, f in enumerate(c["families"]) if f}
         want = {f: (side, b["z"], b["kind"], i) for side, bays in plan.items() for b in bays for i, f in enumerate(b["families"]) if f in at}
         # chest_storage.py's own three: two the plan has elsewhere, and a low screw that came after it, beside its like.
         self.assertEqual({f: (at[f], want.get(f)) for f in at if at[f] != want.get(f) and f not in ("N-36", "CH-139", "L-12016")}, {})
         side, z, _, drawer = at["L-12016"]
         self.assertEqual(next(b for b in json.loads(chest_storage.PLAN.read_text())["bays"][side] if b["z"] == z)["families"][drawer:drawer + 2], [None, "L-06012"])
-        cockpit = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"]
+        cockpit = [c for c in hall["columns"]
                    if c["section"] == "cockpit" and c["face"] == "west"]
         wanted = chest_storage.cockpit()
         self.assertEqual([(c["type"], c["families"]) for c in cockpit[:len(wanted)]], wanted)
-        shoulders = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"]
+        shoulders = [c for c in hall["columns"]
                      if c["section"] == "core_shell" and c["face"] == "east"]
         wanted = chest_storage.shoulder_bays()
         self.assertEqual([(c["type"], c["families"]) for c in shoulders[:len(wanted)]], wanted)
-        hall = json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]
         placed = list(at) + [f for c in cockpit + shoulders for f in c["families"] if f]
         for aisle, face, wanted, start in [
             ("cockpit", "east", chest_storage.EAST, 0),

@@ -309,8 +309,23 @@ def halves():
                   LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2"])]
 
 
+# Short return beside A. Stand the door sheets edge-on in separate slots.
+RACKS["door_sheets"] = [33.19, 35.16, 3.04, 4.18]
+TURN["door_sheets"] = -90
+
+
+def door_sheets():
+    rows = []
+    for i, n in enumerate(("605", "606", "622", "686", "687")):
+        turn = ALONG if i < 3 else AS_BUILT
+        number = "CH-" + n
+        depth = turned(number, turn)[2]
+        rows.append(place(number, "door_sheets", "front", [[33.42+i*.33, SLOT_BED, 3.09+depth/2]], turn, "slot"))
+    return rows
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + halves()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + halves() + door_sheets()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

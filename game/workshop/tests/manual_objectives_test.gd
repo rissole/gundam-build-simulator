@@ -148,6 +148,8 @@ func run() -> void:
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
 	commands["head_hoist"] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/eye-build.json")).assemblies.head_frame.strokes.keys()
+	commands["cockpit_bench"] = []
+	for id in game.model.assemblies:commands["cockpit_bench"].append_array(game.runtime.definition(id).get("cockpit",{}).get("trials",{}).keys())
 	commands["intake_drive"] = []
 	for owner in game.model.assemblies:commands["intake_drive"].append_array(game.runtime.definition(owner).get("intake",{}).get("trials",{}).keys())
 	commands["hub_drive"] = preload("res://scripts/hub_drive.gd").LABELS.keys()
