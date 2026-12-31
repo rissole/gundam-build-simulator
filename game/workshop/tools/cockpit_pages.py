@@ -61,3 +61,4 @@ DOOR["case"] = ("Locate the gear case on the dowels and tighten four screws.", [
 DOOR["gear"] = ("Slide in the shaft, key the gear and clip on the ring.", [])
 DOOR["racks"] = ("Line up the rack marks with the gear and screw down the lid.", [])
 DOOR["rods"] = ("Thread a fork onto each rod end and tighten the locknuts.", [])
+DOOR["join"] = ("Pin each fork to an eye and secure the four split pins.", [])
