@@ -22,7 +22,7 @@ func run() -> void:
 	dressing.build(world)
 	for record in dressing.records:
 		if record.has("guard_floor"):guards.append(record)
-	expect(guards.size()==51,"clearance probes include all dressed handrails and folding guards")
+	expect(guards.size()==53,"clearance probes include all dressed handrails and folding guards")
 	_check_contract()
 	expect(world.pieces.keys().all(func(id):return not id.begins_with("gantry_brace_")),"No stepped brace bodies")
 	var knees := []
@@ -110,20 +110,23 @@ func _check_contract() -> void:
 		["front_r_14.1","wing_right_20.6",Vector3(6.9,1.2,-.75),Vector3(14.1,21.8,24.75)],
 		["front_r_15.2","wing_right_20.6",Vector3(5.8,1.2,-.75),Vector3(15.2,21.8,24.75)],
 		["front_r_16.7","wing_right_20.6",Vector3(4.3,1.2,-.75),Vector3(16.7,21.8,24.75)],
+		["waist_l_11.9","wing_left_20.6",Vector3(6.9,1.2,-.95),Vector3(11.9,21.8,23.05)],
+		["waist_r_14.1","wing_right_20.6",Vector3(6.9,1.2,.95),Vector3(14.1,21.8,23.05)],
 		["rear_11.0","",Vector3(11,21.8,28.3),Vector3(11,21.8,28.3)],
 		["rear_12.4","",Vector3(12.4,21.8,28.3),Vector3(12.4,21.8,28.3)],
 		["rear_13.6","",Vector3(13.6,21.8,28.3),Vector3(13.6,21.8,28.3)],
 		["rear_15.0","",Vector3(15,21.8,28.3),Vector3(15,21.8,28.3)]]
-	expect(spec.rope_stations.size()==anchors.size(),"exactly twelve rope stations")
+	expect(spec.rope_stations.size()==anchors.size(),"exactly fourteen rope stations")
 	for i in anchors.size():
 		var record: Dictionary=spec.rope_stations[i];var wanted: Array=anchors[i]
-		var edge="front" if i<8 else "rear"
+		var edge="rear" if wanted[1]=="" else "front"
 		expect(record.id==wanted[0] and record.parent==wanted[1] and record.edge==edge and AssemblyRuntime.vec(record.anchor).is_equal_approx(wanted[2]),"fixed station contract: "+wanted[0])
 		var point: Vector3=world.frame_at(record.parent,{})*AssemblyRuntime.vec(record.anchor)
 		expect(point.is_equal_approx(wanted[3]),"closed world anchor: "+wanted[0])
 		# Check an entire 0.9 m opening through the guard, below its overhead
 		# davit. Adjacent openings can share a gap; gate barriers belong to A2.
-		var gap=AABB(Vector3(point.x-.449,20.61,24.5 if i<8 else 30.20),Vector3(.898,1.08,.20))
+		var guard_z := 30.30 if edge=="rear" else 23.44 if wanted[0].begins_with("waist_") else 24.60
+		var gap=AABB(Vector3(point.x-.449,20.61,guard_z-.10),Vector3(.898,1.08,.20))
 		var blocked := _guard_overlaps(gap)
 		for id in world.pieces:
 			var piece: Dictionary=world.pieces[id]
@@ -310,7 +313,7 @@ func _check_guard_sweep() -> void:
 					for id in moving:
 						if local.intersects(moving[id]) and guard.intersects(frame*moving[id]):
 							collisions.get_or_add(id+" / "+obstacle,i*.25)
-			expect(moving.size()==(3 if level=="8.4" else 12) and fixed.size()==(3 if side=="left" else 4)
+			expect(moving.size()==(3 if level=="8.4" else 15) and fixed.size()==(3 if side=="left" else 4)
 				and collisions.is_empty(),wing+" lower rails and posts clear fixed guards through 90 degrees, first crossings "+str(collisions))
 
 func _check_coarse_clearance() -> void:
