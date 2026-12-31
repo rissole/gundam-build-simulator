@@ -1,0 +1,145 @@
+"""Rolling front stands and the flat roof stand. Keep the final rail and lug pages in reserve."""
+import chest_racks
+from chest_mounts import bare, fit
+
+FRONT, TOP = "chest_front", "chest_top"
+# Floor stands have sunk before the rolling stands take their place.
+HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-9.94, 1.32, 20.53]}
+CENTRE = {FRONT: [0, 13.965, -1.60], TOP: [0, 15.2, -.45]}
+SPREAD = 1.02
+CHAPTERS = [
+    ("front_frame", "Right front frame", FRONT, 6),
+    ("front_plates", "Right front armour", FRONT, 7),
+    ("front_left", "Left front armour", FRONT, 7),
+    ("front_tunnel", "Hatch tunnel", FRONT, 4),
+    ("front_join", "Join the chest front", FRONT, 4),
+    ("top_frame", "Chest top frame", TOP, 4),
+    ("top_roof", "Chest roof", TOP, 4),
+    ("top_collar", "Neck collar", TOP, 3),
+    ("top_nose", "Chest nose", TOP, 5),
+]
+
+# Design page, goal, action, family to work. A group shares a stroke.
+PAGES = [
+    ('r1', 'Lower the middle web onto the right forks. Slide the four shelves into the slots.', 'Slide', 'CH-902-D'),
+]
+
+
+def design(chest):
+    for p in chest["order"]:
+        if p["sub"] not in ("front", "top") or p["page"] in ("m1", "m2"):
+            continue
+        if p["page"] == "l1":
+            # Each crane ride needs its own manual scope.
+            for suffix, name, a, b in (("a", "Left shelves", 0, 5), ("b", "Left posts", 5, 13),
+                                       ("c", "Left inner web", 13, 22)):
+                yield dict(p, page="l1"+suffix, title=name, slots=p["slots"][a:b])
+        else:
+            yield p
+
+
+def parents(units):
+    return [dict(id=owner, definition=owner, label=unit["title"], location="support:"+owner+"_stand",
+                 frame_offset=[-v for v in CENTRE[owner]], home=HOME[owner], home_rotation_degrees=[0]*3)
+            for owner, unit in units.items()]
+
+
+def flight(owner, uid, source, part, side, index):
+    at, yaw = chest_racks.lies(part["family"])[index]
+    task = "panel_"+uid.lower().replace("-", "_").replace("__", "_")
+    seat = [round(x+y-z, 6) for x, y, z in zip(HOME[owner], source["position"], CENTRE[owner])]
+    seat[0] = round(seat[0]+SPREAD*side, 5)
+    w, h, d = part["collision_shapes"][0]["size"]
+    along = w > d
+    points = {"magnet_"+k: [sign*w*.24 if along else 0, h/2, 0 if along else sign*d*.24]
+              for k, sign in (("a", -1), ("b", 1))}
+    return dict(task=task, title=part["short_title"], load_uid=uid, owner=owner, slot=uid,
+                secured=task, support=task+"_rack", position=at, rotation=[0, yaw, 0], seat=seat,
+                seat_rotation=[0, 180 if abs(source["quaternion"][1]) > .99 else 0, 0],
+                receiver="armour_drive", points=points, straight=.32)
+
+
+def build(chest, steps, trip):
+    units, flights, copies = {}, [], {}
+    pages = iter(design(chest))
+    recipe = iter(PAGES)
+    for chapter, title, owner, count in CHAPTERS:
+        top = owner == TOP
+        if not len(PAGES) > sum(len(u["manual"]) for u in units.values()):
+            break
+        unit = units.setdefault(owner, dict(title="Chest top" if top else "Chest front",
+            carry_class="equipment", work_locations=["support:"+owner+"_stand"],
+            slots={}, milestones={}, manual=[], armour=dict(trials={}, gates={}, sides={}, moves={})))
+        slots, drive = unit["slots"], unit["armour"]
+        rows = []
+        for _ in range(count):
+            row = next(recipe, None)
+            if not row:
+                break
+            key, goal, verb, grip = row
+            p = next(pages)
+            assert (p["page"], p["sub"]) == (key, "top" if top else "front")
+            side = 0 if top or key.startswith("t") else 1 if key.startswith("r") else -1
+            ids = p["slots"]
+            actions, extra = [], {}
+            shown = list(slots)
+            before = shown[-1:]
+            gate = next(reversed(drive["trials"]), "")
+            for uid in ids:
+                source = chest["sources"][uid]
+                family = source["family"]
+                kind = family.lower()
+                part = chest["parts"][kind]
+                spec = dict(accepts=kind, label=part["title"], pose_source=uid, requires=before)
+                if gate:
+                    drive["gates"][uid] = gate
+                if side:
+                    drive["sides"][uid] = side
+                if not before:
+                    spec.update(requires_state=dict(owner=FRONT if top else "hatch_frame",
+                        slot=next(reversed(units[FRONT]["slots"])) if top else "CH-895-C__001"),
+                        fitting_only=True, state_refusal="Join the front" if top else "Seal the hatch")
+                carry = part["carry"]
+                if carry == "crane":
+                    assert not extra
+                    index = copies.get(kind, 0)
+                    copies[kind] = index+1
+                    lift = flight(owner, uid, source, part, side, index)
+                    flights.append(lift)
+                    extra["machine_scope"] = dict(service_crane=dict(task=lift["task"]))
+                    unit["milestones"][lift["task"]] = [uid]
+                    spec.update(support_required=True, source_supports=["crane_rigging"])
+                    actions.extend(trip(lift["task"], uid))
+                else:
+                    if carry in ("hoist", "trolley"):
+                        spec.update(support_required=True, source_supports=[
+                            "floor_hoist" if carry == "hoist" else "parts_trolley"])
+                        if carry == "hoist":
+                            spec["way"] = chest["ways"][uid][-1]
+                    fit(actions, uid, kind)
+                # A folded plate's bounding box fills the space behind it.
+                # The stand guards the footprint. Keep the working faces open.
+                spec["collision_shapes"] = []
+                slots[uid] = spec
+                before = [uid]
+            group = [s for s in ids if s.startswith(grip+"__")] if grip else ids[-1:]
+            if key == "t4":
+                group = [s for s in slots if s.startswith("CH-905__")]
+            assert group, key
+            command = ("roof_" if top else "front_")+key
+            drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
+            for uid in group:
+                if key != "t4":
+                    drive["moves"][uid] = [command, chest["ways"].get(uid, [])[-1:] or [[0, .08, 0]]]
+            actions.append(dict(op="operate", machine="armour_drive", command=command,
+                                completed_by=dict(machine="armour_drive", owner="@self", turned=command)))
+            view = dict(title=p["title"], sources=ids or shown, context=shown if ids else [], offsets={},
+                        direction=[.45, -.8 if key in ("r2","c3","n3") and top else .75 if top else .3,
+                                   -1 if top or key in ("r1","l1a","t1","t2") else 1],
+                        up=[0,1,0], context_padding=.025)
+            rows.append([owner, len(unit["manual"])])
+            unit["manual"].append(dict(title=p["title"], goal=goal, slots=ids, view="components",
+                                       diagram_views=[view], objectives=bare(actions), **extra))
+        unit["milestones"]["ready"] = list(slots)
+        steps[chapter] = [title, rows]
+    return units, flights

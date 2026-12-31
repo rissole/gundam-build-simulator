@@ -240,6 +240,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","top_nose":
+			_location(errors,"hatch_frame","support:hatch_back")
+			_location(errors,"chest_front","support:chest_front_stand")
+			if stage.begins_with("top_"):_location(errors,"chest_top","support:chest_top_stand")
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":
 			_location(errors,"intake_left","station:intake_left_rack")
 			if stage=="hatch_works":_location(errors,"hatch_frame","support:hatch_back")
@@ -430,6 +434,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
+		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","top_nose":return supply_armour(stage)
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
@@ -1083,6 +1088,19 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func supply_armour(stage: String, count := 100) -> String:
+	var drive := _equipment("armour_drive")
+	var id := "chest_top" if stage.begins_with("top_") else "chest_front"
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	for step in chapter.steps.slice(0,count):
+		_fill(id,step.definition.slots)
+		for row in step.definition.objectives:
+			if row.get("machine","")!="armour_drive":continue
+			_observe(drive,row.command)
+			drive.work(id,row.command)
+			if not drive.made.has(row.command):return "Finish "+step.definition.title
+	return ""
 
 func supply_hatch(stage: String, count: int = 25) -> String:
 	var drive := _equipment("hatch_drive")
