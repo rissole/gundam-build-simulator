@@ -16,3 +16,4 @@ STICKS["cheek"] = ("Fit the bearing and fasten the second cheek with four screws
 STICKS["click"] = ("Drop in the ball and spring. Screw in the plug and rock the yoke to the click.", [('Rock', 'click', 'CH-758')])
 STICKS["drag"] = ("Stack the ring, disc and spring. Tighten the nut, try the yoke, then loosen the nut.", [('Tighten', 'tight', 'CH-769'), ('Push', 'heavy', 'CH-758'), ('Loosen', 'loose', 'CH-769')])
 STICKS["sensor"] = ("Screw the angle sensor to the back of the first cheek.", [])
+STICKS["sector"] = ("Mesh the sector with the sensor gear and clamp the split hub.", [])
