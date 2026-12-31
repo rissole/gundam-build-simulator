@@ -113,6 +113,8 @@ func long_parts() -> void:
 				for part in probes:
 					var spot := box.get_center()
 					spot[axis] += part*box.size[axis]
+					# The hatch slopes four degrees through its shipping box.
+					if kind=="ch-895-c" and absf(part)>.49:spot.z -= spot.y*tan(deg_to_rad(4))
 					var at := prop.global_transform*spot
 					var feet: Vector3 = bin.global_transform*Vector3(bin.to_local(at).x+side,0,.30+far)
 					feet.y = .01
