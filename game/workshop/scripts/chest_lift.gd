@@ -380,7 +380,12 @@ func _obstruction(run: int) -> String:
 		_asked[run] = {"words":words,"way":Refusal.way(words)}
 	return Refusal.again(_asked[run].words,_asked[run].way)
 
+func _latched() -> bool:
+	return cockpit_track!=null and cockpit_track.get_meta("latched",false)
+
 func _in_the_way(run: int) -> String:
+	if run>0 and cockpit_track!=null and cockpit_track.get_meta("crossing",false):return "Finish the ride"
+	if run>0 and _latched() and not cockpit_track.get_meta("shut",false):return "Finish the cockpit"
 	var gauge: Node=game.equipment.get_equipment("dock_gauge")
 	if gauge!=null and gauge.in_dock():return "Finish gauging"
 	if _at_stop(run):return ""
@@ -425,7 +430,9 @@ func _under_hook() -> bool:
 	return to_global(hook).y-HOOK_HANGS < top+CLEAR
 
 ## The frame, with the base on it.
-func _frame() -> Array:return [head] if _base_body() == null else [head,_base_body()]
+func _frame() -> Array:
+	if _base_body()==null:return [head]
+	return [head,_base_body(),cockpit_track] if _latched() else [head,_base_body()]
 
 func _riders() -> Array[CollisionObject3D]:
 	var riding: Array[CollisionObject3D] = [game.player]
@@ -437,7 +444,7 @@ func _own() -> Array[RID]:
 	Sweep.collect_rids(self,own)
 	# A cockpit on the stationary track must still obstruct the travelling
 	# head if a later build ever protrudes across the pit.
-	if cockpit_track!=null:
+	if cockpit_track!=null and not _latched():
 		var parked: Array[RID] = []
 		Sweep.collect_rids(cockpit_track,parked)
 		for rid in parked:own.erase(rid)

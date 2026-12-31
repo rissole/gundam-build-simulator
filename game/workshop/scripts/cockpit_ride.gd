@@ -47,8 +47,7 @@ func _blocked(next: float) -> String:
 	var ignore: Array[RID] = [game.player.get_rid()]
 	MotionSweep.collect_rids(lift,ignore)
 	MotionSweep.collect_rids(game.runtime.node("chest_base"),ignore)
-	for id in game.runtime.descendants("cockpit_frame")+game.runtime.descendants("chest_base"):
-		MotionSweep.collect_rids(game.runtime.node(id),ignore)
+	MotionSweep.collect_rids(game.runtime.node("cockpit_frame"),ignore)
 	# Sweep the full width down to the rails, in either direction.
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.96,2.17,1.61+absf(next-distance))
@@ -118,7 +117,10 @@ func physics(delta: float) -> void:
 	if resume:
 		resume = false
 		sit()
-	if not sitting and lever==0:return
+	if game.paused or not sitting and lever==0:return
+	if not game.automated_test:
+		pull = pull and Input.is_physical_key_pressed(KEY_S)
+		push = push and Input.is_physical_key_pressed(KEY_W)
 	var drive: int = int(pull)-int(push) if sitting and distance<TRAVEL else 0
 	var next: float = clampf(distance+drive*.82*delta,0,TRAVEL)
 	var error := ""

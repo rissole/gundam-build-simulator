@@ -102,6 +102,10 @@ func _update_track() -> void:
 		height = maxf(0,.02-4.905*elapsed*elapsed)
 		if elapsed>.064:height = .004*sin(PI*(elapsed-.064)/.126)
 	var at: Vector3 = rest + Vector3.UP*(height-ride.drop()) + Vector3.BACK*(_roll()+ride.distance)
+	track.set_meta("crossing",ride.distance>0 and not made.has("ride"))
+	track.set_meta("latched",made.has("ride"))
+	track.set_meta("shut",made.has("final_shut"))
+	if made.has("ride"):at.y += ride.lift.height-ride.lift.data.head[0]
 	track.global_position = at
 	for key in fixtures:
 		var mesh: MeshInstance3D = fixtures[key]
