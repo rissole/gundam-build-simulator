@@ -14,3 +14,4 @@ STICKS["push"] = ("Push the yoke and let go. Watch the arm on the moving pin.", 
 STICKS["sleeves"] = ("Press a rubber sleeve over each high pillar.", [])
 STICKS["cheek"] = ("Fit the bearing and fasten the second cheek with four screws.", [('Tighten', 'screw', 'H-08020')])
 STICKS["click"] = ("Drop in the ball and spring. Screw in the plug and rock the yoke to the click.", [('Rock', 'click', 'CH-758')])
+STICKS["drag"] = ("Stack the ring, disc and spring. Tighten the nut, try the yoke, then loosen the nut.", [('Tighten', 'tight', 'CH-769'), ('Push', 'heavy', 'CH-758'), ('Loosen', 'loose', 'CH-769')])
