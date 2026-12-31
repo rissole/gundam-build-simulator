@@ -294,6 +294,10 @@ func _pose(owner: String, sid: String) -> Transform3D:
 		if sid.begins_with("CH-417"):pose.basis = Basis(Vector3.RIGHT,-TAU*left)*pose.basis
 	var family := sid.get_slice("__",0)
 	if owner==FRAME:
+		if family=="CH-543":
+			var left := 1.0-_progress("lens")
+			pose.basis = Basis(Vector3.UP,-PI*.5*left)*pose.basis
+			pose.origin.y -= .018*left
 		if family=="CH-533":
 			pose.basis = Basis(Vector3.BACK,rotor_angle+(stroke*TAU if grip=="flick_fan" else 0.0))*pose.basis
 		if family=="CH-474":

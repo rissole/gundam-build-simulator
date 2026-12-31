@@ -229,4 +229,9 @@ def build(chest, chapters, builds, used, base_manual):
          rows["c7"][:6], *slide(rows["c7"][6:8], "Push the connector"), rows["c7"][8:])
     page(TRACK, "Fan", "Screw the ring under the rear bow. Fit the motor, press on the rotor and flick the blades.",
          rows["c8"][:-1], *slide(rows["c8"][-1:], "Press the rotor"), ("flick_fan", "CH-533", "Flick the rotor"))
+    page(TRACK, "Lamp", "Snap in the door socket. Screw on the lamp body, fit the light and turn the lens. Plug in the roof lead.",
+         rows["c9"][:-1], ("lens", "CH-543", "Turn the lens"), rows["c9"][-1:])
+    # A single box around the bent lead would fill half the cabin.
+    cable = frame["slots"][rows["c9"][-1]]
+    cable.update(collision_shapes=[], target_offset=[.3, -.72, .05])
     return definitions
