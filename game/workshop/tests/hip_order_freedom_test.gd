@@ -2,7 +2,7 @@ extends "res://tests/kit/harness.gd"
 ## The hip may enter the gantry before or after the first leg is built (user
 ## decision). Real authored crane routes and order with a real model; receivers
 ## are controlled stubs. The leg rig's rise+ hip lamp uses the real heavy module
-## rig logic, as do the chest trips, which wait for both legs at the hip.
+## rig logic, as does the built chest's trip, which waits for both legs at the hip.
 ## Mechanical evidence only; the order freedom is the user's playtest.
 const Interlocks=preload("res://scripts/leg_rig_interlocks.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
@@ -167,20 +167,24 @@ func hip_lamp(game: Node) -> void:
 	expect(hip.call().ok,"seated, jaws closed and both pins in: HIP GANTRY SECURED")
 	legs_first(game,gantry)
 
-## The chest trips and the chest inserts wait until both legs are mounted and
-## secured at the hip: hip retention milestone and hip lock pins per leg.
+## The built chest flies from its lift straight to the waist. That trip waits until
+## both legs are mounted and secured at the hip: hip retention milestone and hip
+## lock pins per leg. The core's inserts wait for the chest in turn.
 func legs_first(game: Node, gantry: Node) -> void:
 	var locks:=Locks.new();locks.equipment_id="captive_controls";game.add_child(locks);game.equipment.register(locks)
 	var crane:=Crane.new();crane.equipment_id="service_crane";game.add_child(crane);crane.game=game
 	crane.tasks=Layout.layout().crane.tasks;crane.task="pelvis";crane.uid="pelvis";crane.config={"spec":crane.tasks.pelvis}
 	crane.END_IDS=["a","b"];crane.endpoints={"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
 	game.equipment.register(crane)
+	gate(game,"chest_lift","chest_base")
+	var chest: String=crane.tasks.chest.load_uid
+	expect(chest=="chest_base" and crane.tasks.chest.source_equipment=="chest_lift" and crane.tasks.chest.receiver_equipment=="module_supports","the chest's one trip goes from its lift to the waist")
 	var refusal: String=gantry.LEGS_FIRST
 	var refused=func(label: String) -> void:
-		expect(gantry.start_error("chest")==refusal,label+": starting a chest trip is refused")
-		expect(gantry.receiving_error("chest","")!=refusal,label+": a chest already lifted can still be set back down")
-		expect(gantry.action_error("template:chest")==refusal,label+": chest inserts refused")
-		expect(crane._ready_error("chest_store")==refusal and crane._ready_error("chest")==refusal,label+": the crane does not offer the chest")
+		expect(gantry.start_error(chest)==refusal,label+": starting the chest trip is refused")
+		expect(gantry.receiving_error(chest,"")!=refusal,label+": a chest already lifted can still be set down")
+		expect(crane._ready_error("chest")==refusal,label+": the crane does not offer the chest")
+		expect(gantry.action_error("template:core")==gantry.CHEST_FIRST,label+": the core's inserts wait for the chest")
 	refused.call("no legs")
 	var pelvis: Dictionary=game.model.assemblies.pelvis
 	var milestones: Dictionary=game.runtime.definition("pelvis").milestones
@@ -191,8 +195,12 @@ func legs_first(game: Node, gantry: Node) -> void:
 	refused.call("both legs retained, right hip lock pins out")
 	locks.pinned["right_leg_neutral"]=true
 	expect(gantry.legs_secured(),"both legs mounted, retained and pinned at the hip")
-	expect(gantry.action_error("template:chest").is_empty(),"chest inserts can be fitted once both legs are secured: "+gantry.action_error("template:chest"))
-	expect(gantry.start_error("chest").is_empty() and crane._ready_error("chest")!=refusal and crane._ready_error("chest_store")!=refusal,"the chest trips follow their own rules once both legs are secured: "+crane._ready_error("chest"))
+	expect(gantry.start_error(chest).is_empty(),"the chest trip may start once both legs are secured: "+gantry.start_error(chest))
+	expect(crane._ready_error("chest").is_empty(),"the crane offers the chest once both legs are secured: "+crane._ready_error("chest"))
+	expect(gantry.action_error("template:core")==gantry.CHEST_FIRST,"the core's inserts still wait for the chest")
+	for sid in milestones.chest_secured:pelvis.slots[sid]="supplied"
+	expect(gantry.order_error("core").is_empty(),"the core's inserts may go in once the chest is bolted down")
+	for sid in milestones.chest_secured:pelvis.slots[sid]=""
 	for sid in milestones.right_leg_secured:pelvis.slots[sid]=""
 	locks.pinned["right_leg_neutral"]=false
 

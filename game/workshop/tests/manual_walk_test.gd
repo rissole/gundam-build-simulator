@@ -13,6 +13,10 @@ var game
 class WalkMachine extends "res://scripts/equipment.gd":
 	var real
 	var state: Dictionary = {}
+	## The shoulder's fork asks the crane which trip it is on, and whether it is hooked up.
+	var task: String:
+		get:return real.task
+	func attached_count() -> int:return real.attached_count()
 	func manual_commands() -> Array:return real.manual_commands()
 	func manual_state() -> Dictionary:return state
 	func manual_effect(objective: Dictionary) -> Dictionary:return real.manual_effect(objective)
@@ -103,7 +107,16 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
-	walker.state.merge(walker.manual_effect(effect_objective),true)
+	var effect: Dictionary = walker.manual_effect(effect_objective)
+	# The chest's hand machines keep a record of the stops made, as a set or as a count.
+	if effect.has("unproven") and machine_id != "coil_winder":
+		var command := str(effect_objective.command)
+		if "made" in walker.real:
+			if walker.real.made is Dictionary:walker.real.made[command] = true
+			else:walker.real.made = maxi(walker.real.made,walker.real.LABELS.keys().find(command)+1)
+		walker.state = walker.real.manual_state()
+		return
+	walker.state.merge(effect,true)
 	if machine_id == "coil_winder":work_winder(walker,owner,effect_objective)
 	if walker != crane:return
 	sync_crane(crane)
@@ -200,6 +213,13 @@ func run() -> void:
 			for objective in page.get("objectives",[]):worked.append(str(objective.get("machine","")))
 	for row in preload("res://scripts/equipment_factory.gd").new(null)._rows:
 		if row.id in worked and row.id != "orientation" and game.equipment.get_equipment(row.id) == null:machine(row.script,row.id)
+	for side in ["left_hub_drive","left_socket_fork","left_cup_tools"]:
+		var hand: WalkMachine = game.equipment.get_equipment(side)
+		hand.real.ID = "left_"+hand.real.ID
+		if "LABELS" in hand.real:hand.real.LABELS = hand.real.Copy.commands(game.runtime.definition(hand.real.ID),side,hand.real.BASE_LABELS)
+	for row in [["armour_drive","armour"],["armour_drive","facing"],["hatch_drive","hatch"]]:
+		for id in game.model.assemblies:
+			if game.runtime.definition(id).has(row[1]):game.equipment.get_equipment(row[0]).real.recipes[id] = game.runtime.definition(id)[row[1]]
 	var progress = Progress.new(game)
 	var walked: Array = []
 	var pages := 0

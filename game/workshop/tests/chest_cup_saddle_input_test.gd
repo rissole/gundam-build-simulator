@@ -8,8 +8,9 @@ var fasteners: Array
 func run() -> void:
 	if not await start("chest_cup"):finish_as("CUP_SADDLE");return
 	bind()
-	for mounted in ["left_leg","right_leg","chest"]:
+	for mounted in ["left_leg","right_leg"]:
 		expect(game.model.assemblies[mounted].parent=="pelvis",mounted+" is mounted before the cup flight")
+	expect(game.model.assemblies.chest_base.location=="support:chest_lift_bed","the chest is still being built on its lift: "+str(game.model.assemblies.chest_base.location))
 	driver=PlayerDriver.new(game)
 	expect(stages.close_cup().is_empty(),"closed bowl")
 	var pages = game.runtime.definition(JOINT).manual

@@ -8890,7 +8890,7 @@
           "title": "Pull the belly down",
           "view": "components",
           "slots": [],
-          "goal": "From a front rope, pull the yellow strap until the belly locks down.",
+          "goal": "Pull the yellow strap from a front rope until the belly locks down.",
           "objectives": [
             {
               "op": "operate",

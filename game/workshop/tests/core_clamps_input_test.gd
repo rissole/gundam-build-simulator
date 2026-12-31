@@ -48,7 +48,7 @@ func gates() -> void:
 	for sid in game.runtime.definition("pelvis").milestones.chest_secured:
 		if sid!="chest":bolt=sid
 	var held: String=slots[bolt];slots[bolt]=""
-	supports.template="chest";supports._pose()
+	supports.template="pelvis";supports._pose()
 	await aim_insert()
 	expect(prompt().detail==supports.CHEST_FIRST and prompt().key.is_empty(),"INSERT names the chest's bolts: "+_said(prompt()))
 	slots[bolt]=held
@@ -95,7 +95,7 @@ func every_parking_spot(platform: Node, home: Dictionary) -> void:
 		shut+=1
 		if spot[1].is_empty():missed.append(spot[0].position+[spot[0].yaw])
 	expect(shut>0 and missed.is_empty(),"of %d parking spots by the rig INSERT is refused at all %d its inserts would cross; missed %d: %s"%[spots.size(),shut,missed.size(),missed.slice(0,6)])
-	platform.apply(home);supports.template="chest";supports._pose();await frames(4)
+	platform.apply(home);supports.template="pelvis";supports._pose();await frames(4)
 
 func _crosses(platform: Node) -> bool:
 	var shapes: Array[Dictionary]=[];Sweep.collect_shapes(platform,Transform3D.IDENTITY,shapes)
