@@ -23,3 +23,4 @@ STICKS["swing"] = ("Pull the tube to one stop, let go, then push to the other st
 STICKS["wires"] = ("Plug in the unit lead and feed the grip wire through the tube.", [])
 STICKS["ends"] = ("Hang both covers by their lips.", [])
 STICKS["top"] = ("Slide the top over the tube and tighten the four screws.", [])
+STICKS["boot"] = ("Stretch the boot over the rim and press the ring home.", [])
