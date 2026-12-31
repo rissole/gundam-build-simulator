@@ -124,16 +124,18 @@ def extend(trial, chest, arms, kinds, diagram):
         # Aim at the crossbar; the bounds centre lies inside the ball beam.
         br=part("brace","brace-"+side,brace,retention,(0,0,.85),target=(0,.16,.12));bracing=[br]
         slots[br]["collision_shapes"]=profile(brace)
-        def pin_pair(name,eye,direction,head,requires,rim=0):
+        def pin_pair(name,eye,direction,head,requires,rim=0,tip=False):
             f,e,t=eye;h=f+direction*head
-            p=part(name+"_pin","pin",[tube([h-direction*.11,e,t],.020,0,.22),tube([h,e,t],.032,0,.014)],requires,(h,e,t),target=(direction*.09,0,0))
+            p=part(name+"_pin","pin",[tube([h-direction*.11,e,t],.020,0,.22),tube([h,e,t],.032,0,.014)],requires,(h,e,t),target=(-direction*.205 if tip else direction*.09,0,0))
+            # `tip`: drive 2's lower pin goes in from beside the beam, so its keeper and
+            # the pin's own end face the rope behind the shoulder.
             # `rim`: the keeper's middle hides behind the arm from every rope; the
             # upper rim (1) of its open face shows from the front one beside the shoulder,
             # the lower (-1) from the rear one past the chest's own motor bracket.
             k=part(name+"_keeper","keeper",[tube([h-direction*.205,e,t],.030,.0202,.008)],[p],(h-direction*.205,e,t),
                 target=(-direction*.004,.025*rim,0) if rim else None)
             return [p,k]
-        for n,key in enumerate(keys,1):bracing += pin_pair("brace_"+str(n),key,1 if key[0]>0 else -1,.10,[br])
+        for n,key in enumerate(keys,1):bracing += pin_pair("brace_"+str(n),key,1 if key[0]>0 else -1,.10 if n==1 else .08,[br],rim=0 if n==1 else -1)
         drives=[];drive_pages=[]
         for n,theta in enumerate([100,180,260],1):
             a=math.radians(theta);b=math.radians(theta+45)
@@ -149,7 +151,7 @@ def extend(trial, chest, arms, kinds, diagram):
             drive=part("drive_"+str(n),"drive",shapes,bracing,[(x+y)/2 for x,y in zip(A,B)])
             slots[drive]["collision_shapes"]=profile(shapes)
             ids=[drive]+pin_pair("drive_"+str(n)+"_a",A,sign if theta==180 else (1 if A[0]>0 else -1),.10,[drive],rim=-1 if n==2 else 0)
-            ids+=pin_pair("drive_"+str(n)+"_b",B,1 if B[0]>0 else -1,.12,[drive],rim=1 if n==1 else 0);drives+=ids;drive_pages.append(ids)
+            ids+=pin_pair("drive_"+str(n)+"_b",B,(1 if B[0]>0 else -1)*(-1 if n==2 else 1),.12,[drive],rim=1 if n==1 else 0,tip=n==2);drives+=ids;drive_pages.append(ids)
         # Isolated service couplings and a bounded protected-run source proxy.
         def channel(out,z):
             # Places are rounded in the chest's frame, `out` metres outboard of the shoulder.
