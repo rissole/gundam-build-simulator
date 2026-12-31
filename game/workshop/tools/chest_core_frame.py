@@ -228,11 +228,21 @@ def mounting(chest, page, definitions, built, trip):
                     [[owner],bolts], sleeves if not i else rows["l6"][::2], (.4,.3,1))
         wait(owner, [BASE+"."+s for s in sleeves], "Fit the sleeves")
         slots[owner].update(support_required=True,source_supports=["crane_rigging"])
+        # Once ready for the crane, the plate leans 200 mm over 1210 mm.
+        # A full-depth upright box buries the foot bolts behind empty air.
+        # Keep the ladder under the skin and the three projecting contacts.
+        sign = 1 if not i else -1
+        definitions[owner]["mounted_shapes"] = [
+            dict(type="box",position=[0,0,-.019],size=[.84,1.229,.061],rotation_degrees=[9.386,0,0]),
+            dict(type="box",position=[sign*.01,.2315,-.03],size=[.22,.123,.08]),
+            dict(type="box",position=[sign*.01,-.495,-.122],size=[.191,.05,.056]),
+            dict(type="box",position=[-sign*.335,-.095,-.087],size=[.036,.036,.096])]
         flight = trip(owner,owner)
         release = flight.pop()
         flight[-1]["requires_state"] = dict(owner=BASE,slot=owner)
         step["objectives"][:1] = flight
         for uid in bolts:
+            slots[uid]["target_offset"] = [0,.012,0]
             stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.075,.75,.014,[0,.012])
         step["objectives"].append(release)
         step["completed_by"]["all"].append(release["completed_by"])
