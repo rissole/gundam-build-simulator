@@ -17,7 +17,7 @@ def build(doc, steps):
         support_required=True, source_supports=["cockpit_passed"])
     base["milestones"]["flight"] = list(dict.fromkeys(
         [sid for key in BEFORE_FLIGHT for sid in base["milestones"][key]] + ["cockpit_frame"]))
-    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (26, 27, 28)])
+    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (25, 26, 27, 28)])
 
 
 def flight(crane, robot, console, park):
@@ -81,6 +81,8 @@ def receivers(trial, chest, pelvis):
         for view in page["diagram_views"]:
             view["context"] = [k for k in view["context"] if k.startswith("PV-")]
             view.pop("offsets", None)
+    for sid in plugs["slots"]:
+        pelvis["slots"][sid]["requires_crane_clear"] = BASE
     released = release["completed_by"]
     bolts["objectives"] = [dict(op="operate",machine="workshop_access",command="upper_close",completed_by=released),
                            dict(op="fit",slots=bolts["slots"]), release]

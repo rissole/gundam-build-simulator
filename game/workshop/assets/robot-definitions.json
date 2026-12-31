@@ -6896,7 +6896,7 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest",
+          "requires_crane_clear": "chest_base",
           "requires_state": {
             "machine": "workshop_access",
             "state": {
@@ -6920,7 +6920,7 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest",
+          "requires_crane_clear": "chest_base",
           "requires_state": {
             "machine": "workshop_access",
             "state": {

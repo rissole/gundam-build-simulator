@@ -194,6 +194,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base","flight"),"Finish the chest")
+			_need(errors,_equipment("chest_lift").manual_state().lowered,"Lower the chest lift")
 		"chest_base":
 			for side in ["left","right"]:_leg_secured(errors,side)
 			_holder_home(errors)
