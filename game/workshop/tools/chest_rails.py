@@ -1,4 +1,5 @@
 """The two handed grooves are built separately on the long stands."""
+import chest_power
 from chest_cage import BASE, hand
 from chest_mounts import fit, bare
 
@@ -171,5 +172,9 @@ def build(chest, slots, manual, steps, built, gate, builds):
                 for strip in strips]]}
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
+    chapter = []
+    chest_power.build(rows, slots, gate, page)
+    steps[chest_power.STAGE]=[chest_power.TITLE,chapter]
+    built["powered"]=[s for o,n in chapter for s in manual[n]["slots"]]
     del definitions[BASE]
     return definitions, used

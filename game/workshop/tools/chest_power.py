@@ -1,0 +1,36 @@
+"""Electrical fittings on the raised dock. Leave the end-making pages to the cable run."""
+from chest_cage import BASE, hand
+
+STAGE = "chest_dock_power"
+TITLE = "Core dock power"
+
+
+def build(rows, slots, gate, page):
+    def install(title, goal, groups, previous, moves, rear=False):
+        step = page(BASE, title, goal, groups, rows[previous], (.35, .3, 1 if rear else -1))
+        actions = []
+        # Give each screw its own turn before the next head can obstruct it.
+        waits = []
+        for uid in step["slots"]:
+            spec = slots[uid]
+            if waits:
+                spec["requires_state"] = {"all": [dict(gate[0], refusal=gate[1]), *waits]}
+            actions.append(dict(op="fit", slots=[uid]))
+            if uid.startswith("H-"):
+                move = ("wind", "Tighten", [0, 1, 0], .016, .375, .007)
+                spec["target_offset"] = [0, .005, 0]
+            else:
+                move = moves.get(uid)
+            if not move:
+                continue
+            hand(spec, *move)
+            done = dict(machine="thread_wind", state={"wound:"+BASE+"."+uid: True})
+            actions.append(dict(op="operate", machine="thread_wind", command=move[0], completed_by=done))
+            step["completed_by"]["all"].append(done)
+            waits.append(dict(done, refusal={"wind":"Tighten the screw", "press":"Press the breaker in", "slide":"Slide the box on"}[move[0]]))
+        step["objectives"] = actions
+
+    switch, lamp, a, b, c, d, strap, e, f = rows["service"]
+    install("Switch, lamp and earth", "Screw the switch and lamp to the rear ring. Fasten the earth strap to the cradle and shoe.",
+            [[switch], [a, b], [lamp], [c, d], [strap], [e, f]], "strips", {}, rear=True)
+    slots[lamp]["render"] = "separate"
