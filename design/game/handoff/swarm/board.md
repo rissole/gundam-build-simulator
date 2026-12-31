@@ -18,8 +18,8 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
-| FR1, Astra | `JT1`, `swarm/chest-hatch` | The chest's front (28 pages), then top (18). Before it on the branch and in test: intakes (28), hatch (25 of 29; the last four need the standing chest) |
-| CO1, Astra | `CS1`, `swarm/cockpit-bench` | Pilot's sticks (28), screens (21), cockpit door (30): the bench pages; starts on the hatch's branch |
+| BL1, Astra | `JT1`, `swarm/chest-hatch` | Back plates (14 pages) and belly (29). Before them on the branch: intakes, hatch, front and top (44 pages, `c40dccb9c`) |
+| Cockpit bench | `CS1`, `swarm/cockpit-bench`, `e8a43505e` | Sticks, screens and door built on the bench (104 steps); starts on the hatch's branch. Joined after JN3 |
 | JN3, Astra | `RV3`, `swarm/chest-join` | **On its way into main:** joins the cockpit (wheels, floor, cage, interior: 47 pages, `8cd06c5ae`), first shoulder socket (`c150fdac5`), core dock and frame sides (`a4ef983e9`), intakes and hatch (`3ceb2a372`), page kit; then one full run, one review |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK7, Astra | `CP6`, `swarm/chest-dock` | Core dock built (34 of 37; 32 to 34 wait for the coil cables), core frame 5 of 23; first the 16 real red cases of the full run, then the frame |
@@ -38,6 +38,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 **Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, running on `swarm/page-kit`): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
 
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
+
+**After the joins: the standing chest.** All that is left of the chest then needs the pieces together: skeleton up, cockpit wired and ridden in, sockets and backs on, front, intakes, hatch, top, belly, onto the waist (`parts/whole.py`, `ORDER`). Each lane's handoff (SK2, HT2, FR1, CO1, DK6, CK3) lists what its last pages need.
+
+**Open look question to the user (31 Dec, 13:10):** smooth the raised rectangles off the chest's outer armour (front, top, hatch, cockpit cage), as in the approved design? Nothing changes until answered.
 
 **Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
 
