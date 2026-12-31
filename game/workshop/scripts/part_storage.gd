@@ -472,7 +472,10 @@ func _fitted_column(column: Dictionary, frame: Node3D, width: float) -> void:
 			var place: float = beside[1]-beside[0] if beside.size()>1 else width
 			var x: float = beside[i%beside.size()]
 			_shelf(frame,column,i,place,ceiling,Vector3(x,levels[row],0))
-			if column.get("arms",false) or beside.size()>1:
+			# A broad cockpit sheet can fill the view while the centre of
+			# its card is well outside it. Use the stock mesh and deck edges.
+			var panel: bool = section in ["core_shell","cockpit"] and kind in ["P","L","T"] and column.families[i].begins_with("CH-")
+			if column.get("arms",false) or beside.size()>1 or panel:
 				var kind_here: String = by_family[column.families[i]]
 				game.bins[kind_here].set_meta("bay",Vector2(-width/2-x,width/2-x))
 				see_through.append(kind_here)

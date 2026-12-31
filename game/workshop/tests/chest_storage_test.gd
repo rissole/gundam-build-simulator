@@ -107,7 +107,10 @@ func long_parts() -> void:
 		looks[kind] = 0
 		for far in [1.2,1.6,2.0]:
 			for side in [-.6,0.0,.6]:
-				for part in [-.4,0.0,.4]:
+				# Keep the centre samples and also sight the rubber on both open loops.
+				var probes := [-.4,0.0,.4]
+				if kind in ["ch-606","ch-895-c"]:probes.append_array([-.495,.495])
+				for part in probes:
 					var spot := box.get_center()
 					spot[axis] += part*box.size[axis]
 					var at := prop.global_transform*spot
