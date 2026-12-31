@@ -35,6 +35,7 @@ PAGES = [
     ('r11', 'Lay the strap across the seam and tighten the four screws from behind.', 'Tighten', 'H-08020'),
     ('r12', 'Lower the shoulder and brow, fit the edge trim and lock the cams.', 'Turn', 'CH-918-A'),
     ('l1a', 'Lower the left web and slide in the shelves.', 'Slide', 'CH-902-D'),
+    ('l1b', 'Bolt the posts on and screw in the socket.', 'Screw in', 'CH-906-B'),
 ]
 
 
