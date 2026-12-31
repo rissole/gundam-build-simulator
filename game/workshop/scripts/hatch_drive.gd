@@ -42,6 +42,10 @@ func _pose(id: String, sid: String) -> Transform3D:
 	if id==CATCH and turning in ["hatch_hooks-ends","hatch_try-catch","hatch_seal"]:
 		if sid.begins_with("CH-881-") or sid.begins_with("D-06036"):
 			return Transform3D(_pull(),Vector3.ZERO)*pose
+	# Only the steel plates and output follow the cup against the brake.
+	if id==OPENER and turning in ["hatch_cup","hatch_pinion"]:
+		if sid.get_slice("__",0) in ["CH-886-C","CH-887-A","CH-887-B","D-06036","CH-889-A","CH-889-B","R-18"]:
+			return Transform3D(Basis(Vector3.RIGHT,TAU*stroke),Vector3.ZERO)*pose
 	if id==OPENER and turning=="hatch_planets":
 		# The 18 tooth sun runs against a fixed 66 tooth ring. The
 		# carrier of each round drives the next sun.
