@@ -29,6 +29,7 @@ var dial: Label3D
 var rack := StaticBody3D.new()
 var saddles := []
 var stop: MeshInstance3D
+var lamp: MeshInstance3D
 var clamps := []
 var tray := []
 var peg: MeshInstance3D
@@ -132,6 +133,10 @@ func update(key: String, p: float) -> void:
 	for piece in cable:piece.visible = false
 	for t in tray:t.visible = not stand._done("park_pairs")
 	show_rack(key,p)
+	if stand._done("stow"):
+		if lamp==null:lamp = box(Vector3.ZERO,Vector3.ONE*.024,Color.LIME_GREEN)
+		lamp.global_position = game.runtime.slot_pose(stand.ID,"CH-823__001").origin+Vector3.FORWARD*.058
+		lamp.visible = stand._on(["CH-824__001"],game.model)
 	for clamp in clamps:
 		clamp.visible = fraction("clamp_bridge")>0 and not stand._done("bridge_screws")
 		clamp.position.y = .39+.1*(1-fraction("clamp_bridge"))

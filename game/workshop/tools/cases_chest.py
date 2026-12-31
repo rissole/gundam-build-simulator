@@ -1,4 +1,5 @@
 ROUTINE = (
+    'chest_leads_input_test',
     'chest_pins_input_test',
     'chest_bushes_input_test',
     'chest_clevis_input_test',
@@ -168,6 +169,7 @@ STAGED = {
     'chest_clevis_input_test': 'chest_forks',
     'chest_bushes_input_test': 'chest_forks',
     'chest_pins_input_test': 'chest_forks',
+    'chest_leads_input_test': 'chest_plugs',
     'chest_half_first_input_test': 'chest_halves',
     'chest_half_second_input_test': 'chest_halves',
     'chest_half_liners_input_test': 'chest_halves',
@@ -317,6 +319,7 @@ CUE_WALKS = {
     'cue_chest_clevis': 'chest_forks:1:1',
     'cue_chest_bushes': 'chest_forks:2:2',
     'cue_chest_pins': 'chest_forks:3:3',
+    'cue_chest_leads': 'chest_plugs:1:1',
     'cue_chest_halves': 'chest_halves:1:1',
     'cue_chest_halves_second': 'chest_halves:2:2',
     'cue_chest_halves_close': 'chest_halves:3:9999',

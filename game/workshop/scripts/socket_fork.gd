@@ -223,6 +223,7 @@ func physics(_delta: float) -> void:
 	if recipe.is_empty():return
 	if _done("glide") and not trial.visible and game.model.milestone("socket_half_2","ready"):trial.update(_next(),stroke)
 	var powered := _on([LEAD],game.model)
+	if _done("stow") and trial.lamp!=null:trial.lamp.visible = _on(["CH-824__001"],game.model)
 	if powered != connected:
 		connected = powered
 		pulse = .36 if powered else 0.0

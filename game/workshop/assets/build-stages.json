@@ -290,6 +290,13 @@
       "you_do": "Fit the forks and lock the pins."
     },
     {
+      "id": "chest_plugs",
+      "title": "Shoulder plugs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Connect both leads and lock the plugs."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
