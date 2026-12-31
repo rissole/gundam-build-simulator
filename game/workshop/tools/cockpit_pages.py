@@ -42,3 +42,4 @@ SCREENS["m-back"] = ("Screw on the back plate with the keyholes and turn the fra
 SCREENS["m-works"] = ("Connect the lead and fit the board, fan and top socket.", [])
 SCREENS["m-bar"] = ("Hook the three tile rails between both feed bars.", [])
 SCREENS["m-strip"] = ("Press a contact strip into each rail.", [])
+SCREENS["m-tile"] = ("Snap in six tiles.", [])
