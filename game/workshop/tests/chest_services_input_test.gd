@@ -35,6 +35,12 @@ func services() -> void:
 	expect(game.manual_placement_guidance.sources.any(func(found):return found.get("bin","")==KIND),"their drawer glows")
 	for n in 2:driver.tap(KEY_E);await frames(2)
 	expect(game.model.count_at(KIND,"pocket")==2,"two presses of E take both plugs: "+str(game.hud.target_label.text))
+	# The rear sightline is blocked high up. Keep its refusal check, then
+	# make both connections from the new design's outer front positions.
+	if not await clip_in(ROPES[0]):return
+	driver.select_kind(KIND);await frames(2)
+	await told_the_way("chest/service_1")
+	if not await climb_out():return
 	for n in 2:
 		if not await clip_in(["front_l_10.8","front_r_15.2"][n]):return
 		if not await plug("chest/service_%d"%(n+1)):return
@@ -45,7 +51,6 @@ func services() -> void:
 func plug(sid: String) -> bool:
 	driver.select_kind(KIND);await frames(2)
 	expect(game.manual_placement_guidance.placements().any(func(goal):return goal.get("sid","")==sid),sid+" glows for the plug in hand")
-	if sid.ends_with("1"):await told_the_way(sid)
 	var missed: String=await aim(game.components.slot_point(HIP,sid),func():return game.target.get("sid","")==sid)
 	expect(missed.is_empty(),"%s is in reach and sight on the rope: %s"%[sid,missed])
 	if not missed.is_empty():return false
