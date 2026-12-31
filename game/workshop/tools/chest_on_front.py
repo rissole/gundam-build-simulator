@@ -165,3 +165,4 @@ def build(chest, doc, steps, trip, down, up):
     push("right")
     cartridge("left", -1, 1.492)
     roll("left")
+    push("left")
