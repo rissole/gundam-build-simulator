@@ -25,10 +25,11 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"lift_second":"Return the second half",
 	"lift_first":"Return the first half",
 	"recover":"Hoist the test ball",
-	"park_pairs":"Start the four bolts"}
-const PART = {"bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"park_pairs":"Start the four bolts",
+	"press_cap":"Press the dust cap"}
+const PART = {"press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
@@ -116,6 +117,9 @@ func _angle() -> float:
 
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
+	if sid=="CH-825__001":
+		at.origin += trial.AXIS*.045*(0.0 if _done("press_cap") else (1.0-stroke if _next()=="press_cap" else 1.0))
+		return at
 	if sid.begins_with("W-24__") or sid.begins_with("H-24200__"):return trial.hardware(sid,at)
 	if sid.begins_with("N-10__") or sid.begins_with("H-10050__"):
 		var command := "lock_sensor" if sid.begins_with("N-10__") else "bleed"
@@ -220,7 +224,7 @@ func controls() -> Array[Dictionary]:
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
-	if _done("glide") and key not in WHEEL:
+	if _done("glide") and key not in WHEEL and key not in PART:
 		node = trial.handle
 		title = "Trial hoist"
 		point = node.global_position
@@ -253,7 +257,7 @@ func controls() -> Array[Dictionary]:
 				break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
-		if key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
+		if not _done("glide") and key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Drag" if _done("glide") and key not in WHEEL else "Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR),game.runtime.node("socket_ball")]}))
 	return result
