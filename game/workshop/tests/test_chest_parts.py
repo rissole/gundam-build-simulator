@@ -108,7 +108,7 @@ class ChestParts(unittest.TestCase):
         apart.extend(cup["slots"])
         # The neck's own builds, beside the chest.
         dock_bench = [name for name in ("dock_narrow","dock_wide","dock_nose") if name in data["assemblies"]]
-        apart += [piece for ident in ("frame_side_r", "frame_side_l") for piece in data["assemblies"][ident]["slots"]]
+        apart += [piece for ident in data["assemblies"] if ident.startswith("frame_") for piece in data["assemblies"][ident]["slots"]]
         apart += [piece for ident in dock_bench for piece in data["assemblies"][ident]["slots"]]
         apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())

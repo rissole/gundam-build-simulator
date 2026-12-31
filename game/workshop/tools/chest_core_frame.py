@@ -45,3 +45,44 @@ def build(chest, bench, page, definitions):
         stalk, cap, centre, a, b = rows["p5"][index::2]
         add("corner buffer", "Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.",
             [[stalk], [cap], [centre], [a, b]])
+
+
+BENCH_STAGE = "chest_frame_bench"
+BENCH_TITLE = "Core frame benches"
+CLAMPS = ("frame_lower_r", "frame_lower_l", "frame_upper_r", "frame_upper_l")
+HALVES = ("frame_half_r", "frame_half_l")
+SILL = "frame_sill"
+BENCH = CLAMPS
+
+
+def stroke(step, owner, spec, uid, command, verb, axis, travel, turns, radius, grip):
+    from chest_cage import hand
+    slot = spec["slots"][uid]
+    hand(slot, command, verb, axis, travel, turns, radius)
+    slot["wind"]["at"] = grip
+    done = dict(machine="thread_wind", state={"wound:"+owner+"."+uid:True})
+    step["completed_by"]["all"].append(done)
+    for i, action in enumerate(step["objectives"]):
+        if action["op"]=="fit" and uid in action["slots"]:
+            before, after = action["slots"][:action["slots"].index(uid)+1], action["slots"][action["slots"].index(uid)+1:]
+            step["objectives"][i:i+1] = [dict(op="fit",slots=before),
+                dict(op="operate",machine="thread_wind",command=command,completed_by=done)]
+            if after:
+                step["objectives"].insert(i+2,dict(op="fit",slots=after))
+            break
+
+
+def bench_work(chest, bench, page, definitions):
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "coreframe"}
+    for i, owner in enumerate(CLAMPS):
+        label = ("Lower right", "Lower left", "Upper right", "Upper left")[i]
+        root, long, short = rows["c1"][i::4]
+        build = bench(owner, label+" clamp", root, ("prep","prep2","prep3","prep4")[i], [90,0,0])
+        if i:
+            build["behind"] = CLAMPS[i-1]
+        spec = definitions[owner]
+        step = page(owner, label+" hooks", "Set the bar on stand "+"ABCD"[i]+". Slide the long hook through the inner hole and the short hook through the outer hole.",
+                    [[root],[long,short]], direction=(.4,.5,-1))
+        spec["milestones"]["ready"].append(root)
+        for uid in (long, short):
+            stroke(step, owner, spec, uid, "slide", "Slide in", [0,0,-1], .09, 0, .009, [-.08,.08])

@@ -24,6 +24,7 @@ def build(chest, slots, manual, steps, built, gate, builds):
         builds.append(dict(id=owner,definition=owner,label=label,base=root,home=[0]*3,
                            home_rotation_degrees=[0]*3,home_shelf=True,home_forward=0))
         context[owner]=[]
+        return builds[-1]
 
     def page(owner,title,goal,groups,requires=(),direction=(.6,.6,1)):
         dest=definitions[owner]
@@ -187,5 +188,8 @@ def build(chest, slots, manual, steps, built, gate, builds):
         for step in definitions[owner]["manual"]:
             step["diagram_views"][0]["context"].insert(0,root)
     steps[chest_core_frame.STAGE]=[chest_core_frame.TITLE,chapter]
+    chapter = []
+    chest_core_frame.bench_work(chest, bench, page, definitions)
+    steps[chest_core_frame.BENCH_STAGE]=[chest_core_frame.BENCH_TITLE,chapter]
     del definitions[BASE]
     return definitions, used
