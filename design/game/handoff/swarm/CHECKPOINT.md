@@ -5,7 +5,7 @@ the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md
 
 ## Where the chest is
 
-Branch `swarm/chest-ride` (worktree `ST1`), **on this Mac only, not on GitHub.** It holds everything from the chest's other
+Branch `swarm/chest-ride` (worktree `ST1`), on GitHub up to `8d939202e`. It holds everything from the chest's other
 branches, the core's way in (`core-way`), the red cases (`chest-reds`) and main. In main, chest, backpack, both arms and
 head are still blocks; on the branch the chest and the core are the player's own build, on the robot.
 
@@ -13,27 +13,57 @@ Shown on that branch, each by its own case or staged run on the Mac:
 
 - Every crane load of every chest stage was judged for platform, rider and hanger. **That check missed the lift off the
   pickup and the load itself:** the game refused to lift or land the intakes, the cockpit door, the collar, the chest top, the
-  hatch and both middle webs. Mended in `6f415ff2b`; the check judges the whole trip now. The left shoulder's lift off is
-  not judged yet (no save). The clear sides are in `tools/rider_sides.json`.
+  hatch and both middle webs. Mended in `6f415ff2b`; the check judges the whole trip now. The left shoulder
+  is judged too. The clear sides are in `tools/rider_sides.json`.
 - **The whole build runs from the first stage to `complete`** on the merged code (45 save groups, 11 minutes, no failure). It is
   a staged run: most hand work is supplied, so it proves the order, the crane trips and the landings, not the player's hands.
 - By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
   strap that pulls the belly down, both service plugs, the core all the way in, its bolts and plug.
 
-**Not finished: some pages can't be done by hand yet.** The review (31 December, 21:50: "can't merge as it stands") and the
-manual's own walks found places no player can see or reach. Known: three waist washers and bolts from the ropes, one rail
-washer, two collar bolts, the cockpit hinges' last page. `AC1-packet.md` and `AC2-packet.md` on the branch list every page to
-walk, how, and what is known. AC2 is with Astra (worktree `AC2`, `swarm/chest-pages-b`); the coordinator does AC1's pages in ST1.
+**Pages walked by the manual's own keys (31 December, night), on the branch at `36db73498`:**
 
-**Not shown:** one full run. Fresh saves: the newest folder in `game/workshop/verification/stage-fixtures/`.
+- Astra (AC2): 136 of 136 pages in 26 stages, the front, top, hatch, belly, backs, cockpit and left shoulder; 25 were mended.
+  Table: `AC2-handoff.md` on the branch. The coordinator (AC1): every page of the "on" stages and of Chest delivery, then core,
+  backpack, both arms and pauldrons, and one crane page of each other chest stage.
+- Real dead ends mended on the way: loads the crane refused to lift or land, bolts nobody could see, the hoist with no room at
+  a shelf, a side plate whose arrows led 9 degrees short of upright, no way shown from the floor to the waist's ropes.
+- Not walked since the join: the other pages of the stages from "Chest base" to "Screens". The full run walks them.
+
+**Fresh saves:** `stage-fixtures/4c115b85e1cfe472`, all 45 groups pass, every crane load judged from the lift off to the seat.
+
+**The full run** (GitHub 52966831892, on `8d939202e`): 1,369 of 1,511 cases pass, 142 fail.
+
+- **72 ran into the 180 s limit, one cause:** every frame worked out every empty hole on a moving part in the whole hall, so all
+  tests took 1.46 times as long and the game was slower for the player as well. Mended on the branch: aiming takes 9 ms a frame
+  instead of 29 (main: 13.5), with the same list of holes in 54 views. Not yet shown on GitHub.
+- **70 are real.** Four lanes mended them by cause (RD1 crane trips, RD2 the hall, RD3 cases about the old block, RD4 hand movements)
+  and RD5 moved racks so that a player can walk to every number. All five are merged on the branch (`6e5708c2a`); each case passed in
+  its lane, and nine hall checks pass on the merged code. Handoffs `RD1` to `RD5` are on the branch.
+- Both RD1 and RD2 moved the intake stand; RD2's place is kept (west end of the chamber bed). The foot, cup and intake trips have to be
+  judged again on it: the fresh saves and `trips_foot` do that.
+- After the merge every crane load from the chest's roof to the finished chest was judged again; CH-922 and CH-932-A needed other rider
+  sides (`rider_sides.json`), because RD1 moved the front's stand and RD2 the crossbar's rack.
+- **The floor hoist at the roof's rack**, driven by keys, could take a plate but not turn with it: the ready-made head's two sides stood
+  1.5 m before the rack. They stand north of the head's baseplate now, the crown 0.7 m further east (`author_head.py`). New cases
+  `floor_hoist_roof_input_test` and `floor_hoist_slot_input_test`. A held turn on the spot now says why.
+- **The hall is full:** 60 islands of 60 allowed. New equipment stands at a wall or joins what is there. This binds the second engine
+  and the head's bench when they merge.
+- **Known and left:** the ready-made arms' ring bolts and drives stand in the built shoulder. The arm the player builds replaces
+  them; `shoulder_content_test` names exactly these.
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Finish AC1 and AC2, merge AC2 into `swarm/chest-ride`, fresh saves, the affected cases, then **one** full run, and main (batch 70). After any merge regenerate in
-   this order, with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
-3. Then the wider plan on the [board](board.md): second booster engine (`BPI5-handoff.md`), cables from a coil
-   ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
+2. Full runs of the chest on GitHub: 142 red, then 94, then 12 (run 53016119958 on `a8c5e2743`, 1,503 pass). Of the 12, three were hoist
+   cases that leaned on where a save or a rider left things; nine ran out of time. Mended in `fa0fb8397`: the manual's refresh takes
+   63 ms late in the build instead of 98 (it runs after every action, so the player gains too), and a cue walk reloads once a kind of page.
+   **The fourth full run is on GitHub**, same branch. When it is clean: main (batch 70). After any merge regenerate in this order with
+   `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a
+   fault. `push.sh` takes the worktree's NAME (`push.sh ST1`) and scans for about nine minutes: check the remote commit before a run.
+3. Next batch (71) is merged in worktree BE2, branch `swarm/second-engine`: the chest branch with all those mends, the second engine and head
+   pages 70 to 98. All 49 save groups are made and its planned edit checks pass. Its first full run starts right after the chest's.
+4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
+   ([HEAD-resume.md](HEAD-resume.md)).
 
 ## Worth knowing
 
@@ -46,6 +76,7 @@ walk, how, and what is known. AC2 is with Astra (worktree `AC2`, `swarm/chest-pa
 
 ## Limits
 
-Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra may run to 0%
-(user, 31 December: "I authorise you to completely send astra to 0"); it had 9% at 22:00 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
+Claude stops at 90% of the week (84% on 1 January, 04:30; resets 4 January). Astra always may run
+without its sandbox on this project (user, 31 December), and to 0%
+(user, 31 December: "I authorise you to completely send astra to 0"); it had 2% at 02:12 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?
