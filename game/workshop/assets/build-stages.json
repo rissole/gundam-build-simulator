@@ -269,6 +269,13 @@
       "you_do": "Build the frame and switch on the light and fan."
     },
     {
+      "id": "cockpit_panels",
+      "title": "Cockpit panels",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close the hull, line the walls and fit the handles."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

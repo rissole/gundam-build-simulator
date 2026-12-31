@@ -237,4 +237,9 @@ def build(chest, chapters, builds, used, base_manual):
     page(TRACK, "Light and air", "Press the lens to start the fan and light the cockpit.", ("light", "CH-543", "Press the lens"))
     frame["milestones"]["cage"] = frame["milestones"]["ready"][:]
     assert len(steps) == 10
+
+    steps = []
+    chapters["cockpit_panels"] = ["Cockpit panels", steps]
+    page(TRACK, "Lower panels", "Hang the lower panels on their hooks. Slide the corner and front strips down.",
+         *slide(rows["c11"][:4], "Lower the panel", [0,.05,0]), rows["c11"][4:])
     return definitions
