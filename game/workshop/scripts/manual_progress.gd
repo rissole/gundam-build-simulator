@@ -14,7 +14,7 @@ var pinned: Dictionary = {}:
 	set(value):pinned = value;_tracked = null
 ## tracked() is read several times a frame; it only changes on refresh or a pin.
 var _tracked = null
-## Interchangeable builds in the order they were picked up. Not saved: it only
+## Interchangeable builds in the order they were begun, then picked up. Not saved: it only
 ## decides between builds equally far on.
 var _claims: Array[String] = []
 ## Authored step key -> the build it currently names.
@@ -362,6 +362,11 @@ func _rebind() -> void:
 		var untouched: bool = parts[owner] == 0 and str(game.model.assemblies[owner].location) == "loose"
 		if untouched:_claims.erase(owner)
 		elif not _claims.has(owner):_claims.append(owner)
+	# Hung together before either was begun, the one begun first goes first: level
+	# with its finished twin, a build still to be turned or tapped keeps its own step.
+	var begun: Array[String] = _claims.filter(func(owner):return int(parts.get(owner,0)) > 0)
+	begun.append_array(_claims.filter(func(owner):return int(parts.get(owner,0)) == 0))
+	_claims = begun
 	for group in groups:
 		var members: Array = group[1]
 		var place: Dictionary = {}

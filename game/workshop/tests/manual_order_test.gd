@@ -73,7 +73,9 @@ func run() -> void:
 		if open.is_empty() or reached>=until:break
 		open=hung(open)
 		var stuck:=""
-		for turn in 40:
+		# Twice a page's rows is more than any page needs; the longest has 44.
+		var turns: int=maxi(40,2*open.definition.get("objectives",[]).size())
+		for turn in turns:
 			var state: Dictionary=progress.evaluation(open.owner,open.page)
 			if progress.status(open.owner,open.page)=="done":break
 			var page: Dictionary=open.definition
@@ -82,7 +84,7 @@ func run() -> void:
 			progress.refresh()
 			if progress.status(open.owner,open.page)=="done":break
 			opened(strays)
-			if turn==39 or progress.evaluation(open.owner,open.page).get("current")==state.get("current"):stuck=_describe(row);break
+			if turn==turns-1 or progress.evaluation(open.owner,open.page).get("current")==state.get("current"):stuck=_describe(row);break
 		if not stuck.is_empty():
 			expect(false,"%s stays unfinished after its row %s"%[named(open),stuck]);break
 	for chapter in progress.chapters():
