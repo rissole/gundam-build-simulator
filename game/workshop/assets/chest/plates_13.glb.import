@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ccq3wj6kdpi3o"
-path="res://.godot/imported/sticks_pedals.glb-5de967cb196925eb9c6f825bdb49e34e.scn"
+uid="uid://cunylbkx3odgp"
+path="res://.godot/imported/plates_13.glb-b8616a5472d83c57c966c82a0f8452c0.scn"
 
 [deps]
 
-source_file="res://assets/chest/rest/sticks_pedals.glb"
-dest_files=["res://.godot/imported/sticks_pedals.glb-5de967cb196925eb9c6f825bdb49e34e.scn"]
+source_file="res://assets/chest/plates_13.glb"
+dest_files=["res://.godot/imported/plates_13.glb-b8616a5472d83c57c966c82a0f8452c0.scn"]
 
 [params]
 

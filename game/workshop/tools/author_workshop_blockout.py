@@ -220,7 +220,7 @@ DEEP_AISLES = {
     east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
  # The power core's bench parts, then its shell (core_storage.py).
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
- "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=chest_storage.shoulder_bays()),
+ "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1]+chest_storage.DOOR_BAYS, east=chest_storage.shoulder_bays(), back=chest_storage.BACK),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),leg_engine_storage.LEGS[0],("m",fingers.M),("c",fingers.C),leg_engine_storage.LEGS[2],("L",[None,None])],
      back=[("X",["LG-260-A","LG-260-B"])],

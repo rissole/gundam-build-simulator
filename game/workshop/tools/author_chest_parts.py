@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": "inside", "intake": None, "hatch": "seal"}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": "inside", "intake": None, "hatch": "seal", "sticks": "second", "door": "pads", "screens": "m-glass"}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -237,6 +237,8 @@ def pages():
         sub = SUBS[entry[0]]; ids = [g.id for g in sub.pages]; a, b = (ids.index(i) for i in entry[1].split("..")); last = STOCK.get(entry[0], "")
         for i, page in enumerate(sub.pages[a:b + 1], a):
             n = entry[2] if len(entry) > 2 else whole.times(entry[0], sub, page); first = done[entry[0], page.id]; done[entry[0], page.id] += n
+            if entry[0] == "screens" and page.id in ("s-lower", "s-upper"):
+                last = ""
             yield entry[0], page, list(range(first, first + n)), last is None or last != "" and i <= ids.index(last)
 
 

@@ -44,7 +44,7 @@ def plan_with_eye():
     numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
-            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE + HATCH_HARDWARE else f for f in row["families"]]
+            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE + HATCH_HARDWARE + BENCH_HARDWARE else f for f in row["families"]]
     # The camera fills the second cabinet. Keep the displaced cockpit
     # hardware together in the next small drawers in the same aisle.
     hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
@@ -113,10 +113,16 @@ def deep():
     return dict(id="chest", title="Chest", codes="CH", colour=COLOUR, **bays())
 
 
+# The door skins stand in the three empty double bays opposite the shoulder.
+DOOR_BAYS = [("P", [f"CH-{n}"]) for n in (605, 606, 622)] + [("T", ["CH-686"])]
+BACK = [("L", ["CH-658", "CH-683"]), ("T", ["CH-687"])]
+BENCH_HARDWARE = ["D-12022", "P-02012", "H-08012", "OR-010", "D-06020", "D-08050"]
+
+
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
-    placed.update(f for _, fs in cockpit() for f in fs if f)
+    placed.update(f for _, fs in cockpit()+DOOR_BAYS+BACK for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
     placed.update(f for _, row in intake_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
@@ -127,7 +133,7 @@ def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     families = {n for _, _, _, n in head_places()}
-    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays()+intake_bays(), set(stocked()) - families, FEW, PLUMB)
+    poses = core_storage.shelved(data(), rows+cockpit()+DOOR_BAYS+BACK+shoulder_bays()+intake_bays(), set(stocked()) - families, FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
@@ -159,7 +165,11 @@ def cockpit():
     rows[6][1][:] = ["CH-881-A", None, "CH-890-A", None, "CH-890-D"]
     rows[8][1][::3] = ["CH-899-R", "CH-899-L", "CH-889-C"]
     rows[9][1][::4] = ["CH-889-D", "CH-889-F"]
-    return rows + [("P", ["CH-895-A"]), ("P", ["CH-895-C"])]
+    rows[0][1][3:11] = BENCH_HARDWARE + ["CH-760", "OR-016"]
+    rows[3][1][1:5] = ["CH-751", "CH-752", "CH-758", "CH-779-D"]
+    rows[7][1][:4] = ["CH-621", "CH-666", "CH-654", "CH-681"]
+    return rows + [("P", ["CH-895-A"]), ("P", ["CH-895-C"]),
+                   ("f", ["CH-651", "CH-667", None, "CH-670", "CH-669"])]
 
 
 def shoulder_bays():
