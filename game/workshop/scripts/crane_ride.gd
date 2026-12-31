@@ -367,6 +367,7 @@ func clear() -> bool:
 ## Where the carried load goes: the landing capture point until the snap starts,
 ## then the seat itself, until the load is seated. Holding C carries it there.
 func target_load() -> Variant:
+	if crane.task.ends_with("trial_pull"):return null
 	if not visible or not ridden(crane.task) or crane.attached_count() == 0 or crane._installed():return null
 	var guide = crane._guide()
 	if crane.station == "receiver" and guide != null and guide.has_method("ride_target"):

@@ -8508,3 +8508,18 @@ New picker description “Clamp the frame to the legs and crane both side plates
 | STEP 11 OF 11 · Left side plate on | Roll the left plate upright with the skin facing the rear. Crane the slots down over the posts. Tighten both foot bolts before releasing the magnets. | Do the magnets stay attached until both foot bolts are tight? |
 
 New control words on these pages include “Slide in”, “Start”, “Turn”, “Tighten”, “Slide down”, “Push in”, “Drive”, “Screw in” and “Press on”. New refusals include “Slide the hooks in”, “Start both nuts”, “Tighten the ring nut”, “Tighten both nuts”, “Tighten the frame screws”, “Slide the strip down”, “Tighten the strip screws”, “Push the sill in”, “Drive both wedges”, “Screw the posts in”, “Fit the sleeves”, “Finish the side plate”, “Roll the plate upright” and “Tighten both bolts”.
+
+
+## Both shoulder stands through page 37
+
+Open player questions. The service crane now pulls the ball. The floor hoist returns the parts and carries the halves to the rack. These replace the earlier “Trial hoist” control and “Use the trial hoist” instruction. The goals above still apply.
+
+| Load | Go to | Judge |
+| --- | --- | --- |
+| Ring trial (`./play.command -- --stage=chest_trial`) | Ring trial · STEP 1 OF 3 · Ring on trial (opens on load) | Can you read 500 kg from the crane deck? |
+| Same stage | Ring trial · STEP 2 OF 3 · Ring and ball off | Can you find the sling above the ball from the floor? |
+| Ring transfer (`./play.command -- --stage=chest_rack`) | Ring transfer · STEP 2 OF 2 · Ring on its peg | Can you see the jaw close on the flat end before the hook releases? |
+| Left ring trial (`./play.command -- --stage=left_chest_trial`) | Left ring trial · STEP 1 OF 3 · Ring on trial (opens on load) | Can you see the needle reach the orange mark from the deck? |
+| Same stage | Left ring trial · STEP 2 OF 3 · Ring and ball off | Can you draw each half clear of the ball from the hoist bar? |
+| Left ring transfer (`./play.command -- --stage=left_chest_rack`) | Left ring transfer · STEP 2 OF 2 · Ring on its peg | Can you see both jaws close on the flat ends from the control? |
+| Left shoulder plugs (`./play.command -- --stage=left_chest_plugs`) | Left shoulder plugs · STEP 3 OF 3 · Arm plug | Once the collar turns, can you distinguish both parked rings from the two finished sockets? |

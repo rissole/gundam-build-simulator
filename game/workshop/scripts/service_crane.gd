@@ -1324,6 +1324,9 @@ func _empty() -> bool:
 
 func _waiting(key: String) -> bool:
 	var spec: Dictionary = tasks[key]
+	if spec.load_uid=="socket_ball" and not spec.has("trial"):
+		var owner = game.equipment.get_equipment(spec.get("hand","")+"socket_fork")
+		if owner!=null and owner._done("glide"):return false
 	if spec.has("hand"):
 		var first = game.equipment.get_equipment("socket_fork")
 		if first==null or not first._done("collar"):return false

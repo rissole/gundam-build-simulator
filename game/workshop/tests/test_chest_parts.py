@@ -125,12 +125,14 @@ class ChestParts(unittest.TestCase):
         self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])
         self.assertEqual([p["title"] for p in cup["manual"]], [p["title"] for p in pages])
         apart.extend(cup["slots"])
-        left = [sid for owner in ("chest_hub_motor", "chest_turn", "chest_cup", "socket_half_1", "socket_half_2")
-                for sid, slot in data["assemblies"]["left_"+owner]["slots"].items() if "accepts" in slot]
-        self.assertCountEqual(left, [sid for p in self.data["order"] if p["sub"] in ("turn", "hubmotor", "sockets")
-                                     and p["unit"] == [2] and (p["sub"] != "sockets" or p["page"] in {s["page"] for s in sockets[:37]})
-                                     for sid in p["slots"]])
-        apart.extend(left)
+        # Both sides use the same chapter cuts. Check each left source
+        # against the second unit of the kit, including the handed parts.
+        left = [p for p in self.data["order"] if p.get("unit")==[2] and p["sub"] in ("turn","hubmotor")]
+        left += [p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[2]][:37]
+        fitted_left = [sid for name in ("chest_hub_motor","chest_turn","chest_cup","socket_half_1","socket_half_2")
+                       for sid, slot in data["assemblies"]["left_"+name]["slots"].items() if "accepts" in slot]
+        self.assertCountEqual(fitted_left, [uid for p in left for uid in p["slots"]])
+        apart.extend(fitted_left)
         for sub, count, total in (("wheels", 12, 140), ("floor", 14, 107), ("cage", 15, 173), ("interior", 6, 19)):
             steps = next(c["steps"] for c in chapters if c["id"] == "cockpit_" + sub)
             if sub == "cage":

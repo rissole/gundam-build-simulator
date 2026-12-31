@@ -25,6 +25,7 @@ var AXIS := Vector3(.258819,-.965926,0)
 var stand: Node
 var game: Node
 var handle: MeshInstance3D
+var face := Node3D.new()
 var needle: MeshInstance3D
 var rack_clamp: MeshInstance3D
 var cable: Array[MeshInstance3D] = []
@@ -36,6 +37,7 @@ var lamp: MeshInstance3D
 var clamps := []
 var tray := []
 var peg: MeshInstance3D
+const JAW_X := -.4045
 var PARK := Vector3(-1.52,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
@@ -61,21 +63,26 @@ func setup(fork: Node) -> void:
 		B = stand.side+B
 		CENTRE = stand.point(CENTRE)
 		AXIS.x *= -1
-		PARK.x *= -1
+		PARK.x = 1.76
 	game = fork.game
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	var at := Vector3(.29,1.31,6.55)
 	box(at-Vector3.UP*.66,Vector3(.06,1.32,.06))
-	box(at,Vector3(.29,.29,.08))
+	add_child(face)
+	face.position = stand.point(at)
+	box(at,Vector3(.29,.29,.08)).reparent(face)
 	# The lever pivots below the dial. The hand and the scale stay
 	# in the same view during the proof pull.
 	box(at+Vector3(0,-.17,.04),Vector3(.045,.085,.10),Color("30363c"))
 	handle = box(at+Vector3(0,-.19,.08),Vector3(.19,.045,.045),Color.ORANGE)
 	for i in 11:
 		var theta := lerpf(-1.1,1.1,i*.1)
-		var tick := box(at+Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045,
+		var tick := box(at,
 			Vector3(.006,.016,.006),Color.ORANGE if i==10 else Color.WHITE)
+		# The stand changes hands, but both scales climb clockwise.
+		tick.reparent(face)
+		tick.position = Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045
 		tick.rotation.z = -theta
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
@@ -83,6 +90,8 @@ func setup(fork: Node) -> void:
 	dial.position = stand.point(at+Vector3(0,-.074,.048))
 	dial.pixel_size = .00135
 	dial.font_size = 31
+	dial.reparent(face)
+	needle.reparent(face)
 	# Four holes in a parking plate beside the rim, in their original pattern.
 	tray.append(box(Vector3(-.2385,1.505,6.97),Vector3(.68,.018,.68)))
 	tray.append(box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06)))
@@ -147,7 +156,10 @@ func update(key: String, p: float) -> void:
 	var tension := p if key=="pull" else (1-p if key=="slack" else 0.0)
 	var angle := lerpf(-1.1,1.1,tension)
 	needle.rotation.z = -angle
-	needle.position = stand.point(Vector3(.29,1.31,6.60))+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
+	# The platform stands outboard of the eye. Face the gauge toward
+	# the rider during the proof, then back to the stand operator.
+	face.rotation.y = (1.8 if stand.side.is_empty() else -1.8) if key in ["hook_ball","pull","slack"] else 0.0
+	needle.position = Vector3.BACK*.05+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
 	dial.text = "%d kg"%roundi(500*tension)
 	handle.rotation.x = tension
 	if key in CRANE:
@@ -241,14 +253,18 @@ func build_rack() -> void:
 	for z in [6.472,6.662]:
 		parts.append(box(Vector3(-1.367,.164,z),Vector3(.36,.016,.155)))
 		# Lock against the casting's flat end, leaving the rounded side clear.
-		var jaw := box(Vector3(-1.512,.215,z),Vector3(.042,.113,.168),Color.ORANGE)
+		var jaw := box(Vector3(-1.1075+JAW_X,.215,z),Vector3(.042,.113,.168),Color.ORANGE)
 		saddles.append(jaw)
 		parts.append(jaw)
-	for piece in parts:piece.reparent(rack)
+	# Both halves have the same flat end. The second peg changes
+	# position, but the jaws stay on the same side of its centreline.
+	for piece in parts:
+		if not stand.side.is_empty():piece.position.x = 2*peg.position.x-piece.position.x
+		piece.reparent(rack)
 	var solid := CollisionShape3D.new()
 	solid.shape = BoxShape3D.new()
 	solid.shape.size = Vector3(1.04,1.04,.67)
-	solid.position = stand.point(Vector3(-1.29,.52,6.57))
+	solid.position = peg.position+Vector3(-.1825,-.48,.02)
 	rack.add_child(solid)
 	rack.visible = false
 	rack.collision_layer = 0
@@ -284,7 +300,7 @@ func show_rack(_key: String) -> void:
 		var jaw: MeshInstance3D = saddles[i]
 		var open := 1.0-fraction(lock)
 		jaw.rotation.z = 1.05*open
-		jaw.position.x = stand.point(Vector3(-1.512-.065*open,0,0)).x
+		jaw.position.x = peg.position.x+JAW_X-.065*open
 		jaw.material_override.albedo_color = Color.LIME_GREEN if stand._done(draw) else Color.ORANGE
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		var load: Node3D = game.runtime.node(id)
@@ -332,6 +348,7 @@ func attached() -> bool:
 
 func load_id() -> String:
 	for id in [A,B,BALL]:
+		if id==BALL and stand._next()!="recover":continue
 		if game.model.assemblies[id].location=="support:"+HOOK:return id
 	return ""
 
