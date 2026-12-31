@@ -184,6 +184,10 @@ HARDWARE = [
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
  dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020","G-01","H-08035"]+chest_storage.HEAD_BANK),
 ]
+# The head and chest share 44 cap screws. Exchange their small drawer
+# for the shorter M10 stock's medium drawer without moving other fronts.
+medium, small = HARDWARE[1]["families"], HARDWARE[2]["families"]
+medium[medium.index("H-10020")], small[small.index("C-12030")] = "C-12030", "H-10020"
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
 WIDTHS = {"L":2, "l":2, "P":2, "X":3, "R":3, "t":.5}   # columns a module takes; every other one takes one
@@ -422,7 +426,7 @@ def aisle_furniture(hall):
     hall["rails"]["CH-895-C"][1] = r(hall["rails"]["CH-895-C"][1]+.105)
     # Bring the dock stock up behind the lip. Move each padded stop with its part.
     for number, depth in {163:.199, 165:.229, 166:.225, 164:.192, 172:.222, 173:.185,
-                          171:.073, 174:.217, 175:.2, 176:.205, 153:.035, 170:.12,
+                          171:.073, 174:.217, 175:.2, 176:.205, 153:.015, 170:.10,
                           157:.125, 155:.220, 158:.150, 167:.222, 154:.228, 168:.215}.items():
         family = f"CH-{number}"
         hall["furniture"]["forward"][family] = depth

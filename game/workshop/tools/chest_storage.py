@@ -199,6 +199,13 @@ def shelved():
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
+    # The box corners miss the actual backs at the height of the pad.
+    # Offset the rubber face to the web or flange that rests against it.
+    for family, mm in {"551": -3.7, "895-C": 34.3, "895-A": 34.6, "892-A": -3.1,
+                       "337-B-R": 113.3, "337-B-L": 113.3, "842": -6.6,
+                       "988-R": 106.6, "988-L": 39.2}.items():
+        rail = poses["CH-"+family]["rail"]
+        rail[1] = round(rail[1]+mm/1000, 4)
     stand = core_storage.shelved(head, rows, families)
     # The arch foot sets the box depth. At rail height the web sits
     # 16 mm farther forward, so bring the rubber up to the web.
