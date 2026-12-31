@@ -42,7 +42,7 @@ def offset(source, axis, reach):
 
 
 def build(chest, chapters, builds, used, base_manual):
-    rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels")}
+    rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels", "cage")}
     kinds = {item["instance_id"]: item["kind"] for item in chest["items"]}
     definitions = {}
     sources = chest["sources"]
@@ -69,11 +69,14 @@ def build(chest, chapters, builds, used, base_manual):
         d = definitions[owner]
         specs = d["slots"]
         prior = list(specs)
-        needs = prior
+        # Earlier pages form a chain. Avoid repeating the entire hull
+        # in every screw and every stroke on the closed cockpit.
+        needs = d["manual"][-1]["slots"] if owner == TRACK and "floor" in d["milestones"] else prior
         actions, slots, shown = [], [], []
 
         def operate(cmd, target, verb, **extra):
-            d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=list(specs), **extra)
+            required = slots[:] or needs if owner == TRACK and "floor" in d["milestones"] else list(specs)
+            d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=required, **extra)
             actions.append(dict(op="operate", machine="cockpit_work", command=cmd,
                                 completed_by=dict(machine="cockpit_work", owner="@self", turned=cmd)))
 
@@ -120,6 +123,8 @@ def build(chest, chapters, builds, used, base_manual):
                 needs = ids
         d["milestones"]["ready"].extend(slots)
         context = [s for s in prior if s in sources]
+        if "floor" in d["milestones"]:
+            context = [sid for sid in context if sid.startswith(("CH-47", "CH-5"))]
         view = dict(title=title, sources=shown or context, context=context if shown else [],
                     offsets={}, direction=[.8, .9, 1], up=[0, 1, 0], context_padding=.025)
         steps.append([owner, len(d["manual"])])
@@ -187,4 +192,9 @@ def build(chest, chapters, builds, used, base_manual):
     page(TRACK, "Floor hatch", "Fit the pedal socket and seal. Snap the lid shut and fit both latches.", rows["f14"][:3],
          ("shut", "CH-476", "Snap the lid shut"), rows["f14"][3:])
     assert len(chapters[WHEELS][1]) == 12 and len(steps) == 14
+    frame = definitions[TRACK]
+    frame["milestones"]["floor"] = frame["milestones"]["ready"][:]
+    steps = []
+    chapters["cockpit_cage"] = ["Cockpit cage", steps]
+    page(TRACK, "Corner feet", "Set the feet over the four corners and bolt each foot down.", rows["c1"])
     return definitions

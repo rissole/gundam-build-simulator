@@ -262,6 +262,13 @@
       "you_do": "Build the floor on the track and roll the floor off the stands."
     },
     {
+      "id": "cockpit_cage",
+      "title": "Cockpit cage",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame and switch on the light and fan."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
