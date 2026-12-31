@@ -181,16 +181,6 @@ func _crossbeam() -> void:
 ## What the other modules' inserts stand on, drawn with each insert: the hip's
 ## lugs hang where these are. The heads' posts stand on the floor.
 func _insert_seats(groups: Dictionary) -> void:
-	if groups.has("bulky_insert_chest"):
-		begin(_node(groups.bulky_insert_chest,"ChestSeats"))
-		for side in SIDES:
-			var s: float = side[0];var tag: String = side[1]
-			# A corbel on the crossbeam's front, out under the rail's back end.
-			_s("chest_corbel"+tag,s,Vector2(.62,.80),Vector2(.38,BEAM_TOP),Vector2(.516,.54),"frame","crossbeam")
-			_s("chest_seat"+tag,s,Vector2(.66,.92),Vector2(.575,.60),Vector2(.30,.575),"foundation","chest_web"+tag)
-			for x: float in [.68,.775]:_b("chest_web"+tag,s,Vector2(x-.009,x+.009),Vector2(BEAM_TOP,.575),Vector2(.42,.575),"frame","chest_knee"+tag)
-			for x: float in [.68,.775]:gusset("chest_knee"+tag,Vector3(s*x,BEAM_TOP,.516),Vector3.FORWARD,Vector3.DOWN,.20,.15,.018,"frame","chest_corbel"+tag)
-		finish()
 	if groups.has("bulky_insert_core"):
 		begin(_node(groups.bulky_insert_core,"CoreSeats"))
 		for side in SIDES:_s("core_seat"+side[1],side[0],Vector2(.28,.42),Vector2(BEAM_TOP,.59),Vector2(.56,.74),"foundation","crossbeam_top")

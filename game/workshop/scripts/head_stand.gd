@@ -10,8 +10,8 @@ func setup(workshop: Node) -> void:
 	_sync()
 
 func _sync() -> void:
-	if not game.model.assemblies.has("chest"):return
-	var ready: bool = game.model.milestone("chest","head_crown_retained")
+	if not game.model.assemblies.has("chest_base"):return
+	var ready: bool = game.model.milestone("chest_base","head_crown_retained")
 	if base == null:
 		if not ready:return
 		position = game.runtime.node("head_frame").global_position

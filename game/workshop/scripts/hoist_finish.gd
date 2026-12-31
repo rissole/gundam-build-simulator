@@ -5,7 +5,7 @@ static func member(id: String, size: Vector3, drawing: Vector3) -> ArrayMesh:
 	var kind := "tip"
 	if "pier" in id:kind="pier"
 	elif "_arm_" in id:kind="arm"
-	elif "front_r" in id or "rear" in id:kind="reverse"
+	elif "waist_l" in id or "front_r" in id or "rear" in id:kind="reverse"
 	var model := "hoist_%s_%d_%d"%[kind,roundi(size[size.max_axis_index()]*1000),roundi(size[size.min_axis_index()]*1000)]
 	# The source is named by the solid, while the drawing ends at
 	# the neighbouring pier and fork faces (including the shared arm).

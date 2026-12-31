@@ -48,7 +48,7 @@ HEAVY_BAY = zones.ANCHORS["module"]
 # Assembly Bay. The module stores beside the Heavy Module Bay can't take them:
 # the chest module is 5.8 m wide and 5.2 m tall, the orientation balcony
 # overhangs the zone's north-west corner and the hangar spawn stands in it.
-STORAGE = {"chest": at("torso_stores"), "backpack": at("torso_stores", 0, 7.5)}
+STORAGE = {"backpack": at("torso_stores", 0, 7.5)}
 FOOT_STORES = {"right_foot": at("right_foot")}
 # Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
 # pallet stand, and empty pallet #1 goes to a rest of four low pads beside it
@@ -1026,7 +1026,6 @@ def contract():
         pallet_rest=pose([PALLET_REST[0],r(PALLET_REST_TOP+.152),r(PALLET_REST[1]+.7)]),
         # Its rails: from the face of the store's legs to 0.20 past the last pads.
         pallet_rest_rails=[r(FOOT_STORES["right_foot"][1]+.7+PALLET_PADS[2][1]+.06),r(PALLET_REST[1]+.7+PALLET_PADS[2][1]+.2)],
-        chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
         backpack=dict(closed_rotation=[90,0,0]),
         cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],
@@ -1036,11 +1035,10 @@ def contract():
                           approach_distance=1.13,head_height=1.35,rig_overhead=23.0,
                           right_store_shoulder=[RIGHT_ARM_STORE[0],1.55,RIGHT_ARM_STORE[1]]),
         bulky_fixture=dict(datum=[bx,.85,bz], pelvis_datum=[bx,1.2,bz],
-                           chest_service=pose([bx,1.3,r(bz+1.6)],[60,0,0]),
-                           chest_tilt_limit=60, cockpit_approach=2.4,height_travel=.45,
+                           height_travel=.45,
                            # The rig's jaws lift .25 clear; the hip's draw back, out of its way up.
                            jaw_travel=[0,.25,0],hip_jaw_travel=[0,0,.5],
-                           templates={"pelvis":pose([bx,1.2,bz]),"chest":pose([bx,.85,bz]),"core":pose([bx,1.3,bz]),"backpack":pose([bx,.85,bz])},
+                           templates={"pelvis":pose([bx,1.2,bz]),"core":pose([bx,1.3,bz]),"backpack":pose([bx,.85,bz])},
                            # Look-demo hip as built on this rig (2026-12-20): fixed
                            # armour |X|1.81, Y±1.00 over the existing lugs and yoke.
                            pelvis_envelope=[[-1.81,-.71,-1.0],[1.81,2.22,1.0]],
@@ -1251,7 +1249,6 @@ def contract():
     # Only the initial pelvis inserts are fitted. Other contacts become solid
     # when module_supports selects them on the empty fixture.
     group("bulky_insert_pelvis",parent="bulky_frame",enabled=True)
-    group("bulky_insert_chest",parent="bulky_frame",enabled=False)
     for x in [-.65,.65]:
         box(f"bulky_foot_{x}",[x,.12,.65],[.75,.24,1.8],"dark","bulky_fixture")
         box(f"bulky_screw_{x}",[x,.38,.65],[.18,.32,.18],parent="bulky_fixture")
@@ -1276,21 +1273,6 @@ def contract():
         box(key+"_tongue",[r(rx-jx),.015,r(.585-z)],[.062,.02,.23],parent=key)
         box(key+"_bar",[r(rx-jx),.045,r(.965-z)],[.062,.08,.53],parent=key)
     box("bulky_crossbeam",[0,.48,.65],[1.66,.2,.24],parent="bulky_frame")
-    for x in [-.84,.84]:
-        box(f"bulky_chest_rail_{x}",[x,.70,0],[.18,.20,1.1],parent="bulky_insert_chest")
-        for z in [-.45,.45]:
-            box(f"bulky_chest_pad_{x}_{z}",[x,.825,z],[.20,.05,.18],"yellow","bulky_insert_chest")
-            key=f"bulky_jaw_chest_{x}_{z}";group(key,parent="bulky_insert_chest",at=[x,1.0,z])
-            box(key+"_contact",[0,0,0],[.18,.10,.18],"yellow",key)
-            box(key+"_link",[.15 if x>0 else -.15,0,0],[.30,.10,.12],parent=key)
-            box(key+"_back",[.28 if x>0 else -.28,-.15,0],[.12,.30,.12],parent=key)
-    cx, cz = STORAGE["chest"]
-    for x in [-.84,.84]:
-        for z in [-.45,.45]:
-            box(f"chest_store_pad_{x}_{z}",[r(cx+x),.80,r(cz+z)],[.24,.1,.24],"yellow")
-            box(f"chest_store_leg_{x}_{z}",[r(cx+x),.375,r(cz+z)],[.18,.75,.18],"dark")
-    data["plates"]["chest_store_leg_0.84_-0.45"] = "CHEST"
-
     # The core's waiting rack: two bays of open decks, a pad under each place.
     rack, (depth, tall, long) = data["core_rack"], data["core_rack"]["size"]
     x, z1 = rack["position"][0], rack["position"][2]+long/2
@@ -1501,9 +1483,9 @@ def contract():
                 # The gate is on the outside rail. Keep the davit below the diagonal tie.
                 outer = next(s for s in data["rope_stations"] if s["parent"]==root and s["anchor"][2]*sign<0)
                 x,_,z = outer["anchor"]
-                box("rope_davit_"+outer["id"],[x,1.2,-sign*.75],[.10,.10,.40],"yellow",root)
-                box("rope_davit_arm_"+outer["id"],[x-.275,1.2,-sign*.50],[.65,.10,.10],"yellow",root)
-                box(root+"_outer_pier",[x-.55,.575,-sign*.50],[.10,1.15,.10],"yellow",root)
+                box("rope_davit_"+outer["id"],[x,1.2,-sign*.80],[.10,.10,.30],"yellow",root)
+                box("rope_davit_arm_"+outer["id"],[x-.275,1.2,-sign*.60],[.65,.10,.10],"yellow",root)
+                box(root+"_outer_pier",[x-.55,.575,-sign*.60],[.10,1.15,.10],"yellow",root)
                 box(root+"_mast",[.30,.825,-sign*.50],[.12,1.65,.12],parent=root)
                 tie=group(root+"_tie",parent=root,at=[3.90,1.40,-sign*.50],rotation=[0,0,math.degrees(math.atan2(-.50,7.2))])
                 box(root+"_tie_member",[0,0,0],[math.hypot(7.2,.50),.08,.08],parent=tie)
@@ -2802,6 +2784,8 @@ def delivery_inputs(layout, data):
     from author_head import routes as head_routes
     head_routes(layout)
     module_store_rides(layout["crane"]["ride"]["routes"])
+    for task in layout["crane"]["tasks"].values():
+        if task["owner"]=="chest":task["owner"]=chest_on_waist.BASE
     landing_lamps(layout,deck_lamps)
     return layout
 
@@ -2824,7 +2808,7 @@ def landing_lamps(layout, on_decks):
     robot = layout["workshop"]["robot"]["origin"]
     places = dict(
         pelvis=[[r(robot[0]+s*(head["x"][0]+head["x"][1])/2),r(robot[1]+head["z"][1]),r(robot[2]-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)],
-        chest_store=front, hip_bearing=hip, hip_yaw=hip, hip_lean=hip,
+        hip_bearing=hip, hip_yaw=hip, hip_lean=hip,
         # The platform hangs north of the stands: the floor before them.
         **{key:[[r(at+x),0,r(bay_z-1.05)] for x in (-.65,.65)] for key,at in (("socket_l",bay_x-1.1),("socket_r",bay_x+1.1))},
         # East and west of the rig, one foot carries both.

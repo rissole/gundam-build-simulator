@@ -45,3 +45,85 @@ def flight(crane, robot, console, park):
         receiver_pose=dict(position=seat,rotation_degrees=[0,0,0]),
         **plan(source["position"],seat,lift=[up(11.88)],approach=[up(.18),up(.18),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.18))
+
+
+def local(point):
+    """Convert a receiver point from flange coordinates to CH-101 coordinates."""
+    return [round(x-y, 6) for x,y in zip(point, ROOT)]
+
+
+def receivers(trial, chest, pelvis):
+    """Keep downstream manuals numbered as authored. Bind every receiver to the same beam."""
+    seat = pelvis["slots"]["chest"]
+    seat.update(assembly=BASE, milestone="flight", snap_position=[.83,2.15,0], label="Chest")
+    lift, flight_page, bolts, plugs = pelvis["manual"][25:29]
+    lift.clear()
+    lift.update(title="Bring the chest up", view="components", slots=[], goal="Hold Up on the chest lift pendant.",
+                objectives=[dict(op="operate", machine="chest_lift", command="up")],
+                completed_by=dict(any=[dict(machine="chest_lift",state=dict(raised=True)),
+                                       dict(owner="pelvis",slot="chest")]))
+    flight_page.update(title="Fly the chest to the waist", goal="Crane the raised chest onto the waist keys.")
+    flight_page.pop("diagram_views")
+    release = flight_page["objectives"].pop()
+    assert release["command"] == "ride_release"
+    landed = dict(owner="pelvis",slot="chest")
+    flight_page["completed_by"] = dict(all=[landed])
+    for obj in flight_page["objectives"]:
+        obj["completed_by"] = landed
+    for page, title, goal in (
+        (bolts, "Four waist bolts", "Close the upper gantry. Fit a washer and bolt at each corner from the ropes. Release the magnets."),
+        (plugs, "Two service plugs", "Plug both service lines into the waist from the outer front ropes.")):
+        page.update(title=title,goal=goal)
+        page.pop("note", None)
+        for sid in page["slots"]:
+            pelvis["slots"][sid].update(requires_state=dict(machine="workshop_access",state=dict(upper_closed=True)),
+                                        state_refusal="Close the upper gantry", fitting_only=True)
+        for view in page["diagram_views"]:
+            view["context"] = [k for k in view["context"] if k.startswith("PV-")]
+            view.pop("offsets", None)
+    released = release["completed_by"]
+    bolts["objectives"] = [dict(op="operate",machine="workshop_access",command="upper_close",completed_by=released),
+                           dict(op="fit",slots=bolts["slots"]), release]
+    bolts["completed_by"] = dict(all=[released]+[dict(owner="pelvis",slot=s) for s in bolts["slots"]])
+    bolts["machine_scope"] = dict(service_crane=dict(task="chest"))
+
+    for slot in chest["slots"].values():
+        source = trial["sources"][slot["pose_source"]]
+        if "snap_position" not in slot:
+            slot["snap_rotation_degrees"] = source["rotation_degrees"]
+        slot["snap_position"] = local(slot.get("snap_position",source["position"]))
+    for page in chest["manual"]:
+        for view in page.get("diagram_views", []):
+            view["context"] = [uid for uid in view.get("context",[]) if uid not in chest["context_sources"]]
+    chest.update(title="Chest connections",context_sources=[],supplied_milestones=[])
+    chest["milestones"].pop("prepared")
+    chest["manual"][0] = dict(title="Chest connections",view="overview",slots=[])
+    equipment = trial["equipment"]
+    for spec in [*equipment.values(), *equipment["receivers"].values()]:
+        if not isinstance(spec,dict) or spec.get("owner") != "chest":
+            continue
+        spec["owner"] = BASE
+        for field in ("seat", "panel", "connection", "isolation"):
+            if field not in spec:
+                continue
+            if isinstance(spec[field],dict):
+                spec[field]["position"] = local(spec[field]["position"])
+            else:
+                spec[field] = local(spec[field])
+        for field in ("strut_a","service_fixed"):
+            if field in spec:
+                spec[field] = [local(p) for p in spec[field]]
+    # References include qualified milestones and controlled mount slots.
+    def bind(obj):
+        if isinstance(obj,list):
+            return [bind(v) for v in obj]
+        if isinstance(obj,dict):
+            return {k: BASE if k=="owner" and v=="chest" else bind(v) for k,v in obj.items()}
+        if isinstance(obj,str) and obj.startswith(("chest:", "chest.")):
+            return BASE+obj[5:]
+        return obj
+    trial["equipment"] = bind(equipment)
+    trial["robot"] = bind(trial["robot"])
+    playable = trial["robot"]["playable_slots"]
+    playable[BASE] = playable.pop("chest")
+    chest["manual"] = bind(chest["manual"])

@@ -5346,7 +5346,7 @@
           18
         ],
         "title": "Core to rear dock",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "core",
         "source_support": "core_saddles",
         "source_equipment": "module_supports",
@@ -5559,7 +5559,7 @@
         "load_uid": "backpack",
         "support": "crane_rigging",
         "title": "Backpack to hinges",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "backpack",
         "source_support": "bulky_fixture",
         "receiver_equipment": "backpack_hinge",
@@ -5828,7 +5828,7 @@
         "load_uid": "left_arm",
         "support": "crane_rigging",
         "title": "Left arm to shoulder",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "left_arm",
         "source_support": "arm_cassette",
         "source_equipment": "arm_cassette",
@@ -6049,7 +6049,7 @@
         "load_uid": "right_arm",
         "support": "crane_rigging",
         "title": "Right arm to shoulder",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "right_arm",
         "source_support": "arm_cassette",
         "source_equipment": "arm_cassette",
@@ -6437,7 +6437,7 @@
         "title": "Left pauldron",
         "payload": "assembly",
         "load_uid": "left_pauldron",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "left_pauldron",
         "source_support": "left_pauldron_store",
         "support": "crane_rigging",
@@ -6582,7 +6582,7 @@
         "title": "Right pauldron",
         "payload": "assembly",
         "load_uid": "right_pauldron",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "right_pauldron",
         "source_support": "right_pauldron_store",
         "support": "crane_rigging",
@@ -6727,7 +6727,7 @@
         "title": "Head baseplate",
         "payload": "assembly",
         "load_uid": "head_baseplate",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "head_baseplate",
         "source_support": "bulky_fixture",
         "source_equipment": "module_supports",
@@ -7014,7 +7014,7 @@
         "title": "Left wraparound side",
         "payload": "assembly",
         "load_uid": "head_left",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "head_left",
         "source_support": "bulky_fixture",
         "source_equipment": "module_supports",
@@ -7301,7 +7301,7 @@
         "title": "Right wraparound side",
         "payload": "assembly",
         "load_uid": "head_right",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "head_right",
         "source_support": "bulky_fixture",
         "source_equipment": "module_supports",
@@ -7588,7 +7588,7 @@
         "title": "Structural head top",
         "payload": "assembly",
         "load_uid": "head_top",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "head_top",
         "source_support": "bulky_fixture",
         "source_equipment": "module_supports",
@@ -7939,7 +7939,7 @@
         "title": "Decorative head crown",
         "payload": "assembly",
         "load_uid": "head_crown",
-        "owner": "chest",
+        "owner": "chest_base",
         "slot": "head_crown",
         "source_support": "bulky_fixture",
         "source_equipment": "module_supports",
@@ -22411,18 +22411,6 @@
       -4.84,
       -0.69
     ],
-    "chest_storage": {
-      "position": [
-        -7,
-        0.85,
-        27.5
-      ],
-      "rotation_degrees": [
-        0,
-        0,
-        0
-      ]
-    },
     "backpack_storage": {
       "position": [
         -7,
@@ -22531,20 +22519,6 @@
         1.2,
         13
       ],
-      "chest_service": {
-        "position": [
-          3.25,
-          1.3,
-          14.6
-        ],
-        "rotation_degrees": [
-          60,
-          0,
-          0
-        ]
-      },
-      "chest_tilt_limit": 60,
-      "cockpit_approach": 2.4,
       "height_travel": 0.45,
       "jaw_travel": [
         0,
@@ -22561,18 +22535,6 @@
           "position": [
             3.25,
             1.2,
-            13
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "chest": {
-          "position": [
-            3.25,
-            0.85,
             13
           ],
           "rotation_degrees": [
@@ -41623,20 +41585,6 @@
         ],
         "enabled": true
       },
-      "bulky_insert_chest": {
-        "parent": "bulky_frame",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ],
-        "enabled": false
-      },
       "bulky_jaw_pelvis_-0.685_0.55": {
         "parent": "bulky_insert_pelvis",
         "position": [
@@ -41682,58 +41630,6 @@
           0.685,
           1.88,
           0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
-      "bulky_jaw_chest_-0.84_-0.45": {
-        "parent": "bulky_insert_chest",
-        "position": [
-          -0.84,
-          1.0,
-          -0.45
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
-      "bulky_jaw_chest_-0.84_0.45": {
-        "parent": "bulky_insert_chest",
-        "position": [
-          -0.84,
-          1.0,
-          0.45
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
-      "bulky_jaw_chest_0.84_-0.45": {
-        "parent": "bulky_insert_chest",
-        "position": [
-          0.84,
-          1.0,
-          -0.45
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
-      "bulky_jaw_chest_0.84_0.45": {
-        "parent": "bulky_insert_chest",
-        "position": [
-          0.84,
-          1.0,
-          0.45
         ],
         "rotation_degrees": [
           0,
@@ -46472,442 +46368,6 @@
           0.24
         ],
         "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_rail_-0.84",
-        "parent": "bulky_insert_chest",
-        "position": [
-          -0.84,
-          0.7,
-          0
-        ],
-        "size": [
-          0.18,
-          0.2,
-          1.1
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_pad_-0.84_-0.45",
-        "parent": "bulky_insert_chest",
-        "position": [
-          -0.84,
-          0.825,
-          -0.45
-        ],
-        "size": [
-          0.2,
-          0.05,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_-0.45_contact",
-        "parent": "bulky_jaw_chest_-0.84_-0.45",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.18,
-          0.1,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_-0.45_link",
-        "parent": "bulky_jaw_chest_-0.84_-0.45",
-        "position": [
-          -0.15,
-          0,
-          0
-        ],
-        "size": [
-          0.3,
-          0.1,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.292,
-          0.08600000000000001,
-          0.108
-        ]
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_-0.45_back",
-        "parent": "bulky_jaw_chest_-0.84_-0.45",
-        "position": [
-          -0.28,
-          -0.15,
-          0
-        ],
-        "size": [
-          0.12,
-          0.3,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_pad_-0.84_0.45",
-        "parent": "bulky_insert_chest",
-        "position": [
-          -0.84,
-          0.825,
-          0.45
-        ],
-        "size": [
-          0.2,
-          0.05,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_0.45_contact",
-        "parent": "bulky_jaw_chest_-0.84_0.45",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.18,
-          0.1,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_0.45_link",
-        "parent": "bulky_jaw_chest_-0.84_0.45",
-        "position": [
-          -0.15,
-          0,
-          0
-        ],
-        "size": [
-          0.3,
-          0.1,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.292,
-          0.08600000000000001,
-          0.108
-        ]
-      },
-      {
-        "id": "bulky_jaw_chest_-0.84_0.45_back",
-        "parent": "bulky_jaw_chest_-0.84_0.45",
-        "position": [
-          -0.28,
-          -0.15,
-          0
-        ],
-        "size": [
-          0.12,
-          0.3,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_rail_0.84",
-        "parent": "bulky_insert_chest",
-        "position": [
-          0.84,
-          0.7,
-          0
-        ],
-        "size": [
-          0.18,
-          0.2,
-          1.1
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_pad_0.84_-0.45",
-        "parent": "bulky_insert_chest",
-        "position": [
-          0.84,
-          0.825,
-          -0.45
-        ],
-        "size": [
-          0.2,
-          0.05,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_-0.45_contact",
-        "parent": "bulky_jaw_chest_0.84_-0.45",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.18,
-          0.1,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_-0.45_link",
-        "parent": "bulky_jaw_chest_0.84_-0.45",
-        "position": [
-          0.15,
-          0,
-          0
-        ],
-        "size": [
-          0.3,
-          0.1,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.292,
-          0.08600000000000001,
-          0.108
-        ]
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_-0.45_back",
-        "parent": "bulky_jaw_chest_0.84_-0.45",
-        "position": [
-          0.28,
-          -0.15,
-          0
-        ],
-        "size": [
-          0.12,
-          0.3,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "bulky_chest_pad_0.84_0.45",
-        "parent": "bulky_insert_chest",
-        "position": [
-          0.84,
-          0.825,
-          0.45
-        ],
-        "size": [
-          0.2,
-          0.05,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_0.45_contact",
-        "parent": "bulky_jaw_chest_0.84_0.45",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "size": [
-          0.18,
-          0.1,
-          0.18
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_0.45_link",
-        "parent": "bulky_jaw_chest_0.84_0.45",
-        "position": [
-          0.15,
-          0,
-          0
-        ],
-        "size": [
-          0.3,
-          0.1,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true,
-        "visual_size": [
-          0.292,
-          0.08600000000000001,
-          0.108
-        ]
-      },
-      {
-        "id": "bulky_jaw_chest_0.84_0.45_back",
-        "parent": "bulky_jaw_chest_0.84_0.45",
-        "position": [
-          0.28,
-          -0.15,
-          0
-        ],
-        "size": [
-          0.12,
-          0.3,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "chest_store_pad_-0.84_-0.45",
-        "parent": "",
-        "position": [
-          -7.84,
-          0.8,
-          27.05
-        ],
-        "size": [
-          0.24,
-          0.1,
-          0.24
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "chest_store_leg_-0.84_-0.45",
-        "parent": "",
-        "position": [
-          -7.84,
-          0.375,
-          27.05
-        ],
-        "size": [
-          0.18,
-          0.75,
-          0.18
-        ],
-        "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "chest_store_pad_-0.84_0.45",
-        "parent": "",
-        "position": [
-          -7.84,
-          0.8,
-          27.95
-        ],
-        "size": [
-          0.24,
-          0.1,
-          0.24
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "chest_store_leg_-0.84_0.45",
-        "parent": "",
-        "position": [
-          -7.84,
-          0.375,
-          27.95
-        ],
-        "size": [
-          0.18,
-          0.75,
-          0.18
-        ],
-        "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "chest_store_pad_0.84_-0.45",
-        "parent": "",
-        "position": [
-          -6.16,
-          0.8,
-          27.05
-        ],
-        "size": [
-          0.24,
-          0.1,
-          0.24
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "chest_store_leg_0.84_-0.45",
-        "parent": "",
-        "position": [
-          -6.16,
-          0.375,
-          27.05
-        ],
-        "size": [
-          0.18,
-          0.75,
-          0.18
-        ],
-        "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "chest_store_pad_0.84_0.45",
-        "parent": "",
-        "position": [
-          -6.16,
-          0.8,
-          27.95
-        ],
-        "size": [
-          0.24,
-          0.1,
-          0.24
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "chest_store_leg_0.84_0.45",
-        "parent": "",
-        "position": [
-          -6.16,
-          0.375,
-          27.95
-        ],
-        "size": [
-          0.18,
-          0.75,
-          0.18
-        ],
-        "material": "dark",
         "solid": true
       },
       {
@@ -51840,12 +51300,12 @@
         "position": [
           6.9,
           1.2,
-          -0.75
+          -0.8
         ],
         "size": [
           0.1,
           0.1,
-          0.4
+          0.3
         ],
         "material": "yellow",
         "solid": true
@@ -51856,7 +51316,7 @@
         "position": [
           6.625,
           1.2,
-          -0.5
+          -0.6
         ],
         "size": [
           0.65,
@@ -51872,7 +51332,7 @@
         "position": [
           6.3500000000000005,
           0.575,
-          -0.5
+          -0.6
         ],
         "size": [
           0.1,
@@ -53243,12 +52703,12 @@
         "position": [
           6.9,
           1.2,
-          0.75
+          0.8
         ],
         "size": [
           0.1,
           0.1,
-          0.4
+          0.3
         ],
         "material": "yellow",
         "solid": true
@@ -53259,7 +52719,7 @@
         "position": [
           6.625,
           1.2,
-          0.5
+          0.6
         ],
         "size": [
           0.65,
@@ -53275,7 +52735,7 @@
         "position": [
           6.3500000000000005,
           0.575,
-          0.5
+          0.6
         ],
         "size": [
           0.1,
@@ -55954,7 +55414,6 @@
       }
     ],
     "plates": {
-      "chest_store_leg_0.84_-0.45": "CHEST",
       "backpack_store_leg_1.18_0.5": "BACKPACK",
       "arm_park_pedestal_0.7_4.05": "ARM PARKING"
     },

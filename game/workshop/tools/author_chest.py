@@ -86,11 +86,6 @@ def extend(trial, kinds, pelvis, layout, diagram):
                work_locations=["support","parent"],interaction="components",context_sources=context,
                slots={},supplied_milestones=["prepared"],milestones={"prepared":[]},manual=[dict(title="Prepared chest and cockpit",view="overview",slots=[],
                body="Supplied assembled. The hip assembly manual covers mounting it.")])
-    trial["parents"].append(dict(id="chest",definition="chest",label=chest["title"],location="support:chest_store",home=layout["workshop"]["chest_storage"]["position"]))
-    trial["supports"]["chest_store"]=dict(assemblies=["chest"],assembly_ids=["chest"])
-    for name in ["bulky_fixture","crane_rigging"]:
-        trial["supports"][name].setdefault("assemblies",[]).append("chest")
-        trial["supports"][name].setdefault("assembly_ids",[]).append("chest")
     slots=pelvis["slots"]
     source("CH-SEAT__001",[0,2.1,0],[box([0,.05,0],[2,.1,1.5])],False)
     slots["chest"]=dict(assembly="chest",milestone="prepared",requires=[],pose_source="CH-SEAT__001",snap_position=[0,2.1,0],
@@ -145,8 +140,7 @@ def extend(trial, kinds, pelvis, layout, diagram):
         if note is not None: record["note"] = note
         return record
     pelvis["manual"] += [
-        objective_page("Bring the chest to the heavy module rig", "Fit the matching inserts, then crane it onto the rig.", [],
-            [operate(rig, "template:chest")] + crane_to("chest_store") + park()),
+        objective_page("Bring the chest up", "Raise the chest lift.", [], []),
         objective_page("Seat the prepared chest", "Crane the chest onto the waist.", ["chest"],
             crane_to("chest", "chest")),
         objective_page("Retain the chest on the waist", "Bolt the chest to the waist.", hardware,

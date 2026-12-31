@@ -121,7 +121,7 @@ func source_error(uid: String="arm_cassette") -> String:
 
 func reacquire_error(uid: String="arm_cassette") -> String:return source_error(uid)
 func release_error(uid: String="arm_cassette") -> String:
-	if uid!="arm_cassette" and game.model.assemblies[uid].parent=="chest":return ""
+	if uid!="arm_cassette" and game.model.assemblies[uid].parent=="chest_base":return ""
 	return "" if support_secured(uid) else "Wait for the arm rig"
 
 func source_contact(release: float,uid: String="arm_cassette") -> String:

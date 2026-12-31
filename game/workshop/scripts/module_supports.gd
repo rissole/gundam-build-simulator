@@ -28,7 +28,7 @@ const LOCK_SPRING=4.0
 ## its lock's frame.
 const LOCK_HOME={"yaw":Vector3(0,.06,0),"lean":Vector3.ZERO}
 const LOCK_OUT={"yaw":Vector3.UP,"lean":Vector3.RIGHT}
-## The chest trips and the chest inserts wait for both legs (2026-12-20).
+## Chest flights wait for both legs (2026-12-20).
 const LEGS_FIRST="Secure both legs"
 ## The core's inserts wait for the chest on the waist, the backpack's inserts and
 ## trip for the core in the chest, and a core lifts only once it is built.
@@ -77,7 +77,7 @@ func setup(workshop: Node3D, geometry: Node3D) -> void:
 	# Decision B9 (2026-12-23): the rig's UP/STOP/DOWN keys are cut (nothing
 	# in the demo moves the rig by hand; advance/return stay for request()).
 	var insert_button=preload("res://scripts/equipment_button.gd").make(game,panel,Vector3(-.10,.90,0),"INSERT",-PI/2)
-	buttons.append(control_entry(insert_button,"template:chest","Cycle contact inserts",.15,{"cycle_templates":true}))
+	buttons.append(control_entry(insert_button,"template:core","Cycle contact inserts",.15,{"cycle_templates":true}))
 	preload("res://scripts/primitives.gd").plate(panel,"HEAVY MODULE RIG",Vector3(-.07,1.16,0),.60,-PI/2)
 	kit=RigControls.new();add_child(kit);kit.setup(game,self)
 	for key in locks:
@@ -119,7 +119,7 @@ func order_error(identity: String) -> String:
 		"chest":return "" if legs_secured() else LEGS_FIRST
 		"core":return "" if game.model.milestone("pelvis","chest_secured") else CHEST_FIRST
 		"backpack":
-			if game.model.assemblies.power_core.parent!="chest":return "Power core first"
+			if game.model.assemblies.power_core.parent!="chest_base":return "Power core first"
 			if not game.model.milestone("power_core","built"):return CORE_UNBUILT
 			var door_error := _door_error()
 			if not door_error.is_empty():return door_error
@@ -128,12 +128,12 @@ func order_error(identity: String) -> String:
 			return "Connect the power core" if dock.retained() else "Fasten the core bolts"
 	return ""
 
-## The inserts INSERT offers: a chest or core taken off again comes first, then the
+## The inserts INSERT offers: a core taken off again comes first, then the
 ## next module still to go through the rig. One that waits stays offered, and
 ## its prompt says what for.
 func next_template() -> String:
 	var names: Array=spec.templates.keys();var at: int=names.find(template)
-	for name in ["chest","core"]:
+	for name in ["core"]:
 		if names.find(name)<at and not _delivered(name):return name
 	for step in range(1,names.size()):
 		var name: String=names[(at+step)%names.size()]

@@ -1054,6 +1054,8 @@ def robot_documents(check=False):
     from part_numbers import apply as number_parts
     number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, backpack, cassette, sole_pallet, arms, pauldrons, head, mirrored, trial])
     catalogue_images(check, {key: value for key,value in trial_parts.items() if key not in parts and "catalogue_image" not in value},trial["parts"],trial["sources"],trial["mirror_sources"])
+    import chest_on_waist
+    chest_on_waist.receivers(trial, chest, trial_pelvis)
     return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"backpack":backpack,"arm_cassette":cassette,**arms,**pauldrons,**head,**mirrored,"sole_pallet":sole_pallet}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
 
 

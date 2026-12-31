@@ -117,7 +117,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for build in HIP_BUILDS:
 				var root: String=game.runtime.definition(build).get("root_slot","")
 				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -139,7 +139,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"pelvis":
 			_location(errors,"pelvis","support:bulky_fixture")
 			_need(errors,fixture.rig_built() and fixture.waist_ready() and not fixture.gantry_work_fitted(),"Finish the hip on the rig with both waist locks in.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -390,12 +390,12 @@ func stage_errors(stage: String) -> Array[String]:
 			elif stage=="booster_engine_pump":_need(errors,model.milestone(BOOSTER_ENGINE,"bracketed"),"Finish the pump brackets on the thrust frame.")
 			else:_location(errors,BOOSTER_ENGINE,"support:plate_rack_1")
 			var guide=_equipment("core_guide")
-			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.power_core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
+			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.power_core.parent=="chest_base" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"backpack","support:backpack_store")
 		"left_arm":
 			var pack=_equipment("backpack_hinge")
-			_need(errors,model.milestone("chest","backpack_connected") and pack.active and pack.angle==1 and pack.retained() and pack.covers.all(func(v):return v) and not pack.moving and pack.motion.is_empty(),"Close, latch and cover the connected backpack.")
+			_need(errors,model.milestone("chest_base","backpack_connected") and pack.active and pack.angle==1 and pack.retained() and pack.covers.all(func(v):return v) and not pack.moving and pack.motion.is_empty(),"Close, latch and cover the connected backpack.")
 			_location(errors,"arm_cassette","support:cassette_park")
 			_need(errors,_equipment("arm_cassette").support_secured("left_arm"),"Retain the left arm on its parked arm rig.")
 		"right_arm":
@@ -405,13 +405,13 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:_need(errors,_equipment(side+"_shoulder").secured(),"Secure the "+side+" shoulder.")
 		"head":
 			for side in ["left","right"]:
-				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
+				_need(errors,model.milestone("chest_base",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
 		"head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
-				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
+				_need(errors,model.milestone("chest_base",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
-			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
+			_need(errors,model.milestone("chest_base","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 	if stage in ["head_arms","head_range","arm_finger","complete"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
 	if stage=="complete":_need(errors,_equipment("finger_drive").stored(),"Carry the finger to aisle 5")
@@ -424,8 +424,8 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.milestone("head_frame","ready"),"Fit the brow arms")
 	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
-			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
-		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
+			_need(errors,model.milestone("chest_base",uid+"_retained"),"Retain "+uid+".")
+		_need(errors,model.milestone("chest_base","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
 	if stage in ["right_arm","pauldrons","head","head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
@@ -2025,15 +2025,15 @@ func _backpack() -> String:
 	if not error.is_empty():return error
 	error=_transfer("backpack")
 	if not error.is_empty():return error
-	_fill("chest",pack.spec.hinge_slots)
+	_fill("chest_base",pack.spec.hinge_slots)
 	error=_commands(pack,["strut:0","strut:1"])
 	if not error.is_empty():return error
-	_fill("chest",pack.spec.strut_slots)
+	_fill("chest_base",pack.spec.strut_slots)
 	error=_commands(pack,["lock:0","lock:1"])
 	if not error.is_empty():return error
 	error=_park()
 	if not error.is_empty():return error
-	_fill("chest",pack.spec.service_slots)
+	_fill("chest_base",pack.spec.service_slots)
 	error=gantry_front("upper",true)
 	if error.is_empty():error=_commands(crane,["go:receiver","down"])
 	if not error.is_empty():return error
@@ -2058,10 +2058,10 @@ func _arm(side: String) -> String:
 	error=_transfer(side+"_arm")
 	if not error.is_empty():return error
 	var shoulder=_equipment(side+"_shoulder")
-	_fill("chest",shoulder.spec.structural_slots.filter(func(sid):return sid!=side+"_arm"))
+	_fill("chest_base",shoulder.spec.structural_slots.filter(func(sid):return sid!=side+"_arm"))
 	error=_commands(shoulder,["check_brakes","transfer_weight"])
 	if not error.is_empty():return error
-	_fill("chest",shoulder.spec.service_slots)
+	_fill("chest_base",shoulder.spec.service_slots)
 	return _park()
 
 func _pauldrons() -> String:
@@ -2095,7 +2095,7 @@ func _head() -> String:
 	return ""
 
 func _shelf_item(sid: String, side: String = "left") -> String:
-	var slot=game.model.slot_definition("chest",sid);var uid: String=slot.pose_source
+	var slot=game.model.slot_definition("chest_base",sid);var uid: String=slot.pose_source
 	var shelf=_equipment(side+"_shelf");var lift=_equipment(side+"_lift")
 	var error="" if is_equal_approx(lift.height,lift.stops[0]) else command(lift,"ground")
 	if not error.is_empty():return error
@@ -2108,11 +2108,11 @@ func _shelf_item(sid: String, side: String = "left") -> String:
 	if not error.is_empty():return error
 	error=shelf.request("take:0")
 	if not error.is_empty():return error
-	error=game.components.placement_error("chest",sid,uid)
+	error=game.components.placement_error("chest_base",sid,uid)
 	if not error.is_empty():return error
-	var result: Dictionary=game.model.install("chest",sid,uid)
+	var result: Dictionary=game.model.install("chest_base",sid,uid)
 	if not result.ok:return sid+": "+result.error
-	game.components.held_body.free();game.components.held_body=null;game.components.sync("chest")
+	game.components.held_body.free();game.components.held_body=null;game.components.sync("chest_base")
 	return ""
 
 func _head_closure() -> String:
@@ -2123,7 +2123,7 @@ func _head_closure() -> String:
 		for sid in receiver.spec.get("captive_slots",[]):
 			error=receiver.request("fasten:"+sid)
 			if not error.is_empty():return error
-		_fill("chest",receiver.spec.retention_slots)
+		_fill("chest_base",receiver.spec.retention_slots)
 		if not receiver.retained():return uid+": Retain and connect the seated hand-carried piece."
 	var error=command(_equipment("module_supports"),"template:head_crown")
 	if not error.is_empty():return error
@@ -2133,7 +2133,7 @@ func _head_closure() -> String:
 	if not error.is_empty():return error
 	error=_transfer("head_crown")
 	if not error.is_empty():return error
-	_fill("chest",_equipment("head_crown_receiver").spec.retention_slots)
+	_fill("chest_base",_equipment("head_crown_receiver").spec.retention_slots)
 	return _park()
 
 
