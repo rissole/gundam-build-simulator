@@ -13,6 +13,7 @@ PAGES = {
     "hang": ("Hang both halves and snap the ring onto the peg. Clamp the rack. Sling the outer half first and lock each saddle before releasing the sling. Refit the ring on the rack.", ['r-40:hang_inner,hang_outer'], ['clamp_rack', 'stop_half', 'sling_outer', 'tray_ring', 'draw_outer', 'lock_deep', 'clear_slide', 'sling_inner', 'retract', 'draw_inner', 'lock_near', 'rack_ring', 'stow']),
     "shoe": ("Seat the spine shoe and tighten the four screws.", [], ['shoe_screws']),
     "spine": ("Slide the tube onto the shoe and drive the pin.", [], ['mallet']),
+    "foot": ("Slide the foot onto the tube and push in the pin.", [], ['foot_pin']),
 }
 
 
@@ -60,6 +61,9 @@ def build(chest, joint, steps, rests, items):
                 if kind == "or-754":
                     slot["target_offset"] = [0,0,-.38]
                 if name=="spine" and kind=="d-16080":
+                    mech.setdefault("strokes",{})[uid] = after[0]
+                    mech["moving"].append(uid)
+                if name=="foot" and kind=="d-16080":
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)
                 if kind.startswith(("h-","c-")) and name!="trial":

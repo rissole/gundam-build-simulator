@@ -184,6 +184,7 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
+	if key=="foot_pin":return Vector2.LEFT
 	if key=="mallet":return Vector2.DOWN
 	if key=="shoe_screws":return Vector2.RIGHT
 	if key in ["slack","press_cap"]:return Vector2.DOWN
