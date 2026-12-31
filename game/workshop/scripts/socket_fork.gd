@@ -46,10 +46,12 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"stow":"Park the rack",
 	"shoe_screws":"Tighten the spine shoe",
 	"mallet":"Drive the spine pin",
-	"foot_pin":"Push the foot pin"}
-const PART = {"foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"foot_pin":"Push the foot pin",
+	"clamp_bridge":"Clamp the bridge",
+	"bridge_screws":"Tighten the bridge screws"}
+const PART = {"clamp_bridge":"CH-834","bridge_screws":"H-16060","foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"

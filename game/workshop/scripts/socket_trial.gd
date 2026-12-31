@@ -29,6 +29,7 @@ var dial: Label3D
 var rack := StaticBody3D.new()
 var saddles := []
 var stop: MeshInstance3D
+var clamps := []
 var tray := []
 var peg: MeshInstance3D
 const PARK = Vector3(-1.52,0,1.05)
@@ -64,6 +65,8 @@ func setup(fork: Node) -> void:
 	tray.append(box(Vector3(-.2385,1.505,6.97),Vector3(.68,.018,.68)))
 	tray.append(box(Vector3(-.2385,.75,6.97),Vector3(.06,1.5,.06)))
 	build_rack()
+	for side in [-1,1]:
+		clamps.append(box(Vector3(-1.58,.39,5.77+side*.052),Vector3(.12,.16,.023),Color.ORANGE))
 	for i in 5:cable.append(box(Vector3.ZERO,Vector3(.008,1,.008),Color("43464a")))
 	visible = false
 
@@ -129,6 +132,9 @@ func update(key: String, p: float) -> void:
 	for piece in cable:piece.visible = false
 	for t in tray:t.visible = not stand._done("park_pairs")
 	show_rack(key,p)
+	for clamp in clamps:
+		clamp.visible = fraction("clamp_bridge")>0 and not stand._done("bridge_screws")
+		clamp.position.y = .39+.1*(1-fraction("clamp_bridge"))
 	for id in [A,B]:
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		if place.ends_with("_rim"):game.runtime.node(id).global_transform = pose(id,place)
@@ -184,6 +190,7 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
+	if key=="bridge_screws":return Vector2.RIGHT
 	if key=="foot_pin":return Vector2.LEFT
 	if key=="mallet":return Vector2.DOWN
 	if key=="shoe_screws":return Vector2.RIGHT

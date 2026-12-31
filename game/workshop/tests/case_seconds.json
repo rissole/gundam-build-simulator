@@ -376,6 +376,8 @@
  "cue_chest_foot": 80.0,
  "chest_lead_input_test": 80.0,
  "cue_chest_lead": 80.0,
+ "chest_bridge_input_test": 80.0,
+ "cue_chest_bridge": 80.0,
  "cue_chest_halves": 84.0,
  "cue_chest_halves_second": 84.0,
  "cue_chest_halves_close": 84.0,
