@@ -58,3 +58,4 @@ DOOR["seal"] = ("Press the door seal into the groove all the way round.", [('Pre
 DOOR["guides"] = ("Align the four guides and tighten both screws on each.", [])
 DOOR["bolts"] = ("Slide in the springs, push blocks and bolts. Pin the blocks to the bolts.", [])
 DOOR["case"] = ("Locate the gear case on the dowels and tighten four screws.", [])
+DOOR["gear"] = ("Slide in the shaft, key the gear and clip on the ring.", [])
