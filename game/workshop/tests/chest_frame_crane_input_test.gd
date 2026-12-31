@@ -18,15 +18,20 @@ func seen(trip: String) -> void:
 	expect(ride.marks.poses().size()==crane.required_ends,"%s has a glowing plate for each magnet: %d"%[uid,ride.marks.poses().size()])
 	crane._select_route(keep)
 	var at: Vector3=shown_at(body);var from: Array=[]
-	for turn in 16:
-		var feet: Vector3=Vector3(at.x,.05,at.z)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*1.6
-		var stands:=PhysicsShapeQueryParameters3D.new();stands.shape=CapsuleShape3D.new();stands.shape.radius=.3;stands.shape.height=1.7;stands.collision_mask=PhysicsLayers.WORLD
-		stands.transform=Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95)
-		var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
-		if not space.intersect_shape(stands,1).is_empty() or space.intersect_ray(PhysicsRayQueryParameters3D.create(feet+Vector3.UP*.2,feet+Vector3.DOWN*.2,PhysicsLayers.WORLD)).is_empty():continue
-		await PlayerDriver.new(game).stage_aim("before "+uid,at,feet)
-		var hit: Dictionary=space.intersect_ray(PhysicsRayQueryParameters3D.create(game.camera.global_position,at,0xFFFFFFFF,[game.player.get_rid()]))
-		if not hit.is_empty() and (hit.collider==body or body.is_ancestor_of(hit.collider)):from.append(turn)
+	# Sample both edges of the aisle. Count a bearing once, even if the
+	# load can be seen along that line from several distances.
+	for radius in [1.6,1.25,1.95]:
+		if from.size()>=3:break
+		for turn in 16:
+			if turn in from:continue
+			var feet: Vector3=Vector3(at.x,.05,at.z)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*radius
+			var stands:=PhysicsShapeQueryParameters3D.new();stands.shape=CapsuleShape3D.new();stands.shape.radius=.3;stands.shape.height=1.7;stands.collision_mask=PhysicsLayers.WORLD
+			stands.transform=Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95)
+			var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
+			if not space.intersect_shape(stands,1).is_empty() or space.intersect_ray(PhysicsRayQueryParameters3D.create(feet+Vector3.UP*.2,feet+Vector3.DOWN*.2,PhysicsLayers.WORLD)).is_empty():continue
+			await PlayerDriver.new(game).stage_aim("before "+uid,at,feet)
+			var hit: Dictionary=space.intersect_ray(PhysicsRayQueryParameters3D.create(game.camera.global_position,at,0xFFFFFFFF,[game.player.get_rid()]))
+			if not hit.is_empty() and (hit.collider==body or body.is_ancestor_of(hit.collider)):from.append(turn)
 	expect(from.size()>=3,"it is in sight from the floor beside it: %d stands"%from.size())
 
 func shown_at(body: Node3D) -> Vector3:return body.global_position
