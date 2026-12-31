@@ -156,8 +156,9 @@ func run() -> void:
 	commands["left_hub_drive"] = preload("res://scripts/finished_copy.gd").commands(game.runtime.definition("left_chest_hub_motor"),"left_hub_drive",preload("res://scripts/hub_drive.gd").BASE_LABELS).keys()
 	commands["socket_fork"] = preload("res://scripts/socket_fork.gd").BASE_LABELS.keys()
 	commands["left_socket_fork"] = preload("res://scripts/finished_copy.gd").commands(game.runtime.definition("left_chest_turn"),"left_socket_fork",preload("res://scripts/socket_fork.gd").BASE_LABELS).keys()
-	commands["hatch_drive"] = []
-	for owner in game.model.assemblies:commands["hatch_drive"].append_array(game.runtime.definition(owner).get("hatch",{}).get("trials",{}).keys())
+	for recipe in ["armour","hatch"]:
+		commands[recipe+"_drive"] = []
+		for owner in game.model.assemblies:commands[recipe+"_drive"].append_array(game.runtime.definition(owner).get(recipe,{}).get("trials",{}).keys())
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
 	commands["cockpit_work"] = []
