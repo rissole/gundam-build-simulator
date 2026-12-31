@@ -31,3 +31,7 @@ def build(chest, bench, page, definitions):
             raised = dict(machine="chest_stands", state={"raised": True})
             step["objectives"].insert(0, dict(op="operate", machine="chest_stands", command="up", completed_by=raised))
             step["completed_by"]["all"].append(raised)
+
+        ladder = rows["p2"][index::2]
+        add("ribs and posts", "Lay the four ribs on the rubber strips. Fit the inner and outer posts.",
+            [ladder[:4], ladder[4:]])
