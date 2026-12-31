@@ -26,7 +26,9 @@ func run() -> void:
 	expect(cart.travel > 0.0 and cart.travel < cart.PARK and game.assembly_node(LEAD).global_position.distance_to(before+Vector3.FORWARD*cart.travel)<.001,"the engine moves on the pins "+cart.blocked_reason)
 	for tick in 820:
 		if cart.travel == cart.PARK and cart.way == 1.0:break
-		await physics_frame
+		cart.physics(1.0/60.0)
+		if tick%24 == 0:await physics_frame
+	await frames(5)
 	expect(cart.travel == cart.PARK and cart.way == 1.0 and cart.parked.visible and cart.trolley.visible,"both carts on the floor "+cart.blocked_reason)
 	expect(tracked() == [START,0],"the manual offers the second engine "+str(tracked()))
 	var offers: Array = machine.controls().filter(func(entry):return entry.action == "engine_swap")

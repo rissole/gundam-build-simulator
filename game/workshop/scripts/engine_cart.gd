@@ -94,8 +94,8 @@ func capture() -> Dictionary:return {"travel":travel}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid engine cart position."]
-	if not data is Dictionary or not data.get("travel",0.0) is float:return bad
-	var distance: float = data.get("travel",0.0)
+	if not data is Dictionary or not data.get("travel") is float:return bad
+	var distance: float = data.travel
 	if not is_finite(distance) or distance < 0.0 or distance > PARK:return bad
 	if candidate != null and candidate.assemblies.has(NEXT):
 		if distance < PARK and candidate.assemblies[NEXT].location != "support:plate_rack_3":return bad
@@ -107,7 +107,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 
 func apply(saved: Dictionary) -> void:
 	star.clear()
-	travel = saved.get("travel",PARK if game.model.assemblies.has(NEXT) and game.model.assemblies[NEXT].location != "support:plate_rack_3" else 0.0)
+	travel = saved.travel
 	_restore()
 
 func settle() -> void:
@@ -115,7 +115,7 @@ func settle() -> void:
 	_restore()
 
 func _restore() -> void:
-	super()
+	super.settle()
 	lay(game,"flange_1","receiver")
 	lay(game,"flange_2","receiver")
 	_position_carts()
@@ -127,6 +127,12 @@ func _position_carts() -> void:
 	parked.visible = travel > 0.0
 	parked.collision_layer = PhysicsLayers.WORLD if parked.visible else 0
 	parked.position = Vector3.FORWARD*travel
+	parked.force_update_transform()
+	if parked.visible:
+		# Lift the feet and release the wheel brakes for travel. The pins stay up.
+		for i in 4:
+			for piece in ["Brake%d"%i,"Foot%d"%i]:
+				parked.get_node(piece).transform = trolley.get_node(piece).transform if travel == PARK else RigKit.at("engine_cart",piece)
 	trolley.visible = travel == 0.0 or travel == PARK
 	trolley.collision_layer = PhysicsLayers.WORLD if trolley.visible and way == 1.0 else 0
 	pads.collision_layer = trolley.collision_layer

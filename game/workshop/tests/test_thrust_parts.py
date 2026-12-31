@@ -51,6 +51,19 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(built, planned)
         self.assertEqual(Counter(item["kind"].upper() for item in self.doc["items"]), planned)
 
+    def test_second_screw_stars(self):
+        for name, build in self.doc["assemblies"].items():
+            stars = build.get("screw_stars", [])
+            if name not in ("booster_axle_3", "booster_axle_4", "booster_engine_2"):
+                self.assertEqual(stars, [])
+                continue
+            groups = [row["slots"] for step in build["manual"] for row in step["objectives"]
+                      if row["op"] == "fit" and len(row["slots"]) >= 3 and row["slots"][0].startswith("H-")]
+            self.assertEqual(list(map(sorted, stars)), list(map(sorted, groups)))
+            for holes, star in zip(groups, stars):
+                if family(star[0]) == "H-16055":
+                    self.assertEqual([holes.index(sid)+1 for sid in star], [1, 7, 4, 10, 2, 8, 5, 11, 3, 9, 6, 12])
+
     def test_frame_stands_as_drawn(self):
         """The crane lays the flange on the cart upside down, the engine's axes .640 over the floor."""
         engine = self.doc["assemblies"]["booster_engine_1"]

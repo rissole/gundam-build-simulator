@@ -112,14 +112,15 @@ STAGED = {
 }
 
 CUE_WALKS = {
+    'cue_booster_covers_second': 'booster_covers_second',
     'cue_booster_base_second': 'booster_base_second',
     'cue_booster_engine_pump_second': 'booster_engine_pump_second',
     'cue_booster_engine_chamber_second_bed': 'booster_engine_chamber_second:1:2',
     'cue_booster_engine_chamber_second_join': 'booster_engine_chamber_second:3:3',
-    'cue_booster_engine_chamber_second_barrel': 'booster_engine_chamber_second:4:5:booster_met_second',
+    'cue_booster_engine_chamber_second_barrel': 'booster_engine_chamber_second:4:9999:booster_met_second',
     'cue_booster_axles_second': 'booster_axles_second',
     'cue_booster_frame_second': 'booster_frame_second:1:3',
-    'cue_booster_frame_second_later': 'booster_frame_second:4:5',
+    'cue_booster_frame_second_later': 'booster_frame_second:4:9999',
     'cue_booster_beams_second': 'booster_beams_second',
     'cue_booster_pumps_3_end': 'booster_pumps:19:21',
     'cue_booster_covers': 'booster_covers',

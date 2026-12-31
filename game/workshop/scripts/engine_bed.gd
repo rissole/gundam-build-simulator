@@ -103,15 +103,19 @@ func _pose_shoes() -> void:
 		shoe.Sole.transform = shoe.at.Sole.translated_local(Vector3.DOWN*LIFT*(1.0-pressed))
 	for lamp in lamps:lamp.material_override = game.material(RigControls.GREEN if pressed == 1.0 else RigControls.LAMP_OFF,0,pressed == 1.0)
 
-func _laid() -> bool:return not game.model.support_occupant("service_bed").is_empty()
+func _occupant() -> String:
+	for id in CHAMBERS:
+		if game.model.assemblies.has(id) and game.model.assemblies[id].location == SEAT:return id
+	return ""
+
+func _laid() -> bool:return not _occupant().is_empty()
 ## It stands on them, or still hangs over them on the magnets.
-func _hung() -> bool:return ride != null and _laid() and _crane().uid == game.model.support_occupant("service_bed") and _crane().attached_count() > 0 and not _crane().raised and _crane().motion.is_empty()
+func _hung() -> bool:return ride != null and _laid() and _crane().uid == _occupant() and _crane().attached_count() > 0 and not _crane().raised and _crane().motion.is_empty()
 ## Hanging there, and the head's fingers have closed on it: only then may the shoes go.
 func _gripped() -> bool:return _hung() and game.equipment.get_equipment("engine_head").grip == 1.0
 
-## The crane fetches it, so the shoes come out; and it has been fetched.
+## The crane fetches the chamber, so the shoes come out.
 func _leaves() -> bool:return ride != null and ride.crane.task in [TRIPS[1],TRIPS[3]]
-
 
 func settle() -> void:
 	super()
@@ -195,7 +199,7 @@ func placement_error(owner: String, sid: String) -> String:
 	if owner not in CHAMBERS or not sid in game.runtime.definition(owner).milestones.hung or sid in game.runtime.definition(owner).milestones.ready:return ""
 	if game.model.assemblies[owner].location != SEAT:return Refusal.use("crane")
 	if _hung():return Refusal.crane(Refusal.MAGNETS_OFF)
-	return Refusal.crane(Refusal.RAISE_CRANE) if ride != null and _crane().uid == game.model.support_occupant("service_bed") and _crane().station == "receiver" and not _crane().raised else ""
+	return Refusal.crane(Refusal.RAISE_CRANE) if ride != null and _crane().uid == _occupant() and _crane().station == "receiver" and not _crane().raised else ""
 
 # ------------------------------------------------------------------ the manual
 func manual_commands() -> Array:return LABELS.keys()

@@ -642,6 +642,7 @@ def generate():
                 "Base plate": [0, 6, 8, 14, 2, 4, 10, 12, 1, 7, 9, 15, 3, 5, 11, 13],
                 "Pump brackets": [0, 2, 4, 1, 3, 5], "Pump": [0, 1, 2],
                 "Twelve big screws": [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11],
+                "Outside leads": [0, 1, 2, 3], "Armour ring": [0, 3, 1, 2],
             })
         assemblies[parent["id"]] = frame
         cuts = [0, BEAMS, BASE, PUMP, JOINED, COVERS, len(frame["manual"])]

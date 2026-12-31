@@ -65,7 +65,8 @@ CHASSIS = [[-.70, .70, .04, .29, -.70, .70], [-.70, -.36, .29, .42, -.33, .23], 
 # The mallet stands on its face on the chassis, beside the frame.
 MALLET = [.53, .29, .40]
 
-RACK = [-3.60, 0, 33.65]
+# Clear the roof skid at z 34.20 even on the lowest tier.
+RACK = [-3.60, 0, 33.42]
 # The plates lie on it as they go on the cart, a quarter turn round, their datum this high (the
 # drawing's own height is its A).
 TIERS = {"BP-201__001": .646, "BP-212__001": .002, "BP-201__002": .410, "BP-212__002": -.234}

@@ -147,10 +147,16 @@ def chamber_tasks(crane, doc, engine, park, number):
         # What is lit on the load: its rim, where the fingers take it.
         handle_points=crane["tasks"][f"chamber_over_{number}"]["handle_points"], rig_clearance=round(RIM["above"]-LAND, 3))
     home = crane["tasks"][f"chamber_over_{number}"]["receiver_pose"]["position"]
+    # Cross above the empty first bed into its clear lane before travelling south.
+    # Directly south of the second bed the gantry rope rig occupies the crossing.
+    lift = [up(1.), up(HIGH-home[1])]
+    if number == 2:
+        lane = crane["tasks"]["chamber_over_1"]["receiver_pose"]["position"][0]
+        lift.append([round(lane-home[0], 4), HIGH-home[1], 0])
     trips = {
         f"service_{number}": dict(common, owner=name, slot="", source_support=f"chamber_bed_over_{number}", receiver_support="service_bed", source_equipment="engine_head", receiver_equipment="engine_bed",
                        secured=dict(milestone=""), up_y=HIGH, source_pose=dict(position=home, rotation_degrees=turned), receiver_pose=dict(position=bed, rotation_degrees=turned),
-                       **plan(home, bed, lift=[up(1.), up(HIGH-home[1])], approach=[up(.7), up(.2), up(0)], order="zx")),
+                       **plan(home, bed, lift=lift, approach=[up(.7), up(.2), up(0)], order="zx")),
         f"joined_{number}": dict(common, owner=engine["id"], slot="chamber", source_support="service_bed", source_equipment="engine_bed", receiver_equipment="engine_cart", receiver_place="engine_cart",
                       secured=dict(milestone="bolted", after="sealed_ports"), up_y=OVER_BED, source_pose=dict(position=bed, rotation_degrees=turned), receiver_pose=dict(position=seat, rotation_degrees=turned),
                       **plan(bed, seat, lift=[up(.4), up(round(OVER_BED-bed[1], 4))], approach=[up(.7), up(.2), up(0)], order="xz"))}
