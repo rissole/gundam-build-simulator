@@ -360,4 +360,23 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
         frame["manual"][-1]["diagram_views"][0].update(sources=["CH-191__00"+str(i+1),plug],context=["CH-522__00"+str(i+1)])
     page(TRACK,"Open the door","Turn the handle and stand clear of the door.",("door_open","CH-620__002","Turn the handle"))
     frame["manual"][-1]["diagram_views"][0].update(sources=list(interior["pilot_door"]["slots"]),context=[])
+    steps = []
+    chapters["cockpit_windows"] = ["Cockpit screens", steps]
+    links = install("screens","s-upper")
+    for n in (1,3,2,4):
+        side = "Right" if n%2 else "Left"
+        label = side+(" lower panel" if n<=2 else " upper panel")
+        tray = "screen_"+str(n)
+        pieces = list(interior[tray]["slots"])
+        if n<=2:
+            page(TRACK,label,"Lower the tongue into the sill and plug the lead in beside the stick.",tray,
+                 ("sill_"+str(n),pieces[0],"Lower the panel"),
+                 ("feed_"+str(n),"CH-675__00"+str(n),"Push the plug"))
+        else:
+            knobs = [u for u in pieces if u.startswith("CH-655__")]
+            page(TRACK,label,"Tip the panel upright. Turn both catches and push the link across the joint.",tray,
+                 ("tip_"+str(n),pieces[0],"Tip the panel up"),
+                 *[("catch:"+s,s,"Turn the catch") for s in knobs],[links[n-3]])
+        frame["manual"][-1]["diagram_views"][0].update(sources=pieces+([] if n<=2 else [links[n-3]]),
+            context=["CH-504__00"+str(1 if n%2 else 2)],direction=[-1 if n%2 else 1,.2,-.3])
     return definitions

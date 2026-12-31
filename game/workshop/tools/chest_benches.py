@@ -26,7 +26,7 @@ def trays(chest):
                [0, 90, 90], [0, .09, -.13])
     for i in range(1, 6):
         main = i == 5
-        pages = [r for r in rows("screens", 1 if main else i) if r["page"].startswith("m-" if main else "s-")]
+        pages = [r for r in rows("screens", 1 if main else i) if r["page"].startswith("m-" if main else "s-") and r["page"] not in ("s-lower","s-upper","m-hang")]
         yield ("screen_main" if main else f"screen_{i}", "Main screen" if main else f"Side panel {i}",
                pages, SCREENS, i, "bench_2_span", [0, -90, -22] if main else [0, 90, -158],
                [0, .276, -.11] if main else [0, -.237, .096])

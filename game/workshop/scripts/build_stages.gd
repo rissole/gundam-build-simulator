@@ -234,6 +234,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_ride":
 			_location(errors,"cockpit_frame","station:floor_track")
+		"cockpit_windows":
+			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_interior":
 			_location(errors,"cockpit_frame","station:floor_track")
 			_need(errors,model.milestone("cockpit_frame","panels"),"Finish the panels")
@@ -495,6 +497,7 @@ func complete(stage: String) -> String:
 		"cockpit_controls":return supply_cockpit(stage)
 		"cockpit_hinges":return supply_cockpit(stage)
 		"cockpit_ride":return supply_cockpit(stage)
+		"cockpit_windows":return supply_cockpit(stage)
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()

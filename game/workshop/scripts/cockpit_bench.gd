@@ -148,6 +148,12 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var rows: Dictionary = recipes[id].rows
 	if game.model.assemblies[id].parent=="cockpit_frame":
 		var work = game.equipment.get_equipment("cockpit_work")
+		if id.begins_with("screen_"):
+			if sid.begins_with("CH-655") or sid.begins_with("CH-656"):
+				var key := sid.replace("CH-656","CH-655")
+				pose.basis = Basis(Vector3.RIGHT,PI*.5*work._progress("catch:"+key))*pose.basis
+			if sid.begins_with("CH-675"):pose.origin.y -= .04*(1-work._progress("feed_"+id.right(1)))
+			return pose
 		if id==DOOR:
 			return _door(sid,pose,smoothstep(0,.055,work._opening()))
 		if id==GAS:
@@ -318,7 +324,7 @@ func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if not recipes.has(id) or game.model.bare_piece(id):return ""
 	if _next(id)=="":
-		if id.begins_with("stick_") or id==GAS:return ""
+		if id.begins_with("stick_") or id==GAS or id in ["screen_1","screen_2","screen_3","screen_4"]:return ""
 		return "Use the crane" if id==DOOR else "On the rack"
 	return "Finish the test" if _ready_for(id,_next(id)) else "Finish the build"
 

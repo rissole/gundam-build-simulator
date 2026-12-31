@@ -237,8 +237,6 @@ def pages():
         sub = SUBS[entry[0]]; ids = [g.id for g in sub.pages]; a, b = (ids.index(i) for i in entry[1].split("..")); last = STOCK.get(entry[0], "")
         for i, page in enumerate(sub.pages[a:b + 1], a):
             n = entry[2] if len(entry) > 2 else whole.times(entry[0], sub, page); first = done[entry[0], page.id]; done[entry[0], page.id] += n
-            if entry[0] == "screens" and page.id in ("s-lower", "s-upper"):
-                last = ""
             yield entry[0], page, list(range(first, first + n)), last is None or last != "" and i <= ids.index(last)
 
 

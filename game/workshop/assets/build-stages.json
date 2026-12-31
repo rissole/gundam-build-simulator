@@ -451,6 +451,13 @@
       "you_do": "Ride the cockpit into the chest."
     },
     {
+      "id": "cockpit_windows",
+      "title": "Cockpit screens",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit both pairs of window panels."
+    },
+    {
       "id": "intake_right_vanes",
       "title": "Right intake vanes",
       "group": "torso",
