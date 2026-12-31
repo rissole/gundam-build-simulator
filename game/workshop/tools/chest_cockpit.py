@@ -28,7 +28,8 @@ def trays(chest):
         main = i == 5
         pages = [r for r in rows("screens", 1 if main else i) if r["page"].startswith("m-" if main else "s-")]
         yield ("screen_main" if main else f"screen_{i}", "Main screen" if main else f"Side panel {i}",
-               pages, SCREENS, i, "bench_2_span", [0, -90, -22], [0, .276 if main else .237, -.11])
+               pages, SCREENS, i, "bench_2_span", [0, -90, -22] if main else [0, 90, -158],
+               [0, .276, -.11] if main else [0, -.237, .096])
     pages = rows("door")
     yield "door_springs", "Door gas springs", pages[:4], DOOR, 1, "bench_3_span", [90, 0, 0], [.38, 0, .055]
     yield "pilot_door", "Cockpit door", pages[4:], DOOR, 1, "bench_4_span", [90, 0, 0], [-.48, 0, 0]

@@ -2929,7 +2929,7 @@
  "work_locations":["station"],
  "bench_span":true,
  "only_station":"bench_2_span",
- "station_hold":{"rotation_degrees":[0,-90,-22],"position":[0,0.237,-0.11],"turns":false},
+ "station_hold":{"rotation_degrees":[0,90,-158],"position":[0,-0.237,0.096],"turns":false},
  "handling":{"distance":0.9},
  "slots":{
   "CH-651__001":{"accepts":"ch-651","label":"CH-651 · Panel long rail","pose_source":"CH-651__001","requires":[]},
@@ -3042,7 +3042,7 @@
  "work_locations":["station"],
  "bench_span":true,
  "only_station":"bench_2_span",
- "station_hold":{"rotation_degrees":[0,-90,-22],"position":[0,0.237,-0.11],"turns":false},
+ "station_hold":{"rotation_degrees":[0,90,-158],"position":[0,-0.237,0.096],"turns":false},
  "handling":{"distance":0.9},
  "slots":{
   "CH-651__003":{"accepts":"ch-651","label":"CH-651 · Panel long rail","pose_source":"CH-651__003","requires":[]},
@@ -3152,7 +3152,7 @@
  "work_locations":["station"],
  "bench_span":true,
  "only_station":"bench_2_span",
- "station_hold":{"rotation_degrees":[0,-90,-22],"position":[0,0.237,-0.11],"turns":false},
+ "station_hold":{"rotation_degrees":[0,90,-158],"position":[0,-0.237,0.096],"turns":false},
  "handling":{"distance":0.9},
  "slots":{
   "CH-651__005":{"accepts":"ch-651","label":"CH-651 · Panel long rail","pose_source":"CH-651__005","requires":[]},
@@ -3261,7 +3261,7 @@
  "work_locations":["station"],
  "bench_span":true,
  "only_station":"bench_2_span",
- "station_hold":{"rotation_degrees":[0,-90,-22],"position":[0,0.237,-0.11],"turns":false},
+ "station_hold":{"rotation_degrees":[0,90,-158],"position":[0,-0.237,0.096],"turns":false},
  "handling":{"distance":0.9},
  "slots":{
   "CH-651__007":{"accepts":"ch-651","label":"CH-651 · Panel long rail","pose_source":"CH-651__007","requires":[]},

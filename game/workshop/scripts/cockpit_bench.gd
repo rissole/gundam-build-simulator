@@ -153,6 +153,7 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = mesh.global_position
+			if trial.motion=="light":point = game.components.slot_point(id,trial.target)
 			if trial.motion=="seal":point = game.components.slot_point(id,trial.target)
 			if trial.motion in ["click","heavy","push"]:point += game.runtime.node(id).global_basis.y*.075
 			if trial.motion in ["pull","forward"]:point += mesh.global_basis.y*.103-mesh.global_basis.z*.085
