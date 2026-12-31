@@ -11,6 +11,15 @@ const SLOPE := .0706
 func _bar_at(frame: Transform3D) -> Vector3:return frame.origin+Vector3.UP*2.10
 
 func _round(end: Vector3, frame: Transform3D) -> PackedVector3Array:
+	if stands._crane().task=="mount_hatch_frame":
+		var x := .145*signf(end.x-frame.origin.x)
+		var bar := Vector3(x,.6641,-.0845)
+		var path := PackedVector3Array([end])
+		for i in 9:
+			var a := TAU*i/8.0
+			path.append(frame*(bar+Vector3(0,.016*cos(a),.016*sin(a))))
+		path.append(end)
+		return path
 	# Intersect the vertical through the centre with the upper run of
 	# the band in hatch coordinates, including the four-degree rake.
 	var up := frame.basis.inverse()*Vector3.UP

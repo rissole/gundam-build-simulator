@@ -1,4 +1,6 @@
 """Fit the finished armour to the chest lift. Coordinates use the chest source frame."""
+import math
+import chest_hatch
 from chest_armour import HOME, CENTRE, FRONT, TOP
 from chest_back import BEDS
 from chest_core_frame import stroke
@@ -46,7 +48,9 @@ def build(chest, doc, steps, trip, down, up):
 
     def fly(owner, title, goal, points, approach=None, held=False):
         unit = doc["assemblies"][owner]
-        if owner in HOME:
+        if owner == chest_hatch.FRAME:
+            centre, origin, rotation = chest_hatch.CENTRE, chest_hatch.END, chest_hatch.DOWN
+        elif owner in HOME:
             centre, origin, rotation = CENTRE[owner], HOME[owner], [0,0,0]
         else:
             centre, origin, rotation, _ = BEDS[owner]
@@ -68,12 +72,20 @@ def build(chest, doc, steps, trip, down, up):
                      seat=add(up if raised else down, centre), seat_rotation=[0,0,0],
                      source="armour_drive", secured=task, points=points, held=held,
                      armour_entry=approach or [[0,.5,0],[0,0,0]])
+        if owner == chest_hatch.FRAME:
+            # Rotate about the lug line, not the centre of the moving plate.
+            a = math.radians(94)
+            offset = [0,.897*(1-math.cos(a))+.02*math.sin(a),.02*(1-math.cos(a))-.897*math.sin(a)]
+            route.update(support="hatch_back", seat=add(route["seat"],offset), seat_rotation=[94,0,0],
+                         source="hatch_drive", sling=2.7, handles=chest_hatch.flight()["handles"])
         doc["cranes"].append(route)
         actions = trip(task, owner)
         if held:
             actions.pop()
+            for action in actions:
+                action["completed_by"]["phase"] = "delivered"
         previous[:] = [owner]
-        return page(title, goal, [owner], actions, list(unit["slots"]), task=task)
+        return page(title, goal, [owner], actions, [s for s in unit["slots"] if s in doc["sources"]], task=task)
 
     rows = []
     chapter("chest_front_on", "Chest front on")
@@ -170,3 +182,7 @@ def build(chest, doc, steps, trip, down, up):
     chapter("chest_hatch_on", "Hatch on")
     hardware("hatch", "gear", "The fixed gear", "Tighten four M8 screws through the gear into the right hinge lug.",
              ["CH-920-R__001"])
+    hatch = chest_hatch.FRAME
+    sling = "mount_"+hatch
+    fly(hatch, "Hang the hatch", "Lift by the upper bar. Bring the hatch level to both lugs.",
+        chest_hatch.flight()["points"], [[0,0,-.35],[0,0,0]], True)

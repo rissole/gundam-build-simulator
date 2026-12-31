@@ -26,6 +26,7 @@ func setup(workshop: Node) -> void:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 
 	if recipes.has(FRAME):
+		game.runtime.mounted_poses["chest_base."+FRAME] = _hung
 		# A loose pair of bearers bridges the two beams until the
 		# crane lifts the tied frame. Every loose rib rests on both.
 		bearers = Node3D.new()
@@ -305,6 +306,8 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 func seat_holds(_uid: String = "") -> bool:return true
 
 func source_error(_uid: String = "") -> String:
+	if game.model.assemblies[FRAME].location=="support:hatch_back":
+		return "" if _next(FRAME)=="" else "Finish the hatch"
 	return "" if made.has("hatch_recess") and game.model.milestone(FRAME,"strapped") else "Fit both recesses"
 
 func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
@@ -313,3 +316,17 @@ func cable_position(frame: Transform3D,index: int) -> Vector3:return sling.end_t
 func rig_solids(frame: Transform3D,_amount: float = 0.0) -> Array[Dictionary]:return sling.solids(frame)
 func refresh_rig() -> void:sling.pose()
 func settle() -> void:sling.settle()
+
+const HINGE := Vector3(0,.897,.02)
+
+func _hung() -> Transform3D:
+	var anchor: String = game.model.slot_definition("chest_base",FRAME).child_anchor_slot
+	var turn := Basis(Vector3.RIGHT,deg_to_rad(94))
+	var closed: Transform3D = game.runtime.local_slot_pose("chest_base",FRAME,false)
+	var local: Transform3D = game.runtime.local_slot_pose(FRAME,anchor,false)
+	return closed*local.affine_inverse()*Transform3D(turn,HINGE-turn*HINGE)*local
+
+func release_error(uid: String = "") -> String:
+	if uid==FRAME and game.model.assemblies[FRAME].parent=="chest_base":
+		if not game.equipment.get_equipment("armour_drive").made.has("slack"):return "Ease the strap"
+	return ""

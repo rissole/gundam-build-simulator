@@ -2388,7 +2388,7 @@ def chest_base_tasks(layout, data, park):
         if "armour_entry" in spec:
             task = layout["crane"]["tasks"][key]
             approach = spec["armour_entry"]
-            if spec["rotation"] != spec["seat_rotation"]:
+            if spec["rotation"] != spec["seat_rotation"] and "sling" not in spec:
                 lift.insert(0, up(1.5))
                 turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"],spec["seat_rotation"]], carry=spec["seat_rotation"]))
             lead = list(approach[0])
