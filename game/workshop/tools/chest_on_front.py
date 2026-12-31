@@ -224,3 +224,8 @@ def build(chest, doc, steps, trip, down, up):
         [[0,.03,-.38875],[0,.03,.01125],[0,0,0]])
     hardware("belly", "jaw", "Floor jaws", "Push both jaws up and tighten the long screws from below.",
              ["CH-974-A__001","CH-974-A__002"])
+    hangers = hardware("belly", "chang", "Cover hangers",
+        "Turn the four T-bolts across the slots. Fit the hangers, nuts and rubber rings.",
+        ["CH-974-A__001","CH-974-A__002"])
+    for uid in design["belly","chang"][:4]:
+        stroke(hangers, BASE, base, uid, "quarter", "Turn", [0,1,0], .004, .25, .016, [0,-.05])
