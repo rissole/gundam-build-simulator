@@ -342,6 +342,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 		"chest_top_on":
 			_location(errors,"chest_base","support:chest_lift_bed")
+		"chest_air_test":
+			_location(errors,"chest_base","support:chest_lift_bed")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -548,6 +550,9 @@ func complete(stage: String) -> String:
 			var error:=supply_rails(9999,stage)
 			return error
 		"chest_top_on":
+			var error:=supply_rails(9999,stage)
+			return error
+		"chest_air_test":
 			var error:=supply_rails(9999,stage)
 			return _pass_base_over() if error.is_empty() else error
 		"core_shell":return _core_shell()
@@ -1175,6 +1180,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 						var error: String = game.model.station_to_support(id,id+"_rack",id+"_forks")
 						if error!="":return error
 						game.runtime.node(id).reparent(game)
+					elif action.machine=="chest_lift":supply_chest_height(machine,action.command)
 					elif action.machine=="armour_drive":machine.work(owner,action.command)
 					elif action.machine=="thread_wind":
 						for key in machine.manual_effect(action):

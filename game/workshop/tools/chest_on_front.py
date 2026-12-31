@@ -206,3 +206,10 @@ def build(chest, doc, steps, trip, down, up):
     hardware("top", "m2", "Side bolts", "Fit four washers and tighten the M16 bolts. Release the sling.",
              [s for s in doc["assemblies"][TOP]["slots"] if s.startswith("CH-927")], "mount_"+TOP, True)
     base["milestones"]["roof_secured"] = design["top","m2"][4:]
+
+    chapter("chest_air_test", "Intakes and hatch")
+    raised = True
+    lift = dict(op="operate", machine="chest_lift", command="up",
+                completed_by=dict(machine="chest_lift", state=dict(raised=True)))
+    page("Bring the chest up", "Raise the chest lift.", [], [lift],
+         ["CH-101__001","CH-101__002"])["completed_by"] = lift["completed_by"]
