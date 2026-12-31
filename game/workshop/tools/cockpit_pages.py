@@ -9,3 +9,4 @@ STICKS["shaft"] = ("Drop in the pivot shaft and clip the ring behind the bearing
 STICKS["pillars"] = ("Screw the four pillars into the feet through the cheek.", [])
 STICKS["arms"] = ("Tap in the fixed pin. Alternate three washers with two centring arms.", [])
 STICKS["springs"] = ("Hook both springs across the arms.", [('Stretch', 'stretch', 'CH-757')])
+STICKS["yoke"] = ("Set the key in the shaft. Slide on the yoke and tap in the moving pin.", [])
