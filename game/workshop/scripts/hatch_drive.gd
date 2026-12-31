@@ -61,7 +61,8 @@ func _pose(id: String, sid: String) -> Transform3D:
 	match trial.motion:
 		"pin","tap","press":pose.origin.z += .028*(1-stroke)
 		"slide":pose.origin.x += .08*(1-stroke)
-		"wrench","long","wind":pose.basis = pose.basis*Basis(Vector3.UP,TAU*stroke)
+		"wind":pose.basis = Basis(Vector3.RIGHT,4*TAU*stroke)*pose.basis
+		"wrench","long":pose.basis = pose.basis*Basis(Vector3.UP,TAU*stroke)
 	return pose
 
 func _show(id: String) -> void:

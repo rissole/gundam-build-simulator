@@ -16,6 +16,7 @@ PAGES = {
     "hooks-ends": ("Push the springs, bushes and blocks together. Turn a hook and let go.", "Turn", "spring", "CH-881-B"),
     "gears": ("Set the motor on Workbench 3. Tighten the three ring gear screws.", "Tighten", "wrench", ""),
     "planets": ("Fit the motor gear. Drop in three planets and a carrier. Repeat twice, then run the motor.", "Test", "race", "CH-885-E"),
+    "clutch": ("Alternate bronze and steel on the hub. Fit the cone spring and wind the nut down.", "Wind", "wind", ""),
 }
 
 def build(chest, steps, builds, trip):
