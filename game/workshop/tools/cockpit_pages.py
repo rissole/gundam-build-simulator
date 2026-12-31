@@ -52,3 +52,4 @@ DOOR["posts"] = ("Clamp the left post on Workbench 4 and tap in all eight rail k
 DOOR["rails"] = ("Slide the end rails and cross rails onto the keys.", [])
 DOOR["second"] = ("Press the right post onto the free ends of the rails.", [('Press', 'join', 'CH-601-R')])
 DOOR["pins"] = ("Drive a cross pin through each rail key.", [('Drive', 'pin', 'D-06030')])
+DOOR["sheet"] = ("Hang the inner sheet and tighten the ten screws.", [('Tighten', 'screw', 'H-06012')])
