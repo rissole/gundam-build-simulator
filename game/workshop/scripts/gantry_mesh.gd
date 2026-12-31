@@ -204,9 +204,10 @@ static func _tube(surface: SurfaceTool, axis: int, at: Vector3, length: float, r
 			_polygon(surface,cap,along*side,Vector3.ONE*radius,Color(.84,.84,.84,0))
 
 static func _post(surface: SurfaceTool, base: Vector3, half: Vector3, radius: float) -> void:
+	# The deck closes the socket from below.
 	var socket := Vector3(half.x,.066,half.z)
 	_shell(surface,base+Vector3.UP*socket.y,socket,Color(.19,.24,.32,0),
-		[Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK])
+		[Vector3.LEFT,Vector3.RIGHT,Vector3.UP,Vector3.FORWARD,Vector3.BACK])
 	var height := half.y*2-socket.y*2
 	_tube(surface,1,base+Vector3.UP*(half.y+socket.y),height,minf(radius,minf(half.x,half.z)),6,false)
 
