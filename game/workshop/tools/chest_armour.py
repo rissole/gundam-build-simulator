@@ -59,6 +59,7 @@ PAGES = [
     ('r2', 'Tighten the eight roof screws from below.', 'Tighten', 'H-10060'),
     ('c1', 'Set the four straight collar segments around the neck opening.', 'Seat', 'CH-992-L'),
     ('c2', 'Fit eight pins and tap the corners down over the pins.', 'Tap', 'CH-994-L'),
+    ('c3', 'Tighten the ten bolts through the ring and roof from below.', 'Tighten', 'H-12080'),
 ]
 
 

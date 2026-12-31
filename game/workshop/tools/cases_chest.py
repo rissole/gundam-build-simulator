@@ -268,6 +268,7 @@ INTAKE_CUES = {
 }
 CUE_WALKS = {
     **INTAKE_CUES,
+    **{f"cue_top_collar_{i}": f"top_collar:{i}:{9999 if i == 3 else i}" for i in range(1, 4)},
     **{f"cue_top_roof_{i}": f"top_roof:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
     **{f"cue_top_frame_{i}": f"top_frame:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
     **{f"cue_front_join_{i}": f"front_join:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
