@@ -240,6 +240,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"hatch_catch","hatch_opener","hatch_frame","hatch_works":
+			_location(errors,"intake_left","station:intake_left_rack")
+			if stage=="hatch_works":_location(errors,"hatch_frame","support:hatch_back")
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":
 			var owner := stage.get_slice("_",1)
 			var id := "intake_"+owner
@@ -427,6 +430,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
+		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
@@ -1079,6 +1083,31 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func supply_hatch(stage: String, count: int = 25) -> String:
+	var drive := _equipment("hatch_drive")
+	var id := "hatch_frame" if stage=="hatch_works" else stage
+	if id!="hatch_frame" and game.model.assemblies[id].location=="loose":
+		var error: String = game.automation.suspend_at_station(id,game.runtime.definition(id).only_station)
+		if not error.is_empty():return error
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	for step in chapter.steps.slice(0,count):
+		for row in step.definition.objectives:
+			match row.op:
+				"fit":_fill(id,row.slots)
+				"seat":
+					var error := _mount_cylinder(row.slot,id,row.slot)
+					if not error.is_empty():return error
+				"operate":
+					if row.machine=="service_crane":
+						if row.command=="ride_land":
+							var error: String = game.model.transfer_supported_assembly(id,"hatch_front","hatch_back")
+							if not error.is_empty():return error
+						continue
+					_observe(drive,row.command)
+					drive.work(id,row.command)
+					if not drive.made.has(row.command):return "Finish "+row.command
+	return ""
 
 func supply_intake(stage: String, count: int = 28) -> String:
 	var id := "intake_"+stage.get_slice("_",1)

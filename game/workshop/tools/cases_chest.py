@@ -1,4 +1,5 @@
 ROUTINE = (
+    'hatch_input_test',
     'intake_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
@@ -126,6 +127,7 @@ ROUTINE_FRAME = (
 )
 
 STAGED = {
+    'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',

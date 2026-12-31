@@ -1,0 +1,109 @@
+"""Bench-built catch and opener, then the armoured hatch on the neck trestles."""
+from chest_mounts import bare, fit
+
+CATCH, OPENER, FRAME = "hatch_catch", "hatch_opener", "hatch_frame"
+FLIP = "hatch_over"
+CENTRE = [0, 13.703, -2.14]
+# Account for the four-degree rake in the design. The rear faces up on landing.
+START, END = [-5.5, 1.071, 19.6], [-5.5, 1.118, 19.6]
+UP, DOWN = [86, 0, 0], [-94, 0, 0]
+CHAPTERS = [(CATCH, "Hatch catch", 0, 2), (OPENER, "Hatch opener", 2, 8),
+            (FRAME, "Hatch frame and armour", 8, 15), ("hatch_works", "Hatch mechanisms", 15, 25)]
+
+# page: goal, verb, movement, grip family (otherwise the last fitting)
+PAGES = {
+    "hooks": ("Lay the catch shaft on Workbench 2. Slide on the lever, arms and hooks and drive the pins.", "Drive", "pin", ""),
+}
+
+def build(chest, steps, builds, trip):
+    pages = [p for p in chest["order"] if p["sub"] == "hatch"]
+    parts, sources = chest["parts"], chest["sources"]
+    definitions = {}
+    for owner, title, start, end in CHAPTERS[:3]:
+        if len(PAGES) <= start:
+            break
+        frame = owner == FRAME
+        root = None if frame else pages[start]["slots"][0]
+        origin = CENTRE if frame else sources[root]["position"]
+        slots, trials, gates, manual = {}, {}, {}, []
+        before, shown = [], []
+        gate = ""
+        for index in range(start, min(len(PAGES), 25 if frame else end)):
+            p = pages[index]
+            key, name, ids = p["page"], p["title"], p["slots"]
+            goal, verb, motion, grip = PAGES[key]
+            actions, wanted, drawn = [], [], []
+            extra = {}
+            if key == "armour-bolts":
+                actions += trip(FLIP)
+                extra["machine_scope"] = {"service_crane": {"task": FLIP}}
+            child = {"catch-in": CATCH, "opener-in": OPENER}.get(key)
+            if child:
+                unit = definitions[child]
+                slots[child] = dict(assembly=child, label=unit["title"], milestone="ready",
+                                    target=[0, -.72 if child == CATCH else .83, .2],
+                                    requires=before, pose_source=unit["root_slot"])
+                gates[child] = gate
+                actions.append(dict(op="seat", slot=child))
+                before = [child]
+                wanted.append(child)
+                drawn.extend(unit["slots"])
+            for uid in ids:
+                kind = sources[uid]["family"].lower()
+                slot = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before)
+                if gate:
+                    gates[uid] = gate
+                if uid != root:
+                    x, y, z = [round(a-b, 5) for a, b in zip(sources[uid]["position"], origin)]
+                    # Pick from the exposed face, clear of the receiver.
+                    slot["target"] = [x, y, (-.17 if index < 14 else .22) - .07*y] if frame else [x, y, max(.085,z)]
+                    slot["collision_shapes"] = []
+                    if frame and kind in ("ch-890-a", "ch-890-d", "ch-899-r", "ch-899-l", "ch-892-a", "ch-892-b", "ch-892-c", "ch-895-a"):
+                        slot.pop("collision_shapes")
+                    fit(actions, uid, kind)
+                    wanted.append(uid)
+                slots[uid] = slot
+                before = [uid]
+            drawn.extend(ids)
+            gate = "hatch_" + key
+            target = next((s for s in reversed(slots) if s.startswith(grip+"__")), before[0]) if grip else before[0]
+            trials[gate] = dict(target=target, requires=before, verb=verb, motion=motion)
+            actions.append(dict(op="operate", machine="hatch_drive", command=gate,
+                                completed_by=dict(machine="hatch_drive", owner="@self", turned=gate)))
+            view = dict(title=name, sources=drawn or shown, context=shown[:] if drawn else [], offsets={},
+                        direction=[.32,.32,-1 if frame and index < 14 else 1], up=[0,1,0], context_padding=.025)
+            manual.append(dict(title=name, goal=goal, slots=wanted, view="components",
+                               objectives=bare(actions), diagram_views=[view], **extra))
+            shown.extend(drawn)
+        definition = dict(title="Hatch" if frame else title, slots=slots, manual=manual,
+                          milestones=dict(ready=list(slots)), hatch=dict(trials=trials, gates=gates))
+        if frame:
+            definition.update(carry_class="equipment", work_locations=["support"])
+            definition["milestones"]["strapped"] = [s for p in pages[8:min(len(PAGES),14)] for s in p["slots"]]
+        else:
+            definition.update(carry_class="two_hand", interaction="components", root_slot=root, frame_source=root,
+                              work_locations=["station"], bench_span=True, only_station="bench_2_span" if owner == CATCH else "bench_3_span",
+                              station_hold=dict(rotation_degrees=[-90,0,0], position=[0 if owner == CATCH else -.228,0,0], turns=False),
+                              handling=dict(distance=.8))
+            builds.append(dict(id=owner, definition=owner, label=title, base=root, home=[0]*3,
+                               home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
+        definitions[owner] = definition
+    for stage, title, start, end in CHAPTERS:
+        if len(PAGES) > start:
+            owner = FRAME if start >= 8 else stage
+            first = start-8 if owner == FRAME else 0
+            steps[stage] = [title, [[owner, i] for i in range(first, first+min(end,len(PAGES))-start)]]
+    return definitions
+
+
+def parent():
+    return dict(id=FRAME, definition=FRAME, label="Hatch", location="support:hatch_front",
+                frame_offset=[-v for v in CENTRE], home=START, home_rotation_degrees=UP, rotation_degrees=UP)
+
+
+def flight():
+    return dict(task=FLIP, title="Hatch", load_uid=FRAME, owner=FRAME, slot="", secured="strapped",
+                support="hatch_front", receiver_support="hatch_back", position=START, rotation=UP,
+                seat=END, seat_rotation=DOWN, source="hatch_drive", receiver="hatch_drive", payload="assembly",
+                points={"strap_left":[-.25,0,0], "strap_right":[.25,0,0]},
+                handles={"strap_left":[-.5,0,0], "strap_right":[.5,0,0]}, sling=2.5, rolled=[0,0,0], straight=.3)

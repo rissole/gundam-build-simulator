@@ -1,0 +1,170 @@
+extends CraneParticipant
+## The catch and roller have their own bench frames. The hatch stays in
+## chest coordinates so the same pivots work after both are fitted.
+const CATCH := "hatch_catch"
+const OPENER := "hatch_opener"
+const FRAME := "hatch_frame"
+var recipes := {}
+var made := {}
+var turning := ""
+var stroke := 0.0
+var returning := false
+
+func setup(workshop: Node) -> void:
+	game = workshop
+	equipment_id = "hatch_drive"
+	for id in [CATCH,OPENER,FRAME]:
+		if not game.model.assemblies.has(id):continue
+		recipes[id] = game.runtime.definition(id).hatch
+		for sid in game.model.assemblies[id].slots:
+			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
+
+func _next(id: String) -> String:
+	for key in recipes[id].trials:
+		if not made.has(key):return key
+	return ""
+
+func _ready_for(id: String, key: String) -> bool:
+	if key.is_empty() or (turning!="" and turning!=key):return false
+	var location: String = game.model.assemblies[id].location
+	if id==FRAME:
+		if location!=("support:hatch_back" if key=="hatch_armour-bolts" or made.has("hatch_armour-bolts") else "support:hatch_front"):return false
+	elif location!="station:"+game.runtime.definition(id).only_station:return false
+	for sid in recipes[id].trials[key].requires:
+		if game.model.assemblies[id].slots[sid]=="":return false
+	return true
+
+func _pose(id: String, sid: String) -> Transform3D:
+	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
+	if not recipes[id].trials.has(turning):return pose
+	var trial: Dictionary = recipes[id].trials[turning]
+	if sid!=trial.target:return pose
+	match trial.motion:
+		"pin","tap","press":pose.origin.z += .028*(1-stroke)
+		"slide":pose.origin.x += .08*(1-stroke)
+		"wrench","long","wind":pose.basis = pose.basis*Basis(Vector3.UP,TAU*stroke)
+	return pose
+
+func _show(id: String) -> void:
+	for mesh in game.runtime.node(id).get_children():
+		var sid := str(mesh.get_meta("slot_id",""))
+		if mesh is MeshInstance3D and not sid.is_empty():
+			mesh.transform = game.runtime.local_slot_pose(id,sid)
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id in recipes:
+		var key := _next(id)
+		if not _ready_for(id,key):continue
+		var trial: Dictionary = recipes[id].trials[key]
+		for mesh in game.runtime.node(id).get_children():
+			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
+			var point: Vector3 = game.components.slot_point(id,trial.target)
+			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],"outline":true,
+				"input":"drag","drag_verb":trial.verb}
+			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.06,extra))
+	return result
+
+func refresh_ghost() -> void:
+	var guide = game.get("manual_control_guidance")
+	if guide!=null and guide.machine==self:
+		for entry in manual_control_entries(guide.objective):
+			var mode: String = recipes[entry.on_build].trials[entry.action].motion
+			show_arrows(entry.point,Vector2.DOWN if mode in ["pin","press","tap"] else Vector2.RIGHT,
+				mode in ["wrench","long","wind","slip","spring"],false)
+			return
+	clear_arrows()
+
+func action_error(action: String) -> String:
+	for id in recipes:
+		if _next(id)==action and _ready_for(id,action):return ""
+	return "Finish the fittings"
+
+func drag(action: String, motion: Vector2, reset := false) -> void:
+	if reset or returning or not action_error(action).is_empty():return
+	for id in recipes:
+		if _next(id)!=action:continue
+		turning = action
+		var mode: String = recipes[id].trials[action].motion
+		var distance := absf(motion.y) if mode in ["tap","press","pin"] else motion.length()
+		stroke = minf(1,stroke+distance/(40 if mode in ["pin","tap"] else 185 if mode in ["wind","long"] else 115))
+		if stroke>=1:
+			if mode in ["spring","catch","light","race"]:returning = true
+			else:work(id,action)
+		_show(id)
+
+func physics(delta: float) -> void:
+	if game.paused or not returning:return
+	stroke = move_toward(stroke,0,delta*4)
+	for id in recipes:
+		if recipes[id].trials.has(turning):
+			if stroke==0:work(id,turning)
+			_show(id)
+			return
+
+func work(id: String, key: String) -> void:
+	if key!=_next(id) or not _ready_for(id,key):return
+	made[key] = true
+	turning = ""
+	returning = false
+	stroke = 0
+
+func busy_reason(subject: String) -> String:
+	var id := subject.trim_prefix("build:")
+	if not recipes.has(id) or id==FRAME or game.model.bare_piece(id) or _next(id)=="":return ""
+	return "Finish the catch" if id==CATCH else "Finish the opener"
+
+func placement_error(owner: String, sid: String) -> String:
+	if not recipes.has(owner):return ""
+	var key: String = recipes[owner].gates.get(sid,"")
+	return "" if key=="" or made.has(key) else ask(key,command_label(key))
+
+func manual_commands() -> Array:
+	var all := []
+	for id in recipes:all.append_array(recipes[id].trials.keys())
+	return all
+
+func command_label(action: String, _task: String = "") -> String:
+	for id in recipes:
+		if recipes[id].trials.has(action):
+			var trial: Dictionary = recipes[id].trials[action]
+			return trial.verb+" "+game.runtime.definition(id).slots[trial.target].label
+	return ""
+
+func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
+func manual_proves(condition: Dictionary) -> bool:
+	var id: String = condition.get("owner","")
+	var key: String = condition.get("turned","")
+	return recipes.has(id) and recipes[id].trials.has(key) and made.has(key)
+func manual_state() -> Dictionary:return made.duplicate()
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action==objective.get("command",""))
+func capture() -> Dictionary:return {"made":made.duplicate(),"turning":turning,"stroke":stroke,"returning":returning}
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid hatch state."]
+	if not data is Dictionary or not data.get("made") is Dictionary or not data.get("turning") is String:return bad
+	for k in ["stroke"]:
+		if not typeof(data.get(k)) in [TYPE_INT,TYPE_FLOAT] or not is_finite(data[k]) or data[k]<0 or data[k]>1:return bad
+	var model: AssemblyModel = game.model if candidate==null else candidate
+	var count := 0
+	for id in recipes:
+		var pending := false
+		for key in recipes[id].trials:
+			if data.made.has(key) or key==data.turning:
+				if pending:return bad
+				for sid in recipes[id].trials[key].requires:
+					if model.assemblies[id].slots[sid]=="":return bad
+				count += 1
+			if not data.made.has(key):pending = true
+	if count!=data.made.size()+int(data.turning!=""):return bad
+	if not data.get("returning") is bool:return bad
+	if data.turning=="" and (data.stroke>0 or data.returning):return bad
+
+	return []
+
+func apply(data: Dictionary) -> void:
+	made = data.made.duplicate()
+	turning = data.turning
+	stroke = data.stroke
+	returning = data.returning
+	for id in recipes:_show(id)
