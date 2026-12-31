@@ -15,6 +15,7 @@ STAGES = [
 PAGES = [
     ("back_right", "b1", "Lay out the three posts. Slide the four ribs between the posts.", "Slide", "CH-937-D"),
     ('back_right', 'b2', 'Tighten the seven frame screws.', 'Tighten', 'H-10080'),
+    ('back_right', 'b5', 'Press the strip and three rubber sheets onto the frame.', 'Press', 'CH-945-C'),
 ]
 
 
