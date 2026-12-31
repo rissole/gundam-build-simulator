@@ -3,6 +3,53 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Cockpit ride and connections, 2026-12-31
+
+Open player checks. Each title and instruction below is new.
+
+Load **Cockpit controls** (`./play.command -- --stage=cockpit_controls`).
+
+- [ ] **Cockpit controls**, **STEP 1 OF 10**, **Right rail screws** at load. Can you see the gap behind both heads? New instruction — “Fit both washers and leave the screw heads 5 mm out.”
+- [ ] **Cockpit controls**, **STEP 2 OF 10**, **Right wall lead**. Can you reach the socket beneath the right rail? New instruction — “Plug the lead into the socket under the rail.”
+- [ ] **Cockpit controls**, **STEP 3 OF 10**, **Right stick**. Does the short downward slide feel like the keyholes taking the weight? New instruction — “Carry the stick to the rail and slide the keyholes down over both heads.”
+- [ ] **Cockpit controls**, **STEP 4 OF 10**, **Right rail lock**. Can you reach both heads over the stick? New instruction — “Tighten both rail screws.”
+- [ ] **Cockpit controls**, **STEP 5 OF 10**, **Right stick plug**. Does the free end visibly seat in the right stick? New instruction — “Push the free plug into the stick.”
+- [ ] **Cockpit controls**, **STEP 6 OF 10**, **Left rail screws**. Are both screw heads easy to distinguish on the left? New instruction — “Fit both washers and leave the screw heads 5 mm out.”
+- [ ] **Cockpit controls**, **STEP 7 OF 10**, **Left wall lead**. Is the second socket visible from beside the seat? New instruction — “Plug the lead into the socket under the rail.”
+- [ ] **Cockpit controls**, **STEP 8 OF 10**, **Left stick**. Does the left grip face the same way as the right? New instruction — “Carry the stick to the rail and slide the keyholes down over both heads.”
+- [ ] **Cockpit controls**, **STEP 9 OF 10**, **Left rail lock**. Is the second head still reachable after tightening the first? New instruction — “Tighten both rail screws.”
+- [ ] **Cockpit controls**, **STEP 10 OF 10**, **Left stick plug**. Does the second plug feel connected? New instruction — “Push the free plug into the stick.”
+
+Load **Hang the cockpit door** (`./play.command -- --stage=cockpit_hinges`).
+
+- [ ] **Hang the cockpit door**, **STEP 1 OF 9**, **Hinge plates** at load. Can you reach both plates from the floor? New instruction — “Bolt the plates to the lintel with four washers and screws.”
+- [ ] **Hang the cockpit door**, **STEP 2 OF 9**, **Left lifting eye**. Does the first eye glow at the door rack? New instruction — “Screw the lifting eye into the door post on the rack.”
+- [ ] **Hang the cockpit door**, **STEP 3 OF 9**, **Right lifting eye**. Can you tell when the second eye is fully home? New instruction — “Screw the lifting eye into the door post on the rack.”
+- [ ] **Hang the cockpit door**, **STEP 4 OF 9**, **Door to the hinges**. Does the door clear its rack and arrive level? New instruction — “Lift the door from the rack and fly the door level to the hinge plates.”
+- [ ] **Hang the cockpit door**, **STEP 5 OF 9**, **Hinge pins**. Can you see the rings at both ends while the hook holds the door? New instruction — “Slip in four washers, push both hinge pins through and fit both rings.”
+- [ ] **Hang the cockpit door**, **STEP 6 OF 9**, **Gas springs**. Do both rods point towards the lintel? New instruction — “Set both short springs between the forks with the rods towards the lintel.”
+- [ ] **Hang the cockpit door**, **STEP 7 OF 9**, **Spring pins**. Can you reach all four clips without losing sight of the pins? New instruction — “Pin both ends of each spring and fit all four rings.”
+- [ ] **Hang the cockpit door**, **STEP 8 OF 9**, **Release the door**. Does the door stay supported when the magnets release? New instruction — “Release the magnets and fly the hook clear of the door.”
+- [ ] **Hang the cockpit door**, **STEP 9 OF 9**, **Latch the door**. Can you see both bolts catch from beside the door? New instruction — “Stand clear and pull the door down until both bolts snap home.”
+
+Load **Cockpit ride** (`./play.command -- --stage=cockpit_ride`).
+
+- [ ] **Cockpit ride**, **STEP 1 OF 4**, **Ride the cockpit in** at load. Looking through the side windows, can you feel the frame close around you and the wheels settle at the end? New instruction — “Sit through the side window. Hold S to pull both sticks or W to push. Release to stop. Press E to climb out.”
+- [ ] **Cockpit ride**, **STEP 2 OF 4**, **Right cockpit cable**. Can you find the right coil after climbing out? New instruction — “Pull the plug from the coil and push the plug into the side connector.”
+- [ ] **Cockpit ride**, **STEP 3 OF 4**, **Left cockpit cable**. Does the left lead reach the connector without disappearing into the wall? New instruction — “Pull the plug from the coil and push the plug into the side connector.”
+- [ ] **Cockpit ride**, **STEP 4 OF 4**, **Open the door**. Does turning the handle give you time to see the springs lift the door? New instruction — “Turn the handle and stand clear of the door.”
+
+Load **Cockpit screens** (`./play.command -- --stage=cockpit_windows`).
+
+- [ ] **Cockpit screens**, **STEP 1 OF 6**, **Right lower panel** at load. Can you guide the lower edge past the stick from inside? New instruction — “Lower the tongue into the sill and plug the lead in beside the stick.”
+- [ ] **Cockpit screens**, **STEP 2 OF 6**, **Right upper panel**. Can you see both catches and the link above the dark bar? New instruction — “Tip the panel upright. Turn both catches and push the link across the joint.”
+- [ ] **Cockpit screens**, **STEP 3 OF 6**, **Left lower panel**. Does the tongue find the sill without hiding the lead? New instruction — “Lower the tongue into the sill and plug the lead in beside the stick.”
+- [ ] **Cockpit screens**, **STEP 4 OF 6**, **Left upper panel**. Can you reach the second catch from inside the cockpit? New instruction — “Tip the panel upright. Turn both catches and push the link across the joint.”
+- [ ] **Cockpit screens**, **STEP 5 OF 6**, **Main screen**. Can you see the screen drop onto both studs before locking the catch? New instruction — “Hang the screen on the door studs. Slide down, turn the catch and connect the lintel cable.”
+- [ ] **Cockpit screens**, **STEP 6 OF 6**, **Shut the door**. Does the cable stay clear throughout the swing? New instruction — “Climb out and pull the door shut.”
+
+New prompts include Sit, Lower, Turn, Slide, Tighten, Tip, Push, Pull and Screw. New refusals include Finish the floor, Lower the lift, Align the deck, Bolt the side plates, Finish the interior, Plug in both sticks, Latch the door, Clear the track, No clear floor, Step aside, Climb out, Wait for the door, Pin both springs, Fit both eyes, Finish the ride and Finish the cockpit. Finished trays now offer pickup in place of On the rack.
+
 ## Chest intakes, 2026-12-31
 
 Open player checks. Input tests supply travel between the stock and the hold.
