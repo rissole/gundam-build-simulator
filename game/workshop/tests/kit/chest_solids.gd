@@ -17,6 +17,12 @@ static func add(game: Node, parent: Node, frame: Transform3D, region: AABB, owne
 		var pose: Transform3D=at*game.runtime.local_slot_pose(owner,sid)
 		if not (frame.affine_inverse()*pose*mesh.get_aabb()).intersects(region):continue
 		var body:=StaticBody3D.new();body.name=owner+" "+sid;body.collision_layer=LAYER;body.collision_mask=0
-		var col:=CollisionShape3D.new();col.shape=mesh.create_trimesh_shape();body.add_child(col)
+		# The physics engine takes no triangles as fine as a 7 mm click ball's: such a piece is its box, never less than itself.
+		var size: Vector3=mesh.get_aabb().size
+		var col:=CollisionShape3D.new()
+		if maxf(size.x,maxf(size.y,size.z))<.01:
+			col.shape=BoxShape3D.new();col.shape.size=size;col.position=mesh.get_aabb().get_center()
+		else:col.shape=mesh.create_trimesh_shape()
+		body.add_child(col)
 		parent.add_child(body);body.global_transform=pose;count+=1
 	return count
