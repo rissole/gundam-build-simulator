@@ -353,6 +353,13 @@
       "you_do": "Connect both leads and lock the plugs."
     },
     {
+      "id": "chest_shoulder",
+      "title": "Right shoulder on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Crane the socket onto the beam and bolt the tongue down."
+    },
+    {
       "id": "screen_1",
       "title": "Side panel 1",
       "group": "torso",

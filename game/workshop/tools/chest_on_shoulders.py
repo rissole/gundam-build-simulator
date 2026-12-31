@@ -16,3 +16,52 @@ def build(chest, doc, steps, trip, lowered):
     page("chest_lower", "Lower the frame", "Send it down again", "Lower the frame into the pit.",
          [], [dict(op="operate", machine="chest_lift", command="down")], ["chest_beam","frame_side_r","frame_side_l"],
          completed_by=dict(any=[DOWN]))
+
+    slots, marks = base["slots"], base["milestones"]
+    stock = {i["instance_id"]:i for i in chest["items"]}
+    def add(uid, needs):
+        item = stock[uid]
+        kind = item["kind"]
+        doc["items"].append(dict(item, location="bin"))
+        doc["sources"][uid] = chest["sources"][uid]
+        if kind in chest["parts"]:
+            doc["parts"].setdefault(kind, chest["parts"][kind])
+        slots[uid] = dict(accepts=kind, pose_source=uid, requires=needs, fitting_only=True,
+                          label=doc["parts"].get(kind, {}).get("title","M24 washer"),
+                          requires_state=DOWN, state_refusal="Lower the chest lift")
+
+    def land(owner, title, prior, secured, points, **options):
+        parent = next(p for p in doc["parents"] if p["id"]==owner)
+        center = [-v for v in parent["frame_offset"]]
+        root = chest["sources"][base["frame_source"]]["position"]
+        slots[owner] = dict(assembly=owner, milestone="ready", label=title, requires=prior,
+                            snap_position=[round(a-b,6) for a,b in zip(center,root)],
+                            source_supports=["crane_rigging"], support_required=True, fitting_only=True,
+                            requires_state=DOWN, state_refusal="Lower the chest lift")
+        for key in ("assembly_ids","assemblies"):
+            if owner not in doc["crane_rigging"][key]:
+                doc["crane_rigging"][key].append(owner)
+        at = next(i for i,c in enumerate(doc["cranes"]) if c["task"]=="pilot_door")
+        doc["cranes"].insert(at, dict(task=owner, title=title, load_uid=owner, owner=BASE, slot=owner,
+            secured=secured, support=parent["location"][8:], payload="assembly", position=parent["home"],
+            seat=[round(a+b,6) for a,b in zip(center,lowered)], seat_rotation=[0,0,0], points=points, **options))
+        flight = trip(owner,owner)
+        flight[-2]["requires_state"] = dict(owner=BASE,slot=owner)
+        return flight
+
+    prior = marks["frame_side_r_bolted"] + marks["frame_side_l_bolted"]
+    for index, side in enumerate(["Right"]):
+        prefix, sign = ("",1) if not index else ("left_",-1)
+        owner, fork = prefix+"chest_turn", prefix+"socket_fork"
+        stage, title = prefix+"chest_shoulder", side+" shoulder on"
+        rows = {r["page"]:r["slots"] for r in chest["order"] if r["sub"]=="sockets" and r["unit"]==[index+1]}
+        pins, washers, bolts = rows["locate"], rows["bolt"][:4], rows["bolt"][4:]
+        mark = owner+"_bolted"
+        marks[mark] = [owner,*bolts]
+        flight = land(owner,title,prior,mark,dict(lid_front=[sign*.1625,.32,-.22],
+            lid_rear=[sign*.1625,.32,.22], crown=[sign*.652502,.410519,0]),
+            rotation=[0,180 if not index else 0,0], source=fork, held=True, straight=.8, entry=sign)
+        release = flight.pop()
+        page(stage,title,"Into the shoulder","Engage all three eyes. Lift to withdraw the stand screws. Slide the tongue in from the side.",
+             [owner],flight,["chest_beam"],completed_by=dict(owner=BASE,slot=owner))
+        base["manual"][len(base["manual"])-2]["completed_by"]["any"].append(dict(owner=BASE,slot=owner))

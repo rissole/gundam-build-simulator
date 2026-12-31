@@ -105,6 +105,7 @@
       "left_trial_lower_first",
       "left_trial_lower_second",
       "left_trial_pull",
+      "chest_turn",
       "pilot_door",
       "panel_ch_901_001",
       "panel_ch_903_001",
@@ -3579,6 +3580,31 @@
           "lift_through": 2,
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "chest_turn": {
+          "side": [
+            0.563337,
+            0,
+            -0.826227
+          ],
+          "offset": 2.662705,
+          "deck_y": -2.58,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 1.15
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
         }
       }
     },
@@ -3852,6 +3878,7 @@
           "left_socket_half_1_bed",
           "left_socket_half_2_bed",
           "ball_bowl",
+          "turn_stand",
           "pilot_door_rack",
           "panel_ch_901_001_rack",
           "panel_ch_903_001_rack",
@@ -21108,6 +21135,153 @@
           ]
         ],
         "source_equipment": "chest_stands"
+      },
+      "chest_turn": {
+        "title": "Right shoulder on",
+        "payload": "assembly",
+        "load_uid": "chest_turn",
+        "owner": "chest_base",
+        "slot": "chest_turn",
+        "source_support": "turn_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "chest_turn_bolted"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "lid_front": [
+            0.1625,
+            0.32,
+            -0.22
+          ],
+          "lid_rear": [
+            0.1625,
+            0.32,
+            0.22
+          ],
+          "crown": [
+            0.652502,
+            0.410519,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -0.975,
+            1.1,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.7125,
+            2.0,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "distance": 0.8
+        },
+        "route_positions": [
+          [
+            -0.975,
+            1.1,
+            6.03
+          ],
+          [
+            -0.975,
+            2.65,
+            6.03
+          ],
+          [
+            -0.975,
+            5.0,
+            6.03
+          ],
+          [
+            -4.9125,
+            5.0,
+            10.4
+          ],
+          [
+            -4.9125,
+            2.0,
+            10.4
+          ],
+          [
+            -5.7125,
+            2.0,
+            10.4
+          ]
+        ],
+        "route_rotations": [
+          [
+            0,
+            180,
+            0
+          ],
+          [
+            0,
+            180,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "socket_fork"
       }
     },
     "aside": [
@@ -21171,6 +21345,7 @@
       "left_trial_lower_first",
       "left_trial_lower_second",
       "left_trial_pull",
+      "chest_turn",
       "pilot_door",
       "panel_ch_901_001",
       "panel_ch_903_001",

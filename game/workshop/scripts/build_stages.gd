@@ -225,6 +225,9 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_shoulder":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,_equipment(shoulder+"socket_fork")._done("collar"),"Lock the plug collar")
 		"chest_lower":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base","frame_side_l_bolted"),"Bolt the left plate")
@@ -506,6 +509,7 @@ func complete(stage: String) -> String:
 			return supply_rails(9999,"chest_frame_bench")
 		"chest_frame_on":
 			return supply_rails(9999,"chest_frame_on")
+		"chest_shoulder":return supply_rails(9999,stage)
 		"chest_lower":
 			supply_chest_height(_equipment("chest_lift"),"down")
 			return ""
@@ -1144,7 +1148,10 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 				"seat":
 					var error: String
 					if action.has("task"):
-						error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						var origin: String = game.model.assemblies[action.slot].location
+						if origin.begins_with("support:"):
+							error=game.model.transfer_supported_assembly(action.slot,origin.trim_prefix("support:"),"crane_rigging")
+						else:error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
 						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
 						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
 					else:error=_mount_cylinder(action.slot,owner,action.slot)
