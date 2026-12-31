@@ -244,4 +244,13 @@ def build(chest, chapters, builds, used, base_manual):
          *slide(rows["c11"][:4], "Lower the panel", [0,.05,0]), rows["c11"][4:])
     page(TRACK, "Upper panels and roof", "Fit the upper panels over the lower edges. Lower both roof panels onto the bows.",
          rows["c12"][:4], *slide(rows["c12"][4:], "Lower the panel"))
+
+    def locks():
+        for uid in rows["c13"][:20]:
+            yield [uid]
+            axis = [round(v/.1) for v in chest["ways"][uid][-1]]
+            yield ("lock:"+uid, uid, "Turn the stud", dict(axis=axis))
+
+    page(TRACK, "Lock the panels", "Turn each stud a quarter turn. Fit the filter, seal and grille.",
+         *locks(), rows["c13"][20:])
     return definitions

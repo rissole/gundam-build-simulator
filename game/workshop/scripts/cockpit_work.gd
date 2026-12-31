@@ -140,6 +140,7 @@ func controls() -> Array[Dictionary]:
 		# The mesh centre is in the magnet. Grip the far edge of the ring.
 		if job.target=="CH-426":point = mesh.global_transform*Vector3(-.033,0,0)
 		if job.target=="CH-468":point.y += .034
+		if job.has("axis"):point += AssemblyRuntime.vec(job.axis)*.022
 		if job.target.begins_with("CH-474"):point.y += .022
 		if job.target.begins_with("stand"):point.z -= .09
 		if job.target.begins_with("wedge"):point.z -= .11
@@ -327,6 +328,12 @@ func _pose(owner: String, sid: String) -> Transform3D:
 			if grip=="light":pose.origin.y += stroke*.009
 		if family=="CH-533":
 			pose.basis = Basis(Vector3.BACK,rotor_angle+(stroke*TAU if grip=="flick_fan" else 0.0))*pose.basis
+		if family=="CH-561":
+			var key := "lock:"+sid
+			var axis := AssemblyRuntime.vec(jobs[key].axis)
+			var left := 1.0-_progress(key)
+			pose.basis = Basis(axis,-PI*.5*left)*pose.basis
+			pose.origin += axis*.008*left
 		if family=="CH-474":
 			var t := _progress("turn:"+sid.right(3))
 			pose.basis = Basis(Vector3.UP,(t-1)*PI/2)*pose.basis
