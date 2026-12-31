@@ -576,7 +576,7 @@
     {"id": "chest_plugs", "title": "Shoulder plugs", "after": ["chest_forks"],
      "steps": [["chest_turn", 44], ["chest_turn", 45], ["chest_turn", 46]]},
     {"id": "chest_shoulder", "title": "Right shoulder on", "after": ["chest_plugs"],
-     "steps": [["chest_base", 133]]},
+     "steps": [["chest_base", 133], ["chest_base", 134]]},
     {"id": "screen_1", "title": "Side panel 1", "after": ["chest_shoulder"],
      "steps": [["screen_1", 0], ["screen_1", 1], ["screen_1", 2], ["screen_1", 3], ["screen_1", 4], ["screen_1", 5], ["screen_1", 6], ["screen_1", 7], ["screen_1", 8], ["screen_1", 9]]},
     {"id": "cockpit_cage", "title": "Cockpit cage", "after": ["screen_1"],

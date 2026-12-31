@@ -1,4 +1,6 @@
 """Land the completed bench work on the lowered chest."""
+from chest_core_frame import stroke
+
 BASE = "chest_base"
 DOWN = dict(machine="chest_lift", state=dict(lowered=True))
 
@@ -49,6 +51,7 @@ def build(chest, doc, steps, trip, lowered):
         flight[-2]["requires_state"] = dict(owner=BASE,slot=owner)
         return flight
 
+    lower = base["manual"][-1]
     prior = marks["frame_side_r_bolted"] + marks["frame_side_l_bolted"]
     for index, side in enumerate(["Right"]):
         prefix, sign = ("",1) if not index else ("left_",-1)
@@ -64,4 +67,15 @@ def build(chest, doc, steps, trip, lowered):
         release = flight.pop()
         page(stage,title,"Into the shoulder","Engage all three eyes. Lift to withdraw the stand screws. Slide the tongue in from the side.",
              [owner],flight,["chest_beam"],completed_by=dict(owner=BASE,slot=owner))
-        base["manual"][len(base["manual"])-2]["completed_by"]["any"].append(dict(owner=BASE,slot=owner))
+        lower["completed_by"]["any"].append(dict(owner=BASE,slot=owner))
+
+        def fasten(name, goal, ids, before, driven, command, depth):
+            page(stage,title,name,goal,ids,[dict(op="fit",slots=ids)],[owner,"chest_beam"],
+                 completed_by=dict(all=[dict(owner=BASE,slot=s) for s in ids]))
+            for uid in ids:
+                add(uid,before)
+                if uid in driven:
+                    drive = command=="drive"
+                    stroke(base["manual"][-1],BASE,base,uid,command,"Drive" if drive else "Tighten",
+                           [0,1,0],depth,0 if drive else .75,.02,[0,.012])
+        fasten("Two locating pins","Drive both 40 mm pins through the beam from behind.",pins,[owner],pins,"drive",.24)
