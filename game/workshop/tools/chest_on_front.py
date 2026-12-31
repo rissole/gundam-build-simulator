@@ -260,3 +260,13 @@ def build(chest, doc, steps, trip, down, up):
           [0,0,-.50], dict(left=[-.54,0,0],right=[.54,0,0]))
     finish("belly_panel", "Turn studs", "Push both pegs in and turn both studs a quarter turn. Release the sling.",
            "Turn", "CH-977-G")
+
+    def tray(level):
+        lower("belly_"+level, level.title()+" plate", "Bring the "+level+" plate to the four studs.",
+              [0,.015,-.495], dict(left=[-.55,.22,0],right=[.55,.22,0]))
+
+    def tuck(level):
+        finish("belly_"+level, "Seat the "+level+" plate",
+               "Push the "+level+" plate onto the studs and lower the plate until the leaves catch. Release the sling.",
+               "Push", "CH-951")
+    tray("bottom")
