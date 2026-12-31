@@ -253,4 +253,6 @@ def build(chest, chapters, builds, used, base_manual):
 
     page(TRACK, "Lock the panels", "Turn each stud a quarter turn. Fit the filter, seal and grille.",
          *locks(), rows["c13"][20:])
+    page(TRACK, "Padding", "Press the roof pads into place, then line the walls and door opening.",
+         *slide(rows["c14"][:2], "Press the pad"), rows["c14"][2:])
     return definitions
