@@ -180,6 +180,14 @@ def compose(source: Source) -> Content:
         data["parts"].setdefault(kind, part)
     chest = source.json("assets/chest/chest-build.json") or {}  # absent before the chest's base
     apply_definitions(data, chest, problems)
+    # Mirrors workshop_content._apply_chest: the connections go on the built chest, whose chapters
+    # keep their own page numbers (manual_progress._bind_delivery).
+    base, connections, delivery = data["assemblies"].get("chest_base"), None, 0
+    if base and "flight" in base.get("milestones", {}):
+        connections, delivery = data["assemblies"].pop("chest"), len(base["manual"])
+        base["manual"] = base["manual"] + connections["manual"]
+        for field in ("slots", "milestones"):
+            base[field] = {**base[field], **connections[field]}
     eye = source.json("assets/head/eye-build.json") or {}
     apply_definitions(data, eye, problems)
     for key, part in (source.json("assets/head/head-parts.json") or {}).get("parts", {}).items():
@@ -202,6 +210,9 @@ def compose(source: Source) -> Content:
     parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", []) + chamber.get("parents", []) + thrust.get("parents", []) + eye.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}
     chapters = (source.json("assets/manual-chapters.json") or {}).get("chapters", [])
+    if connections:
+        for chapter in chapters:
+            chapter["steps"] = [["chest_base", index+delivery] if owner == "chest" else [owner, index] for owner, index in chapter.get("steps", [])]
     stages = source.json("assets/build-stages.json")
     return Content(data, instances, extension["equipment"].get("receivers", {}), chapters, stages, problems)
 
@@ -482,7 +493,7 @@ stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp u
 walk watch wear wire work
 apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route teleport
 screw sleeve snap thread tie transfer unplug unstack wind
-assemble complete crimp fly stretch test vent isolate join reacquire reattach recover retain reverse suspend
+assemble spread complete crimp fly stretch test vent isolate join reacquire reattach recover retain reverse suspend
 """.split())
 # Words after "this" that are not the noun it should name.
 NOT_NOUNS = set("""

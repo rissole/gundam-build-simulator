@@ -36,6 +36,16 @@ static func overlap(space: PhysicsDirectSpaceState3D, shape: Shape3D, at: Transf
 	var hits = space.intersect_shape(query,1)
 	return hits[0] if not hits.is_empty() else {}
 
+## As overlap, past the parts named in `past`: what the group's real shape is known to clear though
+## their coarse boxes don't (tools/core_passage.py). A box without a part of its own always counts.
+static func overlap_past(space: PhysicsDirectSpaceState3D, shape: Shape3D, at: Transform3D, mask: int, exclude: Array[RID], margin: float, past: Dictionary) -> Dictionary:
+	var query = PhysicsShapeQueryParameters3D.new()
+	query.shape = shape;query.transform = at;query.collision_mask = mask;query.exclude = exclude;query.margin = margin
+	for hit in space.intersect_shape(query,512):
+		var target: Object = hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape)) if hit.collider is CollisionObject3D else null
+		if target == null or not past.has(target.get_meta("physical_uid","")):return hit
+	return {}
+
 ## Fractions from a linear cast between two poses of one shape.
 static func cast(space: PhysicsDirectSpaceState3D, shape: Shape3D, from: Transform3D, to: Transform3D, mask: int, exclude: Array[RID], margin: float) -> PackedFloat32Array:
 	var query = PhysicsShapeQueryParameters3D.new()
@@ -108,7 +118,7 @@ static func collect_rids(node: Node, output: Array[RID]) -> void:
 ## Samples `pose_at(fraction)` at steps+1 poses. At each pose every group is
 ## checked in order: {"shapes":[{shape,transform}], "frame":Callable(pose),
 ## "shapes_at":Callable(pose, fraction) -> [{shape,world,margin}], "margin",
-## "error", "cast", "cast_error", "linear"}. An explicitly linear group has
+## "error", "cast", "cast_error", "linear", "past" (overlap_past; not with "cast")}. An explicitly linear group has
 ## constant shape dimensions/orientations and straight paths for every member:
 ## endpoints plus a continuous cast suffice. Never infer this from equal endpoint
 ## bases (an articulated route may curve), or skip pose-dependent exclusions.
@@ -165,6 +175,7 @@ static func sweep(space: PhysicsDirectSpaceState3D, groups: Array, sample_count:
 				var at: Transform3D = entry.at
 				var margin: float = entry.margin
 				var hit = overlap(space,entry.shape,at,mask,ignored,margin)
+				if not hit.is_empty() and group.has("past"):hit = overlap_past(space,entry.shape,at,mask,ignored,margin,group.past)
 				if not hit.is_empty():
 					if OS.has_environment(DIAGNOSTIC_ENV):
 						var target=hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape)) if hit.collider is CollisionObject3D else null

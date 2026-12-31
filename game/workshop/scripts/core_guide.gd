@@ -23,11 +23,14 @@ var bridge_shapes: Array[Dictionary]=[]
 const HOOK_TIME=.9
 const RigKit=preload("res://scripts/rig_kit.gd")
 var yoke: Node3D
+## Chest parts whose boxes fill the way in though their models leave it open (tools/core_passage.py).
+var passes: Dictionary={}
 var yoke_shapes: Array[Dictionary]=[]
 var hook: float=-1.0
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="core_guide"
+	for uid in spec.passes:passes[uid]=true
 	panel=Node3D.new();game.runtime.node(spec.owner).add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel)
 	game.box(panel,Vector3.ZERO,Vector3(.26,.34,.12),game.material(Color("263a43")))
 	for i in range(3):
@@ -283,7 +286,7 @@ func motion_error(from: float,to: float) -> String:
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes)
 	shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":Refusal.IN_THE_WAY},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":Refusal.IN_THE_WAY}]
+	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":Refusal.IN_THE_WAY,"past":passes},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":Refusal.IN_THE_WAY}]
 	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 

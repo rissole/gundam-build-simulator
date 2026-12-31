@@ -407,7 +407,7 @@ def walk_result(name: str, tier: dict) -> str:
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
               "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
-              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber", "author_thrust")
+              "core_passage", "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber", "author_thrust")
 
 
 def code_strings(path: Path) -> str:

@@ -1,7 +1,8 @@
 extends RefCounted
 ## What stands in the chest lift's ground (tools/workshop_zones.py KEEP_CLEAR
 ## "chest_lift"), floor to 4.5 m, in the game as it stands, besides the lift
-## itself and the base attached to its frame. Empty when clear.
+## itself, the base attached to its frame and the stands that roll the intakes
+## up to its rim. Empty when clear.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const X := Vector2(-11.6,-3.2)
 const Z := Vector2(5.3,13.0)
@@ -18,8 +19,14 @@ static func standing(game: Node) -> Array[String]:
 	# capped query so the base's many shapes cannot hide an obstruction.
 	var base := game.runtime.node("chest_base") as CollisionObject3D
 	if base != null and lift.carries(base):own.append(base.get_rid())
+	var armour: Node = game.equipment.get_equipment("armour_drive")
+	if base != null and game.model.assemblies.chest_front.parent == "chest_base":
+		for side in [-1,1]:
+			if armour.stands.has(side):Sweep.collect_rids(armour.stands[side],own)
 	query.exclude=own
 	var found: Array[String]=[]
 	for hit in game.player.get_world_3d().direct_space_state.intersect_shape(query,32):
-		found.append(str(hit.collider.get_parent().name)+"/"+str(hit.collider.name))
+		var name := str(game.model.assemblies.keys().filter(func(id):return game.runtime.node(id)==hit.collider))
+		if name == "[]":name = str(hit.collider.get_parent().name)+"/"+str(hit.collider.name)
+		if name not in found:found.append(name)
 	return found

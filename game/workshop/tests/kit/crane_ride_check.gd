@@ -137,6 +137,87 @@ func hall() -> AABB:
 	var middle: Vector3=AssemblyRuntime.vec(shell.center)
 	return AABB(Vector3(middle.x-size.x/2,-1,middle.z-size.z/2),Vector3(size.x,size.y+1,size.z))
 
+## Completes stages as the game does, and has `judge` look at each load before the crane lifts it: the world
+## stands then as it does for the player, the lift at its height and the parts before it in their places.
+class Flown extends "res://scripts/build_stages.gd":
+	var crane: Node
+	var judge: Callable
+	func command(controller: Node, action: String) -> String:
+		if controller==crane and action=="up" and crane.ride.ridden(crane.task) and crane.station=="source":judge.call(crane.task)
+		return super(controller,action)
+	## Pieces supplied straight into their slots: those before a crane's load go in first, then its trip is judged.
+	func _fill(owner: String, permitted: Array = []) -> void:
+		for index in permitted.size():
+			if not str(game.model.assemblies[owner].slots.get(permitted[index],"-")).is_empty():continue
+			for key in crane.tasks:
+				var spec: Dictionary=crane.tasks[key]
+				if spec.owner!=owner or spec.get("slot","")!=permitted[index] or not crane.ride.ridden(key):continue
+				if index>0:super(owner,permitted.slice(0,index))
+				judge.call(key)
+		super(owner,permitted)
+	## A load supplied without the crane's flight: judged on the trip the player would fly it by.
+	func _carry(id: String, from: String, to: String, station: bool = false) -> String:
+		for key in crane.tasks:
+			var spec: Dictionary=crane.tasks[key]
+			if spec.get("load_uid","")==id and spec.get("source_support","")==from and crane.ride.ridden(key):judge.call(key)
+		return super(id,from,to,station)
+
+## What is in the way of the hanger, the rider and the platform on a trip, in the world as it stands: at the
+## ends and on the two legs down. The load is swept as it flies. Empty when clear.
+func rider_faults(key: String) -> Array[String]:
+	var faults: Array[String]=[]
+	var ends: Dictionary=route_ends(key)
+	for end in ends:
+		if not ends[end].is_empty():faults.append("the platform at its "+end+": "+ends[end])
+	var keep: String=crane.task;var station: String=crane.station;var phase: String=ride.phase
+	crane._select_route(key);crane.station="source";ride._configure_route();ride.phase="approach"
+	var last: int=crane.route.size()-1
+	for leg in [last-2,last-1]:
+		var from: Transform3D=crane.route[leg];var to: Transform3D=crane.route[leg+1]
+		for part in ["hanger","rider","platform"]:
+			var error: String=ride._platform_sweep(crane._load_beam(from),crane._load_beam(to)) if part=="platform" else _part_sweep(part,from,to)
+			if not error.is_empty():faults.append("the "+part+(" on the way to the approach: " if leg==last-2 else " on the way down: ")+error)
+	ride.phase=phase
+	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
+	return faults
+
+## The best side for a trip's platform in the world as it stands, [turn, offset] about its load: the clear place
+## with the most clear places round it, near the usual 2.6 m. Empty when no side is clear.
+func clear_side(key: String) -> Array:
+	var route: Dictionary=ride.spec.routes[key]
+	var side: Array=route.side;var offset: float=route.offset
+	var fine:={}
+	for turn in range(0,360,10):
+		for out in range(22,39,2):
+			route.side=[sin(deg_to_rad(turn)),0,-cos(deg_to_rad(turn))];route.offset=out*.1
+			if route_ends(key).values().all(func(error):return error.is_empty()) and rider_faults(key).is_empty():fine[Vector2i(turn,out)]=true
+	var best:=[];var most:=-INF
+	for at in fine:
+		var room: float=-absf(at.y-26)*.15
+		for turn in [-20,-10,0,10,20]:
+			for out in [-4,-2,0,2,4]:
+				if fine.has(Vector2i(posmod(at.x+turn,360),at.y+out)):room+=1
+		if room>most:most=room;best=[at.x,at.y*.1]
+	route.side=side;route.offset=offset
+	if not best.is_empty():
+		route.side=[sin(deg_to_rad(best[0])),0,-cos(deg_to_rad(best[0]))];route.offset=best[1]
+	return best
+
+## The trips judged as their stages complete, from the chest's base to its flight onto the waist.
+const JUDGED := ["chest_base","chest"]
+func judged(sequence: Array) -> Array:return sequence.slice(sequence.find(JUDGED[0]),sequence.find(JUDGED[1])+1)
+## The crane trips of those stages' manual chapters.
+func judged_trips(sequence: Array) -> Array:return stage_trips(judged(sequence))
+func stage_trips(wanted: Array) -> Array:
+	var trips:=[]
+	for chapter in game.manual_progress.chapters():
+		if chapter.id not in wanted:continue
+		for step in chapter.steps:
+			for row in step.definition.get("objectives",[]):
+				var trip: String=row.get("task","")
+				if crane.tasks.has(trip) and trip not in trips and ride.ridden(trip):trips.append(trip)
+	return trips
+
 ## Every listed route is clear at its ends, except the `known` ones (route end
 ## -> why), which must still be blocked, so the list only shrinks. Run with
 ## the crane parked.

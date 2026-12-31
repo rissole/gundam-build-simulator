@@ -18,13 +18,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## Route end -> why it is blocked in this world. A listed end that comes up
 ## clear fails, so the list only shrinks. The arms' are out of scope until the
 ## arms are built (the look demo covers the foot, legs and hip).
-## Both cup flights need the fitted neck and locked joint. By then the forks
-## and their beams (including the braces attached to stock) are on the legs,
-## and the chest has left its store. Both cup input cases sweep every end and
-## the whole approach again in chest_cup before flying the route.
 const KNOWN := {
-	"socket_rim seat":"the stored knee fork occupies the future trestles",
-	"socket_saddle pickup":"the chest still waits in its store",
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
 }
@@ -41,9 +35,6 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 ## (crane_ride_arm_store_test). The engine cart's platform lands where the right
 ## upper-leg beam lies until the right leg is built (flange_ride_test, axle_ride_test, base_ride_test).
 const OWN_STAGE := ["right_shin","right_arm_store","flange_1","axle_1","axle_2","base_1"]
-## Both legs' knee forks and upper-leg beams wait where the neck's trestles stand later: the trestles say "Finish the legs
-## first" until those four are on. Judged and ridden in chest_neck_crane_input_test.
-const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest","neck_foot","neck_on"]
 
 ## Trips whose way down meets something in this world -> why it may, judged
 ## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
@@ -57,7 +48,6 @@ const GRAZE := "its blocks graze the leg cart; what is drawn is clear"
 ## The right upper-leg beam lies where the engine cart's platform lands, until the right leg is built.
 const CART := "the right upper-leg beam lies there here; clear where it flies (flange_ride_test, axle_ride_test, base_ride_test)"
 const WAY_OPEN := {
-	"socket_rim":"the beam brace and knee fork still wait in stock",
 	"shin":GRAZE,"fork":GRAZE,"right_shin":GRAZE,"right_fork":GRAZE,
 	"outer_shell":"its blocks touch the leg cart, and the ankle brace at the seat; what is drawn is clear",
 	"right_foot":"the Foot cradle's toe carriage stands in the way here; clear where it flies",
@@ -66,7 +56,7 @@ const WAY_OPEN := {
 	"right_arm":"the gantry stands in the way here; clear where it flies",
 	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
 	"flange_1":CART,"axle_1":CART,"axle_2":CART,"base_1":CART,
-	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
+	"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }
 
@@ -76,8 +66,11 @@ func run() -> void:
 	_check_knees()
 	var known: Dictionary=KNOWN.duplicate()
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
-	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE+NECK),"foot",known)
-	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store" and key not in NECK),"foot",WAY_OPEN.keys())
+	# The chest's trips are judged as the staged saves are made, each in its own stage (stage_fixtures.gd).
+	var elsewhere := judged_trips(stages.stages())
+	expect(elsewhere.size()>60,"%d chest trips are judged in their own stages"%elsewhere.size())
+	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE+elsewhere),"foot",known)
+	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store" and key not in elsewhere),"foot",WAY_OPEN.keys())
 	_off_the_racks()
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))

@@ -1,5 +1,9 @@
 """Power core, captured guides and the two-ended rear delivery contract."""
+import json
 import math
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
 def r(value):return round(value,4)
@@ -94,6 +98,7 @@ def extend(trial, chest, layout, diagram):
     # backpack covers it (author_backpack.py).
     trial["equipment"]["core_guide"]=dict(owner="chest",uid="power_core",crane_task="core",slot="core",support="core_guide",travel=2.20,capture=.85,
         requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest")],
+        passes=json.loads((ASSETS/"power-core/core-passage.json").read_text())["passes"],
         clear_zones=[dict(zone="chest_rear_work",error="Blocked by the backpack")],
         claims=[dict(zone="chest_rear_work",**{"while":"unsecured"})],
         panel=[1.9,-.30,1.80],seat=[0,.65,0],connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],

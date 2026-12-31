@@ -171,6 +171,9 @@ func start_error(uid: String = "") -> String:
 	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
+## The finished chest stands on the frame until it is off it.
+func source_rests() -> Array[RID]:return [head.get_rid()]
+
 func source_error(uid: String = "") -> String:
 	if uid != BASE:return Refusal.WRONG_LOAD
 	if not game.model.milestone(BASE,"flight"):return "Finish the chest"

@@ -60,6 +60,8 @@ func lift_error(_uid: String = "") -> String:return ""
 ## Why a magnetic connector may not leave `uid` on this source station.
 func release_error(_uid: String = "") -> String:return ""
 ## Follow the crane taking (`value` 1) or giving (0) the load's weight.
+## What a load may touch while it leaves this station straight up.
+func source_rests() -> Array[RID]:return hardware
 func source_contact(_value: float, _uid: String = "") -> String:return ""
 
 # Rig adapter role: defaults are the crane's own rig geometry.

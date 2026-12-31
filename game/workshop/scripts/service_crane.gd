@@ -1011,7 +1011,7 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	# must sweep them even when the crane still calls its station "source".
 	if source_leg:
 		ignored.append_array(config.get("rests",[]))
-		if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
+		if config.spec.has("source_equipment"):ignored.append_array(_source_station().source_rests())
 	# Captive source equipment is a real part of the moving stock envelope.
 	var solids: Array[Dictionary]=geometry.shapes.duplicate()
 	var proxy: Array[Dictionary]=geometry.proxy.duplicate()

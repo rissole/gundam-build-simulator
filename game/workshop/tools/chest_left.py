@@ -2,9 +2,9 @@
 meshes and source frames. Only the work locations are workshop coordinates."""
 import chest_racks
 
-# The back corner of the foot sits 30 mm east and 20 mm north
-# of the lift post. The rack parks alongside its fixed control box.
-CENTRE = [-6.06, 1.10, 4.985]
+# Built where the right one was, which has gone to the chest with its stand cleared away:
+# 0.3 m further east, so that the rack's post keeps out of the aisle.
+CENTRE = [-.675, 1.10, 6.03]
 HALVES = ["socket_half_1", "socket_half_2"]
 OWNERS = ["chest_hub_motor", "chest_turn", "chest_cup", *HALVES]
 MACHINES = ["hub_drive", "socket_fork", "cup_tools"]

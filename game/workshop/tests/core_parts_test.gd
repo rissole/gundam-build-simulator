@@ -32,9 +32,9 @@ func models() -> void:
 	var pump_hardware := 0
 	var fitted_hardware := 0
 	var rebased := []
-	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
+	# Every piece of the chest has its step: none waits outside what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
-	expect(rest.size() == 1459 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
+	expect(rest.is_empty(),"%d chest pieces wait for a step"%rest.size())
 	head_models(sources)
 	for uid in rest:sources[uid] = {"mesh":Core.mesh(uid),"transform":Core.seat(uid),"family":rest[uid].family}
 	for path in Core.FILES+[Core.REST]:
@@ -76,7 +76,7 @@ func models() -> void:
 			if record.model in ["hardware","rest_hardware","turned","chest_hardware","thruster-unit","boosters_thrust_hardware"] or (path in [Core.CHEST,Core.REST] and record.node != uid):continue
 			if path == Core.THRUST and record.model in ["boosters","engine_hardware"]:continue # its own stock screws
 			# The main screen's model stands on its bench, its seat is on the cockpit's door.
-			if path == Core.REST and record.family >= "CH-681" and record.family <= "CH-688":continue
+			if path == Core.CHEST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
 			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
 			if path == Core.EYE:pose.origin.y -= Core.data(path).robot_y
@@ -86,7 +86,7 @@ func models() -> void:
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 105+139+HEAD_SOURCES+770+3016+1459+406+2*(53+3+108+3+13+146)+187 and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size()==Core.FILES.reduce(func(sum,path):return sum+Core.data(path).sources.size(),0) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}

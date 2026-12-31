@@ -1,4 +1,4 @@
-extends "res://tests/kit/harness.gd"
+extends "res://tests/kit/crane_ride_check.gd"
 ## Routine-runner setup, not a suite. A workshop runs the shared stage sequence,
 ## from the start or from the latest save already made, and saves itself at
 ## each requested boundary, so tests
@@ -7,7 +7,6 @@ extends "res://tests/kit/harness.gd"
 ## are made afterwards from their boundary's save. The runner names the folder
 ## and states in FIXTURE_ENV and FIXTURE_STAGES_ENV and releases each waiting
 ## test as soon as its file exists. Supplied progress only, never player evidence.
-const Stages = preload("res://scripts/build_stages.gd")
 const Save = preload("res://scripts/workshop_save.gd")
 const Recipes = preload("res://tests/kit/stage_recipes.gd")
 const LiftGround = preload("res://tests/kit/lift_ground.gd")
@@ -25,7 +24,6 @@ func run() -> void:
 	for recipe in recipes:
 		var base: String = Recipes.base(recipe)
 		if base not in boundaries and not FileAccess.file_exists(folder.path_join(base+".json")):boundaries.append(base)
-	var game: Node = null
 	if checks.all(func(check):return check.passed):
 		DirAccess.make_dir_recursive_absolute(folder)
 		if not boundaries.is_empty():
@@ -37,9 +35,25 @@ func run() -> void:
 			if game == null:
 				first = 0
 				game = await boot_workshop()
-			var stages = Stages.new(game)
+			bind()
+			stages = Flown.new(game)
+			stages.crane = crane
+			var blocked: Array[String] = []
+			var watched := {"on":false}
+			var seen := {}
+			# FIND_SIDES names a file: a blocked platform's clear side goes there for the layout (tools/rider_sides.json).
+			var sides := {}
+			stages.judge = func(trip: String):
+				if not watched.on:return
+				seen[trip] = true
+				var faults := rider_faults(trip)
+				if faults.is_empty():return
+				if OS.has_environment("FIND_SIDES"):
+					sides[trip] = clear_side(trip)
+					print("RIDER_SIDE ",trip," ",sides[trip]," was ",faults)
+					FileAccess.open(OS.get_environment("FIND_SIDES"),FileAccess.WRITE).store_string(JSON.stringify(sides))
+				else:blocked.append(trip+": "+", ".join(faults))
 			# A landing lamp hides when nothing solid is under it (crane_ride.gd _stands).
-			var crane: Node = game.equipment.get_equipment("service_crane")
 			var floating := {}
 			crane.changed.connect(func():
 				if crane.ride.lamp_state == "green" and crane.ride.lamps.any(func(lamp):return not lamp.visible):floating[crane.task] = true)
@@ -63,8 +77,14 @@ func run() -> void:
 					print("STAGE_FIXTURE ",stage)
 					boundaries.erase(stage)
 					if boundaries.is_empty() or not error.is_empty():break
+				watched.on = stage in judged(stages.stages())
 				var error: String = stages.complete(stage)
 				expect(error.is_empty(),stage+" completes: "+error)
+				expect(blocked.is_empty(),stage+": the platform and its rider come in clear with every load: "+"; ".join(blocked))
+				blocked.clear()
+				if watched.on:
+					var missed: Array = stage_trips([stage]).filter(func(trip):return not seen.has(trip))
+					expect(missed.is_empty(),stage+": every ridden trip was judged as it went; missed "+str(missed))
 				if not error.is_empty():break
 				await process_frame
 			expect(floating.is_empty(),"the landing lamps stand on something as each load is down: "+str(floating.keys()))

@@ -909,6 +909,10 @@ func _hip_trip(task: String, owner: String, retention: Array) -> String:
 	_fill(owner,retention)
 	supply_rig(crane,false)
 	return _commands(crane,["up"])
+## Every supplied load goes to its next support through here, so a check can look at the world before it does.
+func _carry(id: String, from: String, to: String, station: bool = false) -> String:
+	return game.model.station_to_support(id,from,to) if station else game.model.transfer_supported_assembly(id,from,to)
+
 func _hip_park() -> String:
 	var crane=_equipment("service_crane")
 	if crane.station=="park" and crane.raised:return ""
@@ -978,7 +982,7 @@ func _base_up_to(milestone: String) -> String:
 	var model=game.model
 	var at: String=model.assemblies.chest_base.location
 	if at!="support:chest_lift_bed":
-		var error: String=model.transfer_supported_assembly("chest_base",at.trim_prefix("support:"),"chest_lift_bed")
+		var error: String=_carry("chest_base",at.trim_prefix("support:"),"chest_lift_bed")
 		if not error.is_empty():return "chest_base: "+error
 	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
 	return "" if model.milestone("chest_base",milestone) else "chest_base: the supplied pieces are not complete."
@@ -1033,10 +1037,10 @@ func _flown_over(id: String) -> String:
 	stands.apply({"height":float(stands.data.rise)})
 	var bed: String=stands.data.builds[id].bed
 	var from: String=str(model.assemblies[id].location).trim_prefix("support:")
-	var error: String="" if from==bed else model.transfer_supported_assembly(id,from,bed)
+	var error: String="" if from==bed else _carry(id,from,bed)
 	if error.is_empty():
 		_fill(id)
-		error=model.transfer_supported_assembly(id,bed,"crane_rigging")
+		error=_carry(id,bed,"crane_rigging")
 	if error.is_empty():error=str(model.install_supported("chest_base",id,id,"crane_rigging").get("error",""))
 	if not error.is_empty():return id+": "+error
 	game.runtime.mount("chest_base",id,id)
@@ -1162,9 +1166,9 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					if action.has("task"):
 						var at: String = game.model.assemblies[action.slot].location
 						if at.begins_with("station:"):
-							error=game.model.station_to_support(action.slot,at.trim_prefix("station:"),"crane_rigging")
+							error=_carry(action.slot,at.trim_prefix("station:"),"crane_rigging",true)
 						else:
-							error=game.model.transfer_supported_assembly(action.slot,at.trim_prefix("support:"),"crane_rigging")
+							error=_carry(action.slot,at.trim_prefix("support:"),"crane_rigging")
 						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
 						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
 					else:error=_mount_cylinder(action.slot,owner,action.slot)
@@ -1173,7 +1177,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					var machine:=_equipment(action.machine)
 					if action.command=="ride_land" and action.task.begins_with("lift_intake_"):
 						var id: String = action.task.trim_prefix("lift_")
-						var error: String = game.model.station_to_support(id,id+"_rack",id+"_forks")
+						var error: String = _carry(id,id+"_rack",id+"_forks",true)
 						if error!="":return error
 						game.runtime.node(id).reparent(game)
 					elif action.machine=="chest_lift":supply_chest_height(machine,action.command)
@@ -1197,7 +1201,7 @@ func _seated(id: String) -> String:
 	var model=game.model
 	if not model.assemblies[id].parent.is_empty():return ""
 	if not model.milestone(id,"ready"):return id+": the supplied pieces are not complete."
-	var error: String=model.transfer_supported_assembly(id,str(model.assemblies[id].location).trim_prefix("support:"),"crane_rigging")
+	var error: String=_carry(id,str(model.assemblies[id].location).trim_prefix("support:"),"crane_rigging")
 	if error.is_empty():error=str(model.install_supported("chest_base",id,id,"crane_rigging").get("error",""))
 	if not error.is_empty():return id+": "+error
 	game.runtime.mount("chest_base",id,id)
@@ -1207,7 +1211,7 @@ func _seated(id: String) -> String:
 ## The finished nest off its shoes and onto the bottom plate.
 func nest_over() -> String:
 	if not game.model.assemblies.chest_nest.parent.is_empty():return ""
-	var error: String=game.model.transfer_supported_assembly("chest_nest",str(game.model.assemblies.chest_nest.location).trim_prefix("support:"),"crane_rigging")
+	var error: String=_carry("chest_nest",str(game.model.assemblies.chest_nest.location).trim_prefix("support:"),"crane_rigging")
 	if error.is_empty():error=str(game.model.install_supported("chest_neck","chest_nest","chest_nest","crane_rigging").get("error",""))
 	if not error.is_empty():return "chest_nest: "+error
 	game.runtime.mount("chest_neck","chest_nest","chest_nest")
@@ -1237,7 +1241,7 @@ func supply_cockpit(stage: String, count := 14, prefix := 0, start_at := 0) -> S
 			match obj.op:
 				"seat":
 					if obj.slot=="pilot_door":
-						var moved: String = game.model.station_to_support(obj.slot,"pilot_door_rack","crane_rigging")
+						var moved: String = _carry(obj.slot,"pilot_door_rack","crane_rigging",true)
 						if moved!="":return moved
 						var result: Dictionary = game.model.install_supported(id,obj.slot,obj.slot,"crane_rigging")
 						if not result.ok:return result.error
@@ -1307,7 +1311,7 @@ func _shoulder_motor(side := "") -> String:
 	return ""
 
 func close_cup(side := "") -> String:
-	var error: String = game.model.transfer_supported_assembly(side+"chest_cup",side+"cup_rack",side+"cup_trestles")
+	var error: String = _carry(side+"chest_cup",side+"cup_rack",side+"cup_trestles")
 	if not error.is_empty():return error
 	_fill(side+"chest_cup")
 	_equipment(side+"cup_tools").work(side+"chest_cup","tighten")
@@ -1326,7 +1330,7 @@ func _finish_cup(side := "") -> String:
 	var stand := _equipment(side+"socket_fork")
 	_observe(stand,"cup_up")
 	stand.work(side+"chest_turn","cup_up")
-	error = game.model.transfer_supported_assembly(side+"chest_cup",side+"cup_trestles","crane_rigging")
+	error = _carry(side+"chest_cup",side+"cup_trestles","crane_rigging")
 	if not error.is_empty():return error
 	var result: Dictionary = game.model.install_supported(side+"chest_turn",side+"chest_cup",side+"chest_cup","crane_rigging")
 	if not result.ok:return result.error
@@ -1353,7 +1357,7 @@ func _ring_halves(side := "") -> String:
 	for index in 3:
 		for id in [side+"socket_half_1",side+"socket_half_2"]:
 			if index==0:
-				var error: String = game.model.transfer_supported_assembly(id,id+"_rack",id+"_bed")
+				var error: String = _carry(id,id+"_rack",id+"_bed")
 				if not error.is_empty():return error
 			_fill(id,game.runtime.definition(id).manual[index].slots)
 			game.refresh_assembly_collision(id)
@@ -1370,7 +1374,7 @@ func _bearing(side := "") -> String:
 			elif row.op=="fit":_fill(side+"chest_turn",row.slots)
 			elif row.op=="seat":_fill(side+"chest_turn",[row.slot])
 	if not stand._done("bleed"):return "Turn the bleed screw"
-	var error: String = game.model.transfer_supported_assembly("socket_ball","ball_cradle","ball_bowl")
+	var error: String = _carry("socket_ball","ball_cradle","ball_bowl")
 	if not error.is_empty():return error
 	_observe(stand,"glide")
 	stand.work(side+"chest_turn","glide")
@@ -1407,7 +1411,7 @@ func supply_hatch(stage: String, count: int = 25) -> String:
 					if row.machine=="service_crane":
 						if row.command=="ride_call":_observe(_equipment("service_crane"),row.command)
 						if row.command=="ride_land":
-							var error: String = game.model.transfer_supported_assembly(id,"hatch_front","hatch_back")
+							var error: String = _carry(id,"hatch_front","hatch_back")
 							if not error.is_empty():return error
 						continue
 					_observe(drive,row.command)
