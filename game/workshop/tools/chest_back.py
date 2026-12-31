@@ -40,6 +40,7 @@ PAGES = [
     ('belly_rails', 'inner', 'Fit the hooks and rollers. Screw the four pins into the inner slides.', 'Screw in', 'CH-966'),
     ('belly_rails', 'middle', 'Fit the stops, rollers and pins. Slide the middle channels home.', 'Slide', ''),
     ('belly_rails', 'fixed', 'Fit the stops and click springs. Slide both channels to the stops.', 'Slide', ''),
+    ('belly_rails', 'ties', 'Tighten four screws through the cross ties.', 'Tighten', 'H-08025'),
 ]
 
 
