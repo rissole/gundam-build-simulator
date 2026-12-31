@@ -26,8 +26,8 @@ func robot_content() -> Dictionary:
 		else:kinds_by_family[family] = [kind]
 	var shared: Array = kinds_by_family.keys().filter(func(family): return kinds_by_family[family].size() > 1).map(func(family): return family + " " + str(kinds_by_family[family]))
 	expect(shared.is_empty(), "Each part number names exactly one part type: " + str(shared))
-	# Part numbers carry no full words (tools/part_numbers.py).
-	var number := RegEx.create_from_string("^[A-Z]+(-[A-Z])?-[A-Z]?[0-9]+(-[A-Z])?$")
+	# Part numbers carry no full words: a variant's letter, then the hand of a handed one (tools/part_numbers.py).
+	var number := RegEx.create_from_string("^[A-Z]+(-[A-Z])?-[A-Z]?[0-9]+(-[A-Z])?(-[LR])?$")
 	var worded: Array = kinds_by_family.keys().filter(func(family): return number.search(family) == null)
 	expect(worded.is_empty(), "Part numbers contain no words: " + str(worded))
 	# The frame-up left foot's handed parts (FA-…-L) mirror into the supplied right
@@ -138,7 +138,7 @@ func prepared_foot(t: Dictionary) -> void:
 	var installed = owned(model)
 	expect(installed == 871+199+core_builds().builds.size()+core_builds().parents.filter(func(parent):return parent.has("base")).size()+chest_build().begun, "Prepared boundary installs the left foot's 736 identities, the right foot's 135, the prepared engine beyond its four roots and the first pieces of the core, chest base, cockpit mounts and booster bands, pumps, chambers, head builds and finger: "+str(installed))
 	expect(model.assemblies.foot.location == "support:foot_jig" and model.assemblies.right_foot.location == "support:right_foot_store", "Prepared feet remain on their separate source supports")
-	for owner in ["left_leg", "right_leg", "pelvis", "chest"]:
+	for owner in ["left_leg", "right_leg", "pelvis", "chest_base"]:
 		var root: String = model.definitions.assemblies[model.assemblies[owner].definition].get("root_slot","")
 		expect(model.assemblies[owner].slots.keys().all(func(sid): return sid == root or model.assemblies[owner].slots[sid] == ""), "Prepared boundary leaves every " + owner + " connection empty")
 
@@ -159,6 +159,14 @@ func stock_coverage(model: AssemblyModel) -> void:
 	var short := available.keys().filter(func(kind):return available[kind]<0)
 	expect(short.is_empty(),"%d physical part slots have enough stock by kind, shortages %s"%[count,str(short)])
 
+## A build no page of its parent lists and no crane brings: it rolls in and its own last page, all machine
+## work, hands it over (the cockpit, when its door is shut).
+func rides_in(assemblies: Dictionary, owner: String, sid: String, delivered: Array) -> bool:
+	var spec: Dictionary = assemblies[owner].slots[sid]
+	if not spec.has("assembly") or not spec.get("support_required",false) or spec.source_supports.any(func(support): return support in delivered):return false
+	var last: Dictionary = assemblies[spec.assembly].manual.back()
+	return not last.objectives.is_empty() and last.objectives.all(func(objective): return objective.op == "operate")
+
 func coverage(t: Dictionary) -> void:
 	stock_coverage(t.model)
 	var layout = document("workshop-layout.json")
@@ -174,6 +182,8 @@ func coverage(t: Dictionary) -> void:
 		var info: Dictionary = t.content.equipment.parts[task.load_uid]
 		expect(info.stock_position == task.source_pose.position and info.support == task.source_support and info.delivery_support == task.support, "Source inventory position and support follow authoritative crane task " + task.slot)
 	var total = 0
+	var delivered: Array = layout.crane.tasks.values().map(func(task):return task.support)
+	var ridden: Array = []
 	var pages: Array = []
 	for owner in t.content.robot.playable_slots:
 		var counts: Dictionary = {}
@@ -189,9 +199,12 @@ func coverage(t: Dictionary) -> void:
 				supplies[kind] = supplies.get(kind, 0) + 1
 			pages.append({"owner": owner, "title": step.title, "slots": step.slots, "supplies": supplies})
 		var root: String = t.data.assemblies[owner].get("root_slot","")
-		expect(counts.size() == t.data.assemblies[owner].slots.size()-(0 if root.is_empty() else 1) and not counts.has(root) and counts.values().all(func(n): return n == 1), owner + " manual owns each installation slot exactly once")
+		var unlisted: Array = t.data.assemblies[owner].slots.keys().filter(func(sid): return not counts.has(sid) and sid != root and not rides_in(t.data.assemblies,owner,sid,delivered))
+		ridden.append_array(t.data.assemblies[owner].slots.keys().filter(func(sid): return not counts.has(sid) and rides_in(t.data.assemblies,owner,sid,delivered)))
+		expect(unlisted.is_empty() and not counts.has(root) and counts.keys().all(func(sid): return counts[sid] == 1 and t.data.assemblies[owner].slots.has(sid)), owner + " manual owns each installation slot exactly once, on no page " + str(unlisted.slice(0,8)))
 		total += counts.size()
-	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size()+engine_slots().size(), "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections and the left leg's armour, wiring, knee cylinders and both engines (the hip's rig build adds 274, its gantry-side armour 20)")
+	var chest: int = chest_build().assemblies.chest_base.slots.keys().filter(func(sid): return sid != t.data.assemblies.chest_base.root_slot and sid not in ridden).size()
+	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size()+engine_slots().size()+chest, "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections, the left leg's armour, wiring, knee cylinders and both engines and the chest's %d own (the hip's rig build adds 274, its gantry-side armour 20): %d"%[chest,total])
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
