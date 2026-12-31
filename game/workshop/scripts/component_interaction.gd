@@ -838,6 +838,10 @@ func _room_at_home(owner: String) -> Variant:
 	var body: WorkshopPart = game.bodies[owner]
 	var box: AABB = home*SolidHandling.bounds(body)
 	var along := Vector3.RIGHT if box.size.x > box.size.z else Vector3.BACK
+	# The cameras share one deck. If the first stands in the middle, search
+	# across the shelf for the second foot, never out over the aisle.
+	var shared := owner in ["head_eye","head_second"] and finished_rest(owner)!=null
+	if shared:along = home.basis.x
 	var others := _others(owner)
 	var solids := SolidHandling.shapes(body)
 	for slide in 7:

@@ -32,3 +32,18 @@ func stack_section(index: int) -> void:
 func taken(sid: String) -> bool:
 	moved.clear()
 	return await super(sid)
+
+# Earlier saves put the first camera in the middle of the shared shelf.
+# The second camera must find space alongside it without moving the first.
+func shelve() -> bool:
+	var first: Node3D = game.bodies.head_eye
+	var deck: Node3D = game.components.finished_rest("head_eye")
+	var here := deck.to_local(first.global_position)
+	here.x = 0
+	first.global_position = deck.to_global(here)
+	await frames(3)
+	var before := first.global_transform
+	if not await super():return false
+	expect(first.global_transform.is_equal_approx(before) and game.equipment.get_equipment("eye_drive").stored(),"The first camera stays on its rest")
+	expect(latch.made.has("shelve"),"Placing the second camera completes the trip")
+	return true
