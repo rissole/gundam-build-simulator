@@ -59,6 +59,6 @@ func run() -> void:
 		expect(gauge.index==i+1,key+" completes at "+str(game.camera.global_position)+" progress "+str(gauge.progress))
 		if gauge.index!=i+1:break
 	expect(gauge.index==end,"gauge stops at the right frame")
-	if end==gauge.order.size():expect(not gauge.in_dock() and not gauge.visible,"gauge clear")
+	if end==gauge.order.find("feed"):expect(not gauge.in_dock() and not gauge.visible,"gauge clear")
 	await saves(first_page())
 	finish(named())

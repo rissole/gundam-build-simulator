@@ -9,7 +9,7 @@ const PitStand=preload("res://scripts/pit_stand.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked","chest_dock_cage":"cabled","chest_dock_rails":"caged"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked","chest_dock_cage":"cabled","chest_dock_rails":"caged","chest_dock_power":"railed"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -248,9 +248,9 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
-		"chest_dock_rails":
+		"chest_dock_rails","chest_dock_power":
 			_location(errors,"chest_base","support:chest_lift_bed")
-			_need(errors,model.milestone("chest_base","caged"),"Hang the ring")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Hang the ring" if stage=="chest_dock_rails" else "Fit the rails")
 			_need(errors,_equipment("chest_lift").manual_state().get("raised",false),"Raise the chest lift")
 		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables","chest_dock_cage":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
@@ -419,6 +419,9 @@ func complete(stage: String) -> String:
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
 		"chest_dock_rails":return _dock_rails()
+		"chest_dock_power":
+			var error:=supply_rails(9999,"chest_dock_power")
+			return _chest_grown("powered",true) if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -1004,10 +1007,10 @@ func _dock_cage() -> String:
 
 func _dock_rails() -> String:
 	var error:=supply_rails(9999)
-	return _chest_grown("railed",true) if error.is_empty() else error
+	return _chest_grown("railed") if error.is_empty() else error
 
-func supply_rails(count: int) -> String:
-	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id=="chest_dock_rails")[0]
+func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
+	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
 	for step in chapter.steps.slice(0,count):
 		var owner: String=step.owner
 		if game.model.assemblies[owner].location=="loose":

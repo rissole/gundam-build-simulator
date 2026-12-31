@@ -1,4 +1,10 @@
 ROUTINE = (
+    'chest_power_light_input_test',
+    'chest_power_lid_input_test',
+    'chest_power_breakers_input_test',
+    'chest_power_bars_input_test',
+    'chest_power_box_input_test',
+    'chest_power_service_input_test',
     'chest_dock_route_input_test',
     'chest_cage_push_rods_input_test',
     'chest_cage_bow_screws_input_test',
@@ -175,6 +181,12 @@ ROUTINE_FRAME = (
 )
 
 STAGED = {
+    'chest_power_light_input_test': 'chest_dock_power',
+    'chest_power_lid_input_test': 'chest_dock_power',
+    'chest_power_breakers_input_test': 'chest_dock_power',
+    'chest_power_bars_input_test': 'chest_dock_power',
+    'chest_power_box_input_test': 'chest_dock_power',
+    'chest_power_service_input_test': 'chest_dock_power',
     'chest_dock_route_input_test': 'chest_dock_cables',
     'chest_cage_push_rods_input_test': 'chest_dock_cage',
     'chest_cage_bow_screws_input_test': 'chest_dock_cage',
@@ -354,6 +366,12 @@ STAGED_FRAME = {
 }
 
 CUE_WALKS = {
+    'cue_chest_dock_power_6': 'chest_dock_power:6:9999',
+    'cue_chest_dock_power_5': 'chest_dock_power:5:5',
+    'cue_chest_dock_power_4': 'chest_dock_power:4:4',
+    'cue_chest_dock_power_3': 'chest_dock_power:3:3',
+    'cue_chest_dock_power_2': 'chest_dock_power:2:2',
+    'cue_chest_dock_power_1': 'chest_dock_power:1:1',
     'cue_chest_dock_rails_1': 'chest_dock_rails:1:1',
     'cue_chest_dock_rails_2': 'chest_dock_rails:2:2',
     'cue_chest_dock_rails_3': 'chest_dock_rails:3:3',

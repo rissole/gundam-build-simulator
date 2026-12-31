@@ -173,7 +173,9 @@ def build(chest, slots, manual, steps, built, gate, builds):
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     chapter = []
-    chest_power.build(rows, slots, gate, page)
+    chest_power.build(rows, slots, gate, page, test)
+    diagram=manual[-1]["diagram_views"][0]
+    diagram.update(sources=rows["breakers"]+rows["lid"],context=rows["box"]+rows["bars"],direction=[.3,.4,-1])
     steps[chest_power.STAGE]=[chest_power.TITLE,chapter]
     built["powered"]=[s for o,n in chapter for s in manual[n]["slots"]]
     del definitions[BASE]

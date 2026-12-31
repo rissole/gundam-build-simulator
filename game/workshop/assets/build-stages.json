@@ -234,6 +234,13 @@
       "you_do": "Build the rails and nose socket. Align the rails with the round gauge."
     },
     {
+      "id": "chest_dock_power",
+      "title": "Core dock power",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the junction box and test the breakers with the round gauge."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

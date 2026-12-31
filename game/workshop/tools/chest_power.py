@@ -5,7 +5,7 @@ STAGE = "chest_dock_power"
 TITLE = "Core dock power"
 
 
-def build(rows, slots, gate, page):
+def build(rows, slots, gate, page, test):
     def install(title, goal, groups, previous, moves, rear=False):
         step = page(BASE, title, goal, groups, rows[previous], (.35, .3, 1 if rear else -1))
         actions = []
@@ -27,7 +27,9 @@ def build(rows, slots, gate, page):
             done = dict(machine="thread_wind", state={"wound:"+BASE+"."+uid: True})
             actions.append(dict(op="operate", machine="thread_wind", command=move[0], completed_by=done))
             step["completed_by"]["all"].append(done)
-            waits.append(dict(done, refusal={"wind":"Tighten the screw", "press":"Press the breaker in", "slide":"Slide the box on"}[move[0]]))
+            reason = {"wind": "Screw in the post" if uid.startswith("CH-189") else "Tighten the screw",
+                      "press": "Press the breaker in", "slide": "Slide the box on"}
+            waits.append(dict(done, refusal=reason[move[0]]))
         step["objectives"] = actions
 
     switch, lamp, a, b, c, d, strap, e, f = rows["service"]
@@ -57,3 +59,6 @@ def build(rows, slots, gate, page):
     slots[lid]["requires_state"] = {"all": [dict(gate[0], refusal=gate[1]), *[
         dict(machine="thread_wind", state={"wound:"+BASE+"."+uid: True}, refusal="Press the breakers in")
         for uid in rows["breakers"]]]}
+
+    test("First light", "Push the powered gauge in. Press the three breakers at the front, then pull the gauge out.",
+         ["feed", "breaker_1", "breaker_2", "breaker_3", "withdraw"])

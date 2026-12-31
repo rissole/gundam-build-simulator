@@ -7708,3 +7708,25 @@ Load **Core dock rails** (`./play.command -- --stage=chest_dock_rails`). In **Co
 - STEP 11 OF 11 · Wear strips — Is the change from sliding to pressing clear? “Slide both bronze strips into the grooves.” → “Slide each bronze strip in and press down into the groove.” New grip action “Press down”.
 
 The reviewer found the shutter tips clear and the bench roll useful. Keep the turn arc and “Wrong side”. The second lip needs the roll earlier than expected.
+
+### DK6 · Core dock power
+
+Load **Core dock power** (`./play.command -- --stage=chest_dock_power`). Follow **Core dock power**. The coil terminations, waist leads and combs are still pending between steps 3 and 4.
+
+- STEP 1 OF 6 · Switch, lamp and earth (on load) — Can you find both ends of the earth strap from the rear?
+- STEP 2 OF 6 · Junction box — Does the post visibly take the weight before you tighten the ears?
+- STEP 3 OF 6 · Copper bars — Can you distinguish the comb from the return bar?
+- STEP 4 OF 6 · Breakers — Can you feel each breaker reach the rail?
+- STEP 5 OF 6 · Box lid — Is it clear which two screws hold the lid first?
+- STEP 6 OF 6 · First light — Can you tell when all three breakers are on and the gauge can come out?
+
+New goals in order
+
+1. Screw the switch and lamp to the rear ring. Fasten the earth strap to the cradle and shoe.
+2. Screw in the post. Slide the box onto the post and bolt both ears and the lower edge.
+3. Screw in the breaker rail. Fit the return bar and comb, then screw both feed bars to the contacts.
+4. Press each breaker onto the rail under the comb.
+5. Set the lid over the buttons. Tighten both top screws before the bottom pair.
+6. Push the powered gauge in. Press the three breakers at the front, then pull the gauge out.
+
+New picker description “Fit the junction box and test the breakers with the round gauge.” New actions and refusals include “Fit the rails”, “Screw in the post”, “Slide the box on”, “Tighten the screw”, “Press the breaker in”, “Press the breakers in”, “Push the gauge in”, “Push the breaker”, “Pull the gauge out”. Grips use “Screw in”, “Slide on”, “Tighten”, “Press in”, “Push” and “Pull back”.
