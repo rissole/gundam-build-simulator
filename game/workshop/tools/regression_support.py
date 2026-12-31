@@ -143,10 +143,15 @@ FIXTURE_HANDOVERS = {
     "left_leg_build": FIXTURE_JOB + "_leg",
     "left_leg_dock": FIXTURE_JOB + "_late",
     "chest_base": FIXTURE_JOB + "_chest",
+    "chest_neck": FIXTURE_JOB + "_neck",
+    "chest_frame_sides": FIXTURE_JOB + "_sides",
+    "cockpit_cage": FIXTURE_JOB + "_cockpit",
     "core_shell": FIXTURE_JOB + "_core",
     "booster_bands": FIXTURE_JOB + "_boosters",
+    "booster_turnover": FIXTURE_JOB + "_turnover",
     "backpack": FIXTURE_JOB + "_last",
     "head_frame": FIXTURE_JOB + "_head",
+    "head_arms": FIXTURE_JOB + "_top",
 }
 
 
@@ -381,11 +386,12 @@ def expected_seconds(root: Path, runs: int = 20) -> dict[str, float]:
 
 
 def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: int, timeout: float | None, budget=None,
-             fixtures: StageFixtures | None = None, expected: dict[str, float] | None = None) -> list[dict]:
+             fixtures: StageFixtures | None = None, expected: dict[str, float] | None = None, saves_made: bool = False) -> list[dict]:
     """Staged cases wait for their fixture's save (or for its setup job to end,
     after which they stage themselves); every other case starts in order, the
     longest first when `expected` has their last times (unknown cases first),
-    so no long case starts last. Results keep the chosen order."""
+    so no long case starts last. Results keep the chosen order. With `saves_made`
+    another job made the saves: a case without its save fails at once."""
     queue = list(chosen)
     if expected:
         queue.sort(key=lambda name: -expected.get(name, float("inf")))
@@ -396,7 +402,7 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
     setups: dict[str, list[str]] = {}
     if fixtures is not None:
         environment = {FIXTURE_ENV: str(fixtures.folder)}
-        for name, waits_for, makes in fixtures.jobs():
+        for name, waits_for, makes in [] if saves_made else fixtures.jobs():
             available[name] = replace(fixtures.case(), stage=waits_for)
             setups[name] = makes
         queue[:0] = setups
@@ -412,6 +418,14 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
             return True
         pending = [*queue, *(job.name for job in active)]
         return not any(stage in setups.get(other, []) for other in pending)
+
+    if saves_made and fixtures is not None:
+        for name in [name for name in queue if available[name].stage and not fixtures.ready(available[name].stage)]:
+            queue.remove(name)
+            error = f"No save of {available[name].stage}: see the job that makes the saves."
+            finished[name] = {"name": name, "passed": False, "seconds": 0.0, "summaries": [], "errors": [error], "log": ""}
+            print(f"FAIL {name} 0.0s {error}", flush=True)
+        publish()
 
     while queue or active:
         while len(active) < jobs:
@@ -464,22 +478,24 @@ def case_seconds() -> dict[str, float]:
     return json.loads(path.read_text()) if path.is_file() else {}
 
 
-def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds: dict[str, float] | None = None) -> list[str]:
+def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds: dict[str, float] | None = None,
+             saves_made: bool = False) -> list[str]:
     """Part INDEX/COUNT of the cases, including the cost of each part's saves."""
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
-    return dealt(chosen, available, count, seconds)[index - 1][0]
+    return dealt(chosen, available, count, seconds, saves_made)[index - 1][0]
 
 
-def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: dict[str, float] | None = None) -> list[tuple[list[str], float]]:
+def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: dict[str, float] | None = None,
+          saves_made: bool = False) -> list[tuple[list[str], float]]:
     """Every part's cases, and the seconds of those and of the staged saves it makes for them."""
     seconds = case_seconds() if seconds is None else seconds
     order, bases = stage_order(), recipe_bases()
     weigh = lambda name: seconds.get(name, 40.0 if name not in available or available[name].stage else 5.0)
 
     def setups(stage: str) -> set[str]:
-        if not stage:
+        if not stage or saves_made:
             return set()
         jobs = {FIXTURE_JOB} | ({FIXTURE_JOB + "_" + stage} if stage in bases else set())
         at = order.index(bases.get(stage, stage))
@@ -523,6 +539,9 @@ def main(diagnostic: bool = False) -> int:
     parser.add_argument("--only", nargs="+", help="Case names from --list")
     parser.add_argument("--jobs", type=int, default=1 if diagnostic else 4, help="Independent cases to run at once")
     parser.add_argument("--shard", metavar="INDEX/COUNT", help="Run one part of the chosen cases, e.g. 2/5 (GitHub Actions runs the parts side by side)")
+    saves = parser.add_mutually_exclusive_group()
+    saves.add_argument("--make-saves", action="store_true", help="Only make the staged saves the chosen cases start from")
+    saves.add_argument("--saves-made", action="store_true", help="Another job made the staged saves: a case whose save is missing fails at once")
     parser.add_argument("--timeout", type=float,
                         help="Override every case's timeout in seconds (default 180)")
     args = parser.parse_args()
@@ -545,7 +564,7 @@ def main(diagnostic: bool = False) -> int:
         parser.error("Unknown cases: " + ", ".join(sorted(unknown)))
     if args.shard:
         try:
-            chosen = shard_of(chosen, available, args.shard)
+            chosen = shard_of(chosen, available, args.shard, saves_made=args.saves_made)
         except ValueError:
             parser.error("--shard needs INDEX/COUNT, e.g. 2/5")
         if not chosen:
@@ -574,8 +593,12 @@ def main(diagnostic: bool = False) -> int:
         fixtures = StageFixtures.prepare(PROJECT / "verification" / "stage-fixtures", fixture_key(before, engine_version()),
                                          list(dict.fromkeys(staged)))
         print(f"STAGE_FIXTURES {fixtures.folder.name}: " + (f"making {', '.join(fixtures.missing())}" if fixtures.missing() else "reused"), flush=True)
+    if args.make_saves:
+        chosen = []
+        (PROJECT / "verification" / "stage-fixtures").mkdir(parents=True, exist_ok=True)
+        (PROJECT / "verification" / "stage-fixtures" / "made.txt").write_text(fixtures.folder.name + "\n" if fixtures else "none\n")
     results = run_pool(chosen, available, output, args.jobs, args.timeout, budget, fixtures,
-                       None if diagnostic else expected)
+                       None if diagnostic else expected, args.saves_made)
     unchanged = fingerprints() == before
     passed = all(case["passed"] for case in results) and unchanged
     elapsed = time.monotonic() - started

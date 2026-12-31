@@ -31,8 +31,36 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
-  routine:
+  # The staged saves the routine cases start from, made once for all parts.
+  saves:
     if: ${{ !inputs.diagnostics }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Staged saves
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 game/workshop/tools/run_regressions.py --jobs 4 --make-saves ${ONLY:+--only $ONLY}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-saves
+          path: game/workshop/verification/regressions-*/
+          retention-days: 3
+
+  # Runs even when a save is missing: only the cases that need it fail then.
+  routine:
+    needs: saves
+    if: ${{ !cancelled() && !inputs.diagnostics }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -42,11 +70,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
       - name: Routine tests, part ${{ matrix.part }} of 32
         env:
           ONLY: ${{ inputs.only }}
         run: |
-          python3 game/workshop/tools/run_regressions.py --jobs 4 --shard ${{ matrix.part }}/32 ${ONLY:+--only $ONLY}
+          python3 game/workshop/tools/run_regressions.py --jobs 4 --saves-made --shard ${{ matrix.part }}/32 ${ONLY:+--only $ONLY}
       - uses: actions/upload-artifact@v4
         if: failure() || cancelled()
         with:

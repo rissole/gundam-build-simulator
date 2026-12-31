@@ -194,37 +194,43 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.shard_of(names, available, bad)
 
-    def test_cold_shards_include_fixture_waits(self):
-        # Simulate the pool's two queues. Conservatively publish every save
-        # together at the end of the job that writes it.
+    def simulated(self, pending, seconds):
+        """The pool with four workers: when the last job ends. Every save counts
+        as published at the end of the job that writes it."""
+        active, ready, now = [], {''}, 0.0
+        while pending or active:
+            while len(active) < 4:
+                job = next((j for j in pending if j[1] and j[1] in ready), None) or next((j for j in pending if not j[1]), None)
+                if not job:
+                    break
+                pending.remove(job)
+                name, stage, makes = job
+                heapq.heappush(active, (now + seconds.get(name, 40 if stage or makes else 5), name, makes))
+            self.assertTrue(active, pending)
+            now, _, made = heapq.heappop(active)
+            ready.update(made)
+        return now
+
+    def test_parts_and_saves_fit_githubs_time(self):
+        # tests.yml: one job makes the staged saves, 32 parts then start from them.
         available = runner.cases()
         seconds = runner.case_seconds()
         with tempfile.TemporaryDirectory() as empty:
-            for names, charged in runner.dealt(list(available), available, 32):
-                stages = list(dict.fromkeys(available[n].stage for n in names if available[n].stage))
-                pending = runner.StageFixtures(Path(empty), stages).jobs()
-                ordered = sorted(names, key=lambda n: -seconds.get(n, float('inf')))
-                pending.extend((n, available[n].stage, []) for n in ordered)
-                active = []
-                ready = {''}
-                now = work = 0.0
-                while pending or active:
-                    while len(active) < 4:
-                        job = next((j for j in pending if j[1] and j[1] in ready), None)
-                        if not job:
-                            job = next((j for j in pending if not j[1]), None)
-                        if not job:
-                            break
-                        pending.remove(job)
-                        name, stage, makes = job
-                        duration = seconds.get(name, 40 if stage or makes else 5)
-                        work += duration
-                        heapq.heappush(active, (now + duration, name, makes))
-                    self.assertTrue(active, pending)
-                    now, _, made = heapq.heappop(active)
-                    ready.update(made)
-                self.assertAlmostEqual(work, charged)
-                self.assertLessEqual(now, 13 * 60, names)
+            stages = list(dict.fromkeys(case.stage for case in available.values() if case.stage))
+            self.assertLessEqual(self.simulated(runner.StageFixtures(Path(empty), stages).jobs(), seconds), 13 * 60)
+        for names, charged in runner.dealt(list(available), available, 32, saves_made=True):
+            ordered = sorted(names, key=lambda n: -seconds.get(n, float('inf')))
+            work = sum(seconds.get(n, 40 if available[n].stage else 5) for n in names)
+            self.assertAlmostEqual(work, charged)
+            self.assertLessEqual(self.simulated([(n, '', [n] if available[n].stage else []) for n in ordered], seconds), 13 * 60, names)
+
+    def test_a_case_without_its_save_fails_at_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            available = {'late': runner.Case([], stage='backpack')}
+            fixtures = runner.StageFixtures(Path(folder) / 'saves', ['backpack'])
+            result, = runner.run_pool(['late'], available, Path(folder), 1, None, None, fixtures, saves_made=True)
+            self.assertFalse(result['passed'])
+            self.assertIn('backpack', result['errors'][0])
 
     def test_shards_keep_cases_of_one_staged_save_together(self):
         case = lambda stage='': runner.Case([], stage=stage)
@@ -299,13 +305,18 @@ class RunnerTests(unittest.TestCase):
                 ('stage_fixtures', '', ['left_leg_build']),
                 ('stage_fixtures_leg', 'left_leg_build', ['left_leg_dock']),
                 ('stage_fixtures_late', 'left_leg_dock', ['chest_base']),
-                ('stage_fixtures_chest', 'chest_base', ['core_shell']),
+                ('stage_fixtures_chest', 'chest_base', ['chest_neck']),
+                ('stage_fixtures_neck', 'chest_neck', ['chest_frame_sides']),
+                ('stage_fixtures_sides', 'chest_frame_sides', ['cockpit_cage']),
+                ('stage_fixtures_cockpit', 'cockpit_cage', ['core_shell']),
                 ('stage_fixtures_core', 'core_shell', ['booster_bands']),
-                ('stage_fixtures_boosters', 'booster_bands', ['backpack']),
+                ('stage_fixtures_boosters', 'booster_bands', ['booster_turnover']),
+                ('stage_fixtures_turnover', 'booster_turnover', ['backpack']),
                 ('stage_fixtures_last', 'backpack', ['head_frame']),
-                ('stage_fixtures_head', 'head_frame', ['complete'])])
+                ('stage_fixtures_head', 'head_frame', ['head_arms']),
+                ('stage_fixtures_top', 'head_arms', ['complete'])])
             (Path(folder) / 'backpack.json').write_text('{}')
-            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['head_frame']), ('stage_fixtures_head', 'head_frame', ['complete'])])
+            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['head_frame']), ('stage_fixtures_head', 'head_frame', ['head_arms']), ('stage_fixtures_top', 'head_arms', ['complete'])])
             (Path(folder) / 'backpack.json').unlink()
             fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
             for stage in ('foot', 'left_leg_dock', 'right_leg_build'):
