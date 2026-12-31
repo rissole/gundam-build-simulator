@@ -28,6 +28,7 @@ PAGES = {
     "recess": ("Press the ochre recesses into the plates.", "Press", "press", ""),
     "armour-bolts": ("Turn the hatch over with the crane. Tighten the twelve bolts from behind and release the straps.", "Tighten", "wrench", ""),
     "catch-in": ("Lower the catch arms through the slots and tighten the block bolts with the long wrench.", "Tighten", "long", ""),
+    "springs": ("Lay a spring in each post and push in the guide tubes and caps.", "Push", "press", ""),
 }
 
 def build(chest, steps, builds, trip):
@@ -78,6 +79,8 @@ def build(chest, steps, builds, trip):
                     x, y, z = [round(a-b, 5) for a, b in zip(sources[uid]["position"], origin)]
                     # Pick from the exposed face, clear of the receiver.
                     slot["target"] = [x, y, (-.105 if index < 14 else .125) - .07*y] if frame else [x, y, max(.085,z)]
+                    if kind in ("ch-889-e","n-16"):
+                        slot["target"] = [x, round(y-.245,5), round(.125-.07*(y-.245),5)]
                     if key == "handles" and kind.startswith("ch-893-"):
                         # Reach under the free ends, beyond the trestles.
                         slot["target"] = [x, y, -.09 - .07*y]

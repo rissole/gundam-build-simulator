@@ -85,8 +85,24 @@ func _ready_for(id: String, key: String) -> bool:
 func _pull() -> Basis:
 	return Basis(Vector3.RIGHT,deg_to_rad(15)*stroke)
 
+# The model is drawn shut. Extend only along the four-degree post,
+# leaving the spring seat fixed. Keep this transform in the hatch frame.
+const DOWN_POST := Vector3(0,-.99756405,.06975647)
+const FREE := .245333
+const LEVEL := .053599
+
+func _spring(pose: Transform3D, extra: float) -> Transform3D:
+	var axes := Basis(Vector3.RIGHT,-deg_to_rad(4))
+	pose.basis = axes*Basis.from_scale(Vector3(1,1+extra/.870,1))*axes.inverse()*pose.basis
+	pose.origin += DOWN_POST*extra*.5
+	return pose
+
 func _pose(id: String, sid: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(id,sid,false)
+	if id==FRAME:
+		var extra := FREE
+		if sid.begins_with("CH-889-C"):return _spring(pose,extra)
+		if sid.begins_with("CH-889-E"):pose.origin += DOWN_POST*extra
 	if id==CATCH and turning in ["hatch_hooks-ends","hatch_try-catch","hatch_seal"]:
 		if sid.begins_with("CH-881-") or sid.begins_with("D-06036"):
 			return Transform3D(_pull(),Vector3.ZERO)*pose
