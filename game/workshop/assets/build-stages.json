@@ -248,6 +248,55 @@
       "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
     },
     {
+      "id": "chest_bearing",
+      "title": "Shoulder bearing",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Turn the cup over, fit the bronze liners and grease the bearing."
+    },
+    {
+      "id": "chest_halves",
+      "title": "Retaining ring",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower both halves onto the timbers, fit the liners and keys and press in the dust lips."
+    },
+    {
+      "id": "chest_trial",
+      "title": "Ring trial",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Test the ring with the crane and close the cup."
+    },
+    {
+      "id": "chest_rack",
+      "title": "Ring transfer",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Hang both halves on the socket peg and lock them onto the travelling rack."
+    },
+    {
+      "id": "chest_spine",
+      "title": "Shoulder spine",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the spine and clamp the bridge."
+    },
+    {
+      "id": "chest_forks",
+      "title": "Motor forks",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the forks and lock the pins."
+    },
+    {
+      "id": "chest_plugs",
+      "title": "Shoulder plugs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Connect both leads and lock the plugs."
+    },
+    {
       "id": "cockpit_wheels",
       "title": "Cockpit wheels",
       "group": "torso",

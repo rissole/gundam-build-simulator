@@ -33,8 +33,8 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
-    "chest_rack_c2": [23.62, 29.97, 5.18, 6.18],
-    "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
+    "chest_rack_c2": [23.62, 33.17, 5.18, 6.18],
+    "chest_rack_c1": [23.62, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
 TURN = {"chest_rack_c2": -90, "chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
@@ -247,6 +247,12 @@ def shoulder_row():
     """C1 returns north from row A. Only low stock below the chest delivery."""
     rack = "chest_rack_c1"
     out = []
+    for i, number in enumerate(("R-732", "OR-754", "CH-825")):
+        x,y,z = parts()[number]["size"]
+        slot = place(number,rack,"front",[[24.85+i*.77+j*.32,SLOT_BED,4.23+z/2] for j in range(2)],
+                     [0,0,90],"slot")
+        slot["size"] = [y,x,z]
+        out.append(slot)
     for number, at, angle in [("CH-802-R", [27.61], -90), ("CH-802-L", [28.87], 90),
                               ("CH-816", [29.85, 30.51], -90)]:
         x, y, z = parts()[number]["size"]
@@ -294,8 +300,13 @@ def socket_row():
     return result
 
 
+def halves():
+    return [place("CH-841","chest_rack_c2","back",[[30.39+i*.78,BED,5.68] for i in range(4)],
+                  LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2"])]
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + halves()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": "inside", "wheels": None, "floor": None, "cage": None}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -296,7 +296,7 @@ def write(found, files, gear, game, places):
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
     # C1 now holds shoulder stock. Stand the thin panels in aisle four.
     plan.difference_update({"CH-552", "CH-557", "CH-559", "CH-573", "CH-574"})
-    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805"})
+    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805", "CH-841", "CH-825", "R-732", "OR-754"})
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())

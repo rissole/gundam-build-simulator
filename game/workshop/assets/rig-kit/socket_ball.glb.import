@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cmwm3oni8isj5"
-path="res://.godot/imported/brackets.glb-494e9bfa0bfeff9ab3a8e2ebf37bbe09.scn"
+uid="uid://2vrggsou5u3f"
+path="res://.godot/imported/socket_ball.glb-f00a1fd27dfea4a03a9adedc7fdde407.scn"
 
 [deps]
 
-source_file="res://assets/chest/rest/brackets.glb"
-dest_files=["res://.godot/imported/brackets.glb-494e9bfa0bfeff9ab3a8e2ebf37bbe09.scn"]
+source_file="res://assets/rig-kit/socket_ball.glb"
+dest_files=["res://.godot/imported/socket_ball.glb-f00a1fd27dfea4a03a9adedc7fdde407.scn"]
 
 [params]
 

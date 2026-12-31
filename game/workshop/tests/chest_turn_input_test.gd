@@ -129,7 +129,7 @@ func control(command: String) -> void:
 		if command in ["stops","swing"]:event.relative = Vector2.RIGHT*(24 if n<5 else -24)
 		game.automation.send(event)
 		await frames(1)
-		if n==3 and command in ["teeth_up","feed","swing","secure","hub_up"]:await saves(command+" in motion")
+		if n==3 and command in ["teeth_up","feed","swing","secure","hub_up","mouth_up"]:await saves(command+" in motion")
 		if drive._done(command):break
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(4)

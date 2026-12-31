@@ -257,6 +257,8 @@ func stock() -> void:
 	# The flares are the roots of their builds, on the same bed from the start.
 	for i in [1,2]:expect(game.model.assemblies["booster_chamber_%d"%i].location=="support:chamber_bed_%d"%i and not game.bins.has("bp-157"),"flare %d stands on the low bed"%i)
 	hall_kinds.erase("bp-157")
+	expect(game.model.assemblies.socket_ball.location=="support:ball_cradle" and not game.bins.has("wg-12"),"the wooden ball rests on C1")
+	hall_kinds.erase("wg-12")
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")

@@ -678,6 +678,16 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     if stage == "cockpit_wheels":return ROUTINE + "cockpit_drive_input_test cockpit_press_input_test cockpit_brake_input_test"
     if stage == "cockpit_cage":return ROUTINE + "cockpit_light_input_test"
     if stage == "cockpit_floor":return ROUTINE + "cockpit_roll_input_test cockpit_stud_input_test cockpit_floor_hold_test"
+    socket = {"chest_trial": ("trial","ringoff","dustcap"), "chest_rack": ("peg","hang"),
+              "chest_spine": ("shoe","spine","foot","lead","bridge"), "chest_forks": ("clevis","bushes","pins"),
+              "chest_plugs": ("leads","plugs","armplug")}
+    if stage in socket:
+        return ROUTINE + "chest_" + socket[stage][index] + "_input_test"
+    if stage == "chest_halves":
+        part = ("first","second","keys","keys","lips","lips")[index]
+        return ROUTINE + "chest_half_" + part + "_input_test" + (" chest_half_liners_input_test" if index < 2 else "")
+    if stage == "chest_bearing":
+        return ROUTINE + "chest_" + ("liners","spring","ports","pump","bleed","ball")[index] + "_input_test"
     if stage == "chest_cup":
         if index == 5:return ROUTINE + "chest_cup_bolts_input_test"
         if index == 6:return ROUTINE + "chest_cup_cable_input_test"

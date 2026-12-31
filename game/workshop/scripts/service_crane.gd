@@ -468,6 +468,10 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 	var load := str(spec.get("load_uid",""))
 	if not game.model.assemblies.has(load):return false
 	var assembly: Dictionary = game.model.assemblies[load]
+	# The trial winch takes over after delivery. Returning the tool to
+	# its cradle must not reopen the completed ball page.
+	if load=="socket_ball" and game.model.assemblies.has("chest_turn") and not str(game.model.assemblies.chest_turn.slots.get("OR-754__CH001","")).is_empty():return true
+	if load in ["socket_half_1","socket_half_2"] and game.model.milestone(load,"ready"):return true
 	var receiver := str(spec.get("receiver_support",""))
 	if not receiver.is_empty() and str(assembly.location) == "support:"+receiver:return true
 	# The foot progresses from its dispatch rig into its specific leg.

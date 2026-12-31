@@ -60,6 +60,13 @@ def build(chest, steps, trip):
                         slot["requires"] = [lot[lot.index(uid)-1]]
                 # Aim at the exposed face rather than through the bowl.
                 if family == "CH-814":
+                    # The pitched bounding box crosses the wooden ball.
+                    # Keep the stepped crown coaxial with the liner bore.
+                    x0,y0,z0 = chest["sources"][uid]["position"]
+                    slot["collision_shapes"] = [
+                        dict(type="cylinder", radius=r, height=h, rotation_degrees=[0,0,15],
+                             position=[round(2.45-x0-.258819*d,6), round(14.4-y0+.965926*d,6), -z0])
+                        for r,h,d in [(.09,.045,.3775),(.13,.025,.4125)]]
                     slot["target_offset"] = [-.02459, .09176, 0]
                 if family == "C-12040":
                     slot["target_offset"] = [0, .014, 0]
@@ -150,7 +157,7 @@ def arm_cable(origin):
 
 def on_stand(chest, joint, steps, trip):
     """Continue on the joint without changing its earlier completion milestone."""
-    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:]
+    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:12]
     before = joint["manual"][-1]["slots"]
     shown = ["CH-827-R__001", "CH-480__001"]
     for page in pages:

@@ -420,7 +420,7 @@ TRIP_GROUPS = (
     ("chest_ribs",),
     ("chest_beam",),
     ("chest_frame", "chest_covers"),
-    ("chest_neck", "chest_neck_walls", "chest_neck_on", "chest_turn", "chest_cup"),
+    ("chest_neck", "chest_neck_walls", "chest_neck_on", "chest_turn", "chest_cup", "chest_bearing", "chest_halves", "chest_trial", "chest_rack", "chest_spine", "chest_forks", "chest_plugs"),
     ("core", "booster_rings", "booster_turnover", "booster_chamber_second"),
     ("booster_frame", "booster_base", "booster_engine_chamber", "backpack"),
     ("left_arm", "right_arm", "pauldrons", "head", "head_sensors"),

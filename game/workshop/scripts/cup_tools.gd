@@ -8,11 +8,31 @@ const BED = "support:cup_trestles"
 const RACK = "support:cup_rack"
 var screws := []
 var stroke := 0.0
+const HALVES = ["socket_half_1","socket_half_2"]
+var timbers: StaticBody3D
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "cup_tools"
 	if not game.model.assemblies.has(ID):return
+	timbers = StaticBody3D.new()
+	add_child(timbers)
+	timbers.collision_layer = 0
+	timbers.visible = false
+	hardware.append(timbers.get_rid())
+	for side in [-1,1]:
+		var at := Vector3(-5.5+.422*side,1.04,19.685)
+		var size := Vector3(.096,.08,1.23)
+		var beam := MeshInstance3D.new()
+		var builder = preload("res://scripts/rig_builder.gd")
+		beam.mesh = builder.painted(builder.plain_box(size),"wood")
+		timbers.add_child(beam)
+		beam.position = at
+		var solid := CollisionShape3D.new()
+		solid.shape = BoxShape3D.new()
+		solid.shape.size = size
+		timbers.add_child(solid)
+		solid.position = at
 	screws = game.runtime.definition(ID).manual[3].slots
 	game.model.changed.connect(_sync)
 	_sync.call_deferred()
@@ -20,7 +40,8 @@ func setup(workshop: Node) -> void:
 func _where() -> String:return game.model.assemblies.get(ID,{}).get("location","")
 
 func _sync() -> void:
-	if hardware.is_empty():
+	_halves()
+	if hardware.size()==1:
 		var gear: Node3D = game.runtime.node("chest_gear")
 		if is_instance_valid(gear):hardware.append(gear.get_rid())
 	if _where() not in [RACK,BED]:return
@@ -35,11 +56,42 @@ func _sync() -> void:
 	body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,at)
 
+func _halves() -> void:
+	for id in HALVES:
+		if not game.model.assemblies.has(id):continue
+		var half: AnimatableBody3D = game.runtime.node(id)
+		var place: String = game.model.assemblies[id].location
+		if not is_instance_valid(half) or place not in ["support:"+id+"_rack","support:"+id+"_bed"]:continue
+		var route: Dictionary = Layout.layout().crane.tasks[id]
+		var pose := Layout.authored_pose(route.source_pose if place.ends_with("_rack") else route.receiver_pose)
+		if half.global_transform.is_equal_approx(pose):continue
+		half.global_transform = pose
+		half.force_update_transform()
+		PhysicsServer3D.body_set_state(half.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
+
+func physics(_delta: float) -> void:
+	if timbers==null:return
+	var ready: bool = game.equipment.get_equipment("socket_fork")._done("glide")
+	if ready==timbers.visible:return
+	timbers.visible = ready
+	timbers.collision_layer = PhysicsLayers.WORLD if ready else 0
+
+func start_error(uid: String) -> String:
+	if uid=="socket_ball" and game.equipment.get_equipment("socket_fork")._done("glide"):return "Use the trial hoist"
+	return ""
+
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	if _uid in HALVES:
+		if not game.equipment.get_equipment("socket_fork")._done("glide"):return "Push the ball handle"
+		if _uid==HALVES[1] and not game.model.milestone(HALVES[0],"lined"):return "Fit the first liner"
+		return ""
+	if _uid=="socket_ball":
+		if not start_error(_uid).is_empty():return start_error(_uid)
+		return "" if game.equipment.get_equipment("socket_fork")._done("bleed") else "Turn the bleed screw"
 	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
 	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"
 
-func seat_holds(_uid: String = "") -> bool:return false
+func seat_holds(_uid: String = "") -> bool:return _uid in HALVES
 
 func source_error(_uid: String = "") -> String:
 	return "" if game.equipment.get_equipment("socket_fork")._done("cup_up") else "Turn the saddle"

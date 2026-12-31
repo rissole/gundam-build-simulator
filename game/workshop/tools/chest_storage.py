@@ -19,7 +19,7 @@ BANK = dict(large=["H-20060", "H-24100"], medium=["H-06016", "H-06020", "H-08030
 
 
 # What the plan's boxes let in and the kit's shelves don't: this many stand there, not all four.
-FEW = {"CH-111": 2, "CH-201": 2}
+FEW = {"CH-111": 2, "CH-201": 2, "CH-821": 3}
 # These the floor hoist takes off their shelf by the top: they stand upright.
 PLUMB = {"CH-111"}
 
@@ -61,6 +61,9 @@ def plan_with_eye():
     for family in ("H-06030", "OR-150"):
         row = next(b["families"] for b in plan["bays"]["west"] if family in b["families"])
         row[row.index(family)] = None
+    # The camera took the second cabinet. Keep the socket pins together in 3E.
+    for number in ("D-16080", "D-40270"):
+        source[source.index(number)] = None
     for bank in json.loads((core_storage.ASSETS / "head/drawers.json").read_text()):
         row = next(b for b in plan["bays"]["west"] if b["z"] == bank["z"])
         assert row["kind"] == bank["kind"]
@@ -110,6 +113,8 @@ def bays():
     shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"][5:] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
     live = {item["part_id"] for item in data()["items"]}
+    for number in ("OR-010", "H-24200", "H-24300"):
+        low[low.index(number)] = None
     for side, column, index, family in head_places():
         row = out[side][column][1]
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
@@ -199,16 +204,22 @@ def cockpit():
 def shoulder_bays():
     """Aisle 3 east starts at -9.85. Preserve the approach and unstocked bays."""
     import csv
-    rows = [("L", [None, None]) for _ in range(3)]
+    rows = [("L", ["CH-821", "CH-842"]), ("T", ["CH-834"]), ("c", ["CH-848-R"]+[None]*11), ("f", [None]*5), ("f", [None]*5)]
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
             if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
-            kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
+            kind, places = rows[5 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
             places[int(row["place_from"]) - 1] = row["part_no"]
+    rows[5][1][46:52] = ["D-16080", "D-40270", "OR-010", "H-24200", "H-24300", "N-10"]
+    # Give the lip and spine separate uprights. In adjacent slots each
+    # hides the neighbouring race from an oblique approach.
+    assert rows[-1][1][5:7] == ["CH-843", "CH-832"]
+    rows[3][1][2], rows[4][1][2] = rows[-1][1][5:7]
+    rows[-1][1][5:7] = [None, None]
     # Adjacent rings in the narrow slots hide each other from oblique looks.
     # Spread them across the same two top shelves with empty slots between.
     first, second = rows[-2][1], rows[-1][1]
@@ -220,5 +231,5 @@ def shoulder_bays():
     second[8], second[5] = first[8:]
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
-    rows[7][1][-1] = "OR-240"
+    rows[9][1][-1] = "OR-240"
     return rows

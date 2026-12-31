@@ -40,6 +40,10 @@ static func path(crane, at: String, up: bool, action: String, p: float) -> float
 		start = 0
 	if action == "up":
 		return lerpf(0,1,clampf((p-.1)/.9,0,1)) if at == "source" else lerpf(seat,high,clampf((p-.1)/.9,0,1) if crane.config.spec.get("receiver_contact",false) else p)
+	if action == "down" and at=="receiver" and crane.task=="socket_ball" and p>.5:
+		# Ease the final straight stroke to rest in the greased liners.
+		var left := (1.0-p)*2.0
+		return seat-left*left*(2.0-left)
 	if action == "down":
 		return lerpf(1,0,minf(1,p/.9) if crane.config.spec.has("source_equipment") else p) if at == "source" else lerpf(high,seat,minf(1,p/.9) if crane.config.spec.get("receiver_contact",false) else p)
 	if action.begins_with("go:"):
