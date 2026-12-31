@@ -11,7 +11,7 @@ func run() -> void:
 		var error: String = stages.complete("cockpit_pedals")
 		expect(error.is_empty() and game.model.assemblies.pedal_plate.location=="station:pedal_rack","the next stage frees the bench: "+error)
 		await frames(4)
-		expect(progress.tracked().get("owner") == "chest_hub_motor" and progress.tracked().title == "Motor housing","the shoulder motor follows the pedals")
+		expect(progress.tracked().get("owner") == "seat_back" and progress.tracked().title == "Back hoop","the seat follows the pedals")
 		game.free()
 	var passed := checks.all(func(c):return c.passed)
 	print("PEDAL_STAGE ","PASS " if passed else "FAIL ",checks.size()," checks")

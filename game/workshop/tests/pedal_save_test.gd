@@ -3,7 +3,7 @@ extends "res://tests/kit/pedal_input.gd"
 ## the outstanding stroke. The cue walk independently checks all page boundaries.
 func run() -> void:
 	await begin()
-	expect(game.model.assemblies.pilot_seat.location=="station:seat_floor","earlier work supplied")
+	expect(game.model.milestone("cockpit_frame","panels") and game.model.assemblies.pilot_seat.location=="loose","earlier work supplied")
 	await supplied_to(3)
 	game.manual_progress.pin(Tray.AIR,3)
 	await frames(4)
@@ -23,7 +23,7 @@ func run() -> void:
 		driver.click(MOUSE_BUTTON_LEFT,false,false)
 		await frames(3)
 		var loaded: Node = await Roundtrip.boot_isolated(self,path)
-		expect(loaded.restored_save and loaded.model.assemblies.pilot_seat.location=="station:seat_floor","load the supplied work and both cylinders")
+		expect(loaded.restored_save and loaded.model.milestone("cockpit_frame","panels") and loaded.model.assemblies.pilot_seat.location=="loose","load the supplied work and both cylinders")
 		var bench_test: Node = loaded.equipment.get_equipment("pedal_bench")
 		expect(bench_test.made.keys()==["push","turn"] and bench_test.travel==0,"the screw stays in and an incomplete push resets")
 		loaded.manual_progress.pin(Tray.AIR,3)
