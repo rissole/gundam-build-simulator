@@ -234,7 +234,11 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
+			if key=="plate_pull0":
+				# Exposed end of the bottom strap, clear of the roller channel.
+				point.x -= .051
 			if key=="rail_return":
+				point += Vector3(0,-.026,.00975)
 				preload("res://scripts/equipment_button.gd").set_hold_handler(mesh,_return_rails)
 				result.append(control_entry(mesh,key,"Thumb tab",.075,{"point":point,"verb":"Hold",
 					"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"outline":true}))
@@ -251,6 +255,10 @@ func controls() -> Array[Dictionary]:
 				continue
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],
 				"outline":true,"input":"drag","drag_verb":trial.verb}
+			if key=="plate_pull0":
+				mesh.set_meta("sight_build",id)
+				extra.allowed = [mesh]
+				extra.allow_body_hit = true
 			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.065,extra))
 	return result
 

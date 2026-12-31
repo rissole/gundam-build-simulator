@@ -1,4 +1,5 @@
 ROUTINE = (
+    'belly_pull_input_test',
     'front_join_input_test',
     'hatch_seal_input_test',
     'hatch_input_test',
@@ -270,6 +271,9 @@ INTAKE_CUES = {
 }
 CUE_WALKS = {
     **INTAKE_CUES,
+    **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i==count else i}"
+       for stage, count in (("back_right",8),("back_left",5),("belly_rails",13))
+       for i in range(1,count+1)},
     **{f"cue_top_nose_{i}": f"top_nose:{i}:{9999 if i == 5 else i}" for i in range(1, 6)},
     **{f"cue_top_collar_{i}": f"top_collar:{i}:{9999 if i == 3 else i}" for i in range(1, 4)},
     **{f"cue_top_roof_{i}": f"top_roof:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
