@@ -2462,9 +2462,9 @@ def chest_base_tasks(layout, data, park):
         if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
         # Keep the deck east of the pads and north of the neck trestles.
         if spec.get("station"):beside = (1.95,1.45)
-        if spec.get("tie"):beside = (2.3,-1.2)
+        if spec.get("tie"):beside = (0,-2.6)
         if spec.get("roll_up"):beside = (0,2.65)
-        if "entry" in spec:beside = (1.5*spec["entry"],-2.2)
+        if "entry" in spec:beside = (2.6,0) if spec["entry"]>0 else (0,-2.6)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.

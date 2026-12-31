@@ -59,7 +59,7 @@ def build(chest, doc, steps, trip, lowered, stands):
                 doc["crane_rigging"][key].append(owner)
         before = "left_socket_rim" if owner=="chest_turn" else "pilot_door"
         at = next(i for i,c in enumerate(doc["cranes"]) if c["task"]==before)
-        if options.get("tie"):at += 1
+        if options.get("tie"):at += 2 if owner=="tie_left" else 1
         doc["cranes"].insert(at, dict(task=owner, title=title, load_uid=owner, owner=BASE, slot=owner,
             secured=secured, support=parent["location"][8:], payload="assembly", position=parent["home"],
             seat=[round(a+b,6) for a,b in zip(center,lowered)], seat_rotation=[0,0,0], points=points, **options))
@@ -79,7 +79,7 @@ def build(chest, doc, steps, trip, lowered, stands):
         marks[mark] = [owner,*bolts]
         flight = land(owner,title,prior,mark,dict(lid_front=[sign*.1625,.32,-.22],
             lid_rear=[sign*.1625,.32,.22], crown=[sign*.652502,.410519,0]),
-            rotation=[0,180 if not index else 0,0], source=fork, held=True, straight=.8, entry=sign)
+            rotation=[0,180,0], source=fork, held=True, straight=.8, entry=sign)
         release = flight.pop()
         page(stage,title,"Into the shoulder","Engage all three eyes. Lift to withdraw the stand screws. Slide the tongue in from the side.",
              [owner],flight,["chest_beam"],completed_by=dict(owner=BASE,slot=owner))

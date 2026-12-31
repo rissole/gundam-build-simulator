@@ -109,8 +109,8 @@
       "left_chest_turn",
       "back_right",
       "pilot_door",
-      "tie_left",
       "tie_right",
+      "tie_left",
       "panel_ch_901_001",
       "panel_ch_903_001",
       "panel_ch_905_001",
@@ -3587,11 +3587,11 @@
         },
         "chest_turn": {
           "side": [
-            0.563337,
+            1.0,
             0,
-            -0.826227
+            0.0
           ],
-          "offset": 2.662705,
+          "offset": 2.6,
           "deck_y": -2.58,
           "boarding_offset": [
             -0.15,
@@ -3612,11 +3612,11 @@
         },
         "left_chest_turn": {
           "side": [
-            -0.563337,
+            0.0,
             0,
-            -0.826227
+            -1.0
           ],
-          "offset": 2.662705,
+          "offset": 2.6,
           "deck_y": -2.58,
           "boarding_offset": [
             -0.15,
@@ -3661,11 +3661,11 @@
         },
         "tie_right": {
           "side": [
-            0.886585,
+            0.0,
             0,
-            -0.462566
+            -1.0
           ],
-          "offset": 2.594224,
+          "offset": 2.6,
           "deck_y": -1.52,
           "boarding_offset": [
             -0.15,
@@ -3686,11 +3686,11 @@
         },
         "tie_left": {
           "side": [
-            0.886585,
+            0.0,
             0,
-            -0.462566
+            -1.0
           ],
-          "offset": 2.594224,
+          "offset": 2.6,
           "deck_y": -1.52,
           "boarding_offset": [
             -0.15,
@@ -3985,8 +3985,8 @@
           "left_turn_stand",
           "back_right_stand",
           "pilot_door_rack",
-          "tie_left_bed",
           "tie_right_bed",
+          "tie_left_bed",
           "panel_ch_901_001_rack",
           "panel_ch_903_001_rack",
           "panel_ch_905_001_rack",
@@ -21447,7 +21447,7 @@
           ],
           "rotation_degrees": [
             0,
-            0,
+            180,
             0
           ]
         },
@@ -21506,12 +21506,12 @@
         "route_rotations": [
           [
             0,
-            0,
+            180,
             0
           ],
           [
             0,
-            0,
+            180,
             0
           ],
           [
@@ -22026,8 +22026,8 @@
       "left_chest_turn",
       "back_right",
       "pilot_door",
-      "tie_left",
       "tie_right",
+      "tie_left",
       "panel_ch_901_001",
       "panel_ch_903_001",
       "panel_ch_905_001",
