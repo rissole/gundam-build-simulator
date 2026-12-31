@@ -163,3 +163,4 @@ def build(chest, doc, steps, trip, down, up):
              [owner], [action], list(doc["assemblies"][owner]["slots"]))
         previous[:] = [owner]
     push("right")
+    cartridge("left", -1, 1.492)
