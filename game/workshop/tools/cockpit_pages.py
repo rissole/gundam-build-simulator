@@ -63,3 +63,4 @@ DOOR["racks"] = ("Line up the rack marks with the gear and screw down the lid.",
 DOOR["rods"] = ("Thread a fork onto each rod end and tighten the locknuts.", [])
 DOOR["join"] = ("Pin each fork to an eye and secure the four split pins.", [])
 DOOR["inside"] = ("Push the inside handle onto the square and tighten the end screw.", [])
+DOOR["throw"] = ("Turn the inside handle until both bolts clear the guides. Let go.", [('Turn', 'throw', 'CH-620')])
