@@ -1306,6 +1306,10 @@ func _empty() -> bool:
 
 func _waiting(key: String) -> bool:
 	var spec: Dictionary = tasks[key]
+	# The trial tool goes back to its cradle after the glide: its trip stays made.
+	if spec.load_uid=="socket_ball":
+		var fork = game.equipment.get_equipment("socket_fork")
+		if fork!=null and fork._done("glide"):return false
 	var at: String = _record(game.model,spec.load_uid).location
 	return at == "support:"+spec.source_support or at == "station:"+spec.source_support and game.model.milestone(spec.load_uid,"ready")
 
