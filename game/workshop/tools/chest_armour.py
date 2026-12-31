@@ -47,6 +47,7 @@ PAGES = [
     ('t4b', 'Screw down the rain bar and press the blank plug into the right wall.', 'Press', 'CH-919-K'),
     ('t4', 'Roll both stands in until the spacers meet the tunnel.', 'Push', ''),
     ('t5', 'Drive the four pins from inside the tunnel.', 'Drive', 'D-30150'),
+    ('t6', 'Tighten the eight long bolts through the spacers.', 'Tighten', 'H-16150'),
 ]
 
 
