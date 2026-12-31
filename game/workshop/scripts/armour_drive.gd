@@ -10,6 +10,7 @@ var made := {}
 var turning := ""
 var stroke := 0.0
 var stands := {}
+var web_forks := {}
 
 func setup(workshop: Node, floor_hoist: Node) -> void:
 	game = workshop
@@ -43,7 +44,10 @@ func _stand(id: String, side: int) -> void:
 	var roof := id==TOP
 	var width := 1.32 if roof else .43 if side==0 else .49
 	var depth := .85 if roof else .38
-	var high := 1.32 if roof else .425 if side==0 else .285
+	var high := 1.32 if roof else .425 if side==0 else .19
+	if not roof and side!=0:
+		web_forks[side] = Node3D.new()
+		frame.add_child(web_forks[side])
 	for sign_x in [-1,1]:
 		var x: float = sign_x*width
 		game.primitives.box(frame,Vector3(x,high-.04,0),Vector3(.085,.08,depth*2+.12),steel)
@@ -51,7 +55,7 @@ func _stand(id: String, side: int) -> void:
 			var z: float = sign_z*depth
 			var leg := high-.18
 			game.primitives.box(frame,Vector3(x,.1+leg/2,z),Vector3(.072,leg,.072),steel)
-			game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
+			if roof or side==0:game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
 			if roof:
 				_solid(frame,Vector3(x,high/2,z),Vector3(.14,high,.15))
 				game.primitives.box(frame,Vector3(x,.05,z),Vector3(.14,.10,.15),rubber)
@@ -68,7 +72,7 @@ func _stand(id: String, side: int) -> void:
 			frame.add_child(wheel)
 	for z in [-depth,depth]:
 		# The outer stands' cross bars run under the middle web, which hangs lower than the pads.
-		var bar := high-.12 if not roof and side!=0 else high-.05
+		var bar := high-.03 if not roof and side!=0 else high-.05
 		game.primitives.box(frame,Vector3(0,bar,z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
@@ -81,13 +85,13 @@ func _stand(id: String, side: int) -> void:
 				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
 				game.primitives.box(frame,Vector3(end*1.60,high+.08,z),Vector3(.04,.16,.09),steel)
 		if not roof and side!=0:
-			var fork := Vector3(-.25*side,high-.095,z)
-			game.primitives.box(frame,fork,Vector3(.22,.07,.14),pad)
+			var fork := Vector3(-.25*side,.19,z)
+			game.primitives.box(web_forks[side],fork,Vector3(.22,.07,.14),pad)
 			for jaw in [-1,1]:
-				game.primitives.box(frame,fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
+				game.primitives.box(web_forks[side],fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
 	frame.set_meta("player_name","Armour stand")
 	if roof:return
-	var base := high if side==0 else high-.065
+	var base := high
 	_solid(frame,Vector3.UP*base/2,Vector3(2*width+.08,base,2*depth+.08))
 	if side==0:
 		# Stops outside the tunnel floor, below the spacer tubes.
@@ -99,8 +103,8 @@ func _stand(id: String, side: int) -> void:
 	# middle web and a clear path from the front for the slotted shelves.
 	for end in [-1,1]:
 		var x: float = -.25*side+end*.061
-		game.primitives.box(frame,Vector3(x,.66,.56),Vector3(.065,.82,.07),steel)
-		game.primitives.box(frame,Vector3(x,.25,.47),Vector3(.065,.07,.25),steel)
+		game.primitives.box(frame,Vector3(x,.625,.56),Vector3(.065,.89,.07),steel)
+		game.primitives.box(frame,Vector3(x,.155,.47),Vector3(.065,.07,.25),steel)
 		game.primitives.box(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9),pad)
 		# The solid stands 4 mm back from the pad, so the web slides down the throat without touching.
 		_solid(frame,Vector3(x+.004*end,1.07,.16),Vector3(.09,.06,.9))
@@ -194,7 +198,11 @@ func _lay() -> void:
 			frame.collision_layer = PhysicsLayers.WORLD if available else 0
 			var at := body.global_position
 			at.y = 0
-			if id==FRONT:at.x += side*(1.545+_spread())
+			if id==FRONT:
+				at.x += side*(1.545+_spread())
+				# Once the hooks hold the frame, retract the lower jaws into
+				# the cross bars. The chin slides under the web at 196 mm.
+				if side!=0:web_forks[side].position.y = -.15*_amount("front_r5" if side==1 else "front_l2")
 			frame.global_position = at
 			PhysicsServer3D.body_set_state(frame.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,frame.global_transform)
 

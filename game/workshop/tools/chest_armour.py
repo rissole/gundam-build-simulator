@@ -157,6 +157,8 @@ def build(chest, steps, trip, frame):
                             "floor_hoist" if carry == "hoist" else "parts_trolley"])
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
+                            if family in ("CH-908-R", "CH-908-L"):
+                                spec["stood"] = [.55*side, 0, -.83]  # Outside the lift, facing the rim.
                             if uid == "CH-902-C__002":
                                 spec["stood"] = [-.7, 0, -.7]  # The chest on its lift stands straight behind this one.
                     fit(actions, uid, kind)
