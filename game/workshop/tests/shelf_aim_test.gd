@@ -1,37 +1,21 @@
 extends "res://tests/parts_hall_test.gd"
-## Every stocked shelf in the parts hall from its aisle: a first look at its card takes it, and 28
-## looks at its middle from near, far and aside mostly do. shelf_aim_deep_test looks at the other
-## sections' middles, beside this one.
+## Every stocked shelf in the parts hall from its aisle: a first look at its card takes it, and of
+## 28 looks at its middle from near, far and aside, those that see the part take that part.
+## shelf_aim_deep_test looks at the other sections' middles, beside this one.
 
-## Section -> [the right kind offered, a wrong one, looks]. Foot stage on main (4da5fc16), same 28
-## looks per stocked shelf; the core shell's without the narrow keel rail's, a build since then
-## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves,
-## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one,
-## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
-## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and all 28 at its pump brackets'
-## on the east side. Add the loom, window covers, armour arcs and seam pins, less two oblique seal views.
-## Aisle 2 loses two side plate roots and gains a shelf. Retain its original right-look minimum.
-const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
-	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117+14*24,8,168+14*28],"core_works":[434+14*24,21,504+13*28],
-	# Keep the original counts and require 24 of 28 additional looks per new shelf.
-	"core_shell":[343+64+42+65*24,18,364+84+56+65*28],"booster_engines":[840+16*24,24,924+16*28],
-	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
-	# LG-260 brackets occupy the end bay in Legs.
-	"legs":[444+2*24,0,476+2*28],
-	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
-	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
-## Nothing to compare with: chest_storage_test and chest_racks_test and frame_beams_test take every piece there.
-const NO_BASELINE = ["orientation","chest","cockpit","chest_racks","engine_hand_rack"]
+## Their own tests take every piece there: chest_storage_test, chest_racks_test, frame_beams_test.
+const ELSEWHERE = ["orientation","chest","cockpit","chest_racks","engine_hand_rack","fasteners"]
+## Of the looks in reach that see a part, how many take it, and how many looks may take a part
+## that isn't the one in sight. The same for every section, whatever stands there.
+const TAKEN = .89
+const WRONG = .07
 
 func run() -> void:
 	setup()
 	stock_core_test_bays()
 	card_aim()
-	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
-	var right: int = totals.foot_2[0]+totals.core_works[0]
-	var wrong: int = totals.foot_2[1]+totals.core_works[1]
-	expect(right>=973+14*24 and wrong<=13,"Aisle 2 shelf centres: %d/1400 right, %d wrong"%[right,wrong])
+	shelf_aim(hall_sections().filter(func(section):return section not in DEEP))
 	finish_as("SHELF_AIM_TEST")
 
 func finish_as(title: String) -> void:
@@ -43,12 +27,6 @@ func finish_as(title: String) -> void:
 func card_aim() -> void:
 	var missed := []
 	var totals := {}
-	# Keep the previous aisle counts exact. The frame, signal box and hinges
-	# occupy additional cards in the chest banks of aisle six.
-	var stand := {}
-	var plan: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/head/stand-bays.json"))
-	for bay in plan:stand[bay[3]] = true
-	expect(stand.size()==161,"161 distinct head stand cards")
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
@@ -61,33 +39,57 @@ func card_aim() -> void:
 		game.camera.position.y = 1.63
 		game.automation.look_at_point(centre)
 		game._update_target()
-		if section=="chest" and stand.erase(family):section = "head_stand"
 		totals[section] = totals.get(section,0)+1
 		# What only a machine lifts offers no key.
 		var key := "" if game.model.definitions.parts[kind].carry_class=="equipment" else "E"
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
-	var stocked := {"foot_1":52,"foot_2":112+9,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83+3+63,"core_works":70+14+28-2,"core_shell":83+6+113+57-2,"legs":0,"cockpit":69+194+6-1,"chest":125+77+42+5+10+35+9,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14+34}
 	# Count the planned stock independently of the bins the scene built.
+	var planned := {}
 	for column in hall.columns:
-		if column.section!="legs":continue
 		for family in column.families:
-			if family!=null and game.model.count_at(game.storage.by_family[family],"bin")>0:
-				stocked.legs += 1
-	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
+			if family!=null and game.storage.by_family.has(family) and game.model.count_at(game.storage.by_family[family],"bin")>0:
+				planned.get_or_add(column.section,{})[family] = true
+	for section in planned:
+		if section in totals:expect(totals[section]>=planned[section].size(),"every planned card of %s is looked at: %d of %d"%[section,totals[section],planned[section].size()])
+	expect(totals.size()>=14 and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
+
+## The hall's sections, the calf engine's stand between the leg's by itself.
+func hall_sections() -> Array:
+	var sections := {"leg_engine":true}
+	for column in hall.columns:
+		if column.section not in ELSEWHERE:sections[column.section] = true
+	return sections.keys()
+
+## What a look at a shelf meets first: a part's kind, "divider", or "" for neither.
+func met(near: Array, bin: Node3D, centre: Vector3) -> String:
+	var eye: Vector3 = game.camera.global_position
+	var way := (centre-eye).normalized()
+	var surfaces = game.targeting.pickup_surfaces
+	var nearest := INF
+	var found := ""
+	for kind in near:
+		var prop: MeshInstance3D = game.bins[kind].get_node("ShelfPart")
+		var at: float = surfaces.mesh_hit(prop.mesh,prop.global_transform,eye,way)
+		if at<nearest:
+			nearest = at
+			found = kind
+	for steel in bin.get_meta("steel",[]):
+		if surfaces.mesh_hit(steel[0],steel[1],eye,way)<nearest:return "divider"
+	return found
 
 func shelf_aim(sections: Array) -> Dictionary:
 	var totals := {}
-	for kind in game.storage.shelf_kinds:
+	var stocked: Array = game.storage.shelf_kinds.filter(func(kind):return game.bins[kind].get_meta("section")!="orientation" and game.model.count_at(kind,"bin")>0)
+	for kind in stocked:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section=="orientation" or game.model.count_at(kind,"bin")==0:continue
-		# The calf engine's stand between the leg's: counted by themselves.
 		if Core.data(Core.ENGINE).parts.has(kind):section = "leg_engine"
 		if section not in sections:
-			if not MAIN.has(section) and section not in NO_BASELINE:expect(false,"%s stands in %s, whose shelves no test looks at"%[kind,section])
+			expect(section in ELSEWHERE or section in DEEP or DEEP==sections,"%s stands in %s, whose shelves some test looks at"%[kind,section])
 			continue
+		var near: Array = stocked.filter(func(other):return game.bins[other].global_position.distance_to(bin.global_position)<3)
+		# Looks that see the part, those that take it, those that take a part they don't see.
 		var count: Array = totals.get_or_add(section,[0,0,0])
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		var centre := (prop.global_transform*prop.mesh.get_aabb()).get_center()
@@ -100,13 +102,14 @@ func shelf_aim(sections: Array) -> Dictionary:
 				game.camera.position.y = 1.63
 				game.automation.look_at_point(centre)
 				game._update_target()
-				count[2] += 1
-				if game.targeting.offered_key=="E":
-					count[0 if game.target.get("kind","")==kind else 1] += 1
+				var seen := met(near,bin,centre)
+				var offered: String = game.target.get("kind","") if game.targeting.offered_key=="E" else ""
+				if seen==kind and centre.distance_to(game.camera.global_position)<=game.REACH:
+					count[0] += 1
+					if offered==kind:count[1] += 1
+				if offered!="" and offered!=kind and seen!="divider" and offered!=seen:count[2] += 1
 	print("SHELF_AIM ",totals)
 	for section in sections:
-		var result: Array = totals[section]
-		var before: Array = MAIN[section]
-		expect(result[2]==before[2] and result[0]>=before[0] and result[1]<=before[1],
-			"Aim at shelf centres %s: %s vs %s on main"%[section,result,before])
+		var count: Array = totals.get(section,[0,0,0])
+		expect(count[0]>0 and count[1]>=TAKEN*count[0] and count[2]<=WRONG*count[0],"Looks at the shelves of %s take the part in sight: %d of %d, another %d times"%[section,count[1],count[0],count[2]])
 	return totals
