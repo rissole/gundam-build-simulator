@@ -9,7 +9,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## north of the first place it would come down on the finished chambers on the low bed, which are in the
 ## engines by the time the arms are built.
 func stops_at_floor() -> void:
-	for at in [Vector3(6,0,1),Vector3(10,0,10)]:
+	for at in [Vector3(6,0,0),Vector3(10,0,10)]: # south of the first the intakes' stand waits
 		ride.load_frame.origin=at+Vector3.UP*.6;ride.velocity=Vector3.ZERO;crane._refresh();await board()
 		var told:=0
 		game.scripted_controls[KEY_C]=true
@@ -23,7 +23,7 @@ func stops_at_floor() -> void:
 		expect(ride.phase=="fly" and low>=0.0 and low<.02 and ride._deck_world().y>0.0 and told>40,"held C at "+str(at)+" stops the arm rig on the floor and says so: its feet at %.3f, "%low+ride.phase+", told "+str(told)+" ticks "+ride.blocked_reason)
 		if at.x==6:
 			game.player.rotation.y=0
-			await steady_on_floor(KEY_A,"hip rig","Raise the crane","the arm rig: ")
+			await steady_on_floor(KEY_W,"hip rig","Raise the crane","the arm rig: ")
 		ride.load_frame.origin.y=.3;crane._refresh();await board()
 		await hold_key(KEY_SPACE,func():return ride.load_frame.origin.y>.5,90)
 		expect(ride.load_frame.origin.y>.5 and ride.blocked_reason.is_empty(),"held Space lifts it off again: "+ride.blocked_reason)

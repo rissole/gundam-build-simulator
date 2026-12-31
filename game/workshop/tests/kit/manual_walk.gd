@@ -431,7 +431,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
 				if not m.stored():return "The build missed its shelf"
-			m.work(owner,command)
+			# A page may work a piece of another build: the strap on the waist's page is the chest's.
+			var whose: String=objective.completed_by.get("owner","@self")
+			m.work(owner if whose=="@self" else whose,command)
 			return ""
 		"chamber_frames","engine_head":
 			if command in ["away","clear"] or command.ends_with("_off"):return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))

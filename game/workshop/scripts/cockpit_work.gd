@@ -1,6 +1,7 @@
 extends CraneParticipant
 ## Bench gear trains and the short manual coast on the lift's fixed track.
 const Shape = preload("res://scripts/rig_kit_shape.gd")
+const Sweep = preload("res://scripts/motion_sweep.gd")
 const FRAME = "cockpit_frame"
 const TRACK = "floor_track"
 # Rear beam centre. The wheels touch at design height 12.350.
@@ -438,6 +439,12 @@ func _door_parts() -> void:
 		if game.model.assemblies[id].parent!=FRAME:continue
 		game.runtime.node(id).global_transform = game.runtime.slot_pose(FRAME,id)
 		game.equipment.get_equipment("cockpit_bench")._show(id)
+
+## The door leaves its rack edge first, straight up between the rack's posts.
+func source_rests() -> Array[RID]:
+	var rests: Array[RID] = hardware.duplicate()
+	Sweep.collect_rids(game.equipment.get_equipment("cockpit_bench").door_rack,rests)
+	return rests
 
 func source_error(_uid: String = "") -> String:
 	return "" if made.has("eye_2") else "Fit both eyes"

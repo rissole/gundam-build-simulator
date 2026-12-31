@@ -95,6 +95,7 @@ def flight(owner, uid, source, part, side, index):
     seat[0] = round(seat[0]+SPREAD*side, 5)
     w, h, d = part["collision_shapes"][0]["size"]
     along = w > d
+    at = [at[0], round(at[1]+.003, 6), at[2]]  # off its bearers by a hair, or the lift counts them as in the way
     points = {"magnet_"+k: [sign*w*.24 if along else 0, h/2, 0 if along else sign*d*.24]
               for k, sign in (("a", -1), ("b", 1))}
     return dict(task=task, title=part["short_title"], load_uid=uid, owner=owner, slot=uid,
@@ -155,10 +156,14 @@ def build(chest, steps, trip, frame):
                             "floor_hoist" if carry == "hoist" else "parts_trolley"])
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
+                            if uid == "CH-902-C__002":
+                                spec["stood"] = [-.7, 0, -.7]  # The chest on its lift stands straight behind this one.
                     fit(actions, uid, kind)
                 # Keep the screw heads and press fits clear for working from inside.
                 if carry == "pocket":
                     spec["collision_shapes"] = []
+                if top and key == "c3" and uid.startswith("H-"):
+                    spec["target_offset"] = [0,.07,0]  # Seen from under the roof, below the ring that hides the hole.
                 if family in ("CH-906-H", "CH-906-E"):
                     # The middle of a bent wire is air. Give the loose lead a
                     # narrow grip at its centre instead of a solid metre-wide box.

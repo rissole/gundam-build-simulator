@@ -2386,6 +2386,7 @@ def chest_base_tasks(layout, data, park):
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
         if "armour_entry" in spec:
             task = layout["crane"]["tasks"][key]
+            if "mate_within" in spec:task["mate_within"] = spec["mate_within"]
             approach = spec["armour_entry"]
             if spec["rotation"] != spec["seat_rotation"] and "sling" not in spec:
                 lift.insert(0, up(1.5))

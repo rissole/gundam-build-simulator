@@ -204,10 +204,16 @@ func rider_faults(key: String) -> Array[String]:
 	var keep: String=crane.task;var held: Dictionary=crane.endpoints.duplicate(true);var station: String=crane.station;var phase: String=ride.phase
 	crane._select_route(key);crane.station="source";ride._configure_route();ride.phase="approach"
 	var last: int=crane.route.size()-1
+	# Up off the pickup, as held Space does it: the load leaves its stand, and platform and rider rise beside it.
+	for leg in ride._lift_through():
+		var from: Transform3D=crane.route[leg];var to: Transform3D=crane.route[leg+1]
+		for part in ["load","rider","platform"]:
+			var error: String=crane._sweep(from,to,leg==0) if part=="load" else ride._platform_sweep(crane._load_beam(from),crane._load_beam(to)) if part=="platform" else _part_sweep(part,from,to)
+			if not error.is_empty():faults.append("the "+part+" on the way up: "+error)
 	for leg in [last-2,last-1]:
 		var from: Transform3D=crane.route[leg];var to: Transform3D=crane.route[leg+1]
-		for part in ["hanger","rider","platform"]:
-			var error: String=ride._platform_sweep(crane._load_beam(from),crane._load_beam(to)) if part=="platform" else _part_sweep(part,from,to)
+		for part in ["load","hanger","rider","platform"]:
+			var error: String=crane._sweep(from,to) if part=="load" else ride._platform_sweep(crane._load_beam(from),crane._load_beam(to)) if part=="platform" else _part_sweep(part,from,to)
 			if not error.is_empty():faults.append("the "+part+(" on the way to the approach: " if leg==last-2 else " on the way down: ")+error)
 	faults.append_array(guide_faults())
 	ride.phase=phase

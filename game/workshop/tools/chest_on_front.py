@@ -80,6 +80,8 @@ def build(chest, doc, steps, trip, down, up):
                      seat=add(up if raised else down, centre), seat_rotation=[0,0,0],
                      source="armour_drive", secured=task, points=points, held=held,
                      armour_entry=approach or [[0,.5,0],[0,0,0]])
+        if owner == TOP:
+            route["mate_within"] = .42  # its rings pass the front's boxes 40 cm up; the parts themselves never meet
         if owner == chest_hatch.FRAME:
             # Rotate about the lug line, not the centre of the moving plate.
             a = math.radians(94)
@@ -118,8 +120,10 @@ def build(chest, doc, steps, trip, down, up):
                 doc["sources"][uid] = chest["sources"][uid]
             slots[uid] = spec
             fit(actions, uid, kind)
+            if uid.startswith("W-24"):
+                spec["target_offset"] = [0,.07,0]  # The hole itself is hidden behind the rail's lip.
             if uid.startswith(("H-","N-")):
-                spec["target_offset"] = [0,.015,0]
+                spec["target_offset"] = [0,.07 if uid.startswith("H-24100") else .015,0]
                 threaded.append(uid)
             previous[:] = [uid]
         if release:

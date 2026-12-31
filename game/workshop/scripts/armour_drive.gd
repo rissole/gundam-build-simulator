@@ -67,7 +67,9 @@ func _stand(id: String, side: int) -> void:
 			wheel.position = Vector3(x,.064,z)
 			frame.add_child(wheel)
 	for z in [-depth,depth]:
-		game.primitives.box(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06),steel)
+		# The outer stands' cross bars run under the middle web, which hangs lower than the pads.
+		var bar := high-.12 if not roof and side!=0 else high-.05
+		game.primitives.box(frame,Vector3(0,bar,z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
 			var rail := Vector3(0,high-.015,z*.75)
@@ -78,13 +80,14 @@ func _stand(id: String, side: int) -> void:
 				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
 				game.primitives.box(frame,Vector3(end*1.60,high+.08,z),Vector3(.04,.16,.09),steel)
 		if not roof and side!=0:
-			var fork := Vector3(-.25*side,high-.025,z)
+			var fork := Vector3(-.25*side,high-.095,z)
 			game.primitives.box(frame,fork,Vector3(.22,.07,.14),pad)
 			for jaw in [-1,1]:
 				game.primitives.box(frame,fork+Vector3(jaw*.036,.09,0),Vector3(.04,.11,.12),steel)
 	frame.set_meta("player_name","Armour stand")
 	if roof:return
-	_solid(frame,Vector3.UP*high/2,Vector3(2*width+.08,high,2*depth+.08))
+	var base := high if side==0 else high-.065
+	_solid(frame,Vector3.UP*base/2,Vector3(2*width+.08,base,2*depth+.08))
 	if side==0:
 		# Stops outside the tunnel floor, below the spacer tubes.
 		for end in [-1,1]:
@@ -98,7 +101,8 @@ func _stand(id: String, side: int) -> void:
 		game.primitives.box(frame,Vector3(x,.66,.56),Vector3(.065,.82,.07),steel)
 		game.primitives.box(frame,Vector3(x,.25,.47),Vector3(.065,.07,.25),steel)
 		game.primitives.box(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9),pad)
-		_solid(frame,Vector3(x,1.07,.16),Vector3(.09,.06,.9))
+		# The solid stands 4 mm back from the pad, so the web slides down the throat without touching.
+		_solid(frame,Vector3(x+.004*end,1.07,.16),Vector3(.09,.06,.9))
 
 func _solid(frame: Node3D, at: Vector3, size: Vector3) -> void:
 	var solid := CollisionShape3D.new()
@@ -204,6 +208,9 @@ func _lay() -> void:
 		var offset := 1.50-.75*_amount("roll_"+id)
 		stand.visible = true
 		stand.collision_layer = PhysicsLayers.WORLD
+		# The crane sets the intake down on it, so for that trip it is part of the lift.
+		var lift = game.equipment.get_equipment("chest_lift")
+		if lift!=null and at!="support:"+id+"_forks" and not lift.hardware.has(stand.get_rid()):lift.hardware.append(stand.get_rid())
 		stand.global_position = Vector3(seat.origin.x+.25*side,0,seat.origin.z-offset+.18)
 		if at=="support:"+id+"_forks":
 			seat.origin.z -= offset-.75*_amount("push_"+id)
@@ -458,6 +465,13 @@ func work(id: String, key: String) -> void:
 	_lay()
 	if key.begins_with("seat_"):game.refresh_assembly_collision(id)
 	game.components.invalidate_candidate_geometry()
+
+## The roof's lower lip hangs over the edge of the empty hatch trestles beside it, up to its first centimetres of lift.
+func source_rests() -> Array[RID]:
+	var rests: Array[RID] = hardware.duplicate()
+	var beside: Node = game.runtime.node("chest_gear")
+	if is_instance_valid(beside):rests.append(beside.get_rid())
+	return rests
 
 func source_error(uid: String = "") -> String:
 	if uid=="back_right" and not made.has("pair_backs"):return "Spread the plates"

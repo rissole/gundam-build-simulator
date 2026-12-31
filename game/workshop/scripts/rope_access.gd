@@ -416,16 +416,17 @@ func _predict_service(line: Vector3, target: Dictionary) -> bool:
 		# A horizontal capsule sweep stops at the first surface: this is the
 		# pose the player can hold by pumping into it, independent of ownership.
 		var feet=plumb-Vector3.UP*EYE
-		var direction=horizontal(point-plumb).normalized()
-		var motion=direction*SWING_CAP
-		# An empty-air extreme is transient; it cannot replace a held working
-		# pose. Only a surface the same input can brace against qualifies.
-		if not game.player.test_move(Transform3D(game.player.global_basis,feet),motion,collision) or absf(collision.get_normal().y)>=.65 or direction.dot(collision.get_normal())>=-.15:
-			eye_y-=SAMPLE_STEP;continue
-		motion=collision.get_travel()
-		var braced=plumb+motion
-		var length=line.distance_to(braced-Vector3.UP*(EYE-HARNESS))
-		if horizontal(motion).length()<=swing_radius(length)+.001 and length<=line.y-HARNESS and _sees(braced,target):return true
+		var straight=horizontal(point-plumb).normalized()
+		# A player who swings in a little to one side sees past what hides the point dead ahead.
+		for turn in [0.0,.2,-.2,.4,-.4]:
+			var direction=straight.rotated(Vector3.UP,turn)
+			# An empty-air extreme is transient; it cannot replace a held working
+			# pose. Only a surface the same input can brace against qualifies.
+			if not game.player.test_move(Transform3D(game.player.global_basis,feet),direction*SWING_CAP,collision) or absf(collision.get_normal().y)>=.65 or direction.dot(collision.get_normal())>=-.15:continue
+			var motion=collision.get_travel()
+			var braced=plumb+motion
+			var length=line.distance_to(braced-Vector3.UP*(EYE-HARNESS))
+			if horizontal(motion).length()<=swing_radius(length)+.001 and length<=line.y-HARNESS and _sees(braced,target):return true
 		eye_y-=SAMPLE_STEP
 	return false
 

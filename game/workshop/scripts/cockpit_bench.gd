@@ -20,6 +20,7 @@ var released := false
 var returning := false
 var lamps := {}
 var pinions := {}
+var door_rack: Node3D
 var fittings: Node3D
 var jaws: Node3D
 var mat: MeshInstance3D
@@ -37,11 +38,13 @@ func setup(workshop: Node) -> void:
 	if recipes.is_empty():return
 	# The door stands on edge at the free end of Workbench 4.
 	var steel: Material = game.material(Color("32434b"))
-	game.box(self,Vector3(22.635,.05,1.75),Vector3(.46,.1,1.06),steel,true)
+	door_rack = Node3D.new()
+	add_child(door_rack)
+	game.box(door_rack,Vector3(22.635,.05,1.75),Vector3(.46,.1,1.06),steel,true)
 	for end in [-1,1]:
 		var foot := Vector3(22.635,.05,1.75+.48*end)
 		for side in [-1,1]:
-			game.box(self,foot+Vector3(.06*side,.14,0),Vector3(.035,.22,.09),steel,true)
+			game.box(door_rack,foot+Vector3(.06*side,.14,0),Vector3(.035,.22,.09),steel,true)
 	# Rubber rests at both ends of each tongue keep the two test leads free.
 	for i in 5:
 		var x := -.024-.103*i

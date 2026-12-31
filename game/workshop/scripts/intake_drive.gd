@@ -42,10 +42,10 @@ func _stand(at: Vector3, side_x: float) -> void:
 	body.set_meta("player_name","Intake stand")
 	var solid := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(.95,.25,.69)
+	box.size = Vector3(.95,.24,.69)  # a centimetre under the pads: the intake must lift off them
 	solid.shape = box
 	body.add_child(solid)
-	body.position = middle+Vector3.UP*.125
+	body.position = middle+Vector3.UP*.12
 	add_child(body)
 
 func _rack_error(_id: String) -> String:return "Use the bench"

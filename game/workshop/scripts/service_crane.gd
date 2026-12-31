@@ -1041,10 +1041,12 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 				Sweep.collect_rids(game.runtime.node(part),result)
 		if mating_body != null:
 			var offset := frame.origin-receiver_pose.origin
-			var mate := offset.length()<.30
+			# A deep load meets the coarse solids round its seat higher up; its route says from where.
+			var mate := offset.length()<float(config.spec.get("mate_within",.30))
 			if config.spec.has("level_contact"):
 				var level: Dictionary = config.spec.level_contact
-				mate = _level_over(frame,receiver_pose,level.seat)
+				# Straight above it, or the last hand of a slide home from the side.
+				mate = _level_over(frame,receiver_pose,level.seat) or offset.length()<.10
 				if _level_over(frame,source_pose,level.lift):
 					for rest in level.rests:result.append(game.leg_layout.blockout.pieces[rest].body.get_rid())
 			elif config.spec.get("flange_shoes",false):
