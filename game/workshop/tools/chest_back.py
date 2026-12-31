@@ -132,6 +132,9 @@ def build(chest, steps, units):
             family = chest["sources"][uid]["family"]
             part = chest["parts"][family.lower()]
             spec = dict(accepts=family.lower(), label=part["title"], pose_source=uid, requires=before)
+            if uid in ("H-08050__CH014", "H-08050__CH027"):
+                # At the crown bend the upper skin hides the inboard hole.
+                spec["target_offset"] = [0, .07, 0]
             if family in FLAT:
                 midpoint, height, depth = FLAT[family]
                 width = part["collision_shapes"][0]["size"][0]

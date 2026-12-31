@@ -8,12 +8,12 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | cockpit_hinges | 1–7, 9 | 7–8 | 7–8 | 8 | — | — |
 | top_frame | — | 1–4 | 1–4 | 1 | — | — |
 | top_roof | — | 1–4 | 1–4 | 1–2 | — | — |
-| top_nose | — | 1–5 | 1–2, 5 | — | 3–4 | — |
-| front_frame | 1–2 | 1, 3, 6 | 1, 3, 6 | — | — | 4–5 |
+| top_nose | — | 1–5 | 1–5 | 3–4 | — | — |
+| front_frame | 1–2 | 1, 3–6 | 1, 3–6 | — | — | — |
 | front_left | 1–2 | 3–7 | 3–7 | 6–7 | — | — |
-| front_plates | — | 1–3, 7 | 1–3, 7 | 1, 7 | — | 4–6 |
-| front_tunnel | — | 1 | 1 | — | — | 2–4 |
-| front_join | — | 1–2 | 1–2 | — | — | 3–4 |
+| front_plates | — | 1–7 | 1–7 | 1, 7 | — | — |
+| front_tunnel | — | 1–4 | 1–4 | — | — | — |
+| front_join | — | 1–4 | 1–4 | — | — | — |
 | hatch_catch | — | 1 | 1 | — | — | 2 |
 | hatch_opener | — | 1–2, 5 | 1–2, 5 | — | — | 3–4, 6 |
 | hatch_frame | — | 1–2, 5, 7 | 1–2, 5, 7 | — | — | 3–4, 6 |
@@ -25,8 +25,8 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | chest_ties | — | 1–2, 4–5 | 1–2, 4–5 | 5 | — | 3 |
 | cockpit_windows | — | 1–2, 5–6 | 1–2, 5–6 | — | — | 3–4 |
 | cockpit_ride | — | 1–2, 4 | 1–2, 4 | — | — | 3 |
-| back_right | — | 1, 4, 7 | 1, 4, 7 | 7 | — | 2–3, 5–6, 8 |
-| back_left | — | 1, 5 | 1 | — | 5 | 2–4 |
+| back_right | — | 1, 4, 7–8 | 1, 4, 7–8 | 7 | — | 2–3, 5–6 |
+| back_left | — | 1, 5 | 1, 5 | 5 | — | 2–4 |
 | chest_backs | — | 1–2 | 1–2 | 1–2 | — | — |
 | left_chest_shoulder | — | 1–4 | 1–4 | 4 | — | — |
 | left_chest_rack | — | 1–2 | 1–2 | — | — | — |
@@ -39,7 +39,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Front armour boxes hid cams, trim and a screw. Applied the same visible mesh check to the front on its stand. Left 7 and plates 7 passed. Plates 1 cams passed. Both chin plates now hang from the forward rim and clear the chest lift at an angle. Lowered the outer stand rails, with the lower jaws retracting when the hooks engage. Front plates 1 and 2 and frame 1 passed. Left 6 accepted the chin. Both upper forks overlapped the lower face plate by 90 mm. Shortened the tips by 120 mm. Left 6 and 7 and plates 3 passed.
 - The skins’ axis-aligned boxes hit the rails and hid ribs and fittings. Measured bounds in the bed frame from the exported vertices. Plates 1–3 and panel 1 passed with oriented boxes.
 - Ties 5 was skipped because supplied assembly marked all six tie threads wound. Restored the hand placement state for the tie parts. All six winding objectives and ties 4 passed.
-- The walk completed the pump with the hoist parked and the frame still down. It now aligns, raises and lowers the hoist, checking the straps at the hook. The strap webbing could not take an outline, so a shared steel eye carries the cue. Right 7 passed, left 5 reached the screw row but CH027 is hidden. Nose 3 and 4 meet the forward crossbar. The walk assumed every machine action had an explicit completion condition. It now uses the page owner for a seat without one. Both back delivery pages passed. Shoulder 4 was supplied already plugged before any bolts were fitted. Supply and restore now leave the connector loose until the four bolts are tight. Pages 4 and 3 passed.
+- The walk completed the pump with the hoist parked and the frame still down. It now aligns, raises and lowers the hoist, checking the straps at the hook. The strap webbing could not take an outline, so a shared steel eye carries the cue. Right 7 passed, left 5 reached the screw row but CH027 was hidden. Moving the aim point 70 mm along the axis gave 30 clear views in 130 samples. Left 5 and right 8 passed. Nose 3 and 4 meet the forward crossbar. The walk assumed every machine action had an explicit completion condition. It now uses the page owner for a seat without one. Both back delivery pages passed. Shoulder 4 was supplied already plugged before any bolts were fitted. Supply and restore now leave the connector loose until the four bolts are tight. Pages 4 and 3 passed.
 - Roof 2 placed the lifting eyes over air. Moving the eyes onto the ring web 380 mm out gave five clear hoist angles per half in 32 samples. Roof 2 and 3 passed.
 - Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 
