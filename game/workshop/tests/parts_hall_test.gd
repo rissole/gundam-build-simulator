@@ -125,6 +125,13 @@ func stock_core_test_bays() -> void:
 	game.storage.refresh()
 
 func sections_of(family: String) -> Array:
+	if family in "CH-979-B D-04030 D-06025 D-08045 H-06010 H-06035 H-10080 H-12120 R-14".split(" "):return ["foot_2"]
+	if family in "CH-601-L CH-602 CH-663 CH-751 CH-752 CH-921 CH-925 CH-927 D-12022".split(" "):return ["cockpit"]
+	if family in "CH-604 CH-607 CH-608 CH-609 CH-610 CH-611 CH-612 CH-613 CH-614 CH-615 CH-616 CH-617 CH-618 CH-619 CH-620 CH-623 CH-624 CH-625 CH-626 CH-627 CH-631 CH-634 CH-635 CH-639 CH-640 CH-652 CH-658 CH-665 CH-682 CH-683 CH-684 CH-756 CH-757 CH-758 CH-762 CH-763 CH-764 CH-765 CH-766 CH-767 CH-768 CH-769 CH-770 CH-772 CH-773 CH-774-A CH-774-B CH-775 CH-776 CH-777 CH-778-A CH-778-B CH-779-A CH-779-B CH-779-D CH-907 CH-918-B CH-920-R CH-992-R CH-993-L CH-993-R CH-994-L CH-994-R".split(" "):return ["leg_drives"]
+	if family in "CH-632 CH-633 CH-636 CH-637 CH-638 CH-653 CH-655 CH-656 CH-659 CH-660 CH-661 CH-662 CH-664 CH-671 CH-673 CH-674 CH-675 CH-677 CH-904 CH-920-L CH-952-L CH-952-R CH-953 CH-971-L CH-971-R CH-974-A CH-996-L CH-996-R".split(" "):return ["core_works"]
+	if family in "CH-601-R CH-603 CH-621 CH-651 CH-654 CH-666 CH-667 CH-669 CH-670 CH-681 CH-685 CH-779-C CH-906-A CH-906-B CH-906-C CH-906-D CH-906-E CH-906-F CH-906-G CH-906-J CH-907-S CH-918-A CH-918-C CH-918-D CH-918-E CH-919-F CH-919-J CH-919-K CH-924 CH-927-B CH-934-A CH-934-B CH-936-A CH-937-A-L CH-937-A-R CH-937-B CH-937-C CH-937-D CH-943 CH-946 CH-947 CH-948 CH-960-L CH-960-R CH-977-B CH-978-D CH-978-F CH-992-L CH-997-L CH-997-R CH-998-L CH-998-R D-30150 H-10090 H-12150 H-16030 H-16150".split(" "):return ["core_shell"]
+	if family in "CH-753 CH-754 CH-755 CH-760 CH-761 CH-923 D-08050 H-08012 OR-016 P-02012".split(" "):return ["chest"]
+	if family in "CH-926 CH-932-B CH-954 CH-955 CH-956 CH-957-L CH-957-R CH-958 CH-961 CH-962 CH-964-L CH-964-R CH-965 CH-966 CH-969 CH-970-A CH-970-B CH-970-C CH-970-D CH-970-E CH-972 CH-973-A CH-973-C CH-973-D CH-973-E CH-974-B CH-976-L CH-976-R CH-977-E CH-977-F CH-977-G CH-977-H CH-978-E CH-978-G".split(" "):return ["booster_engines"]
 	# One home per shared number, including the builds waiting in the deep aisles.
 	if family in "CH-989-R CH-989-L CH-879-D".split(" "):return ["leg_drives"]
 	if family in "CH-891-A CH-895-A CH-895-C CH-335-R CH-335-L CH-323-R CH-323-L CH-892-A CH-892-B CH-892-C CH-190 CH-982-R CH-984-R CH-858 CH-984-L CH-982-L".split(" "):return ["core_works"]
@@ -210,7 +217,7 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
-		if section in ["chest","cockpit","core_shell","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
+		if section in ["chest","cockpit","core_shell","booster_engines"] or (Core.data(Core.ENGINE).parts.has(kind) or Core.data(Core.CHEST).parts.has(kind)) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)

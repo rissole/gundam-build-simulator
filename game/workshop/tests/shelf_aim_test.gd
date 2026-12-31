@@ -10,10 +10,11 @@ extends "res://tests/parts_hall_test.gd"
 ## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
 ## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and all 28 at its pump brackets'
 ## on the east side. Add the loom, window covers, armour arcs and seam pins, less two oblique seal views.
+## Aisle 2 loses two side plate roots and gains a shelf. Retain its original right-look minimum.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
-	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117+3*24,8,168+3*28],"core_works":[434+14*24,21,504+14*28],
+	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117+14*24,8,168+14*28],"core_works":[434+14*24,21,504+13*28],
 	# Keep the original counts and require 24 of 28 additional looks per new shelf.
-	"core_shell":[343+64+42+38*24,18,364+84+56+38*28],"booster_engines":[840+14*24,24,924+14*28],
+	"core_shell":[343+64+42+65*24,18,364+84+56+65*28],"booster_engines":[840+16*24,24,924+16*28],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
 	"legs":[444,0,476],
@@ -30,7 +31,7 @@ func run() -> void:
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]
 	var wrong: int = totals.foot_2[1]+totals.core_works[1]
-	expect(right>=973+14*24 and wrong<=13,"Aisle 2 shelf centres: %d/1428 right, %d wrong"%[right,wrong])
+	expect(right>=973+14*24 and wrong<=13,"Aisle 2 shelf centres: %d/1400 right, %d wrong"%[right,wrong])
 	finish_as("SHELF_AIM_TEST")
 
 func finish_as(title: String) -> void:
@@ -66,8 +67,8 @@ func card_aim() -> void:
 		var key := "" if game.model.definitions.parts[kind].carry_class=="equipment" else "E"
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
-	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83+3,"core_works":70+14,"core_shell":83+6+113,"legs":0,"cockpit":69+194,"chest":125+77+42+5+10+35,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14}
+	var stocked := {"foot_1":52,"foot_2":112+9,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
+		"leg_drives":83+3+63,"core_works":70+14+28-2,"core_shell":83+6+113+57-2,"legs":0,"cockpit":69+194+7-1,"chest":125+77+42+5+10+35+10,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14+34}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue
