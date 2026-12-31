@@ -36,8 +36,10 @@ COCKPIT_PINS = ["OR-050", "R-25", "D-16080", "D-20100"]
 HEAD_BANK = ["C-12030", "D-12030", "H-06012", "H-10100", "L-08020"]
 
 
-def head_places():
-    return json.loads((core_storage.ASSETS / "head/stand-bays.json").read_text())
+def head_places(section="chest"):
+    """Aisle six uses the chest plan's face and column. Aisle two has its own cabinet."""
+    places = json.loads((core_storage.ASSETS / "head/stand-bays.json").read_text())
+    return [row for row in places if ("foot_2" if row[0] == "foot_2" else "chest") == section]
 
 
 # Spare pitches beyond the power core stock. Keep the panels in pairs.
@@ -150,10 +152,9 @@ def bench_stock(columns):
     cabinet = by_key["foot_2", "west", -3.45, "d"]
     assert cabinet["families"] == [None]*3 and not cabinet.get("rests")
     drawers = [None]*len(core_storage.KINDS["h"][1])
-    for side, column, index, family in head_places():
-        if side == "foot_2":
-            assert column == 0 and drawers[index] is None
-            drawers[index] = family
+    for _, column, index, family in head_places("foot_2"):
+        assert column == 0 and drawers[index] is None
+        drawers[index] = family
     cabinet.update(type="h", families=drawers)
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     poses = core_storage.shelved(head, [("h", drawers)], set(drawers) - {None})
@@ -207,7 +208,7 @@ def plan_with_eye():
                 numbers.remove(f)
     # The oversize shells wait on dedicated stand supports like the side beams.
     supported = {i["part_id"] for i in eye["items"] if i.get("location", "").startswith("support:")}
-    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | supported
+    assert numbers == {n for _, _, _, n in head_places() + head_places("foot_2")} | set(HEAD_BANK) | supported
     # The neck now fills the first cabinet and one upright slot. Split the
     # unused double bay opposite into drawers and slots of the same width.
     east = plan["bays"]["east"]
@@ -259,8 +260,6 @@ def bays():
     for number in ("OR-010", "H-24200", "H-24300"):
         low[low.index(number)] = None
     for side, column, index, family in head_places():
-        if side == "foot_2":
-            continue
         row = out[side][column][1]
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
         row[index] = family
@@ -287,7 +286,7 @@ def stocked():
 def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
-    families = {n for side, _, _, n in head_places() if side != "foot_2"}
+    families = {n for _, _, _, n in head_places()}
     poses = core_storage.shelved(data(), rows+cockpit()+EAST+BACK+shoulder_bays()+[bay for bay in EXTRA if bay not in EAST_3], set(stocked()) - families, FEW, PLUMB)
     # The top deck stops at 1.95 m. Allow the projecting flange below
     # the ceiling when choosing the side covers' lean.
@@ -302,6 +301,9 @@ def shelved():
     for family, mm in {"551": -3.7, "842": -6.6}.items():
         rail = poses["CH-"+family]["rail"]
         rail[1] = round(rail[1]+mm/1000, 4)
+    # The lower bar rests on the rail at the back of the sloping flange.
+    from leg_engine_storage import bearing
+    poses["CH-282"]["rail"] = bearing("CH-282", poses["CH-282"], data())
     stand = core_storage.shelved(head, rows, families)
     # The arch foot sets the box depth. At rail height the web sits
     # 16 mm farther forward, so bring the rubber up to the web.

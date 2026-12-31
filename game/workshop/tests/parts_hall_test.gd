@@ -126,6 +126,10 @@ func stock_core_test_bays() -> void:
 
 func sections_of(family: String) -> Array:
 	if family in bridge_drawers:return ["foot_2"]
+	if family=="CH-281":return ["cockpit"]
+	if family in ["CH-283","CH-284"]:return ["core_shell"]
+	if family in ["CH-896","CH-897"]:return ["booster_engines"]
+	if family=="CH-898":return ["leg_drives"]
 	if family in ["CH-778-C","CH-628","CH-629"]:return ["hip_1"]
 	if family in "CH-641 CH-676 CH-979-B D-04030 D-06025 D-08045 H-06010 H-06035 H-10080 H-12120 R-14".split(" "):return ["foot_2"]
 	if family in ["CH-601-R", "CH-924"]:return ["legs"]
