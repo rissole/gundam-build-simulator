@@ -44,7 +44,7 @@ stage cases until their specific checks have replacements. See the
 `.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
 in 32 parts side by side (`run_regressions.py --jobs 4 --saves-made --shard 1/32` … `32/32`), dealt out by
 `tests/case_seconds.json` (`tools/ci_seconds.py <run id>` writes it from a finished run), and on `swarm/**` also
-`run_review.py origin/main...HEAD --no-regressions` in five parts. It uses the same Godot version as the Mac.
+`run_review.py origin/main...HEAD --no-regressions` in ten parts. It uses the same Godot version as the Mac.
 
 The runner batches cases of one save, starting with the deepest prerequisites.
 Run without `--saves-made`, a shard makes its own chain of saves.
