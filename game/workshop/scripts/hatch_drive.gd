@@ -148,6 +148,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 			if turning=="hatch_rods":pose.origin.x -= .04*(1-stroke)
 			else:pose.origin.z += .028*(1-stroke)*(-1 if turning=="hatch_recess" else 1)
 		"tap":pose.origin.z -= .04*(1-stroke)
+		"light":pose.origin.z -= .012*stroke
 		"smooth":pose.origin.z -= .035*(1-stroke)
 		"slide":pose.origin.x += (.21 if id==OPENER else -.08)*(1-stroke)
 		"wind":pose.basis = Basis(Vector3.RIGHT,4*TAU*stroke)*pose.basis
@@ -162,6 +163,8 @@ func _show(id: String) -> void:
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
 			mesh.transform = game.runtime.local_slot_pose(id,sid)
+			if sid.begins_with("CH-894-B"):
+				mesh.material_override = game.material(Color("42e876"),.1,true) if turning=="hatch_lamp" and stroke>.35 else null
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
