@@ -2,12 +2,12 @@ extends Node3D
 ## Proof dial and transfer fixtures. A load leaves a rest only after the sling takes it.
 const Layout = preload("res://scripts/hangar_layout.gd")
 const BALL = "socket_ball"
-const A = "socket_half_1"
-const B = "socket_half_2"
-const CRANE = {"lower_first":"trial_lower_first","lower_second":"trial_lower_second",
+var A := "socket_half_1"
+var B := "socket_half_2"
+var CRANE := {"lower_first":"trial_lower_first","lower_second":"trial_lower_second",
 	"hook_ball":"trial_pull","pull":"trial_pull","slack":"trial_pull"}
 const HOOK = "socket_sling"
-const ROUTES = {
+var ROUTES := {
 	"hang_inner":[A,A+"_bed",A+"_peg"],
 	"hang_outer":[B,B+"_bed",B+"_peg"],
 	"sling_outer":[B,B+"_peg",HOOK],
@@ -20,8 +20,8 @@ const ROUTES = {
 	"lower_first":[A,A+"_bed",A+"_rim"],
 	"lower_second":[B,B+"_bed",B+"_rim"],
 }
-const CENTRE = Vector3(-.238482,1.29735,6.03)
-const AXIS = Vector3(.258819,-.965926,0)
+var CENTRE := Vector3(-.238482,1.29735,6.03)
+var AXIS := Vector3(.258819,-.965926,0)
 var stand: Node
 var game: Node
 var handle: MeshInstance3D
@@ -36,7 +36,7 @@ var lamp: MeshInstance3D
 var clamps := []
 var tray := []
 var peg: MeshInstance3D
-const PARK = Vector3(-1.52,0,1.05)
+var PARK := Vector3(-1.52,0,1.05)
 
 func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
@@ -47,11 +47,21 @@ func box(at: Vector3, size: Vector3, colour := Color("596672")) -> MeshInstance3
 	paint.albedo_color = colour
 	piece.material_override = paint
 	add_child(piece)
-	piece.position = at
+	piece.position = stand.point(at)
 	return piece
 
 func setup(fork: Node) -> void:
 	stand = fork
+	if not stand.side.is_empty():
+		for key in CRANE:CRANE[key] = stand.side+CRANE[key]
+		for trip in ROUTES.values():
+			for i in trip.size():
+				if trip[i].begins_with("socket_half_"):trip[i] = stand.side+trip[i]
+		A = stand.side+A
+		B = stand.side+B
+		CENTRE = stand.point(CENTRE)
+		AXIS.x *= -1
+		PARK.x *= -1
 	game = fork.game
 	top_level = true
 	global_transform = Transform3D.IDENTITY
@@ -70,7 +80,7 @@ func setup(fork: Node) -> void:
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
 	add_child(dial)
-	dial.position = at+Vector3(0,-.074,.048)
+	dial.position = stand.point(at+Vector3(0,-.074,.048))
 	dial.pixel_size = .00135
 	dial.font_size = 31
 	# Four holes in a parking plate beside the rim, in their original pattern.
@@ -83,10 +93,10 @@ func setup(fork: Node) -> void:
 	visible = false
 
 func pose(id: String, place: String) -> Transform3D:
-	var route: Dictionary = Layout.layout().crane.tasks[id]
+	var route: Dictionary = Layout.layout().crane.tasks[stand.side+BALL if id==BALL else id]
 	if place.ends_with("_peg") or place.ends_with("_saddle"):
 		var outer := (id==B) != place.ends_with("_saddle")
-		var seat: Transform3D = stand.body.global_transform*Transform3D(Basis.IDENTITY,Vector3(.2103,-.4574,-.632 if outer else -.442))
+		var seat: Transform3D = stand.body.global_transform*Transform3D(Basis.IDENTITY,Vector3(.2103 if stand.side.is_empty() else -.0547,-.4574,-.632 if outer else -.442))
 		if place.ends_with("_saddle"):seat.origin += rack.position
 		return seat
 	if place.ends_with("_rim"):
@@ -126,8 +136,8 @@ func update(key: String, p: float) -> void:
 	show_rack(key)
 	if stand._done("stow"):
 		if lamp==null:lamp = box(Vector3.ZERO,Vector3.ONE*.024,Color.LIME_GREEN)
-		lamp.global_position = game.runtime.slot_pose(stand.ID,"CH-823__001").origin+Vector3.FORWARD*.058
-		lamp.visible = stand._on(["CH-824__001"],game.model)
+		lamp.global_position = game.runtime.slot_pose(stand.ID,stand.part("CH-823__001")).origin+Vector3.FORWARD*.058
+		lamp.visible = stand._on([stand.part("CH-824__001")],game.model)
 	for clamp in clamps:
 		clamp.visible = fraction("clamp_bridge")>0 and not stand._done("bridge_screws")
 		clamp.position.y = .39+.1*(1-fraction("clamp_bridge"))
@@ -137,7 +147,7 @@ func update(key: String, p: float) -> void:
 	var tension := p if key=="pull" else (1-p if key=="slack" else 0.0)
 	var angle := lerpf(-1.1,1.1,tension)
 	needle.rotation.z = -angle
-	needle.position = Vector3(.29,1.31,6.60)+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
+	needle.position = stand.point(Vector3(.29,1.31,6.60))+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
 	dial.text = "%d kg"%roundi(500*tension)
 	handle.rotation.x = tension
 	if key in CRANE:
@@ -238,7 +248,7 @@ func build_rack() -> void:
 	var solid := CollisionShape3D.new()
 	solid.shape = BoxShape3D.new()
 	solid.shape.size = Vector3(1.04,1.04,.67)
-	solid.position = Vector3(-1.29,.52,6.57)
+	solid.position = stand.point(Vector3(-1.29,.52,6.57))
 	rack.add_child(solid)
 	rack.visible = false
 	rack.collision_layer = 0
@@ -266,7 +276,7 @@ func show_rack(_key: String) -> void:
 	peg.material_override.albedo_color = Color.LIME_GREEN if stand._done("draw_inner") or stand._done("draw_outer") and not stand._done("clear_slide") else Color.ORANGE
 	var pull := fraction("draw_outer")+fraction("draw_inner")
 	var slide := smoothstep(.32,.64,pull)-fraction("clear_slide")+smoothstep(1.32,1.64,pull)-fraction("stow")
-	rack.position = PARK+Vector3.RIGHT*1.52*slide
+	rack.position = PARK-Vector3.RIGHT*PARK.x*slide
 	for i in 2:
 		var id := B if i==0 else A
 		var lock := "lock_deep" if i==0 else "lock_near"
@@ -274,7 +284,7 @@ func show_rack(_key: String) -> void:
 		var jaw: MeshInstance3D = saddles[i]
 		var open := 1.0-fraction(lock)
 		jaw.rotation.z = 1.05*open
-		jaw.position.x = -1.512-.065*open
+		jaw.position.x = stand.point(Vector3(-1.512-.065*open,0,0)).x
 		jaw.material_override.albedo_color = Color.LIME_GREEN if stand._done(draw) else Color.ORANGE
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		var load: Node3D = game.runtime.node(id)
@@ -284,12 +294,12 @@ func keeper(at: Transform3D) -> Transform3D:
 	if not stand._done("sling_outer"):return at
 	var here: Transform3D = stand.body.global_transform*at
 	var tool := here
-	tool.origin = Vector3(.29,1.47,6.55)
+	tool.origin = stand.point(Vector3(.29,1.47,6.55))
 	var end := here.translated(rack.position)
 	var held := here.interpolate_with(tool,fraction("tray_ring"))
 	return stand.body.global_transform.affine_inverse()*held.interpolate_with(end,fraction("rack_ring"))
 
-# One control moves the winch. The selected load and its destination
+# The selected load and its destination
 # remain distinct from the control, including on a resumed stroke.
 func selected(key: String) -> String:
 	if ROUTES.has(key):return ROUTES[key][0]
@@ -434,7 +444,7 @@ func pose_load() -> void:
 	var key: String = stand._next()
 	if key.begins_with("draw") and stand.stroke<.64:
 		# The empty slide can advance only behind a half clear of both pegs.
-		stand.stroke = maxf(stand.stroke,.64*smoothstep(7.91,8.07,hoist.hook().z))
+		stand.stroke = maxf(stand.stroke,.64*smoothstep(1.88,2.04,hoist.hook().z-stand.CENTER.z))
 		show_rack(key)
 	var at := carried(hoist.global_transform,0)
 	if key not in FLOOR:at = pose(id,id+("_saddle" if key.begins_with("lock_") else "_peg"))

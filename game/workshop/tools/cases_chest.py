@@ -1,4 +1,5 @@
 ROUTINE = (
+    "chest_left_input_test",
     'chest_armplug_input_test',
     'chest_plugs_input_test',
     'chest_leads_input_test',

@@ -4,12 +4,12 @@ extends WorkshopEquipment
 const Kit = preload("res://scripts/rig_kit.gd")
 const MODEL = "socket_stand"
 const Copy = preload("res://scripts/finished_copy.gd")
-const ID = "chest_turn"
-const MOTOR = "chest_hub_motor"
-const CENTER = Vector3(-.975,1.10,6.03)
+var ID := "chest_turn"
+var MOTOR := "chest_hub_motor"
+var CENTER := Vector3(-.975,1.10,6.03)
 const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
 const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up","mouth_up","upright"]
-const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
+const BASE_LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
 	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
@@ -60,7 +60,7 @@ const PART = {"collar":"CH-849","arm_screws":"C-12030","plug_screws":"H-16060","
 const VERB = {"collar":"Circle","arm_screws":"Tighten","plug_screws":"Tighten","snap_pins":"Snap","press_bush":"Press","fork_screws":"Tighten","bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
-const LEAD := "CH-829__001"
+var LEAD := "CH-829__001"
 var connected := false
 var pulse := 0.0
 var recipe := {}
@@ -81,11 +81,22 @@ var trial: Node
 var fill := -1.0
 
 
-func setup(workshop: Node) -> void:
+var LABELS := BASE_LABELS
+var side := ""
+
+func setup(workshop: Node, prefix := "") -> void:
+	side = prefix
+	ID = side+ID
 	game = workshop
-	equipment_id = "socket_fork"
+	equipment_id = side+"socket_fork"
 	if not game.model.assemblies.has(ID):return
-	recipe = game.runtime.definition(ID).joint
+	var definition: Dictionary = game.runtime.definition(ID)
+	recipe = definition.joint
+	if not side.is_empty():
+		LABELS = Copy.commands(definition,equipment_id,BASE_LABELS)
+		MOTOR = side+MOTOR
+		CENTER = AssemblyRuntime.vec(recipe.centre)
+		LEAD = part(LEAD)
 	body = game.runtime.node(ID)
 	for sid in recipe.moving:game.runtime.mounted_poses[ID+"."+sid] = _pose.bind(sid)
 	position = CENTER
@@ -118,6 +129,11 @@ func setup(workshop: Node) -> void:
 	fixed.collision_layer = 0
 	_show()
 
+func part(uid: String) -> String:return recipe.get("parts",{}).get(uid,uid)
+func point(at: Vector3) -> Vector3:
+	if side.is_empty():return at
+	return CENTER+(at-Vector3(-.975,1.10,6.03))*Vector3(-1,1,1)
+
 func _next() -> String:return LABELS.keys()[made] if made<LABELS.size() else ""
 func _done(command: String) -> bool:return LABELS.has(command) and LABELS.keys().find(command)<made
 func _on(slots: Array, model: AssemblyModel) -> bool:
@@ -126,13 +142,13 @@ func _can_work() -> bool:
 	if recipe.is_empty() or not visible or _next().is_empty():return false
 	if _next() in ["cup_up","mouth_up"]:
 		var crane = game.equipment.get_equipment("service_crane")
-		if crane!=null and crane.task in ["socket_saddle","socket_crown"] and crane.attached_count()>0:return false
+		if crane!=null and crane.task in [side+"socket_saddle",side+"socket_crown"] and crane.attached_count()>0:return false
 	if _next()=="glide":
 		var crane = game.equipment.get_equipment("service_crane")
 		if not game.model.assemblies.has("socket_ball") or game.model.assemblies.socket_ball.location!="support:ball_bowl":return false
-		if crane!=null and crane.task=="socket_ball" and crane.attached_count()>0:return false
+		if crane!=null and crane.task==side+"socket_ball" and crane.attached_count()>0:return false
 	if _done("glide"):
-		if not game.model.milestone("socket_half_2","ready") or not game.model.milestone("socket_half_1","ready"):return false
+		if not game.model.milestone(trial.B,"ready") or not game.model.milestone(trial.A,"ready"):return false
 		var crane = game.equipment.get_equipment("service_crane")
 		if crane!=null and crane.attached_count()>0:return false
 	return _on(recipe.trials[_next()],game.model)
@@ -147,8 +163,8 @@ func _angle() -> float:
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
 	if recipe.get("strokes",{}).has(sid):return trial.fastener(sid,at,recipe.strokes[sid])
-	if sid=="R-40__CH004":return trial.keeper(at)
-	if sid=="CH-825__001":
+	if sid==part("R-40__CH004"):return trial.keeper(at)
+	if sid==part("CH-825__001"):
 		at.origin += trial.AXIS*.045*(0.0 if _done("press_cap") else (1.0-stroke if _next()=="press_cap" else 1.0))
 		return at
 	if sid.begins_with("W-24__") or sid.begins_with("H-24200__"):return trial.hardware(sid,at)
@@ -195,7 +211,11 @@ func _show() -> void:
 		jaws[i].position = Vector3.UP*.06*lift
 	for part in moving_solids:
 		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
-	body.global_transform = Transform3D(pivot*UP,CENTER)
+	var frame := pivot*UP
+	if not side.is_empty():
+		var turn := Basis(Vector3.UP,PI)
+		frame = turn*frame*turn
+	body.global_transform = Transform3D(frame,CENTER)
 	_ball()
 	trial.update(_next(),stroke)
 	_grease(1.0 if _done("prime") else (stroke if _next()=="prime" else 0.0))
@@ -205,14 +225,16 @@ func _show() -> void:
 	if not game.model.assemblies[MOTOR].parent.is_empty():
 		var motor: Node3D = game.runtime.node(MOTOR)
 		motor.transform = _pose("motor")
-		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),(_next()=="swing" and pressing) or pulse>0)
+		game.equipment.get_equipment(side+"hub_drive").joint_turn(_angle(),(_next()=="swing" and pressing) or pulse>0)
 
 func _ball() -> void:
+	if _done("recover") and game.model.assemblies.socket_ball.location!="support:ball_cradle":return
+	if not side.is_empty() and not _done("bleed"):return
 	if not game.model.assemblies.has("socket_ball"):return
 	var where: String = game.model.assemblies.socket_ball.location
 	if where not in ["support:ball_bowl","support:ball_cradle"]:return
 	var globe: Node3D = game.runtime.node("socket_ball")
-	var route: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks.socket_ball
+	var route: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.tasks[side+"socket_ball"]
 	var seated := where=="support:ball_bowl"
 	var pose := Transform3D.IDENTITY
 	pose.origin = AssemblyRuntime.vec((route.receiver_pose if seated else route.source_pose).position)
@@ -228,9 +250,9 @@ func physics(_delta: float) -> void:
 	if trial.hoist!=null and trial.visible and trial.attached():
 		trial.hoist.socket = trial
 		trial.pose_load()
-	if _done("glide") and not trial.visible and game.model.milestone("socket_half_2","ready"):trial.update(_next(),stroke)
+	if _done("glide") and not trial.visible and game.model.milestone(trial.B,"ready"):trial.update(_next(),stroke)
 	var powered := _on([LEAD],game.model)
-	if _done("stow") and trial.lamp!=null:trial.lamp.visible = _on(["CH-824__001"],game.model)
+	if _done("stow") and trial.lamp!=null:trial.lamp.visible = _on([part("CH-824__001")],game.model)
 	if powered != connected:
 		connected = powered
 		pulse = .36 if powered else 0.0
@@ -248,8 +270,8 @@ func physics(_delta: float) -> void:
 	if pressing!=down:
 		pressing = down
 		_show()
-	var present: bool = game.model.assemblies[ID].location=="support:turn_stand" and (
-		not game.model.assemblies[ID].history.is_empty() or game.equipment.get_equipment("hub_drive")._done("power"))
+	var present: bool = game.model.assemblies[ID].location=="support:"+side+"turn_stand" and (
+		not game.model.assemblies[ID].history.is_empty() or game.equipment.get_equipment(side+"hub_drive")._done("power"))
 	if present!=visible:
 		visible = present
 		fixed.collision_layer = PhysicsLayers.WORLD if visible else 0
@@ -271,7 +293,14 @@ func controls() -> Array[Dictionary]:
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
-	if _done("glide") and key not in WHEEL and key not in PART:
+	if key.begins_with("run_"):
+		var sid := key.trim_prefix("run_")
+		for mesh in body.get_children():
+			if mesh is MeshInstance3D and mesh.get_meta("slot_id","")==sid:node = mesh;break
+		if node==null:return result
+		title = game.runtime.definition(ID).slots[sid].label
+		point = game.components.slot_point(ID,sid)
+	elif _done("glide") and key not in WHEEL and key not in PART:
 		node = trial.handle
 		title = "Socket stand"
 		point = node.global_position
@@ -302,13 +331,13 @@ func controls() -> Array[Dictionary]:
 				if sid!=recipe.nipple:continue
 			elif key in recipe.strokes.values():
 				if recipe.strokes.get(sid,"")!=key:continue
-			elif sid.get_slice("__",0)!=PART[key]:continue
+			elif sid.get_slice("__",0)!=(PART[key] if side.is_empty() else PART[key].replace("-R","-L")):continue
 			node = mesh
 			title = game.runtime.definition(owner).slots[sid].label
 			break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
-		if key=="clamp_bridge":point = Vector3(-1.76,.39,5.72)
+		if key=="clamp_bridge":point = self.point(Vector3(-1.76,.39,5.72))
 		if key in ["bridge_screws","plug_screws"]:point += Vector3(-.16,.12,0)
 		if key=="press_cap":point += Vector3(.29,.035,0)
 		if key=="shoe_screws":point = game.components.slot_point(ID,str(node.get_meta("slot_id")))
@@ -327,7 +356,7 @@ func _sweep_blocked(action: String) -> bool:
 	query.collision_mask = PhysicsLayers.ALL
 	var own: Array[RID] = [fixed.get_rid()]
 	var carried := [body,game.runtime.node(MOTOR)]
-	if action in ["mouth_up","upright"]:carried.append(game.runtime.node("chest_cup"))
+	if action in ["mouth_up","upright"]:carried.append(game.runtime.node(side+"chest_cup"))
 	for node in carried:
 		if node is CollisionObject3D:own.append(node.get_rid())
 		for child in node.find_children("*","CollisionObject3D",true,false):
@@ -412,10 +441,10 @@ func work(owner: String, command: String) -> void:
 	_show()
 
 func placement_error(owner: String, sid: String) -> String:
-	if owner==ID and sid=="CH-831__001" and not _done("stow"):return "Lock the rack"
-	if owner==ID and sid=="OR-754__CH001" and (not game.model.milestone("socket_half_1","ready") or not game.model.milestone("socket_half_2","ready")):return "Finish the ring"
+	if owner==ID and sid==part("CH-831__001") and not _done("stow"):return "Lock the rack"
+	if owner==ID and sid==part("OR-754__CH001") and (not game.model.milestone(trial.A,"ready") or not game.model.milestone(trial.B,"ready")):return "Finish the ring"
 	if owner!=ID or not recipe.gates.has(sid) or _done(recipe.gates[sid]):return ""
-	if _done("glide") and not game.model.milestone("socket_half_2","ready"):return "Finish the ring"
+	if _done("glide") and not game.model.milestone(trial.B,"ready"):return "Finish the ring"
 	return ask(_next(),LABELS[_next()])
 
 func manual_commands() -> Array:return LABELS.keys()
@@ -445,7 +474,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if (data.made>LABELS.keys().find("glide") or data.made==LABELS.keys().find("glide") and data.stroke>0) :
 		var position_index: int = LABELS.keys().find("recover")
 		var support: String = "ball_cradle" if data.made>position_index else (trial.HOOK if data.made==position_index and data.stroke>0 else "ball_bowl")
-		if model.assemblies.socket_ball.location!="support:"+support:return bad
+		if (data.made<=position_index or not side.is_empty()) and model.assemblies.socket_ball.location!="support:"+support:return bad
 	if data.made>LABELS.keys().find("lower_first") or data.made==LABELS.keys().find("lower_first") and data.stroke>0:
 		for half in [trial.A,trial.B]:
 			var rest: String = half+"_bed"
@@ -488,8 +517,8 @@ func _grease(progress: float) -> void:
 		add_child(film)
 	film.visible = fill>0
 	if not film.visible:return
-	var centre := Vector3(.7625,0,0)
-	film.global_transform = body.global_transform*Transform3D(Basis(Vector3.BACK,deg_to_rad(15)),centre)
+	var centre := Vector3(.7625 if side.is_empty() else -.7625,0,0)
+	film.global_transform = body.global_transform*Transform3D(Basis(Vector3.BACK,deg_to_rad(15 if side.is_empty() else -15)),centre)
 	var mesh := ImmediateMesh.new()
 	film.mesh = mesh
 	for i in 4:

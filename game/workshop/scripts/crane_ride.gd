@@ -598,7 +598,7 @@ func over_landing() -> bool:
 func release_error() -> String:
 	if crane.attached_count() == 0:return "Nothing on the magnets"
 	if crane.raised or not crane.motion.is_empty():return Refusal.LOAD_DOWN
-	if crane.station!="receiver" and (crane.station!="source" or (crane.task!="trial_pull" and not crane._waiting(crane.task))):return Refusal.LOAD_DOWN
+	if crane.station!="receiver" and (crane.station!="source" or (not crane.task.ends_with("trial_pull") and not crane._waiting(crane.task))):return Refusal.LOAD_DOWN
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
 			var error: String = crane._detach_rule_error(id,true)
@@ -610,7 +610,7 @@ func _release() -> void:
 		if crane.endpoints[id].state == "attached":crane.endpoints[id] = {"state":"stowed","point":""}
 	crane.release_pending = false
 	if crane.config.spec.has("trial") and crane._installed():
-		var fork = game.equipment.get_equipment("socket_fork")
+		var fork = game.equipment.get_equipment(crane.config.spec.get("hand","")+"socket_fork")
 		fork.work(fork.ID,crane.config.spec.trial)
 	clang.play()
 	crane._refresh()
@@ -1234,8 +1234,8 @@ func _dock() -> void:
 ## The magnet switch engages: every connector clamps to its lifting point.
 func _attach() -> void:
 	hook = crane._beam_pose().origin
-	if crane.task=="trial_pull":
-		var fork = game.equipment.get_equipment("socket_fork")
+	if crane.task.ends_with("trial_pull"):
+		var fork = game.equipment.get_equipment(crane.config.spec.get("hand","")+"socket_fork")
 		fork.work(fork.ID,"hook_ball")
 	for index in crane.END_IDS.size():crane.endpoints[crane.END_IDS[index]] = {"state":"attached","point":crane.POINT_IDS[index]}
 	crane.release_pending = false
@@ -1262,8 +1262,8 @@ var _way_asked := false
 ## The crane's route motions (lift off the source, the final approach, leaving
 ## an emptied receiver) are driven by held Space/C from the platform.
 func _route_hold(input: Vector3, _dt: float) -> void:
-	if crane.task=="trial_pull" and crane.attached_count()>0:
-		blocked_reason = game.equipment.get_equipment("socket_fork").trial.proof_drive(input.y,_dt)
+	if crane.task.ends_with("trial_pull") and crane.attached_count()>0:
+		blocked_reason = game.equipment.get_equipment(crane.config.spec.get("hand","")+"socket_fork").trial.proof_drive(input.y,_dt)
 		crane._refresh()
 		return
 	if held_motion == "down":

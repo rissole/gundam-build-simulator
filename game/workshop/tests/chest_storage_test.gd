@@ -15,7 +15,11 @@ func run() -> void:
 	slots()
 	# The four mounts start from their bases, in their drawer: taken as builds (mount_bench_test).
 	var bases := chest.filter(func(kind):return game.model.count_at(kind,"bin")==0)
-	expect(bases==["ch-301","ch-781","ch-715","ch-722"],"only the mounts, plate, hoop and reel bases are no stock: "+str(bases))
+	expect(bases==["ch-301","ch-480","ch-781","ch-715","ch-722"],"only the mounts, motor housings, plate, hoop and reel bases are no stock: "+str(bases))
+	for i in 2:
+		var id := "chest_hub_motor" if i==0 else "left_chest_hub_motor"
+		var root := "CH-480__00"+str(i+1)
+		expect(game.model.assemblies[id].slots[root]==root,"each motor starts from its own housing "+root)
 	chest = chest.filter(func(kind):return kind not in bases)
 	looked_at()
 	long_parts()

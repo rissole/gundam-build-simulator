@@ -7,6 +7,17 @@ const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Refusal = preload("res://scripts/refusal.gd")
 ## Definition -> its finished mesh.
 static var _looks := {}
+## Repeated hardware lots use the first fitted screw as their grip.
+static func commands(definition: Dictionary, machine: String, labels: Dictionary) -> Dictionary:
+	var order := {}
+	for page in definition.manual:
+		for row in page.objectives:
+			if row.get("machine")!=machine:continue
+			if labels.has(row.command):order[row.command] = labels[row.command]
+			elif row.command.begins_with("run_") and definition.slots.has(row.command.trim_prefix("run_")):
+				order[row.command] = "Tighten the screws"
+	return order
+
 var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
