@@ -15,7 +15,7 @@ var index:=0
 var progress:=0.0
 var caught:=false
 var aligned:=false
-var carriage:=Node3D.new()
+var carriage: Node3D
 var handle: MeshInstance3D
 var nut: RefCounted
 var stroke:=0.0
@@ -50,6 +50,7 @@ func setup(workshop: Node) -> void:
 			var command:=order[int(spec.gauge_order)+1]
 			screws[command]=sid
 			game.runtime.mounted_poses[BASE+"."+sid]=screw_pose.bind(command)
+	carriage=Node3D.new()
 	add_child(carriage)
 	# Ground steel disc, keys, short pilot nose and a hollow pull handle.
 	cylinder(carriage,.42,.06,.03,"667178")

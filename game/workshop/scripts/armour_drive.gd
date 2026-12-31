@@ -19,6 +19,7 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 	hoist = floor_hoist
+	straps = preload("res://scripts/load_straps.gd").new()
 	add_child(straps)
 	straps.setup(game,2)
 	straps.hide()
@@ -390,7 +391,7 @@ func apply(data: Dictionary) -> void:
 # vertical lift at this stand. Attachment follows the saved manual strokes.
 var hoist: Node
 var previous_fixture: Node
-var straps := preload("res://scripts/load_straps.gd").new()
+var straps: MultiMeshInstance3D
 var slung := ""
 var rise := 0.0
 

@@ -164,7 +164,7 @@ func coverage(t: Dictionary) -> void:
 	var layout = document("workshop-layout.json")
 	for task in layout.crane.tasks.values():
 		if task.get("payload","")=="assembly":
-			expect(t.model.assemblies.has(task.load_uid) and (t.data.assemblies[t.model.assemblies[task.load_uid].definition].get("only_station","")==task.source_support or t.model.support_error(task.load_uid,task.source_support).is_empty()) and t.model.support_error(task.load_uid,task.support).is_empty(), "Assembly load has its own identity and compatible source/crane supports: "+task.load_uid)
+			expect(t.model.assemblies.has(task.load_uid) and (task.get("source_station",false) or t.data.assemblies[t.model.assemblies[task.load_uid].definition].get("only_station","")==task.source_support or t.model.support_error(task.load_uid,task.source_support).is_empty()) and t.model.support_error(task.load_uid,task.support).is_empty(), "Assembly load has its own identity and compatible source/crane supports: "+task.load_uid)
 			continue
 		if not t.content.equipment.parts.has(task.load_uid):
 			# The ankle cradle is frame-up foot stock on its own bay pad.

@@ -83,9 +83,15 @@ class RunnerTests(unittest.TestCase):
                 self.assertTrue(any(b == base and following == stop for b, following, _ in CUE_CASES.values()))
 
     def test_every_stage_has_its_pages_walked(self):
-        """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
+        """Orientation has its own manual and tests (orientation_test); `complete` has no pages.
+        The left shoulder is written from the right one's pages, on the same stand: the right
+        stage is walked in full, and one left stage shows that the copy works."""
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
-        self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
+        stages = set(runner.stage_order())
+        copies = {stage for stage in stages if stage.startswith('left_chest_')}
+        self.assertLessEqual({stage.removeprefix('left_') for stage in copies}, walked)
+        self.assertTrue(copies & walked or not copies)
+        self.assertEqual(stages - {'orientation', 'complete'}, walked | copies)
         for stage in walked:
             # A split page must cover every row once, including future
             # rows after the last split. Page numbers start at 1, rows at 0.

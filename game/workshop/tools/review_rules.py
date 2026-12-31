@@ -363,13 +363,19 @@ def build_stage_work(source: Source) -> dict[str, str]:
         bodies[match.group(1)] = match.group(0)
     complete = bodies.get("complete", "")
     work: dict[str, str] = {}
-    for stage, call in re.findall(r'^\s*"(\w+)":\s*return\s+(\w+)\(', complete, re.M):
-        body = bodies.get(call, "")
-        for inner in set(re.findall(r"\b(\w+)\(", body)):
-            if inner in bodies and inner != call and inner not in ("command", "jog", "_fill", "_foot_fill", "_slots",
-                                                                   "_foot_steps", "_need", "settle", "_equipment"):
-                body += bodies[inner]
-        work[stage] = body
+    shared = ("command", "jog", "_fill", "_foot_fill", "_slots", "_foot_steps", "_need", "settle", "_equipment")
+    # An arm names one or more stages and returns a call, on its line or on a few of its own.
+    for names, arm in re.findall(r'^\t\t("\w+"(?:,"\w+")*):(.*(?:\n(?:\t\t\t.*)?)*)', complete, re.M):
+        body = arm
+        for call in dict.fromkeys(re.findall(r"\b(\w+)\(", arm)):
+            if call not in bodies or call in shared:
+                continue
+            body += bodies[call]
+            for inner in set(re.findall(r"\b(\w+)\(", bodies[call])):
+                if inner in bodies and inner != call and inner not in shared:
+                    body += bodies[inner]
+        for stage in re.findall(r"\w+", names):
+            work[stage] = body
     return work
 
 
@@ -476,7 +482,7 @@ stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp u
 walk watch wear wire work
 apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route teleport
 screw sleeve snap thread tie transfer unplug unstack wind
-complete crimp stretch vent isolate join reacquire reattach recover retain suspend
+assemble complete crimp fly stretch test vent isolate join reacquire reattach recover retain reverse suspend
 """.split())
 # Words after "this" that are not the noun it should name.
 NOT_NOUNS = set("""
