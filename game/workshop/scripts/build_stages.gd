@@ -469,12 +469,8 @@ func complete(stage: String) -> String:
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
 		"chest_dock_rails":return _dock_rails()
-		"chest_dock_power":
-			var error:=supply_rails(9999,"chest_dock_power")
-			return _chest_grown("powered") if error.is_empty() else error
-		"chest_frame_sides":
-			var error:=supply_rails(9999,"chest_frame_sides")
-			return _pass_base_over() if error.is_empty() else error
+		"chest_dock_power":return _dock_power()
+		"chest_frame_sides":return _frame_sides()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -484,15 +480,7 @@ func complete(stage: String) -> String:
 		"cockpit_wheels":return supply_cockpit(stage)
 		"cockpit_cage":return supply_cockpit(stage)
 		"cockpit_panels":return supply_cockpit(stage)
-		"cockpit_interior":
-			var error := supply_cockpit(stage)
-			if not error.is_empty():return error
-			# Later starts use the supplied chest. Its finished cockpit goes
-			# with it, leaving the floor track clear for the head hoist.
-			if not game.model.milestone("cockpit_frame","ready"):return "Finish the cockpit"
-			error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
-			if error.is_empty():game.refresh_assembly_collision("cockpit_frame")
-			return error
+		"cockpit_interior":return _cockpit_interior()
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()
 		"chest_trial":return _socket_pages(31,34)
@@ -501,8 +489,16 @@ func complete(stage: String) -> String:
 		"chest_forks":return _socket_pages(41,44)
 		"chest_plugs":return _socket_pages(44,47)
 		"chest_halves":return _ring_halves()
-		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
-		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
+		"hatch_catch":return supply_hatch(stage)
+		"hatch_opener":return supply_hatch(stage)
+		"hatch_frame":return supply_hatch(stage)
+		"hatch_works":return supply_hatch(stage)
+		"intake_right_vanes":return supply_intake(stage)
+		"intake_right_fan":return supply_intake(stage)
+		"intake_right_filter":return supply_intake(stage)
+		"intake_left_vanes":return supply_intake(stage)
+		"intake_left_fan":return supply_intake(stage)
+		"intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1083,6 +1079,24 @@ func _dock_cage() -> String:
 func _dock_rails() -> String:
 	var error:=supply_rails(9999)
 	return _chest_grown("railed") if error.is_empty() else error
+
+func _dock_power() -> String:
+	var error:=supply_rails(9999,"chest_dock_power")
+	return _chest_grown("powered") if error.is_empty() else error
+
+func _frame_sides() -> String:
+	var error:=supply_rails(9999,"chest_frame_sides")
+	return _pass_base_over() if error.is_empty() else error
+
+func _cockpit_interior() -> String:
+	var error := supply_cockpit("cockpit_interior")
+	if not error.is_empty():return error
+	# Later starts use the supplied chest. Its finished cockpit goes
+	# with it, leaving the floor track clear for the head hoist.
+	if not game.model.milestone("cockpit_frame","ready"):return "Finish the cockpit"
+	error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
+	if error.is_empty():game.refresh_assembly_collision("cockpit_frame")
+	return error
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 	if stage=="chest_frame_sides" and count>0:
