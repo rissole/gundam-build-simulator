@@ -20,16 +20,19 @@ const SWING_DAMPING = 0.1
 const SWING_RELEASE_DAMPING = 2.8
 const SWING_STEP = 1.0/120.0
 const BOARDING_CLEARANCE = 1.9
-const STOW_LENGTH = 1.8
+# Let go, the line runs up into its reel by itself: a full length in under three seconds.
+const REEL_SPEED = 8.0
 const BOARDING_DUCK = 0.75
 const EYE = 1.63
 const SAMPLE_STEP = 0.3
 const PREDICTIONS_PER_FRAME = 1
-const FROM_BELOW := "Clip in from below"
+const FROM_DECK := "Stand on the gantry"
 var blockout: Node3D
 var stations: Dictionary = {}
 var ropes: Dictionary = {}
 var fixtures: Dictionary = {}
+# Station -> length of a line still running up. Only drawn: its rope is stowed already.
+var _reeling: Dictionary = {}
 var attachment = ""
 var hanging = false
 var swing_velocity = Vector3.ZERO
@@ -101,27 +104,10 @@ func deck_direction(id: String) -> Vector3:
 func gate_point(id: String) -> Vector3:
 	return anchor(id)+deck_direction(id)*(2.03 if stations[id].edge=="rear" else absf(stations[id].anchor[2])-.57)-Vector3.UP*.65
 
-func end_point(id: String) -> Vector3:
-	return anchor(id)-Vector3.UP*float(ropes[id].length)
+## The front rope the leaves wait for: the one the player is on.
+func leaf_refusal() -> String:return "" if front_ropes_clear() else "Unclip the rope"
 
-## Moving the leaves stows every front rope nobody is clipped to.
-func stow_free_front() -> void:
-	for id in stations:
-		if stations[id].edge=="front" and attachment!=id and ropes[id].deployed:ropes[id]={"deployed":false,"length":MIN_LENGTH}
-	physics(0)
-
-## The front rope the leaves wait for: the player on it, or one left hanging.
-func leaf_refusal() -> String:
-	for id in stations:
-		if stations[id].edge!="front":continue
-		if attachment==id:return "Unclip the rope"
-		if ropes[id].deployed:return ask("recall:"+id,"Recall the rope")
-	return ""
-
-func front_ropes_clear() -> bool:
-	for id in stations:
-		if stations[id].edge=="front" and (ropes[id].deployed or attachment==id):return false
-	return true
+func front_ropes_clear() -> bool:return not attached() or stations[attachment].edge!="front"
 
 ## A grounded clipped rider may unclip before taking another machine's trip.
 ## This uses the existing short-travel guard, without special rider carrying.
@@ -189,7 +175,7 @@ func _build_station(id: String) -> void:
 	hanger.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(hanger)
 	fixtures[id]={"hanger":hanger,"root":node,"gate":gate,"shape":shape,"bar":bar,"clip":_part(node,"clip"),
-		"recall":_part(node,"recall"),"end":_part(node,"end"),"line":_part(node,"line")}
+		"end":_part(node,"end"),"line":_part(node,"line")}
 
 func _part(parent: Node3D, kind: String) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -205,7 +191,10 @@ func _line(node: MeshInstance3D, from: Vector3, to: Vector3) -> void:
 	node.global_basis=Basis(Quaternion(Vector3.UP,offset.normalized()))
 	node.scale=Vector3(1,offset.length(),1)
 
-func physics(_delta: float) -> void:
+func physics(delta: float) -> void:
+	for id in _reeling.keys():
+		_reeling[id]-=REEL_SPEED*delta
+		if _reeling[id]<=MIN_LENGTH:_reeling.erase(id)
 	for id in stations:
 		var f: Dictionary=fixtures[id]
 		var toward=deck_direction(id)
@@ -224,78 +213,61 @@ func physics(_delta: float) -> void:
 		# Controls sit at the gate's side, reachable from the walkway even with
 		# the rear davit tip two metres beyond it.
 		f.clip.global_position=gate_point(id)+side*.34+Vector3.UP*.45+toward*.12
-		f.recall.global_position=f.clip.global_position+Vector3.UP*.25
 		f.clip.global_basis=Basis(-side,Vector3.UP,-toward)
-		f.recall.global_basis=f.clip.global_basis
 		f.hanger.global_transform=f.clip.global_transform
-		f.end.global_position=end_point(id)
-		f.end.visible=ropes[id].deployed and attachment!=id
-		var end: Vector3=game.player.global_position+Vector3.UP*HARNESS if attachment==id and is_instance_valid(game.get("player")) else end_point(id)
+		var end: Vector3=game.player.global_position+Vector3.UP*HARNESS if attachment==id and is_instance_valid(game.get("player")) else anchor(id)-Vector3.UP*float(_reeling.get(id,0))
+		f.end.global_position=end
+		f.end.visible=_reeling.has(id)
 		_line(f.line,anchor(id),end)
-		f.line.visible=ropes[id].deployed
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for id in stations:
 		var f: Dictionary=fixtures[id]
-		for item in [["clip:",f.clip,"Clip in · gate opens"],["recall:",f.recall,"Recall rope"]]:
-			result.append(control_entry(item[1],item[0]+id,item[2],.12,{"point":item[1].global_position,"success_toast":item[0]=="recall:"}))
-		if ropes[id].deployed and attachment!=id:
-			result.append(control_entry(f.end,"end:"+id,"Clip into hanging rope",.14,{"point":f.end.global_position,"success_toast":false}))
+		result.append(control_entry(f.clip,"clip:"+id,"Clip in · gate opens",.12,{"point":f.clip.global_position,"success_toast":false}))
 	return result
 
 func action_error(action: String) -> String:
 	var parts=action.split(":",true,1)
-	if parts.size()!=2 or not stations.has(parts[1]):return "Unknown rope station."
+	if parts.size()!=2 or parts[0]!="clip" or not stations.has(parts[1]):return "Unknown rope station."
 	var id: String=parts[1]
-	if parts[0]!="recall" and not front_available(id):return Refusal.gantry("upper","close")
-	match parts[0]:
-		"recall":
-			if attachment==id:return "Unclip the rope"
-			return "" if ropes[id].deployed else "Rope already up"
-		"clip","end":
-			if attached():return "Unclip the rope"
-			if not on_floor():return "Stand on a floor"
-			if parts[0]=="end":return "" if ropes[id].deployed else "Clip in from above"
-			if absf(game.player.global_position.y-deck_height(id))>.12:return FROM_BELOW
-			return ""
-	return "Unknown rope control."
+	if not front_available(id):return Refusal.gantry("upper","close")
+	if attached():return "Unclip the rope"
+	if not on_floor():return "Stand on a floor"
+	return FROM_DECK if absf(game.player.global_position.y-deck_height(id))>.12 else ""
 
 func request(action: String) -> String:
 	var error=action_error(action)
 	if not error.is_empty():return error
-	var parts=action.split(":",true,1)
-	var id: String=parts[1]
-	var node: Node3D=fixtures[id][{"clip":"clip","end":"end","recall":"recall"}[parts[0]]]
+	var id: String=action.get_slice(":",1)
+	var node: Node3D=fixtures[id].clip
 	if game.camera.global_position.distance_to(node.global_position)>game.REACH:return Refusal.CLOSER
 	if not game.targeting.can_see(node.global_position,[node]):return Refusal.UNSEEN
-	if parts[0]=="recall":ropes[id]={"deployed":false,"length":MIN_LENGTH}
-	else:
-		reset_motion();reset_swing()
-		attachment=id;hanging=false
-		ropes[id].deployed=true
-		ropes[id].length=clampf(pose_length(id,game.player.global_position),MIN_LENGTH,max_length(id))
-		if boarding_duck(game.player.global_position.y):game.player_controller.update_crouch(true,1.0)
+	reset_motion();reset_swing()
+	attachment=id;hanging=false;_reeling.erase(id)
+	ropes[id].deployed=true
+	ropes[id].length=clampf(pose_length(id,game.player.global_position),MIN_LENGTH,max_length(id))
+	if boarding_duck(game.player.global_position.y):game.player_controller.update_crouch(true,1.0)
 	physics(0)
 	return ""
 
+## Anywhere on the rope (user, 2027-01-01). In the air the player falls, with the swing they had.
 func unclip() -> String:
 	if not attached():return "Not clipped in"
-	if not on_floor():return "Stand on a floor"
+	var swing=swing_velocity if hanging else Vector3.ZERO
 	let_go()
+	game.player.velocity=swing
 	return ""
 
-## Off the rope, wherever the player hangs on it.
+## Off the rope, wherever the player hangs on it: the line runs up by itself.
 func let_go() -> void:
-	# Leave the end at harness height for the next ascent from this floor.
-	# An end left within a person's height of its davit is simply stowed.
-	ropes[attachment].length=clampf(pose_length(attachment,game.player.global_position),MIN_LENGTH,max_length(attachment))
-	if ropes[attachment].length<STOW_LENGTH:ropes[attachment]={"deployed":false,"length":MIN_LENGTH}
+	_reeling[attachment]=float(ropes[attachment].length)
+	ropes[attachment]={"deployed":false,"length":MIN_LENGTH}
 	attachment="";hanging=false;reset_motion();reset_swing();physics(0)
 
 func status_text() -> String:
 	if not attached():return ""
-	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space up / C down (hold: faster) · WASD swing / hold into surface to brace" if hanging else "Space up / C down · step through your gate · Q unclip"]
+	return "Rope · %s · %.1f m%s\n%s" % ["hanging" if hanging else "clipped",ropes[attachment].length, " · ducking under davit" if boarding_duck(game.player.global_position.y) else "", "Space up / C down (hold: faster) · WASD swing / hold into surface to brace · Q "+("drop" if game.hands.occupied() else "unclip") if hanging else "Space up / C down · step through your gate · Q unclip"]
 
 func capture() -> Dictionary:
 	return {"version":2,"ropes":ropes.duplicate(true),"attachment":attachment,"hanging":hanging}
@@ -335,7 +307,10 @@ func validate(data: Variant, _candidate: AssemblyModel=null, world: Dictionary={
 func apply(data: Dictionary) -> void:
 	if not validate(data).is_empty():return
 	reset_motion();reset_swing()
-	ropes=data.ropes.duplicate(true);attachment=data.attachment;hanging=data.hanging
+	ropes=data.ropes.duplicate(true);attachment=data.attachment;hanging=data.hanging;_reeling.clear()
+	# Older saves can hold a line left hanging.
+	for id in ropes:
+		if id!=attachment:ropes[id]={"deployed":false,"length":MIN_LENGTH}
 	# Equipment restores before the saved player pose. Derive the boarding shape
 	# from line length, so a reload never starts standing inside a boom.
 	if attached() and boarding_duck(anchor(attachment).y-HARNESS-float(ropes[attachment].length)):
@@ -373,7 +348,7 @@ func access_control_entries(objective: Dictionary, owner: String, machine: Node)
 			else:
 				var error:=action_error(entry.action)
 				# With a part to fit, it is still the way there from a lower floor: the arrow leads up to it.
-				if error.is_empty() or error==FROM_BELOW and target.has("sid"):result.append(entry)
+				if error.is_empty() or error==FROM_DECK and target.has("sid"):result.append(entry)
 			break
 	return result
 

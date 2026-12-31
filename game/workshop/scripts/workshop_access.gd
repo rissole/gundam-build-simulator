@@ -5,7 +5,7 @@ extends "res://scripts/equipment.gd"
 ## platforms deliberately clip through loose parts and players instead of
 ## sweeping for clearance (user decision, 2026-10-26): a whole-route sweep
 ## stalled each delivery for ~0.4 s. Retained lower decks still carry riders;
-## the upper rope leaves wait until nobody is aboard and their ropes are recalled.
+## the upper rope leaves wait until nobody is aboard or clipped to their ropes.
 ## A front counts as open from the moment its leaves start to open, and as closed
 ## from the moment they start to close (user decision, 2026-12-19): the manual
 ## ticks, and machines may cross the swinging leaves, as the motion starts.
@@ -221,8 +221,6 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error = action_error(action)
 	if not error.is_empty():return error
-	var rope = game.equipment.get_equipment("rope_access")
-	if action.begins_with("upper_") and rope!=null:rope.stow_free_front()
 	var front := action.get_slice("_",0)
 	for key in FRONTS[front]:channels[key].goal=1.0 if action.ends_with("_open") else 0.0
 	moving=channels.values().any(func(channel):return not is_equal_approx(channel.value,channel.goal))

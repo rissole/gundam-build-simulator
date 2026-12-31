@@ -57,7 +57,26 @@ func belly() -> bool:
 	expect(missed.is_empty(),"and the strap is in reach again lower down: "+missed)
 	await driver.drag(Vector2(0,400),12);await frames(3);driver.key(KEY_W,false)
 	expect(drive.made.has("belly_down") and open_page()!=DOWN and not open_page().is_empty(),"down over the waist, and the manual goes on: "+open_page())
-	return drive.made.has("belly_down") and await climb_out()
+	return drive.made.has("belly_down") and await fall()
+
+## Q from the rope drops the player to a floor they can stand up and walk on (user, 2027-01-01).
+func fall() -> bool:
+	var from: float=game.player.global_position.y;var id: String=rope.attachment
+	expect(rope.hanging,"the player hangs in the air")
+	driver.tap(KEY_Q);await frames(3)
+	expect(not rope.attached() and not rope.ropes[id].deployed,"Q lets go in the air")
+	await until(func():return game.player.is_on_floor(),400);await frames(10)
+	expect(game.player.is_on_floor() and game.player.global_position.y<from-1 and not game.crouched,"and lands standing: %.1f m down, at %s"%[from-game.player.global_position.y,str(game.player.global_position)])
+	# Off the thigh they are caught between the leg and the lower gantry's edge, on no floor. A jump gets them out.
+	var way: Array=[KEY_W,KEY_D,KEY_S,KEY_A]
+	for n in 16:
+		driver.key(way[n%4]);driver.tap(KEY_SPACE);await rest(40);driver.key(way[n%4],false);await rest(5)
+		if on_a_floor():break
+	expect(on_a_floor(),"a jump and a step bring them onto the lower gantry or the hall's floor: %s"%str(game.player.global_position))
+	return on_a_floor()
+
+func on_a_floor() -> bool:
+	return game.player.is_on_floor() and [0.0,8.4].any(func(level):return absf(game.player.global_position.y-level)<.05)
 
 func open_page() -> String:return str(game.manual_progress.tracked().get("title",""))
 

@@ -9,6 +9,9 @@ var crouch_on := false
 var _arriving := false
 ## Keys a control was worked with, ignored until they and E are up (ignore_until_up).
 var _worked: Array = []
+## Seconds the player has hung between edges: on no floor, yet not falling. They can jump out.
+var _caught := 0.0
+const CAUGHT_TIME = .2
 ## The eye's height over the feet, standing and crouched.
 const EYE = 1.63
 const CROUCHED_EYE = 0.93
@@ -105,7 +108,7 @@ func physics(delta: float) -> void:
 	else:
 		game.player.velocity.x = 0
 		game.player.velocity.z = 0
-	if game.jump_requested and not game.paused and not game.hud.browser.visible and game.player.is_on_floor():
+	if game.jump_requested and not game.paused and not game.hud.browser.visible and (game.player.is_on_floor() or _caught>=CAUGHT_TIME):
 		game.player.velocity.y = game.JUMP_SPEED
 	elif not game.player.is_on_floor():game.player.velocity.y -= 14*delta
 	else:game.player.velocity.y = -0.1
@@ -118,7 +121,9 @@ func physics(delta: float) -> void:
 		away.y = 0
 		if away.length()>1.45 and game.player.velocity.dot(away)>0:
 			game.player.velocity = game.player.velocity.slide(away.normalized())
+	var height: float = game.player.global_position.y
 	game.player.move_and_slide()
+	_caught = _caught+delta if not game.player.is_on_floor() and absf(game.player.global_position.y-height)<.001 else 0.0
 
 func look(relative: Vector2) -> void:
 	game.player.rotate_y(-relative.x*0.0022)

@@ -9,7 +9,7 @@ const CRANK_RIM = .102
 const CRANK_SCALE = .5
 
 static func mesh(kind: String, size := Vector3.ZERO) -> ArrayMesh:
-	if kind in ["clip","recall"]:return preload("res://scripts/hoist_finish.gd").fixture(kind)
+	if kind=="clip":return preload("res://scripts/hoist_finish.gd").fixture(kind)
 	var key := [kind,size]
 	if not shared.has(key):
 		var tool = new()

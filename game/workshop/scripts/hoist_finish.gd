@@ -52,22 +52,17 @@ static func fixture(kind: String) -> ArrayMesh:
 	var full := RigKit.mesh(model,model)
 	if not full.has_meta("far_profile"):
 		var b = new()
-		if kind=="clip":
-			# Plain barrel at distance. Keep the flanges, brake and asymmetric
-			# reduction housing, which give the two ends different silhouettes.
-			b._fold(RigKit.mesh(model,model,["bronze","steel","graphite"]),Transform3D.IDENTITY)
-			b.tube("drum",Vector3.LEFT*.036,Vector3.RIGHT*.036,.037,"bronze","axle",12)
-			for side in [-1,1]:
-				b.tube("rim",Vector3.RIGHT*side*.029,Vector3.RIGHT*side*.036,.051,"bronze","axle",12)
-				b.tube("bolt",Vector3.RIGHT*side*.053,Vector3.RIGHT*side*.059,.01,"metal","boss",6)
-				b.block("guide",Vector3(side*.024,-.029,-.054),Vector3(.010,.038,.010),"metal","motor")
-			b.tube("bolt",Vector3(.05,-.067,0),Vector3(.056,-.067,0),.008,"metal","case",6)
-			b.tube("drive",Vector3(-.041,-.067,0),Vector3(.041,-.067,0),.022,"graphite","shaft")
-			b.block("guide",Vector3(0,-.047,-.054),Vector3(.078,.01,.01),"metal","motor")
-		else:
-			b.block("socket",Vector3.DOWN*.018,Vector3(.10,.064,.10),"foundation","arm")
-			b.tube("rim",Vector3.UP*.014,Vector3.UP*.026,.045,"metal","socket")
-			b.tube("button",Vector3.UP*.026,Vector3.UP*.050,.035,"graphite","socket")
+		# Plain barrel at distance. Keep the flanges, brake and asymmetric
+		# reduction housing, which give the two ends different silhouettes.
+		b._fold(RigKit.mesh(model,model,["bronze","steel","graphite"]),Transform3D.IDENTITY)
+		b.tube("drum",Vector3.LEFT*.036,Vector3.RIGHT*.036,.037,"bronze","axle",12)
+		for side in [-1,1]:
+			b.tube("rim",Vector3.RIGHT*side*.029,Vector3.RIGHT*side*.036,.051,"bronze","axle",12)
+			b.tube("bolt",Vector3.RIGHT*side*.053,Vector3.RIGHT*side*.059,.01,"metal","boss",6)
+			b.block("guide",Vector3(side*.024,-.029,-.054),Vector3(.010,.038,.010),"metal","motor")
+		b.tube("bolt",Vector3(.05,-.067,0),Vector3(.056,-.067,0),.008,"metal","case",6)
+		b.tube("drive",Vector3(-.041,-.067,0),Vector3(.041,-.067,0),.022,"graphite","shaft")
+		b.block("guide",Vector3(0,-.047,-.054),Vector3(.078,.01,.01),"metal","motor")
 		full.set_meta("far_profile",b.baked_mesh())
 		full.set_meta("detail_range",12.0)
 	return full

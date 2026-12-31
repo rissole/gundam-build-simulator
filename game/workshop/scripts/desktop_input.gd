@@ -262,7 +262,7 @@ func handle(event: InputEvent) -> void:
 				if fresh_interact and game.target.get("input","")!="drag":_use_target(event.shift_pressed)
 			KEY_Q:
 				var rope = game.equipment.get_equipment("rope_access")
-				# Hanging, Q is the hand's drop; unclipping needs a floor anyway.
+				# Hanging, the first Q drops what the hand holds; the next lets go of the rope.
 				var hanging_full: bool=rope!=null and rope.hanging and game.hands.occupied()
 				if rope!=null and rope.attached() and not hanging_full:
 					var error: String=rope.unclip()

@@ -2,8 +2,8 @@
 
 blender -b --factory-startup --python-exit-code 1 --python models/workshop/hoist.py
 
-Metres, Godot axes. hoist_clip and hoist_recall mount on the unchanged
-rope_access fixture nodes with their own origins and visibility. All other
+Metres, Godot axes. hoist_clip mounts on the unchanged
+rope_access fixture node with its own origin and visibility. All other
 parts replace the corresponding blockout visual at its centre in the leaf
 or fixed rear frame. The gate, line and hook remain game-owned. The longer
 front arms share their first 650 mm with the neighbouring davit.
@@ -60,7 +60,7 @@ def reel():
     for x in (-.024,.024):
         p.rod("steel",(x,-.048,-.054),(x,-.010,-.054),.005,8)
     p.rod("steel",(-.039,-.047,-.054),(.039,-.047,-.054),.005)
-    # Brake lever and a narrow black grip below the existing recall key.
+    # Brake lever and a narrow black grip.
     p.sweep("yellow",kit.fillet([(-.052,0,0),(-.052,.065,.029),
                                  (-.052,.076,.032),(.025,.076,.032)],.008),.005,8)
     p.rod("rubber",(-.030,.076,.032),(.028,.076,.032),.009)
@@ -76,17 +76,6 @@ def hanger():
         p.box("deep_slate",(x,.096,.014),(.012,.148,.025),.002)
         p.prism("slate",[(.006,.118),(.006,.164),(.047,.164)],"x",x-.004,x+.004)
     p.box("slate",(0,.161,.030),(.096,.014,.056),.002)
-    return p
-
-
-def recall():
-    p = Part()
-    p.box("deep_slate",(0,-.018,0),(.10,.064,.10),.006)
-    p.lathe("steel",(0,.014,0),Y,[(0,.045),(.009,.045),(.012,.039)],16)
-    p.lathe("graphite",(0,.026,0),Y,[(0,.035),(.017,.035),(.024,.030)],16)
-    for i in SIGNS:
-        for j in SIGNS:
-            p.bolt((i*.039,.014,j*.039),Y,.005,.004)
     return p
 
 
@@ -160,7 +149,6 @@ def tip(size, direction):
 def models():
     yield "hoist_clip",reel(),(.12,.18,.12)
     yield "hoist_hanger",hanger(),(.10,.34,.12)
-    yield "hoist_recall",recall(),(.10,.10,.10)
     seen = set()
     for part in data["solids"]:
         code, size = part["id"], part["size"]
@@ -195,7 +183,6 @@ def main():
     w._place("hoist_tip_300_100",(0,0,.10),kit.OUT)
     w._place("hoist_clip",(-.34,-.20,-.05),kit.OUT)
     w._place("hoist_hanger",(-.34,-.20,-.05),kit.OUT)
-    w._place("hoist_recall",(-.34,.05,-.05),kit.OUT)
     a = w._shot((.66,.62,-1.06),(-.23,-.19,.035),34,(960,720))
     b = w._shot((-.05,-.098,-.47),(-.34,-.19,-.05),31,(800,720))
     w._board([(a,(0,0)),(b,(960,0))],(1760,720),kit.OUT/"hoist.jpg")
