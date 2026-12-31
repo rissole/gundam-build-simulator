@@ -53,6 +53,7 @@ PAGES = [
     ('belly_top', 'ptop', 'Fit the ribs and stringers, tighten four nuts and press in both snap leaves.', 'Press', 'CH-979-B'),
     ('belly_middle', 'pmiddle', 'Build the middle tray and press in both glide buttons.', 'Press', 'CH-954'),
     ('belly_bottom', 'pbottom', 'Build the bottom tray and press in both glide buttons.', 'Press', 'CH-954'),
+    ('belly_bottom', 'bar', 'Fit the bar, strap, ears and springs. Pull the strap and let the bar spring back.', 'Pull', ''),
 ]
 
 
