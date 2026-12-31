@@ -327,13 +327,18 @@ ARMOUR_ROWS = {
     "armour_belly": [4.45, 7.09, 13.05, 13.83],
     "armour_covers": [1.43, 4.445, 12.775, 13.83],
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
-    "armour_front": [23.71, 26.91, 2.12, 4.16],
+    # The brow plates obstructed the turn out of C1. Store them
+    # beside the cheek stands, with the long strip across the gap
+    # behind the hangar spawn. Leave the east face for the hoist.
+    "armour_front": [1.25, 4.45, 3.67, 5.71],
+    "armour_crossbar": [-8.73, -5.73, 3.64, 4.01],
     "armour_roof": [34.20, 38.83, 3.28, 4.99],
 }
 RACKS.update(ARMOUR_ROWS)
 TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
-TURN["armour_strips"] = 0
-ZONE = {"armour_belly": "entrance", "armour_covers": "entrance"}  # the others stand in the assembly stores
+TURN["armour_strips"] = TURN["armour_crossbar"] = 0
+ZONE = {"armour_front": "stores", "armour_crossbar": "stores",
+        "armour_belly": "entrance", "armour_covers": "entrance"}  # the others stand in the assembly stores
 
 
 def armour_rows():
@@ -361,10 +366,10 @@ def armour_rows():
             out.append(row)
             base = stock[0][1]+h+spacer
 
-    stack("armour_front", 24.46, 2.72, ["908-R", "917-R"])
-    stack("armour_front", 26.08, 2.72, ["908-L", "917-L"])
-    stack("armour_front", 25.24, 4.09, ["922"])
-    stack("armour_front", 24.49, 3.66, ["932-A", "995-R", "995-L"])
+    stack("armour_front", 2.00, 4.27, ["908-R", "917-R"])
+    stack("armour_front", 3.62, 4.27, ["908-L", "917-L"])
+    stack("armour_crossbar", -7.23, 3.825, ["922"])
+    stack("armour_front", 2.03, 5.21, ["932-A", "995-R", "995-L"])
     stack("armour_roof", 34.81, 4.14, ["902-C", "929"], ALONG)
     stack("armour_roof", 36.00, 4.14, ["930-R", "930-L", "931-R", "931-L"], ALONG)
     stack("armour_roof", 37.43, 4.14, ["919-A", "919-C", "919-E", "933-D"])
