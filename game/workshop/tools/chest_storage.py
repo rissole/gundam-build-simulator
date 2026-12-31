@@ -152,7 +152,7 @@ def cockpit():
             kind = row["shelf"]
             z = float(row["front_z"])
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
-            if row["part_no"].lower() in data()["parts"]:
+            if row["part_no"].lower() in data()["parts"] and row["part_no"] not in armour.RESERVED:
                 column[1][int(row["place_from"])-1] = row["part_no"]
     # The four vacant pitches beyond the last cockpit parts take two
     # tall panel bays. The narrow stock uses the empty slots before them.
@@ -161,6 +161,10 @@ def cockpit():
     rows[6][1][:] = ["CH-881-A", None, "CH-890-A", None, "CH-890-D"]
     rows[8][1][::3] = ["CH-899-R", "CH-899-L", "CH-889-C"]
     rows[9][1][::4] = ["CH-889-D", "CH-889-F"]
+    free = ((fs, i) for k, fs in rows if k in "fg" for i, f in enumerate(fs) if not f)
+    for number in armour.TALL:
+        fs, i = next(free)
+        fs[i] = number
     return rows + [("P", ["CH-895-A"]), ("P", ["CH-895-C"])]
 
 
@@ -175,7 +179,7 @@ def shoulder_bays():
         for row in csv.DictReader(file):
             if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
-            if row["part_no"] in intake or row["part_no"] in armour.SMALL + armour.MEDIUM + armour.FLOOR + [f for _, fs in armour.LONG + armour.ENDS + armour.CORNERS for f in fs]:
+            if row["part_no"] in armour.RESERVED or row["part_no"] in intake or row["part_no"] in armour.SMALL + armour.MEDIUM + armour.FLOOR + [f for _, fs in armour.LONG + armour.ENDS + armour.CORNERS for f in fs]:
                 continue
             if row["part_no"] == "CH-887-D":
                 continue
@@ -198,7 +202,7 @@ def shoulder_bays():
     for family in HATCH_HARDWARE:
         places = rows[4][1]
         places[places.index(None)] = family
-    for kind, numbers in (("h", armour.SMALL), ("m", armour.MEDIUM)):
+    for kind, numbers in (("h", armour.SMALL), ("m", armour.MEDIUM), ("w", armour.SLOTS)):
         free = ((fs, i) for k, fs in rows if k == kind for i, f in enumerate(fs) if not f)
         for number in numbers:
             fs, i = next(free)

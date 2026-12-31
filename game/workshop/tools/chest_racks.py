@@ -14,6 +14,7 @@ import math
 from functools import lru_cache
 
 import chest_storage
+import armour_stock
 
 # Keep the platform hanger 20 mm above the floor on these two low pickups.
 NECK_RISE = {"CH-354": .08, "CH-355": .07}
@@ -297,12 +298,15 @@ def socket_row():
 # Returns on the same chest skids. The cut sheets stand on their thin
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
+    "armour_backs": [35.18, 38.83, 2.11, 3.26],
+    "armour_belly": [-11.64, -5.01, 34.20, 35.22],
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
     "armour_front": [23.71, 26.91, 2.14, 5.15],
     "armour_roof": [34.20, 38.83, 3.28, 4.99],
 }
 RACKS.update(ARMOUR_ROWS)
 TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
+TURN["armour_belly"] = 0
 
 
 def armour_rows():
@@ -358,6 +362,25 @@ def armour_rows():
         row["size"] = [w, h, d]
         out.append(row)
         x += pitch*len(stock)
+    # Two returns, level with the roof and the side of A. End-on sheets
+    # share the existing slot beds. Keep the tags along the accessible edge.
+    for rack, names, face in (("armour_backs", armour_stock.BACKS, "front"),
+                              ("armour_belly", armour_stock.BELLY, "back")):
+        x, end, near, far = RACKS[rack]
+        x += .025
+        for number in names:
+            part = parts()[number]
+            w, d, h = sorted(part["size"])
+            turn = next(angles for angles, basis in chest_storage.core_storage.axis_turns()
+                        if [sum(abs(a)*b for a,b in zip(row,part["size"])) for row in basis] == [w,h,d])
+            pitch = max(w+.04, .185)
+            z = near+.03+d/2 if face == "front" else far-.03-d/2
+            stock = [[x+(i+.5)*pitch, SLOT_BED, z] for i in range(part["count"])]
+            row = place(number, rack, face, stock, turn, "slot", pitch=pitch)
+            row["size"] = [w,h,d]
+            out.append(row)
+            x += pitch*len(stock)
+        assert x <= end
     return out
 
 
