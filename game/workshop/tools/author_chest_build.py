@@ -17,6 +17,7 @@ import chest_bands
 import chest_beam
 import chest_dock
 import chest_cage
+import chest_core_frame
 import chest_rails
 import chest_core_frame
 import chest_frame

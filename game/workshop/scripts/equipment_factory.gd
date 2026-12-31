@@ -54,7 +54,7 @@ func _init(workshop: Node) -> void:
 		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
 		_row("eye_drive",preload("res://scripts/eye_drive.gd"),40,40,_setup_plain),
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
-		_row("armour_drive",preload("res://scripts/armour_drive.gd"),53,53,_setup_plain),
+		_row("armour_drive",preload("res://scripts/armour_drive.gd"),53,53,_setup_armour),
 		_row("hatch_drive",preload("res://scripts/hatch_drive.gd"),52,52,_setup_plain),
 		_row("intake_drive",preload("res://scripts/intake_drive.gd"),46,46,_setup_plain),
 		_row("hub_drive",preload("res://scripts/hub_drive.gd"),43,43,_setup_plain),
@@ -117,6 +117,9 @@ func build(wanted: Array) -> void:
 		game.add_child(receiver)
 		receiver.setup(game,id,game.leg_content.equipment.receivers[id])
 		game.equipment.register(receiver)
+
+func _setup_armour(item: Node3D, _id: String, made: Dictionary) -> void:
+	item.setup(game,made.get("floor_hoist"))
 
 func _setup_cockpit(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("chest_lift"))

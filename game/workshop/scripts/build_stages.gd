@@ -224,6 +224,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -1128,10 +1129,10 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 				"seat":
 					var error: String
 					if action.has("task"):
-						error = game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
-						if error=="":error = game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error","")
-						if error=="":game.runtime.mount(owner,action.slot,action.slot)
-					else:error = _mount_cylinder(action.slot,owner,action.slot)
+						error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
+						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
+					else:error=_mount_cylinder(action.slot,owner,action.slot)
 					if not error.is_empty():return error
 				"operate":
 					var machine:=_equipment(action.machine)
@@ -1139,7 +1140,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 						for key in machine.manual_effect(action):
 							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
-					elif action.machine in ["service_crane","chest_stands"]:continue
+					elif action.machine in ["chest_stands","service_crane"]:continue
 					else:machine.supplied_command(action.command)
 		for sid in step.definition.slots:
 			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid

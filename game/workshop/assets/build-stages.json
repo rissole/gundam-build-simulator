@@ -273,7 +273,7 @@
       "title": "Core frame on",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Clamp the frame halves to the legs and fit the sill and hanger posts."
+      "you_do": "Clamp the frame to the legs and crane both side plates onto the posts."
     },
     {
       "id": "chest_hub_motor",

@@ -678,6 +678,7 @@ func refresh_rig() -> void:
 		var end: Node3D = crane.end_nodes[crane.END_IDS[i]]
 		var tail: Vector3 = crane.beam.global_position+frame.basis*Vector3(crane.points[i].x,-1.5,0)
 		if crane.config.spec.get("source_station",false):
+			# The tilted pair of pads follows the work as it rolls under the level spreader.
 			tail = cable_position(frame,i)+crane.beam.global_position-crane.default_beam_for_load(frame).origin
 		var nose: Vector3 = tail-frame.basis.z*lerpf(.16,float(crane.config.spec.dock_fork)-.045,extension)
 		if crane.task=="hang_ring" and crane._installed():

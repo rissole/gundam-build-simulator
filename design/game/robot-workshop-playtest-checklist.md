@@ -8506,4 +8506,52 @@ New equipment and prompts — Armour stand, Chest front, Chest top. New stock ca
 
 JN4 changed the first front fitting refusal from “Seal the hatch” to “Fit the seat” because the cockpit interior now precedes the front.
 
-JN4 connected the existing Core frame on chapter to the picker. New picker goal “Clamp the frame halves to the legs and fit the sill and hanger posts.”
+JN4 connected Core frame on to the picker. With DK8 the goal changed from “Clamp the frame halves to the legs and fit the sill and hanger posts.” to “Clamp the frame to the legs and crane both side plates onto the posts.”
+
+### DK8 · Core frame benches and mounting
+
+Open for play. Each row records a new manual goal and one question.
+
+Load **Core frame benches** (`./play.command -- --stage=chest_frame_bench`). Follow **Core frame benches**. Step 1 appears on load.
+
+New picker description “Build the four clamps, both frame halves and the sill.”
+
+| Manual page | New goal | Judge |
+| --- | --- | --- |
+| STEP 1 OF 17 · Lower right hooks | Set the bar on stand A. Slide the long hook through the inner hole and the short hook through the outer hole. | Can you grab the long rod where the shaft crosses the bar? |
+| STEP 2 OF 17 · Lower right nuts | Slip a washer over each rod. Start both nuts and leave them loose. | Can you see that each nut has only started on its thread? |
+| STEP 3 OF 17 · Lower left hooks | Set the bar on stand B. Slide the long hook through the inner hole and the short hook through the outer hole. | Does the inner hole stay visible on the mirrored bar? |
+| STEP 4 OF 17 · Lower left nuts | Slip a washer over each rod. Start both nuts and leave them loose. | Can you start both nuts from the aisle? |
+| STEP 5 OF 17 · Upper right hooks | Set the bar on stand C. Slide the long hook through the inner hole and the short hook through the outer hole. | Is stand C easy to find with the first two bars in place? |
+| STEP 6 OF 17 · Upper right nuts | Slip a washer over each rod. Start both nuts and leave them loose. | Does the second washer remain reachable past the first nut? |
+| STEP 7 OF 17 · Upper left hooks | Set the bar on stand D. Slide the long hook through the inner hole and the short hook through the outer hole. | Can you slide both rods without hitting the neighbouring clamp? |
+| STEP 8 OF 17 · Upper left nuts | Slip a washer over each rod. Start both nuts and leave them loose. | Is the fourth clamp clearly ready to lift? |
+| STEP 9 OF 17 · Right frame edges | Lay the right half on stand E. Fit the three edge strips inside the opening. | Can you see which edge takes each strip? |
+| STEP 10 OF 17 · Right edge screws | Fasten the three strips from the inside. | Can you reach the lowest diagonal screw after rolling the half? |
+| STEP 11 OF 17 · Right upper window | Fit the rim from outside. Roll the frame and screw the ring nut onto the rim. | Can you see the ring grip from inside? |
+| STEP 12 OF 17 · Right rib and turn plate | Bolt the rib beside the opening. Screw on the turn plate and fit the kerb peg. | Does the turn plate leave the key slot obvious? |
+| STEP 13 OF 17 · Left frame edges | Lay the left half on stand F. Fit the three edge strips inside the opening. | Does the other half leave enough room to roll this one? |
+| STEP 14 OF 17 · Left edge screws | Fasten the three strips from the inside. | Can you see every screw seat from the aisle? |
+| STEP 15 OF 17 · Left upper window | Fit the rim from outside. Roll the frame and screw the ring nut onto the rim. | Can you wind the ring without aiming through the plate? |
+| STEP 16 OF 17 · Left rib and turn plate | Bolt the rib beside the opening. Screw on the turn plate and fit the kerb peg. | Can you distinguish the kerb peg from the screws? |
+| STEP 17 OF 17 · Sill | Lay the bar across Workbench 4. Fit the pegs, rubber and skin. Roll the sill and screw the skin on from inside. | Can you reach all six screws after rolling the sill? |
+
+Load **Core frame on** (`./play.command -- --stage=chest_frame_on`). Follow **Core frame on**. Step 1 appears on load.
+
+New picker description “Clamp the frame to the legs and crane both side plates onto the posts.”
+
+| Manual page | New goal | Judge |
+| --- | --- | --- |
+| STEP 1 OF 11 · Lower right clamp | Slide the clamp past the leg with the hooks up. Turn both hooks a quarter turn and tighten both nuts. | Does each hook visibly turn before the nuts tighten? |
+| STEP 2 OF 11 · Lower left clamp | Slide the clamp past the leg with the hooks up. Turn both hooks a quarter turn and tighten both nuts. | Can you reach the outer hook on the left? |
+| STEP 3 OF 11 · Upper right clamp | Slide the clamp past the leg with the hooks up. Turn both hooks a quarter turn and tighten both nuts. | Is the long hook visible above the lower clamp? |
+| STEP 4 OF 11 · Upper left clamp | Slide the clamp past the leg with the hooks up. Turn both hooks a quarter turn and tighten both nuts. | Does the last nut feel reachable from the floor? |
+| STEP 5 OF 11 · Right frame on | Hang the right half on the upper clamp. Tighten two screws at each bar. | Does the half look supported before you fit the first screw? |
+| STEP 6 OF 11 · Left frame on | Hang the left half on the upper clamp. Tighten two screws at each bar. | Are both bars visible past the first half? |
+| STEP 7 OF 11 · Kerb strip | Slide the strip down behind the peg heads. Tighten both screws. | Does the strip slide behind both peg heads? |
+| STEP 8 OF 11 · Sill on | Push the sill pegs through the halves. Drive the wedges through the open corners. | Does the push cue lead you to both open wedge slots? |
+| STEP 9 OF 11 · Hanger posts | Screw the posts into the upper bars. Press the rubber sleeves onto the posts. | Can you tell when each sleeve reaches its groove? |
+| STEP 10 OF 11 · Right side plate on | Roll the right plate upright with the skin facing the rear. Crane the slots down over the posts. Tighten both foot bolts before releasing the magnets. | Does the roll arrow show which way to present the skin before boarding? |
+| STEP 11 OF 11 · Left side plate on | Roll the left plate upright with the skin facing the rear. Crane the slots down over the posts. Tighten both foot bolts before releasing the magnets. | Do the magnets stay attached until both foot bolts are tight? |
+
+New control words on these pages include “Slide in”, “Start”, “Turn”, “Tighten”, “Slide down”, “Push in”, “Drive”, “Screw in” and “Press on”. New refusals include “Slide the hooks in”, “Start both nuts”, “Tighten the ring nut”, “Tighten both nuts”, “Tighten the frame screws”, “Slide the strip down”, “Tighten the strip screws”, “Push the sill in”, “Drive both wedges”, “Screw the posts in”, “Fit the sleeves”, “Finish the side plate”, “Roll the plate upright” and “Tighten both bolts”.

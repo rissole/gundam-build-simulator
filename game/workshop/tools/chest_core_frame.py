@@ -50,6 +50,9 @@ def build(chest, bench, page, definitions):
 BENCH_STAGE = "chest_frame_bench"
 BENCH_TITLE = "Core frame benches"
 CLAMPS = ("frame_lower_r", "frame_lower_l", "frame_upper_r", "frame_upper_l")
+# The bent ends shift the centres of the model bounds off the 16 mm shafts.
+# Both the bench grip and the turn on the leg follow the shaft in part space.
+HOOK_PIVOTS = ((-.0185, 0, 0), (.021, 0, 0))
 HALVES = ("frame_half_r", "frame_half_l")
 SILL = "frame_sill"
 
@@ -88,8 +91,10 @@ def bench_work(chest, bench, page, definitions):
         step = page(owner, label+" hooks", "Set the bar on stand "+"ABCD"[i]+". Slide the long hook through the inner hole and the short hook through the outer hole.",
                     [[root],[long,short]], direction=(.4,.5,-1))
         spec["milestones"]["ready"].append(root)
-        for uid in (long, short):
-            stroke(step, owner, spec, uid, "slide", "Slide in", [0,0,-1], .09, 0, .009, [-.08,.08])
+        for uid, pivot in zip((long, short), HOOK_PIVOTS):
+            stroke(step, owner, spec, uid, "slide", "Slide in", [0,0,-1], .09, 0, .008, [-.08,.08])
+            spec["slots"][uid].update(target_offset=pivot)
+            spec["slots"][uid]["wind"]["pivot"] = pivot
         inner, nut, outer, other = rows["c2"][i::4]
         nuts = page(owner, label+" nuts", "Slip a washer over each rod. Start both nuts and leave them loose.",
                     [[inner,outer],[nut,other]], [long,short], (.35,.3,1))
@@ -163,7 +168,7 @@ def mounting(chest, page, definitions, built, trip):
             key = owner+"."+uid+"@leg"
             if j<2:
                 sign = (1 if i%2==0 else -1)*(1 if j==0 else -1)
-                pivot = [-.0185 if j==0 else .021,0,0]
+                pivot = HOOK_PIVOTS[j]
                 op = dict(command="quarter",verb="Turn",axis=[0,0,sign],turns=.25,rise=0,
                           at=[sign*(.25 if j==0 else .156),sign*(.265 if j==0 else .17)],radius=.008,pivot=pivot)
             else:

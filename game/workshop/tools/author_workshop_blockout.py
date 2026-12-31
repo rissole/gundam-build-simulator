@@ -2387,11 +2387,12 @@ def chest_base_tasks(layout, data, park):
             approach = [[0,drop,behind],[0,drop,0] if drop else [0,0,.18],[0,0,0]]
             task = layout["crane"]["tasks"][key]
             if spec.get("station"):
-                # Roll clear of the stand, then drop over the four posts.
-                approach[0][2] = .6
-                task["source_station"] = True
+                # Lift clear before rolling the plate from the pad to hanging attitude.
+                behind = .6
+                approach = [[0,drop,behind],[0,drop,0],[0,0,0]]
                 lift.insert(0, up(.85))
                 turned = dict(rotations=dict(source=spec["rotation"], lift=[spec["rotation"], spec["seat_rotation"]], carry=spec["seat_rotation"]))
+                task["source_station"] = True
             task.update(plan(source,seat,lift=lift,approach=approach,**turned))
             task.update(dock_fork=spec["fork"], rig_adapter="chest_lift",
                         rig_center_offset=[0,0,spec["fork"]], spreader_points=[[x,0,0] for x,_,z in spec["points"].values()])
@@ -2434,6 +2435,7 @@ def chest_base_tasks(layout, data, park):
         if key.startswith("panel_"):beside = (0,-2.55)
         if spec.get("hand"):beside = (-2.6,0)
         if spec.get("trial") and not spec.get("hand"):beside = (2.6,0)
+        # Keep the deck east of the pads and north of the neck trestles.
         if spec.get("station"):beside = (1.95,1.45)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,

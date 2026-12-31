@@ -373,7 +373,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
-		"service_crane":return await _ride(m,command)
+		"service_crane":
+			# Perform the manual roll before boarding. The crane still checks
+			# the actual plate attitude and runs its normal pickup and drop.
+			if command=="ride_call" and objective.get("task","") in ["frame_side_r","frame_side_l"]:
+				var stands: Node=stages._equipment("work_stands")
+				stands.set_pose(objective.task+"_pad",stands.PLATE_PICKUP)
+			return await _ride(m,command)
 		"floor_hoist":
 			var error: String=m.request("unhook:"+m.load_uid)
 			# Rolled off for the next part.
