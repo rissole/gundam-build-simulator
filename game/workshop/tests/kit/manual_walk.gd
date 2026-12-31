@@ -138,12 +138,17 @@ func _settled(at: Dictionary) -> void:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
 
-## A save is loaded as each page opens, and before the first of each machine's commands: a load
-## takes half a second, and the same command again leaves the same machine state.
+## A save is loaded as the first page of each kind opens (builds of one name, the same rows, parts carried the same
+## way), and before the first of each machine's commands. A load takes two seconds late in the build, and the
+## third shoulder drive reloads as the first did.
 func _loads_here(at: Dictionary) -> bool:
 	var via: Dictionary=at.objective.get("via",{})
 	var work: String="%s %s"%[at.objective.get("machine",via.get("machine","")),str(at.objective.get("command",via.get("command",""))).get_slice(":",0)]
-	var page: String="%s %d"%[at.step.owner,at.step.page]
+	var page: String=str(game.runtime.definition(at.step.owner).get("title",at.step.owner))+": "+", ".join(at.step.definition.get("objectives",[]).map(func(row):
+		var by: Dictionary=row.get("via",row)
+		var carried:={}
+		for sid in row.get("slots",[]):carried[place._carry(str(game.model.slot_definition(at.step.owner,str(sid)).get("accepts","")))]=true
+		return "%s %s %s %s"%[row.get("op",""),by.get("machine",""),str(by.get("command","")).get_slice(":",0),carried.keys()]))
 	var fresh: bool=not _loads.has(page) or work!=" " and not _loads.has(work)
 	_loads[page]=true;_loads[work]=true
 	return fresh

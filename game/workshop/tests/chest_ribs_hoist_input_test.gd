@@ -101,13 +101,14 @@ func loaded(sid: String) -> bool:
 	await roll(AT_LIFT+Vector3(0,0,.33),PI/2)
 	return trolley.pieces()==count
 
-## Left where it let the spine foot go, the crane hangs where the head goes: the hoist names it and its control lights.
+## With its platform left before the pit, the crane hangs in the hoist's way: the hoist names it and its control lights.
 func crane_first() -> void:
 	var crane: Node3D=game.equipment.get_equipment("service_crane");var was: Dictionary=crane.capture();var stood_at: Transform3D=hoist.global_transform
 	crane.ride._bring("spine_foot");crane.ride.hook=crane._load_beam(crane.route.back()).origin;crane._refresh();await frames(4)
+	crane.ride.hook+=(Vector3(-7.4,0,12.0)-crane.ride.platform.global_position)*Vector3(1,0,1);crane._refresh();await frames(4)
 	await stood(Vector3(-7.4,0,12.6),Vector3.BACK,1.5)
 	said.clear();await push(KEY_W,func():return not said.is_empty(),300)
-	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd")._shown.get(said[0],{}).get("machine","")=="service_crane","under the crane's hook the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
+	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd")._shown.get(said[0],{}).get("machine","")=="service_crane","at the crane's platform the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
 	crane.apply(was);hoist._stand(stood_at);await frames(4)
 
 ## Pushed on over the pit's edge, the hoist says to go round.

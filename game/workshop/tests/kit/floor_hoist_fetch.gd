@@ -24,11 +24,12 @@ func fetched(piece: String, into: Vector3) -> void:
 	expect(hoist.waiting.has(uid),"%s waits for the hoist: %s"%[uid,hoist.waiting.keys()])
 	# The hook hangs before the machine's own origin: stand it so that it has that far to roll.
 	var facing:=Basis.looking_at(into,Vector3.UP)
+	hoist.height=float(hoist.data.hook[0]) # from the bottom, wherever the save left it
 	hoist._stand(Transform3D(facing,Vector3.ZERO));await frames(2)
 	var hook: Vector3=hoist.hook();hook.y=0
 	hoist._stand(Transform3D(facing,Vector3(eyes_at.x,0,eyes_at.z)-hook-into*roll));await frames(4)
 	expect(hoist._depth(hoist.global_transform)==0.0,uid+": the ground before the rack is clear "+str(hoist._met))
-	await pump(func():return hoist.height>eyes_at.y+.12,60)
+	await pump(func():return hoist.height>eyes_at.y+maxf(.12,hoist._reach(uid)-hoist._give(uid)),60)
 	await push(KEY_W,func():return over()<hoist.BESIDE*.6 or not said.is_empty())
 	expect(over()<hoist.BESIDE and said.is_empty(),"%s: rolled in, the hook is %.2f m beside the eyes %s"%[uid,over(),said])
 	expect(hoist._under()==uid,"%s is what the hook is over: %s"%[uid,hoist._under()])

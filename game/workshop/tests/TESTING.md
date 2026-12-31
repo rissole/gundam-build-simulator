@@ -115,6 +115,8 @@ page is in two ranges or none.
 ./play.command --headless --fixed-fps 60 --script tests/kit/cue_walk_run.gd -- --walk=left_leg_build:13:24
 ```
 
+- A walk saves and reloads at the first page of each kind (builds of one name, the same rows) and before the first
+  of each machine command, not at every page.
 - The open flight of a ridden crane trip is skipped (its boarding, glides and
   magnets are real): the `crane_ride_*` cases fly the trips.
 - Moving the crane needs three physics ticks before anything sweeps against it.

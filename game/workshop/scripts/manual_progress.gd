@@ -25,6 +25,10 @@ var _status: Dictionary = {}
 var _alone := false
 var _evaluation: Dictionary = {}
 var _order: Array[Dictionary] = []
+## Pages are fixed data, some 1,600 of them, read again after every action: what one tracks is kept,
+## and so is the reading of a page of fitted pieces only, which with every slot full is always the same.
+var _slots_of: Dictionary = {}
+var _fitted_page: Dictionary = {}
 var _queued: bool = false
 
 func _init(workshop: Node) -> void:
@@ -192,7 +196,7 @@ func refresh() -> void:
 		done_for[str(chapter.id)] = 0
 		for index in count:
 			var step: Dictionary = steps[index]
-			flat.append({"owner":step.owner,"page":step.definition})
+			flat.append({"owner":step.owner,"page":step.definition,"key":_key(step.owner,step.page)})
 			rows.append({"owner":step.owner,"authored":step.authored,"page":int(step.page),"title":str(step.title),"definition":step.definition,"chapter":chapter,"index":index+1,"count":count})
 	var machine := standalone()
 	_alone = machine!=null
@@ -213,8 +217,11 @@ func refresh() -> void:
 	var states: Dictionary = {}
 	for step in flat:
 		var filled: Dictionary = game.model.assemblies[step.owner].slots
-		empty.append(_tracked_slots(step.page).any(func(sid):return str(filled.get(sid,"")).is_empty()))
-		evaluations.append(UNREAD if empty[-1] else Objectives.evaluate(game,str(step.owner),step.page,states))
+		var open := false
+		for sid in _page_slots(step.key,step.page):
+			if str(filled.get(sid,"")).is_empty():open = true;break
+		empty.append(open)
+		evaluations.append(UNREAD if open else _read_full(step,states))
 	var done: Array = Objectives.done_states(game,flat,evaluations)
 	for i in rows.size():
 		if done[i]:done_for[str(rows[i].chapter.id)] = int(done_for[str(rows[i].chapter.id)])+1
@@ -241,6 +248,15 @@ func refresh() -> void:
 		_status[key] = state
 		if not is_same(evaluations[i],UNREAD):_evaluation[key] = evaluations[i]
 	_tracked = null
+
+## A page with every slot full.
+func _read_full(step: Dictionary, states: Dictionary) -> Dictionary:
+	if not _fitted_page.has(step.key):
+		var rows = step.page.get("objectives")
+		var pieces: bool = rows is Array and not rows.is_empty() and rows.all(func(row):return row is Dictionary and str(row.get("op","")) in ["fit","seat"] and not row.has("machine") and not row.has("via"))
+		_fitted_page[step.key] = Objectives.evaluate(game,str(step.owner),step.page,states) if pieces else null
+	var known = _fitted_page[step.key]
+	return Objectives.evaluate(game,str(step.owner),step.page,states) if known == null else known
 
 func status(owner: String, page: int) -> String:
 	return str(_status.get(_key(owner,page),""))
@@ -353,7 +369,7 @@ func _rebind() -> void:
 	for group in groups:
 		for owner in group[1]:
 			var filled: Dictionary = game.model.assemblies[owner].slots
-			var slots := _tracked_slots(_manual(str(owner))[group[0]])
+			var slots := _page_slots(_key(owner,group[0]),_manual(str(owner))[group[0]])
 			var fitted := slots.filter(func(sid):return not str(filled.get(sid,"")).is_empty()).size()
 			# Finished pages up to the first unfinished one.
 			if fitted == slots.size() and pages.get(owner,0) == int(group[0]):pages[owner] = int(group[0])+1
@@ -395,7 +411,7 @@ func _locked(row: Dictionary, index: int, done: Array, finished: Dictionary) -> 
 		if not bool(finished.get(str(id),false)):return true
 	# What the page as a whole waits for (a finished knee cylinder to hang).
 	if row.definition.has("requires_state") and not Objectives.proves(game,row.definition.requires_state):return true
-	var slots := _tracked_slots(row.definition)
+	var slots := _page_slots(_key(str(row.owner),int(row.page)),row.definition)
 	if slots.is_empty():
 		if int(row.index) > 1 and not bool(done[index-1]):return true
 		return false
@@ -420,7 +436,7 @@ func _started(row: Dictionary, evaluation: Dictionary, waiting: bool) -> bool:
 	if bool(evaluation.get("started",false)) and (not waiting or _trip_started(row.definition,evaluation.ticked)):return true
 	if _hung_for(str(row.owner),int(row.page),row.definition):return true
 	var filled: Dictionary = game.model.assemblies[str(row.owner)].slots
-	for sid in _tracked_slots(row.definition):
+	for sid in _page_slots(_key(str(row.owner),int(row.page)),row.definition):
 		if not str(filled.get(str(sid),"")).is_empty():return true
 	return false
 
@@ -434,6 +450,10 @@ func _trip_started(page: Dictionary, ticked: Array) -> bool:
 ## A build's first page is its preparation; hanging it at a station starts it.
 func _hung_for(owner: String, page: int, definition: Dictionary) -> bool:
 	return page == 0 and str(definition.get("view","")) == "prepare" and str(game.model.assemblies[owner].location).begins_with("station:")
+
+func _page_slots(key: String, page: Dictionary) -> Array:
+	if not _slots_of.has(key):_slots_of[key] = _tracked_slots(page)
+	return _slots_of[key]
 
 func _tracked_slots(page: Dictionary) -> Array:
 	var result: Array = []
