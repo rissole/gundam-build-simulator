@@ -19,10 +19,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
+| Head, Astra | `HD7`, `swarm/head-join` | Pages 70 to 98 (`swarm/head-bowl`, `db94dc047`, keep it) onto the joined chest, known faults mended, walked (`HD7-packet.md`). Into main after the chest. Then pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)); fitting it to the robot stays parked |
 | Joined chest, coordinator | `ST1`, `swarm/chest-ride` | **Everything of the chest on one branch, on the robot.** It builds from the first stage to the last, staged. Now the pages a player can't finish by hand (AC1 here, AC2 with Astra), then one full run, batch 70 |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
-| Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
+| Second engine, Astra | `BE2`, `swarm/second-engine` | Running since 23:41 (`BE2-packet.md`): where engine 1 goes, then the second engine in slices |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
 
