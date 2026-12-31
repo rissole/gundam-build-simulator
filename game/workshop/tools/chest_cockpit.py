@@ -224,4 +224,5 @@ def build(chest, chapters, builds, used, base_manual):
     page(TRACK, "Door frame and top rails", "Fit the jambs and top rails. Lower the lintel over the door.", rows["c4"][:-1],
          *slide(rows["c4"][-1:], "Lower the lintel"))
     page(TRACK, "Roof bows", "Lay the bows across the top rails and bolt down both ends.", rows["c5"])
+    page(TRACK, "Seats and strikers", "Screw on the hinge seats, door strikers and window strikers.", rows["c6"])
     return definitions
