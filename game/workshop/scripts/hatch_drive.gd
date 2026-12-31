@@ -103,6 +103,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 		# Before the chest takes the links, the forks bear against the
 		# arm feet. Rotate each pair about its own fork pin (linkage(94)).
 		var part := sid.get_slice("__",0)
+		if turning in ["hatch_try-catch","hatch_seal"] and (part in ["CH-895-B","H-06080"] or (part=="CH-893-B" and pose.origin.y<0)):
+			var shaft: Vector3 = game.runtime.local_slot_pose(FRAME,CATCH,false).origin
+			return Transform3D(_pull(),shaft-_pull()*shaft)*pose
 		if part in ["CH-889-F","CH-889-G","D-16042","CH-889-H","CH-883"] and pose.origin.z>-.06:
 			if part in ["CH-889-H","CH-883"] and (part!="CH-883" or absf(pose.origin.x)<.50):
 				var pivot := Vector3(0,.648,-.006)
@@ -148,7 +151,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	return pose
 
 func _show(id: String) -> void:
-	if id==FRAME:_wrap()
+	if id==FRAME:
+		_wrap()
+		if game.model.assemblies[CATCH].parent==FRAME:_show(CATCH)
 	for mesh in game.runtime.node(id).get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
