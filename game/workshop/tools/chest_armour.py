@@ -55,6 +55,7 @@ PAGES = [
     ('f6', 'Screw the four round feet in from below.', 'Screw in', 'CH-927-B'),
     ('f4', 'Clamp both side skirts and tighten the eight screws.', 'Tighten', 'H-12060'),
     ('f5', 'Lay both strips and the split ring on the frame. Push in four spacers.', 'Press', 'CH-934-B'),
+    ('r1', 'Lower the four roof plates over the frame and seat the edges.', 'Seat', ''),
 ]
 
 
