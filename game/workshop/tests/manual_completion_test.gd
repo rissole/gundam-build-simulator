@@ -254,7 +254,9 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
-	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
+	for unit in ["1","2"]:
+		for part in ["booster_chamber_","booster_pump_"]:
+			game.model.assemblies[part+unit].parent="booster_engine_"+unit
 	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
@@ -266,7 +268,6 @@ func run() -> void:
 					for sid in frame.engines[owner].moves[command].pieces:
 						frame.engines[owner].clips[sid]=frame.LoomClips.new(frame.engines[owner].moves[command].spots)
 						frame.engines[owner].clips[sid].put(1.0)
-	game.model.assemblies.booster_pump_1.parent="booster_engine_1"
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}
@@ -336,6 +337,7 @@ func run() -> void:
 	var bed=machine(preload("res://scripts/engine_bed.gd"),"engine_bed")
 	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
+	game.model.assemblies.booster_engine_2.location="support:engine_cart_2"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking
