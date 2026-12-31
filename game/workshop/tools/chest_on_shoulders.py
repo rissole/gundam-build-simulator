@@ -77,7 +77,7 @@ def build(chest, doc, steps, trip, lowered):
                 if uid in driven:
                     drive = command=="drive"
                     stroke(base["manual"][-1],BASE,base,uid,command,"Drive" if drive else "Tighten",
-                           [0,1,0],depth,0 if drive else .75,.02,[0,.012])
+                           [0,-1 if drive else 1,0],depth,0 if drive else .75,.02,[0,.012])
         fasten("Two locating pins","Drive both 40 mm pins through the beam from behind.",pins,[owner],pins,"drive",.24)
         fasten("Four big bolts","Fit four washers and tighten the M24 bolts from behind. Release the crane.",
                washers+bolts,pins,bolts,"wind",.26)
@@ -88,3 +88,16 @@ def build(chest, doc, steps, trip, lowered):
             slots[uid]["requires"] = washers
         base["manual"][-1]["objectives"].append(release)
         base["manual"][-1]["completed_by"]["all"].append(release["completed_by"])
+
+        # The three parts of the plug are already fitted on the dock page.
+        plug = "CH-199-A__%03d" % (4+index)
+        key = BASE+"."+plug
+        done = dict(machine="thread_wind",state={"wound:"+key:True})
+        for part in "ABC":
+            slots[plug.replace("-A","-"+part)].update(render="separate",socket_end=key)
+        slots[plug]["wind"] = dict(command="slide",verb="Plug in",axis=[0,1,0],turns=0,
+                                  rise=.255,radius=.014,at=[-.01,.01],connector=sign,after=bolts)
+        page(stage,title,"Shoulder power","Push the dock plug up under the tongue.",[],
+             [dict(op="operate",machine="thread_wind",command="slide",completed_by=done)],
+             [owner,plug],(sign,-.8,.4),completed_by=done)
+        prior = bolts
