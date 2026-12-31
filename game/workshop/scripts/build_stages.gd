@@ -430,6 +430,10 @@ func stage_errors(stage: String) -> Array[String]:
 		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
 	if stage in ["right_arm","pauldrons","head","head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
+	if SEQUENCE.find(stage)>SEQUENCE.find("chest"):
+		_need(errors,model.assemblies.chest_base.parent=="pelvis" and model.milestone("pelvis","chest_connected"),"Connect the chest to the waist.")
+		_need(errors,model.assemblies.cockpit_frame.parent=="chest_base","Latch the cockpit.")
+		_need(errors,model.support_occupant("chest_lift_bed").is_empty(),"Clear the chest lift.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
 	return errors
@@ -1244,8 +1248,8 @@ func supply_seat(count: int = 34) -> String:
 		game.refresh_assembly_collision(id)
 	return ""
 
-## The robot still gets its prepared chest, so later stages go on without the base: it leaves
-## the lift, which goes up again empty, and the manual and the crane pass it over.
+## Park the frame between the side plate and cockpit stages only. The completed
+## screen bench returns it to the bed for the cockpit ride and final flight.
 func _pass_base_over() -> String:
 	var error: String=game.model.transfer_supported_assembly("chest_base",str(game.model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
 	if not error.is_empty():return error
