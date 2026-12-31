@@ -221,7 +221,7 @@ func station_contacts(source: bool) -> Array[RID]:
 		var fixture_rids: Array=station.blockout.rids_for_groups([station.spec.source_support])
 		for rid in station.hardware:
 			if (rid in fixture_rids)==(support!=station.spec.receiver_support):result.append(rid)
-	elif station!=null:result.append_array(station.hardware)
+	elif station!=null:result.append_array(station.source_rests() if source else station.hardware)
 	return result
 
 ## Keep the ride test's sampling for rotations and articulated rigs. Fixed
