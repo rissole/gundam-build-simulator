@@ -447,11 +447,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 			if data.made.has(key) or key==data.turning:
 				if pending:return bad
 				var trial: Dictionary = recipes[id].trials[key]
-	if key=="close_hatch" and not game.equipment.get_equipment("service_crane").manual_proves({"task":"mount_hatch_frame","phase":"released"}):return false
-	if trial.get("forks",false):
-		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
-		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
-	for sid in trial.requires:
+				for sid in trial.requires:
 					if model.assemblies[id].slots[sid]=="":return bad
 				count += 1
 			if not data.made.has(key):pending = true
