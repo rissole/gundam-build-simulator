@@ -126,13 +126,13 @@ func stock_core_test_bays() -> void:
 
 func sections_of(family: String) -> Array:
 	# One home per shared number, including the builds waiting in the deep aisles.
-	if family in "CH-989-R CH-989-L CH-879-D".split(" "):return ["leg_drives"]
+	if family in "CH-989-R CH-989-L CH-879-C".split(" "):return ["leg_drives"]
 	if family in "CH-891-A CH-895-A CH-895-C CH-335-R CH-335-L CH-323-R CH-323-L CH-892-A CH-892-B CH-892-C CH-190 CH-982-R CH-984-R CH-858 CH-984-L CH-982-L".split(" "):return ["core_works"]
 	if family in "CH-988-R CH-988-L CH-990-R CH-873-R CH-887-D CH-873-L CH-990-L CH-881-A CH-890-A CH-890-D CH-899-R CH-899-L CH-889-C CH-889-D CH-889-F".split(" "):return ["booster_engines"]
 	if family in "CH-163 CH-165 CH-166 CH-164 CH-172 CH-173 CH-171 CH-174 CH-175 CH-176 CH-153 CH-170 CH-157 CH-155 CH-158 CH-167 CH-154 CH-168 CH-199 CH-185 CH-187 CH-186 CH-182 CH-188 CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120 CH-183".split(" "):return ["core_shell"]
 	if family in "CH-328 CH-329 CH-332 CH-334 CH-340 CH-341 CH-342 CH-344 CH-346 CH-347 CH-348 CH-349-G CH-349-A CH-349-B CH-349-C CH-331 CH-333 CH-330 CH-349-E CH-349-F D-06022 L-08012 L-08030 L-08050 L-10025 L-10045 L-10060 L-10085 L-16090 CH-196 D-06036 P-02016".split(" "):return ["cockpit"]
 	if family.begins_with("CH-3") and int(family.substr(3,3)) in range(321,350):return ["core_shell"]
-	if family in "CH-987-R CH-987-L CH-868 CH-866 CH-879-G CH-879-H CH-879-J CH-871 CH-874 CH-876 CH-878-A CH-878-C CH-879-A CH-879-C CH-879-E CH-885-C CH-885-D CH-885-E CH-895-B".split(" "):return ["cockpit"]
+	if family in "CH-987-R CH-987-L CH-868 CH-866 CH-879-G CH-879-H CH-879-J CH-871 CH-874 CH-876 CH-878-A CH-878-C CH-879-A CH-879-D CH-879-E CH-885-C CH-885-D CH-885-E CH-895-B".split(" "):return ["cockpit"]
 	if family.begins_with("CH-8") and int(family.substr(3,3)) in [881,882,883,884,885,886,887,888,889,890,893,894] and family not in ["CH-885-B","CH-893-A"]:return ["cockpit"]
 	if family.begins_with("CH-8") or family.begins_with("CH-48") or family.begins_with("CH-49") or family in "CH-759 CH-981-R CH-981-L CH-983-R CH-983-L CH-985-L CH-985-R CH-986-L CH-986-R D-40270 OR-010 H-24200 H-24300 N-10 OR-240".split(" "):return ["core_shell"]
 	if family in SHARED:return ["fasteners"]

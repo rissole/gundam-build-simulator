@@ -8091,3 +8091,5 @@ New manual titles, goals and controls
 - Seal and red knob — Screw on the red knob and press the seal into the groove. Pull the knob to test the catch. (Pull · CH-895-B · Red knob)
 
 New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
+
+HX2 intake stock — CH-879-L · Link pin → CH-879-F · Link pin on both intakes. CH-879-D wires now occupy the drawer and CH-879-C cable pipes the open shelf.

@@ -611,8 +611,11 @@ def parts_hall():
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
-    # The forged plates bear on the rib or skin at rail height.
-    for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L"):
+    # The stop touches the actual sloping sheet, post or intake wall
+    # across the height of the rubber, clear of the outer envelope.
+    for family in ("CH-335-R", "CH-335-L", "CH-323-R", "CH-323-L",
+                   "CH-337-B-R", "CH-337-B-L", "CH-895-A", "CH-895-C",
+                   "CH-892-A", "CH-892-C", "CH-988-R", "CH-988-L"):
         shelved[family]["rail"] = leg_engine_storage.bearing(family, shelved[family], chest_storage.data())
     # The open fork bears on its web, inside the overall bounding box.
     if "HD-573" in shelved:

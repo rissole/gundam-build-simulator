@@ -11,6 +11,7 @@ import json
 from functools import lru_cache
 
 import core_storage
+import chest_intake
 
 PLAN = core_storage.ASSETS.parents[2] / "design/game/workshop-upper-body/aisle-6.json"
 COLOUR = "#b39a56"
@@ -26,7 +27,9 @@ PLUMB = {"CH-111"}
 
 @lru_cache(None)
 def data():
-    return json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
+    stock = json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
+    chest_intake.stock_numbers(stock)
+    return stock
 
 
 COCKPIT_PINS = ["OR-050", "R-25", "D-16080", "D-20100"]
@@ -57,7 +60,7 @@ WEST_3 = bays_for("t 337-B-R", "t 337-B-L", "T 865", "T 879-K", "s 981-R 981-L 3
 EAST_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168")
 BACK_3 = bays_for("L - -", "g 154 336-A 336-B 336-C 337-A 322-A 345-L 345-R")
 ENGINE_END = bays_for("t 988-R", "t 988-L", "f 990-R 873-R 887-D 873-L 990-L", "g 881-A 890-A 890-D 899-R 899-L 889-C 889-D 889-F")
-BACK_1 = bays_for("s 989-R 989-L 879-D")
+BACK_1 = bays_for("s 989-R 989-L 879-C")
 EXTRA = WEST_2 + EAST_2 + WEST_3 + EAST_3 + BACK_3 + ENGINE_END + BACK_1
 DOCK_DRAWERS = {
     48: "CH-179 CH-180 CH-189 CH-184 H-08016",
@@ -274,15 +277,18 @@ def shoulder_drawers():
     rows = [("L", ["CH-821", "CH-842"]), ("T", ["CH-834"]), ("c", ["CH-848-R"]+[None]*11), ("f", [None]*5), ("f", [None]*5)]
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
-    moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-879-D","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
+    moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
     live = {piece["part_id"] for piece in data()["items"]} - moved
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
-            if row["aisle_side"] != "3E" or row["part_no"] not in live:
+            # Coil the pocket wires in the drawer. The rigid cable pipe
+            # takes the open shelf formerly assigned to those wires.
+            family = chest_intake.PIN if row["part_no"] == "CH-879-L" else row["part_no"]
+            if row["aisle_side"] != "3E" or family not in live:
                 continue
             kind, places = rows[5 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
-            places[int(row["place_from"]) - 1] = row["part_no"]
+            places[int(row["place_from"]) - 1] = family
     return rows
 
 
