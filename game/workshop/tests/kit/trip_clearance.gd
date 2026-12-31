@@ -292,7 +292,7 @@ func check_crane(key: String) -> void:
 	pad.collision_layer=PhysicsLayers.WORLD
 	ride.phase="dock"
 	var pickup: Transform3D=crane._station_beam("source",false)
-	if key in ["top_plate","neck_flange","neck_foot"]:
+	if key in ["top_plate","neck_flange","neck_foot","hang_ring","mount_hatch_frame","mount_belly_panel"]:
 		# The visible posts extend below the deck collision box.
 		var frame_at_pickup: Transform3D=ride._deck_transform(pickup)*ride.root.global_transform.affine_inverse()
 		for post in ride.root.get_node("Hanger/Header").get_children():

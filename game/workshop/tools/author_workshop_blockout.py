@@ -2496,6 +2496,9 @@ def chest_base_tasks(layout, data, park):
         rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
         # The hatch lands lower than it starts. Leave the same extra 50 mm
         # under its hanger at the lower stop as for the neck foot.
+        # The header posts extend below the deck on these three low stands.
+        # Keep at least 20 mm of air beneath them as the load rises.
+        if key in ("hang_ring", "mount_hatch_frame", "mount_belly_panel"):rise = .10
         if key == "hatch_over":rise = .05 + max(0, source[1]-seat[1])
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
