@@ -17293,7 +17293,7 @@
         "receiver_equipment": "hatch_drive",
         "receiver_support": "hatch_back",
         "secured": {
-          "milestone": "strapped"
+          "milestone": ""
         },
         "endpoint_ids": [
           "magnet_a",

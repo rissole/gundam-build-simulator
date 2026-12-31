@@ -300,7 +300,7 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 func seat_holds(_uid: String = "") -> bool:return true
 
 func source_error(_uid: String = "") -> String:
-	return "" if made.has("hatch_recess") else "Fit both recesses"
+	return "" if made.has("hatch_recess") and game.model.milestone(FRAME,"strapped") else "Fit both recesses"
 
 func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
 func end_transform(frame: Transform3D,index: int) -> Transform3D:return sling.end_transform(frame,index)

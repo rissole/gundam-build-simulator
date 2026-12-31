@@ -158,7 +158,8 @@ def parent():
 
 
 def flight():
-    return dict(task=FLIP, title="Hatch", load_uid=FRAME, owner=FRAME, slot="", secured="strapped",
+    # The straps hold the load together. No fastener pins it to the trestles.
+    return dict(task=FLIP, title="Hatch", load_uid=FRAME, owner=FRAME, slot="", secured="",
                 support="hatch_front", receiver_support="hatch_back", position=START, rotation=UP,
                 seat=END, seat_rotation=DOWN, source="hatch_drive", receiver="hatch_drive", payload="assembly",
                 points={"strap_left":[-.25,0,0], "strap_right":[.25,0,0]},
