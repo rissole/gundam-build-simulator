@@ -34,3 +34,10 @@ def build(rows, slots, gate, page):
     install("Switch, lamp and earth", "Screw the switch and lamp to the rear ring. Fasten the earth strap to the cradle and shoe.",
             [[switch], [a, b], [lamp], [c, d], [strap], [e, f]], "strips", {}, rear=True)
     slots[lamp]["render"] = "separate"
+
+    post, box, *bolts = rows["box"]
+    install("Junction box", "Screw in the post. Slide the box onto the post and bolt both ears and the lower edge.",
+            [[post], [box], bolts], "service", {
+                post: ("wind", "Screw in", [0, 0, -1], .020, .75, .012),
+                box: ("slide", "Slide on", [0, 0, -1], .14, 0, .065)})
+    slots[box]["wind"]["at"] = [0, .04]
