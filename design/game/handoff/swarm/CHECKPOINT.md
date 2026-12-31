@@ -54,15 +54,14 @@ Shown on that branch, each by its own case or staged run on the Mac:
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. The second full run (52999860062 on `844b4297f`) had 94 red cases, down from 142. Mended by cause on the branch, `a8c5e2743`: one manual
-   lookup broke about 30 arm cases; 18 ran into the 180 s limit, mostly manual walks, because every save load rebuilt the chest's solids
-   many times over (a load late in the build takes 1.2 s now, it took 2.4); the rest were riders' sides, the head's two sides (by the
-   left lift now) and tests standing on floor that racks fill. Each red case not at the limit passes on the Mac. **The third full run is on
-   GitHub**, same branch. When it is clean: main (batch 70). After any merge regenerate in this order with `GODOT_BIN` set:
-   `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a fault.
-   `push.sh` takes the worktree's NAME (`push.sh ST1`) and scans for about nine minutes: check the remote commit before starting a run.
-3. Next batch (71) is merged in worktree BE2, branch `swarm/second-engine`: chest branch with those mends, second engine and head pages 70
-   to 98. All 49 save groups were made and every case that failed there passes now. It needs a push and its own full run, after the chest's.
+2. Full runs of the chest on GitHub: 142 red, then 94, then 12 (run 53016119958 on `a8c5e2743`, 1,503 pass). Of the 12, three were hoist
+   cases that leaned on where a save or a rider left things; nine ran out of time. Mended in `fa0fb8397`: the manual's refresh takes
+   63 ms late in the build instead of 98 (it runs after every action, so the player gains too), and a cue walk reloads once a kind of page.
+   **The fourth full run is on GitHub**, same branch. When it is clean: main (batch 70). After any merge regenerate in this order with
+   `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a
+   fault. `push.sh` takes the worktree's NAME (`push.sh ST1`) and scans for about nine minutes: check the remote commit before a run.
+3. Next batch (71) is merged in worktree BE2, branch `swarm/second-engine`: the chest branch with all those mends, the second engine and head
+   pages 70 to 98. All 49 save groups are made and its planned edit checks pass. Its first full run starts right after the chest's.
 4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
    ([HEAD-resume.md](HEAD-resume.md)).
 
