@@ -266,6 +266,7 @@ INTAKE_CUES = {
 }
 CUE_WALKS = {
     **INTAKE_CUES,
+    **{f"cue_hatch_opener_{i}": f"hatch_opener:{i}:{9999 if i == 6 else i}" for i in range(1, 7)},
     **{f"cue_hatch_catch_{i}": f"hatch_catch:{i}:{9999 if i == 2 else i}" for i in range(1, 3)},
 
 
@@ -329,7 +330,7 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
-    'hatch_input_test': ('catch', 'motor'),
+    'hatch_input_test': ('catch', 'motor', 'planets', 'output'),
     'intake_input_test': ('right_frame', 'right_rails', 'right_vanes', 'right_duct', 'right_rods', 'right_motor', 'right_hub', 'right_fan', 'right_filter', 'left_frame', 'left_rails', 'left_vanes', 'left_duct', 'left_rods', 'left_motor', 'left_hub', 'left_fan', 'left_filter'),
     'chest_walls_hand_input_test': ('tray', 'first', 'plates'),
     'chest_window_hand_input_test': ('cover', 'spoke', 'window'),

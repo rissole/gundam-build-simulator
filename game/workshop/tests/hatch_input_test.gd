@@ -15,6 +15,13 @@ func run() -> void:
 	elif test_part("motor"):
 		await frames(4)
 		if await hung("hatch_opener"):await fit_pages(0,0)
+	else:
+		work_on("hatch_opener")
+		var first := 1 if test_part("planets") else 3
+		await supply_before(first)
+		for page in pages().slice(0,first):
+			drive.work(build,page.objectives.back().command)
+		await fit_pages(first,2 if first==1 else 5)
 	finish("HATCH_INPUT")
 
 func take_root() -> bool:

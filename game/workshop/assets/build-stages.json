@@ -297,6 +297,13 @@
       "you_do": "Pin the hooks and test the springs."
     },
     {
+      "id": "hatch_opener",
+      "title": "Hatch opener",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the roller and turn the pinion."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

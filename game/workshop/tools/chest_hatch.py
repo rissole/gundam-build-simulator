@@ -19,6 +19,7 @@ PAGES = {
     "clutch": ("Alternate bronze and steel on the hub. Fit the cone spring and wind the nut down.", "Wind", "wind", ""),
     "cup": ("Drive the shaft pin through the cup. Turn the shaft until the clutch slips.", "Turn", "slip", "CH-887-B"),
     "tube": ("Slide the discs and bushes into the tube and fasten the four screws.", "Slide", "slide", "CH-887-D"),
+    "pinion": ("Key the pinion onto the shaft and clip on the ring. Turn the pinion against the brake.", "Turn", "slip", "CH-889-B"),
 }
 
 def build(chest, steps, builds, trip):
