@@ -127,6 +127,7 @@
       "mount_cover_left",
       "mount_belly_panel",
       "mount_belly_bottom",
+      "mount_belly_middle",
       "core",
       "wedge_1",
       "wedge_2",
@@ -3712,6 +3713,29 @@
             "height": 0.85
           },
           "seat_holds": false
+        },
+        "mount_belly_middle": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -2.33,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false
         }
       }
     },
@@ -4006,7 +4030,8 @@
           "cover_right_stand",
           "cover_left_stand",
           "belly_panel_stand",
-          "belly_bottom_stand"
+          "belly_bottom_stand",
+          "belly_middle_stand"
         ]
       },
       "chest_lift": {
@@ -22546,6 +22571,147 @@
           ]
         ],
         "source_equipment": "armour_drive"
+      },
+      "mount_belly_middle": {
+        "title": "Middle plate",
+        "payload": "assembly",
+        "load_uid": "belly_middle",
+        "owner": "chest_base",
+        "slot": "belly_middle",
+        "source_support": "belly_middle_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_belly_middle"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.55,
+            0.22,
+            0
+          ],
+          "right": [
+            0.55,
+            0.22,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.44,
+            0.87,
+            22.69
+          ],
+          "rotation_degrees": [
+            -69.444,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.665,
+            8.62875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.44,
+            0.87,
+            22.69
+          ],
+          [
+            -7.44,
+            2.37,
+            22.69
+          ],
+          [
+            -7.44,
+            5.0,
+            22.69
+          ],
+          [
+            -7.4,
+            5.0,
+            8.62875
+          ],
+          [
+            -7.4,
+            2.165,
+            8.62875
+          ],
+          [
+            -7.4,
+            1.665,
+            8.62875
+          ]
+        ],
+        "route_rotations": [
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            -69.444,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "armour_drive"
       }
     },
     "aside": [
@@ -22630,7 +22796,8 @@
       "mount_cover_right",
       "mount_cover_left",
       "mount_belly_panel",
-      "mount_belly_bottom"
+      "mount_belly_bottom",
+      "mount_belly_middle"
     ]
   },
   "foot_carrier": {

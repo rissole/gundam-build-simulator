@@ -271,3 +271,4 @@ def build(chest, doc, steps, trip, down, up):
                "Push", "CH-951")
     tray("bottom")
     tuck("bottom")
+    tray("middle")
