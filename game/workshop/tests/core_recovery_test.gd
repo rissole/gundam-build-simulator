@@ -153,5 +153,5 @@ func fly() -> void:
 	if not await hold(KEY_C,func():return crane._installed() and crane.motion.is_empty()):return
 	await button(ride.magnets_cap)
 	expect(crane.attached_count()==0,"release both magnets")
-	expect(game.model.assemblies.power_core.parent=="chest" and game.model.assemblies.power_core.slots==parts,"the player's core and all fitted identities docked")
-	expect(controls.glow==1 and controls.lamps.all(func(l):return l.light_energy>0 and game.runtime.node("chest").is_ancestor_of(l)),"the same heart lights the chest")
+	expect(game.model.assemblies.power_core.parent=="chest_base" and game.model.assemblies.power_core.slots==parts,"the player's core and all fitted identities docked")
+	expect(controls.glow==1 and controls.lamps.all(func(l):return l.light_energy>0 and game.runtime.node("chest_base").is_ancestor_of(l)),"the same heart lights the chest")
