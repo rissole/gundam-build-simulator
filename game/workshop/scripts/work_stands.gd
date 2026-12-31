@@ -119,8 +119,12 @@ func setup(workshop: Node) -> void:
 	game.model.changed.connect(func():square.call_deferred())
 
 # The floor pads roll about X. With the skin pointing down at rest, a
-# quarter roll presents its outside to the pickup fork.
-const PLATE_PICKUP = Basis(Vector3.RIGHT,-PI/2)
+# quarter roll presents its outside to the pickup fork. It rests on its slanted
+# face, so the roll takes that slant out as well.
+const PLATE_UPRIGHT = Basis(Vector3.BACK,-PI/2)
+
+func plate_pickup(owner: String) -> Basis:
+	return PLATE_UPRIGHT*(game.PREP_BASIS*game.station_hold(owner).basis).inverse()
 
 func _side_error(_build: String) -> String:
 	var pads: Node=game.equipment.get_equipment("chest_stands")
@@ -755,7 +759,7 @@ func _point_way() -> void:
 		var way := {}
 		if is_instance_valid(guide) and id in ["frame_side_r_pad","frame_side_l_pad"]:
 			if guide.objective.get("task","")==work_on(id) and guide.objective.get("command","")=="ride_call":
-				way=turn_to(id,PLATE_PICKUP)
+				way=turn_to(id,plate_pickup(work_on(id)))
 		for machine in _machines():
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)

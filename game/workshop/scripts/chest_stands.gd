@@ -149,7 +149,7 @@ func source_error(uid: String = "") -> String:
 		if not game.model.milestone(uid,"ready"):return "Finish the side plate"
 		if _at(uid)=="station:"+uid+"_pad":
 			var plate: Basis=game.runtime.node(uid).global_basis
-			if plate.get_rotation_quaternion().angle_to(Quaternion(Vector3.BACK,-PI/2))>.045:return "Roll the plate upright"
+			if plate.get_rotation_quaternion().angle_to(preload("res://scripts/work_stands.gd").PLATE_UPRIGHT.get_rotation_quaternion())>.045:return "Roll the plate upright"
 		return ""
 	if uid==DOCK_RING:
 		var wind: Node = game.equipment.get_equipment("thread_wind")

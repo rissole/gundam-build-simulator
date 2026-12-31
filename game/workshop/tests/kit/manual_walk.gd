@@ -378,7 +378,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			# the actual plate attitude and runs its normal pickup and drop.
 			if command=="ride_call" and objective.get("task","") in ["frame_side_r","frame_side_l"]:
 				var stands: Node=stages._equipment("work_stands")
-				stands.set_pose(objective.task+"_pad",stands.PLATE_PICKUP)
+				stands.set_pose(objective.task+"_pad",stands.plate_pickup(objective.task))
 			return await _ride(m,command)
 		"floor_hoist":
 			var error: String=m.request("unhook:"+m.load_uid)
