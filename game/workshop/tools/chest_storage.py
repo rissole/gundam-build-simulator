@@ -44,7 +44,7 @@ def plan_with_eye():
     numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
-            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE else f for f in row["families"]]
+            row["families"] = [None if f in numbers or f in INTAKE_HARDWARE + HATCH_HARDWARE else f for f in row["families"]]
     # The camera fills the second cabinet. Keep the displaced cockpit
     # hardware together in the next small drawers in the same aisle.
     hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
@@ -152,7 +152,14 @@ def cockpit():
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
             if row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
-    return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
+    # The four vacant pitches beyond the last cockpit parts take two
+    # tall panel bays. The narrow stock uses the empty slots before them.
+    rows = [columns[z] for z in sorted(columns, reverse=True) if z >= -16.25]
+    assert not any(rows[6][1] + rows[8][1] + rows[9][1])
+    rows[6][1][:] = ["CH-881-A", None, "CH-890-A", None, "CH-890-D"]
+    rows[8][1][::3] = ["CH-899-R", "CH-899-L", "CH-889-C"]
+    rows[9][1][::4] = ["CH-889-D", "CH-889-F"]
+    return rows + [("P", ["CH-895-A"]), ("P", ["CH-895-C"])]
 
 
 def shoulder_bays():
@@ -167,6 +174,8 @@ def shoulder_bays():
             if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
             if row["part_no"] in intake:
+                continue
+            if row["part_no"] == "CH-887-D":
                 continue
             kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
@@ -183,9 +192,15 @@ def shoulder_bays():
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
     rows[7][1][-1] = "OR-240"
+    # Hardware displaced by the camera drawers, beside the hatch hubs.
+    for family in HATCH_HARDWARE:
+        places = rows[4][1]
+        places[places.index(None)] = family
+    rows[:3] = [("L", ["CH-887-D", "CH-892-A"]), ("L", ["CH-892-B", "CH-892-C"]), ("P", ["CH-891-A"])]
     return rows
 
 
+HATCH_HARDWARE = ["H-12060", "D-16042", "H-10075", "R-18", "H-06080", "D-06036"]
 INTAKE_HARDWARE = ["P-02016", "H-06030", "H-06060"]
 
 

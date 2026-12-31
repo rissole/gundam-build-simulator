@@ -20625,11 +20625,11 @@
           "type": "f",
           "label": null,
           "families": [
+            "CH-881-A",
             null,
+            "CH-890-A",
             null,
-            null,
-            null,
-            null
+            "CH-890-D"
           ],
           "x0": -4.0,
           "x1": -3.4,
@@ -20661,13 +20661,13 @@
           "type": "g",
           "label": null,
           "families": [
+            "CH-899-R",
             null,
             null,
+            "CH-899-L",
             null,
             null,
-            null,
-            null,
-            null,
+            "CH-889-C",
             null
           ],
           "x0": -4.0,
@@ -20682,11 +20682,11 @@
           "type": "g",
           "label": null,
           "families": [
+            "CH-889-D",
             null,
             null,
             null,
-            null,
-            null,
+            "CH-889-F",
             null,
             null,
             null
@@ -20721,11 +20721,10 @@
         {
           "section": "cockpit",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-895-A"
           ],
           "x0": -4.0,
           "x1": -3.4,
@@ -20736,11 +20735,10 @@
         {
           "section": "cockpit",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-895-C"
           ],
           "x0": -4.0,
           "x1": -3.4,
@@ -22238,8 +22236,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-887-D",
+            "CH-892-A"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -22253,8 +22251,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-892-B",
+            "CH-892-C"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -22265,11 +22263,10 @@
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-891-A"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -22356,47 +22353,47 @@
           "type": "h",
           "label": null,
           "families": [
+            "H-12060",
+            "D-16042",
+            "H-10075",
+            "R-18",
+            "H-06080",
+            "D-06036",
             null,
             null,
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-881-C",
+            "CH-881-D",
+            "CH-881-B",
+            "CH-882",
+            "CH-883",
+            "CH-884",
+            "CH-885-A",
+            "CH-885-C",
+            "CH-885-D",
+            "CH-885-E",
+            "CH-886-A",
+            "CH-886-B",
+            "CH-886-C",
+            "CH-886-D",
+            "CH-886-E",
+            "CH-887-A",
+            "CH-887-B",
+            "CH-887-C",
+            "CH-889-A",
+            "CH-889-B",
+            "CH-890-C",
+            "CH-888-R",
+            "CH-888-L",
+            "CH-889-E",
+            "CH-889-G",
+            "CH-889-H",
+            "CH-893-B",
+            "CH-893-C",
+            "CH-894-A",
+            "CH-894-B",
+            "CH-894-C",
+            "CH-895-B",
             null,
             null,
             null,
@@ -22517,7 +22514,7 @@
             null,
             null,
             null,
-            null,
+            "CH-885-B",
             null,
             null,
             null,
@@ -22603,7 +22600,7 @@
             null,
             null,
             null,
-            null,
+            "CH-893-A",
             null,
             null,
             "CH-807",
@@ -24928,6 +24925,16 @@
           180,
           0
         ],
+        "CH-895-A": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-895-C": [
+          -6.0,
+          0.0,
+          0.0
+        ],
         "LG-441": [
           -84.0,
           180.0,
@@ -24937,6 +24944,11 @@
           84.0,
           0.0,
           180.0
+        ],
+        "CH-891-A": [
+          -6.0,
+          0.0,
+          -90.0
         ],
         "LG-642": [
           -90,
@@ -25428,10 +25440,50 @@
           0,
           -90
         ],
+        "CH-881-A": [
+          0,
+          0,
+          -90
+        ],
+        "CH-890-A": [
+          0,
+          0,
+          -90
+        ],
+        "CH-890-D": [
+          0,
+          -90,
+          -90
+        ],
         "CH-798": [
           0,
           0,
           -90
+        ],
+        "CH-899-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-899-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-C": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-D": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-F": [
+          0,
+          0,
+          0
         ],
         "CH-732": [
           0,
@@ -25443,9 +25495,34 @@
           -90,
           0
         ],
+        "CH-887-D": [
+          0,
+          0,
+          0
+        ],
+        "CH-892-A": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-892-B": [
+          0,
+          0,
+          0
+        ],
+        "CH-892-C": [
+          -6.0,
+          0.0,
+          0.0
+        ],
         "CH-804": [
           -90,
           0,
+          -90
+        ],
+        "CH-893-A": [
+          0,
+          -90,
           -90
         ],
         "CH-807": [
@@ -26674,6 +26751,26 @@
         "CH-139": [
           0.5128,
           -0.0191
+        ],
+        "CH-895-A": [
+          1.1064,
+          -0.0915
+        ],
+        "CH-895-C": [
+          1.0909,
+          -0.0896
+        ],
+        "CH-892-A": [
+          0.3818,
+          -0.0995
+        ],
+        "CH-892-C": [
+          0.3962,
+          -0.1068
+        ],
+        "CH-891-A": [
+          0.6574,
+          -0.0719
         ],
         "CH-879-B": [
           0.2517,
