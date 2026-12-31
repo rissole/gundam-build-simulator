@@ -320,7 +320,7 @@ def halves():
 # Returns on the same chest skids. The cut sheets stand on their thin
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
-    "armour_strips": [-2.09, 2.0, 38.455, 38.85],
+    "armour_strips": [-2.09, 2.0, 37.855, 38.25],
     "armour_backs": [35.18, 38.83, 2.11, 3.26],
     # These two stand against the west wall by the entrance, from the crane column on. South of row A they stood where the crane's rider
     # hangs for every load of that row, and hid the rear lifting posts.
