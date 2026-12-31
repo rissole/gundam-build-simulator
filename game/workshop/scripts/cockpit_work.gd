@@ -329,25 +329,15 @@ func _pose(owner: String, sid: String) -> Transform3D:
 	pose.basis = rotation*pose.basis
 	return pose
 
-# In earlier saves the click already seated each of these parts.
-func _previous_fits(data: Dictionary, model: AssemblyModel) -> Dictionary:
-	var complete := {}
-	if not data.strokes:
-		for key in jobs:
-			var job: Dictionary = jobs[key]
-			if job.has("linear") and not model.assemblies[job.owner].slots[job.target].is_empty():complete[key] = true
-	return complete
-
-func capture() -> Dictionary:return {"strokes":true,"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
+func capture() -> Dictionary:return {"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid cockpit movement."]
 	if not data is Dictionary or not data.get("made") is Array or not data.get("grip") is String:return bad
-	if not data.get("strokes") is bool:return bad
 	if not PoseCodec.number(data.get("stroke")) or data.stroke<0 or data.stroke>1:return bad
 	if not PoseCodec.number(data.get("distance")) or data.distance<0 or data.distance>.15:return bad
 	var model := candidate if candidate!=null else game.model as AssemblyModel
-	var seen := _previous_fits(data,model)
+	var seen := {}
 	for cmd in data.made+([] if data.grip.is_empty() else [data.grip]):
 		if not jobs.has(cmd) or seen.has(cmd):return bad
 		var owner: String = jobs[cmd].owner
@@ -360,7 +350,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
-	made = _previous_fits(data,game.model)
+	made.clear()
 	for cmd in data.made:made[cmd] = true
 	grip = data.grip
 	stroke = data.stroke
