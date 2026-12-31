@@ -299,7 +299,8 @@ def socket_row():
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
     "armour_backs": [35.18, 38.83, 2.11, 3.26],
-    "armour_belly": [-11.64, -5.01, 34.20, 35.22],
+    "armour_belly": [-11.65, -9.01, 34.20, 34.98],
+    "armour_covers": [35.83, 38.83, 9.88, 10.90],
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
     "armour_front": [23.71, 26.91, 2.14, 5.15],
     "armour_roof": [34.20, 38.83, 3.28, 4.99],
@@ -365,7 +366,8 @@ def armour_rows():
     # Two returns, level with the roof and the side of A. End-on sheets
     # share the existing slot beds. Keep the tags along the accessible edge.
     for rack, names, face in (("armour_backs", armour_stock.BACKS, "front"),
-                              ("armour_belly", armour_stock.BELLY, "back")):
+                              ("armour_belly", armour_stock.BELLY[:8], "back"),
+                              ("armour_covers", armour_stock.BELLY[8:], "front")):
         x, end, near, far = RACKS[rack]
         x += .025
         for number in names:
@@ -373,7 +375,7 @@ def armour_rows():
             w, d, h = sorted(part["size"])
             turn = next(angles for angles, basis in chest_storage.core_storage.axis_turns()
                         if [sum(abs(a)*b for a,b in zip(row,part["size"])) for row in basis] == [w,h,d])
-            pitch = max(w+.04, .185)
+            pitch = max(w+.031, .166)
             z = near+.03+d/2 if face == "front" else far-.03-d/2
             stock = [[x+(i+.5)*pitch, SLOT_BED, z] for i in range(part["count"])]
             row = place(number, rack, face, stock, turn, "slot", pitch=pitch)
