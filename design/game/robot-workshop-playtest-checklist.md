@@ -55,6 +55,10 @@ New prompts include Sit, Lower, Turn, Slide, Tighten, Tip, Push, Pull and Screw.
 No words changed. The ready-made head's two sides and its crown stand elsewhere now, so that the floor hoist can turn before the roof's
 rack. The hoist now says what holds it when it can't turn on the spot; before, it stopped without a word.
 
+Since the full run (1 January): the head's two sides stand beside the left lift, clear of the right pauldron's rider. The empty brow and cheek
+racks go away once the head's bench comes up on their floor. The test ball now goes all the way down between its two rubber pads. The floor hoist's
+hook goes 5 cm lower. Loading a save late in the build takes about half as long. No words changed.
+
 | Load | Go to | Judge |
 |---|---|---|
 | ☐ Right front armour (`./play.command -- --stage=front_plates`) | Right front armour · STEP 2 OF 7 · Lower side | Do you find the corner and side plates on the low rack, and have room to take them? |

@@ -337,7 +337,8 @@ func _pose(id: String, sid: String) -> Transform3D:
 		pose.origin += way.limit_length(.32 if move[0] in ["plate_middle","plate_fixed","plate_shaft"] else .075)*left
 	return pose
 
-func _show(id: String) -> void:
+## `solids` false leaves the refresh of the body's solids to the caller, who has more to show.
+func _show(id: String, solids := true) -> void:
 	if id==BASE:
 		if game.model.assemblies.hatch_frame.parent==BASE:
 			game.equipment.get_equipment("hatch_drive").close_to(_amount("close_hatch"))
@@ -349,7 +350,7 @@ func _show(id: String) -> void:
 					var pin: String = mesh.get_meta("slot_id","")
 					if mesh is MeshInstance3D and pin.begins_with("CH-977-G"):mesh.transform = _pose(sid,pin)
 		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
-		if turning=="belly_down" or made.has("belly_down"):_show("belly_rails")
+		if turning=="belly_down" or made.has("belly_down"):_show("belly_rails",solids)
 		_lay()
 		return
 	for mesh in game.runtime.node(id).get_children():
@@ -369,7 +370,7 @@ func _show(id: String) -> void:
 				var side: float = recipes[id].sides[sid]
 				col.set_meta("closed_x",col.position.x-side*1.02)
 			col.position.x = col.get_meta("closed_x")+recipes[id].sides[sid]*_spread()
-	else:game.refresh_assembly_collision(id)
+	elif solids:game.refresh_assembly_collision(id)
 	if id==FRONT:_lay()
 
 func _next(id: String) -> String:
@@ -596,9 +597,12 @@ func apply(data: Dictionary) -> void:
 	_sync_hook()
 	_lay()
 	_lay.call_deferred()  # the chest lift may still move the chest
+	# Many of them hang on one body, whose solids are looked over once.
+	var bodies := {}
 	for id in recipes:
-		_show(id)
-		game.refresh_assembly_collision(id)
+		_show(id,false)
+		bodies[game.model.top_level(id)] = true
+	for root in bodies:game.refresh_assembly_collision(root)
 	game.components.invalidate_candidate_geometry()
 
 # Two webbing loops support the frame while the skins go underneath.

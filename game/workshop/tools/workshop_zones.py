@@ -43,13 +43,13 @@ ZONES = {
     "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 4.6), (-11.4, -3.2, 13.8, 15.8)]),
     # The chest is built where its store used to be: lift, socket stand and the cockpit's track.
     "chest_build": dict(title="Chest build", rank=1, rects=[(-11.4, -3.2, 4.6, 13.8)]),
-    "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-13.85, -11.4, 23.26, 23.6), (-2.1, 3.3, 28.2, 38.85)]),
+    "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-13.85, -11.4, 23.26, 23.6), (-2.1, 3.3, 26.4, 38.85)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
     "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
     "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
-    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 28.2), (3.3, 25.85, 28.2, 38.85)]),
+    "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 26.4), (3.3, 25.85, 26.4, 38.85)]),
     "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.2, 23.26), (-11.4, -9.4, 15.8, 17.4)]),
 }
 # Anchors (x, z): the point each zone's equipment is placed from, so moving or

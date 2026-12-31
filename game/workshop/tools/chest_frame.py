@@ -74,7 +74,7 @@ CRANES = {"header_1": ("CH-202__001", "First header half", "chest_header_rack_1"
           "band_floor_2": ("CH-244__002", "Second band floor", "chest_band_floor_rack_2"),
           **{f"post_{n}": (f"CH-261__00{n}", f"{nth} lifting post", f"chest_lifting_post_rack_{n}") for n, nth in enumerate(("First", "Second", "Third", "Fourth"), 1)}}
 # The empty hook would hang where the spine goes up next: the rider flies it off to here (x, z in the hall) before the screws.
-CLEARED = {"spine_foot": [-3.4, 11.36]}
+CLEARED = {"spine_foot": [-7.4, 15.9]}
 # The magnets' places, on the final models (eyes.csv; design/torso/chest/parts/eyes_on_models.py).
 POINTS = {"CH-202": {"header_near": [-.26, -.093, 0], "header_far": [.34, -.093, 0]},
           "CH-205-R": {"fork_step": [-.07, -.05, 0], "fork_seat": [.06, -.13, 0]},

@@ -22,13 +22,14 @@ def _store(y, dx=0, dz=0):
 # The head stores stand with the pauldrons' behind the gantry, between the torso
 # stores and the left lift, west of the robot's way out (W7, 2026-12-26: the
 # chest's build lift took their ground in the module stores): the baseplate
-# close against the left pauldron, the two sides back to back north of it, the top
+# close against the left pauldron, the two sides back to back by the left lift, clear of
+# the right pauldron's rider, the top
 # and the crown south. The floor before the roof's rack stays open: the floor hoist
 # turns there with a load. A walkway round each of those, and
 # every ride platform comes down west of them all.
 PIECES = [("head_baseplate", "Head baseplate", 15.40, .60, _store(.60, 1.13, -2.05)),
-          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 1.9, -4.55)),
-          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, 1.92, -4.55)),
+          ("head_left", "Left wraparound side", 15.52, .85, _store(.73, 1.9, -6.5)),
+          ("head_right", "Right wraparound side", 15.52, .85, _store(.73, 1.92, -6.5)),
           ("head_top", "Structural head top", 16.96, .85, _store(-.71, 2.7, .1)),
           ("head_crown", "Decorative head crown", 17.20, .85, _store(-.95, 2.68, 2.8))]
 

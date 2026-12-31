@@ -17,10 +17,17 @@ func draw_from_shelves(boosters: bool) -> void:
 	expect(builds.size() >= 15,"the hall's shelves hold the first pieces: "+str(builds))
 	var group := builds.filter(func(id):return id.begins_with("booster_")==boosters)
 	expect(not group.is_empty(),"the selected shelves hold builds")
-	for id in group:await taken_off(id)
+	# Copies on one shelf come out by the same movement, the nearest first.
+	var drawn := {}
+	for id in group:
+		var shelf: Node3D = game.components.shelf_of(id)
+		if drawn.has(shelf):continue
+		# Every shelf from close by, where it is tightest; the first from farther off as well.
+		await taken_off(id,[1.2,1.7] if drawn.is_empty() else [1.2])
+		drawn[shelf] = true
 	finish("SHELF_DRAW_BOOSTER" if boosters else "SHELF_DRAW")
 
-func taken_off(id: String) -> void:
+func taken_off(id: String, aways: Array) -> void:
 	var body: WorkshopPart = game.bodies[id]
 	var shelf: Node3D = game.components.shelf_of(id)
 	var home := body.global_transform
@@ -29,7 +36,7 @@ func taken_off(id: String) -> void:
 	var earlier: Dictionary = game.model.assemblies.get(game.builds[id].get("behind",""),{})
 	if not earlier.is_empty():earlier.history.append("test")
 	var said: Array = []
-	for away in [1.2,1.7]:
+	for away in aways:
 		var feet: Vector3 = point+shelf.global_basis.z*away
 		await aim("in the aisle, %.1f m from %s"%[away,id],point,Vector3(feet.x,.025,feet.z))
 		if target().get("build") != id:
