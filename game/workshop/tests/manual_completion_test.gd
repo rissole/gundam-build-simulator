@@ -273,6 +273,10 @@ func run() -> void:
 		for cmd in game.runtime.definition(owner).get("cockpit_actions",{}):cockpit.made[cmd]=true
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	for command in pedal.LABELS:pedal.made[command]=true
+	var hatch=machine(preload("res://scripts/hatch_drive.gd"),"hatch_drive")
+	for id in [hatch.CATCH,hatch.OPENER,hatch.FRAME]:
+		hatch.recipes[id]=game.runtime.definition(id).hatch
+		for command in hatch.recipes[id].trials:hatch.made[command]=true
 	var intake=machine(preload("res://scripts/intake_drive.gd"),"intake_drive")
 	for id in intake.IDS:
 		intake.recipes[id]=game.runtime.definition(id).intake
