@@ -148,8 +148,9 @@ def extend(trial, chest, arms, kinds, layout, diagram):
             sid=root+"bolt_"+str(n);bolts.append(sid)
             slots[sid]=dict(accepts=kind,pose_source=bolt_uid,requires=[uid],label=kinds[kind]["title"],access_policy="mounted")
             # Aim at the head, which faces the open front or rear; the shank's
-            # bounds centre lies inside the arm-owned boss.
-            slots[sid]["target_offset"]=[0,0,dz*.02]
+            # bounds centre lies inside the arm-owned boss. The front pair is worked from
+            # the rear rope, under the shell: the chest's front fills the ropes before it.
+            slots[sid]["target_offset"]=[0,0,dz*.02] if dz>0 else [0,-.015,dz*.016]
         lug_uid="PD-"+side.upper()+"-LUGS__001"
         source(lug_uid,[0,0,0],lugs);context.append(lug_uid)
         # Tight separate proxies preserve the empty cup cavity, never one full box.

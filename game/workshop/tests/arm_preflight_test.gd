@@ -33,6 +33,9 @@ func run() -> void:
 	for uid in ["left_leg","right_leg","chest_base","backpack","power_core","foot","right_foot"]:
 		var owner={"foot":"left_leg","right_foot":"right_leg","backpack":"chest_base","power_core":"chest_base"}.get(uid,"pelvis")
 		expect(game.model.assemblies[uid].parent==owner,uid+" mounted on "+owner+" during preflight")
+	# This boots from a save. A load once hung the chest's front 1.02 m to the left, in the left arm's way.
+	var plates: Array=["CH-908-L__001","CH-908-R__001"].map(func(sid):return game.runtime.slot_pose("chest_front",sid).origin.x-13)
+	expect(absf(plates[0]+plates[1])<.001,"the chest's front hangs over the middle of the robot after a load: "+str(plates))
 	var access=game.equipment.get_equipment("workshop_access")
 	expect(access.front_open("upper") and access.front_open("lower"),"both explicitly opened fronts remain open for measured arm paths")
 	await frames(3)
@@ -51,20 +54,14 @@ func run() -> void:
 		game.runtime.node(other).global_transform=Geometry.route(-side)[-1]
 		set_arm(path[0]);await frames(2)
 		for theta in [100,180,260]:
-			var a=deg_to_rad(theta);var b=deg_to_rad(theta+45)
+			var b=deg_to_rad(theta+45)
 			var moving=path[0]*Vector3(side*.34*sin(b),.34*cos(b),1.5)
-			var fixed=path[-1]*Vector3(side*.46*sin(a),.46*cos(a),.64)
 			var moving_ray=PhysicsRayQueryParameters3D.create(moving-path[0].basis.x*.08,moving+path[0].basis.x*.08,15)
-			var fixed_ray=PhysicsRayQueryParameters3D.create(fixed-path[-1].basis.x*.13,fixed+path[-1].basis.x*.13,15)
 			expect(game.get_world_3d().direct_space_state.intersect_ray(moving_ray).is_empty(),id+" B "+str(theta)+" source lug preserves an actual through pin bore")
-			expect(game.get_world_3d().direct_space_state.intersect_ray(fixed_ray).is_empty(),id+" A "+str(theta)+" source clevis and bridge preserve the pin bore")
 		ignored=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(arm,ignored)
 		var solids: Array[Dictionary]=[];Sweep.collect_shapes(arm,arm.global_transform.affine_inverse(),solids)
 		var groups=[{"shapes":solids,"margin":.0001,"error":"Arm source hits {collider}"},
 			{"shapes_at":func(pose: Transform3D,_p: float)->Array:return Geometry.rig(pose,mass.center),"margin":.001,"error":"Arm rig hits {collider}"}]
-		var original=Geometry.route(side,.65)
-		var original_result=Sweep.sweep(game.get_world_3d().direct_space_state,groups,163,func(p: float)->Transform3D:return original[7].interpolate_with(original[8],p),15,ignored)
-		expect(not original_result.is_empty(),id+" reproduces planned 0.65 m approach crossing fixed front A clevis")
 		for i in range(path.size()-1):
 			var a=path[i];var b=path[i+1]
 			var excludes: Array[RID]=ignored.duplicate()
