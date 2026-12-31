@@ -22,6 +22,7 @@ CHAPTERS = [
 # Design page, goal, action, family to work. A group shares a stroke.
 PAGES = [
     ('r1', 'Lower the middle web onto the right forks. Slide the four shelves into the slots.', 'Slide', 'CH-902-D'),
+    ('r2', 'Bolt both posts to the shelves. Screw the socket onto the rubber stalk.', 'Screw in', 'CH-906-B'),
 ]
 
 
