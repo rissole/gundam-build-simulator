@@ -970,6 +970,8 @@ func _drive(delta: float) -> void:
 	var before := global_transform
 	for way in [[1.0,spin],[.6,.5],[.6,-.5],[1.0,0.0],[0.0,spin],[.3,0.0]]:
 		if way[0] == 0.0 and spin == 0.0:continue
+		# Neither rolling nor turning is no way out: a turn on the spot that is held keeps its reason.
+		if speed == 0.0 and way[1] == 0.0:continue
 		if way[0] == .6 and (absf(speed) < .2 or spin != 0.0 or _depth(_moved(speed*delta*2,0.0)) == 0.0):continue
 		if not _try(speed*way[0]*delta,way[1]*delta,stuck):continue
 		if way[0] < .6:_bump()
