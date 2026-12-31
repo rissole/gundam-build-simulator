@@ -244,6 +244,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("socket_fork")._done("press_cap"),"Finish the socket")
 		"chest_spine":
 			_need(errors,_equipment("socket_fork")._done("stow"),"Finish the socket")
+		"chest_forks":
+			_need(errors,_equipment("socket_fork")._done("bridge_screws"),"Finish the socket")
 		"chest_trial":
 			for half in ["socket_half_1","socket_half_2"]:_need(errors,game.model.milestone(half,"ready"),"Finish the ring")
 		"chest_halves":
@@ -435,6 +437,7 @@ func complete(stage: String) -> String:
 		"chest_trial":return _socket_pages(31,34)
 		"chest_rack":return _socket_pages(34,36)
 		"chest_spine":return _socket_pages(36,41)
+		"chest_forks":return _socket_pages(41,42)
 		"chest_halves":return _ring_halves()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()

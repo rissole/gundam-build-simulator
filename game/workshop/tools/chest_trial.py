@@ -3,7 +3,7 @@ from itertools import groupby
 from chest_turn import ID
 from chest_halves import HALVES
 
-STAGES = {"shoe": ("chest_spine", "Shoulder spine"), "peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
+STAGES = {"clevis": ("chest_forks", "Motor forks"), "shoe": ("chest_spine", "Shoulder spine"), "peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
 PAGES = {
     "trial": ("Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope.",
               ["washer:lower_first,lower_second"], ["drive_ring", "hook_ball", "pull", "slack"]),
@@ -16,6 +16,7 @@ PAGES = {
     "foot": ("Slide the foot onto the tube and push in the pin.", [], ['foot_pin']),
     "lead": ("Feed the drive lead through the spine.", [], []),
     "bridge": ("Clamp the bridge to the foot and tighten both screws.", ['h-16060:clamp_bridge'], ['bridge_screws']),
+    "clevis": ("Seat the three forks and tighten the six screws.", [], ['fork_screws']),
 }
 
 

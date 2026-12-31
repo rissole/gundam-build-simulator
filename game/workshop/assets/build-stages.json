@@ -283,6 +283,13 @@
       "you_do": "Fit the spine and clamp the bridge."
     },
     {
+      "id": "chest_forks",
+      "title": "Motor forks",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the forks and lock the pins."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
