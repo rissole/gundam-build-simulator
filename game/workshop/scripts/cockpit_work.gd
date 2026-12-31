@@ -38,6 +38,8 @@ func setup(workshop: Node, lift: Node = null) -> void:
 			if spec.slots[sid].has("hand_hold"):ears[sid] = spec.slots[sid].hand_hold
 			if spec.slots[sid].has("accepts"):
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
+	if game.model.assemblies.has("pedal_plate"):
+		game.runtime.mounted_poses["pedal_plate.CH-798__001"] = _lead_pose
 	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),_track_error)
 	track = game.stations[TRACK]
 	lift.dock_track(track)
@@ -135,6 +137,7 @@ func controls() -> Array[Dictionary]:
 		var point := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		var allowed := []
 		for owner in game.runtime.descendants(job.owner):allowed.append(game.assembly_node(owner))
+		if key=="plug":point = mesh.global_transform*Vector3(0,0,.078)
 		if job.target=="CH-413":point += game.runtime.node(job.owner).global_basis.z*.083
 		if job.target=="CH-409":point -= game.runtime.node(job.owner).global_basis.x*.05
 		# The mesh centre is in the magnet. Grip the far edge of the ring.
@@ -221,6 +224,9 @@ func _direction(key: String) -> Vector2:
 		var start := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		return stroke_direction(start,game.runtime.node(job.owner).global_basis*(-AssemblyRuntime.vec(job.linear)))
 	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
+	if key=="plug":
+		var mesh := _mesh(FRAME,"CH-798")
+		return stroke_direction(mesh.global_position,Vector3.BACK*.035)
 	if key=="light":return Vector2.UP
 	if key.begins_with("pull"):return Vector2.UP
 	if key.begins_with("wedge") or key.begins_with("stand"):
@@ -302,7 +308,19 @@ func _switch_light() -> void:
 		lit_lens.material_override = game.material(Color("fff2cf"),0,true)
 		cabin_light.global_position = lit_lens.global_position-Vector3.UP*.065
 
+# Keep the two sensor ends in place as the slack runs out at the floor socket.
+func _lead_pose() -> Transform3D:
+	var pose: Transform3D = game.runtime.local_slot_pose("pedal_plate","CH-798__001",false)
+	if game.model.assemblies.pedal_plate.parent==FRAME:
+		var slack := .035*(1.0-_progress("plug"))
+		pose.origin.z -= slack*.5
+		pose.basis = Basis.from_scale(Vector3(1,1,1-slack/.17677))*pose.basis
+	return pose
+
 func _draw() -> void:
+	if game.model.assemblies.has("pedal_plate") and game.model.assemblies.pedal_plate.parent==FRAME:
+		var lead := _mesh("pedal_plate","CH-798")
+		if lead!=null:lead.transform = _lead_pose()
 	_update_track()
 	if made.has("light") or is_instance_valid(lit_lens):_switch_light()
 	for owner in gates:_show(owner)
