@@ -585,6 +585,8 @@
      "steps": [["chest_top", 11], ["chest_top", 12], ["chest_top", 13], ["chest_top", 14], ["chest_top", 15]]},
     {"id": "back_right", "title": "Right back plate", "after": ["top_nose"],
      "steps": [["back_right", 0], ["back_right", 1], ["back_right", 2], ["back_right", 3], ["back_right", 4], ["back_right", 5], ["back_right", 6], ["back_right", 7]]},
+    {"id": "back_left", "title": "Left back plate", "after": ["back_right"],
+     "steps": [["back_left", 0]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2], ["core_nose", 0], ["core_nose", 1], ["power_core", 3], ["power_core", 4], ["power_core", 5], ["power_core", 6], ["power_core", 7], ["power_core", 8], ["core_panel_far", 0], ["core_panel_far", 1], ["core_panel_far", 2], ["power_core", 9], ["core_hinge_quarter", 0], ["core_hinge_quarter", 1], ["core_hinge_quarter", 2], ["core_quarter_bottom", 0], ["core_quarter_bottom", 1], ["core_quarter_near", 0], ["core_quarter_near", 1], ["core_quarter_top", 0], ["core_quarter_top", 1], ["power_core", 10], ["core_contact", 0], ["core_contact", 1], ["core_contact", 2], ["core_contact", 3], ["power_core", 11]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["core_shell"],
