@@ -80,6 +80,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	match trial.motion:
 		"pin","press":pose.origin.z += .028*(1-stroke)*(-1 if turning=="hatch_recess" else 1)
 		"tap":pose.origin.z -= .04*(1-stroke)
+		"smooth":pose.origin.z -= .035*(1-stroke)
 		"slide":pose.origin.x += (.21 if id==OPENER else -.08)*(1-stroke)
 		"wind":pose.basis = Basis(Vector3.RIGHT,4*TAU*stroke)*pose.basis
 		"wrench","long":pose.basis = pose.basis*Basis(Vector3.UP,TAU*stroke)
