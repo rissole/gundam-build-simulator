@@ -30,7 +30,7 @@ func run() -> void:
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]
 	var wrong: int = totals.foot_2[1]+totals.core_works[1]
-	expect(right>=973 and wrong<=13,"Aisle 2 shelf centres: %d/1036 right, %d wrong"%[right,wrong])
+	expect(right>=973+14*24 and wrong<=13,"Aisle 2 shelf centres: %d/1428 right, %d wrong"%[right,wrong])
 	finish_as("SHELF_AIM_TEST")
 
 func finish_as(title: String) -> void:
@@ -67,7 +67,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83+3,"core_works":70+14,"core_shell":83+6+159,"legs":0,"cockpit":69+153,"chest":125+77+42+5+10+30,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14}
+		"leg_drives":83+3,"core_works":70+14,"core_shell":83+6+113,"legs":0,"cockpit":69+194,"chest":125+77+42+5+10+35,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

@@ -48,15 +48,17 @@ def bays_for(*groups):
     return result
 
 
-WEST_2 = bays_for("P 891-A", "P 895-A", "P 895-C")
+WEST_2 = bays_for("P 895-C", "P 895-A", "P 891-A")
 EAST_2 = bays_for("P 335-R", "P 335-L", "P 323-R", "P 323-L", "L 892-A 892-B", "L 892-C 190",
                   "f 982-R 984-R 858 984-L 982-L")
 WEST_3 = bays_for("t 337-B-R", "t 337-B-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
                   "s 983-R 983-L 343-L", "k 172 173 171 174 175 176")
-BACK_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168", "g 154 336-A 336-B 336-C 337-A 322-A 345-L 345-R")
+# The finished intakes need two clear levels, away from the cockpit posts.
+EAST_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168")
+BACK_3 = bays_for("L - -", "g 154 336-A 336-B 336-C 337-A 322-A 345-L 345-R")
 ENGINE_END = bays_for("t 988-R", "t 988-L", "f 990-R 873-R 887-D 873-L 990-L", "g 881-A 890-A 890-D 899-R 899-L 889-C 889-D 889-F")
 BACK_1 = bays_for("s 989-R 989-L 879-D")
-EXTRA = WEST_2 + EAST_2 + WEST_3 + BACK_3 + ENGINE_END + BACK_1
+EXTRA = WEST_2 + EAST_2 + WEST_3 + EAST_3 + BACK_3 + ENGINE_END + BACK_1
 DOCK_DRAWERS = {
     48: "CH-179 CH-180 CH-189 CH-184 H-08016",
     42: "CH-162 CH-169 CH-177 CH-178 CH-181",
@@ -132,6 +134,10 @@ def plan_with_eye():
     assert shelf["families"][0] == "CH-236"
     east[10]["families"][9] = "CH-236"
     east[3:4] = [dict(kind="t", z=round(shelf["z"]-.4*i, 2), first=0, families=[None]) for i in range(2)]
+    # Five hatch fasteners share the cabinet with the small dock fittings.
+    for i, family in zip((7, 8, 9, 28, 29), HATCH_HARDWARE[:5]):
+        assert not drawers[i]
+        drawers[i] = family
     return plan
 
 
@@ -184,7 +190,7 @@ def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     families = {n for _, _, _, n in head_places()}
-    poses = core_storage.shelved(data(), rows+cockpit()+EAST+BACK+shoulder_bays()+EXTRA, set(stocked()) - families, FEW, PLUMB)
+    poses = core_storage.shelved(data(), rows+cockpit()+EAST+BACK+shoulder_bays()+[bay for bay in EXTRA if bay not in EAST_3], set(stocked()) - families, FEW, PLUMB)
     # The top deck stops at 1.95 m. Allow the projecting flange below
     # the ceiling when choosing the side covers' lean.
     for family in ("CH-343-R", "CH-343-L"):
@@ -252,24 +258,36 @@ def cockpit():
     rows[10][1][3:] = ["CH-879-G", None, "CH-879-H", None, "CH-879-J"]
     rows[5][1][1:5] = ["CH-987-R", "CH-987-L", "CH-868", "CH-866"]
     rows[2][1][13:35] = FRAME_SMALL.split()
+    # Aisle three's two rear cabinets give way to upright dock rails.
+    # Keep the hatch and intake fittings in the remaining cockpit drawers.
+    fittings = [n for n in shoulder_drawers()[6][1] if n] + HATCH_HARDWARE[5:]
+    free = [(row, i) for _, row in rows[1:3] for i, f in enumerate(row) if not f]
+    assert len(free) == len(fittings)
+    for (row, i), family in zip(free, fittings):
+        row[i] = family
     return rows
 
 
-def shoulder_bays():
+def shoulder_drawers():
     """Aisle 3 east starts at -9.85. Preserve the approach and unstocked bays."""
     import csv
     rows = [("L", ["CH-821", "CH-842"]), ("T", ["CH-834"]), ("c", ["CH-848-R"]+[None]*11), ("f", [None]*5), ("f", [None]*5)]
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
+    moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-879-D","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
+    live = {piece["part_id"] for piece in data()["items"]} - moved
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
-            if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
-                continue
-            if row["part_no"] in {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-879-D","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}:
+            if row["aisle_side"] != "3E" or row["part_no"] not in live:
                 continue
             kind, places = rows[5 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
             places[int(row["place_from"]) - 1] = row["part_no"]
+    return rows
+
+
+def shoulder_bays():
+    rows = shoulder_drawers()
     # The cockpit already holds D-16080. Three intake fittings move
     # to the next bank to clear the other socket fasteners.
     assert rows[5][1][47:50] == ["CH-862-R", "CH-862-L", "CH-863"]
@@ -291,8 +309,13 @@ def shoulder_bays():
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
     rows[9][1][-1] = "OR-240"
-    rows[7][1][13:16] = ["CH-862-R", "CH-862-L", "CH-863"]
-    rows[7][1][:13] = "CH-199 CH-185 CH-187 CH-186 CH-182 CH-188".split() + HATCH_HARDWARE
+    first_bank = rows[5][1]
+    free = [i for i, family in enumerate(first_bank) if not family]
+    dock = "CH-199 CH-185 CH-187 CH-186 CH-182 CH-188 CH-862-R CH-862-L CH-863".split()
+    assert len(free) == len(dock)
+    for i, family in zip(free, dock):
+        first_bank[i] = family
+    rows[6:8] = EAST_3
     rows[8][1][16:21] = "CH-194 CH-192 CH-193 CH-193-F CH-191".split()
     rows[9][1][:21] = FRAME_MEDIUM.split() + "CH-197 CH-151 R-120 CH-864-L CH-864-R CH-985-L CH-985-R CH-986-L CH-986-R".split()
     first[2:4] = ["CH-170", "CH-183"]

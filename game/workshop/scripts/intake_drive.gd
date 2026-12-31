@@ -17,10 +17,10 @@ func setup(workshop: Node) -> void:
 		if not game.model.assemblies.has(id):continue
 		var recipe: Dictionary = game.runtime.definition(id).intake
 		recipes[id] = recipe
-		# The two decks of the empty double bay at the back of aisle four.
+		# The two decks of the empty double bay at the back of aisle three.
 		var sign_x := float(recipe.sign)
 		var basis := Basis(Vector3.BACK,deg_to_rad(-90+8.4*sign_x))
-		var pos := Vector3(-2.865,.7013 if sign_x>0 else 1.492,-21.48)
+		var pos := Vector3(1.185,.7013 if sign_x>0 else 1.492,-21.48)
 		resting_place(id+"_rack",id,Transform3D(basis,pos),Vector3(1.59,.76,.56),_rack_error)
 		var index := 0
 		for sid in game.model.assemblies[id].slots:

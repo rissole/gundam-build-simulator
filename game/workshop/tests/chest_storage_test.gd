@@ -107,14 +107,19 @@ func long_parts() -> void:
 		looks[kind] = 0
 		for far in [1.2,1.6,2.0]:
 			for side in [-.6,0.0,.6]:
-				# All three standard rays can pass through the open centre of a seal.
-				# Also require the exposed rubber at both ends to pick the correct bin.
-				var samples := [-.4,0.0,.4]
-				if kind in ["ch-879-k","ch-895-c"]:samples.append_array([-.495,.495])
-				for part in samples:
+				var samples := []
+				for part in [-.4,0.0,.4]:
 					var spot := box.get_center()
 					spot[axis] += part*box.size[axis]
-					var at := prop.global_transform*spot
+					samples.append(spot)
+				# The original rays can all pass through the hole in a seal.
+				# Include actual rubber faces around the perimeter as well.
+				if kind in ["ch-879-k","ch-895-c"]:
+					var faces := prop.mesh.get_faces()
+					for i in range(0,faces.size(),3*maxi(1,faces.size()/36)):
+						samples.append((faces[i]+faces[i+1]+faces[i+2])/3.0)
+				for spot in samples:
+					var at: Vector3 = prop.global_transform*spot
 					var feet: Vector3 = bin.global_transform*Vector3(bin.to_local(at).x+side,0,.30+far)
 					feet.y = .01
 					game.automation.place_player(feet)
@@ -124,7 +129,7 @@ func long_parts() -> void:
 					if eye.distance_to(eye.lerp(bin.to_local(at),(eye.z-.30)/(eye.z-bin.to_local(at).z)))>game.REACH or _first_seen(at)!=prop:continue
 					game._update_target()
 					looks[kind] += 1
-					if game.target.get("kind","")!=kind:missed.append("%s at %s m, %s aside, %s along: %s"%[kind,far,side,part,game.target.get("kind","")])
+					if game.target.get("kind","")!=kind:missed.append("%s at %s m, %s aside, %s along: %s"%[kind,far,side,(spot[axis]-box.get_center()[axis])/box.size[axis],game.target.get("kind","")])
 	print("LONG_PARTS ",looks)
 	for line in missed:print("  ",line)
 	expect(missed.is_empty() and looks.values().all(func(n):return n>0),"A long part looked at is the one offered: %d missed %s"%[missed.size(),str(missed.slice(0,6))])

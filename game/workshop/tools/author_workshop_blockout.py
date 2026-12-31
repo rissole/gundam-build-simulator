@@ -417,9 +417,12 @@ def aisle_furniture(hall):
     # Bring the thin plates to the lip, out from below the upper races.
     hall["furniture"]["forward"].update({"CH-804": .152, "CH-806": .141})
     hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
+    # Keep the thin hatch seal visible at an oblique angle past the side sheet.
+    hall["furniture"]["forward"]["CH-895-C"] = .105
+    hall["rails"]["CH-895-C"][1] = r(hall["rails"]["CH-895-C"][1]+.105)
     # Bring the dock stock up behind the lip. Move each padded stop with its part.
     for number, depth in {163:.199, 165:.229, 166:.225, 164:.192, 172:.222, 173:.185,
-                          171:.073, 174:.217, 175:.2, 176:.205, 153:.14, 170:.185,
+                          171:.073, 174:.217, 175:.2, 176:.205, 153:.035, 170:.12,
                           157:.125, 155:.220, 158:.150, 167:.222, 154:.228, 168:.215}.items():
         family = f"CH-{number}"
         hall["furniture"]["forward"][family] = depth
