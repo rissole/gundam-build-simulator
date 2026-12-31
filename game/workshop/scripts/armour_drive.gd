@@ -42,7 +42,9 @@ func _stand(id: String, side: int) -> void:
 			var leg := high-.18
 			game.primitives.box(frame,Vector3(x,.1+leg/2,z),Vector3(.072,leg,.072),steel)
 			game.primitives.box(frame,Vector3(x,high+.005,z),Vector3(.10,.01,.12),pad)
-			if roof:continue
+			if roof:
+				game.primitives.box(frame,Vector3(x,.05,z),Vector3(.14,.10,.15),rubber)
+				continue
 			var wheel := MeshInstance3D.new()
 			var tyre := CylinderMesh.new()
 			tyre.top_radius = .064
@@ -55,6 +57,9 @@ func _stand(id: String, side: int) -> void:
 			frame.add_child(wheel)
 	for z in [-depth,depth]:
 		game.primitives.box(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06),steel)
+		if roof:
+			# Support the two neck beams before the outer beams go in.
+			game.primitives.box(frame,Vector3(0,high-.015,z*.75),Vector3(width*2,.03,.05),steel)
 		if not roof and side!=0:
 			var fork := Vector3(-.25*side,high-.025,z)
 			game.primitives.box(frame,fork,Vector3(.22,.07,.14),pad)
@@ -99,7 +104,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var move: Array = recipe.moves[sid]
 	if made.has(move[0]):return pose
 	var left := 1.0-stroke if turning==move[0] else 1.0
-	var way := AssemblyRuntime.vec(move[1][0])
+	var way := AssemblyRuntime.vec(move[1])
 	var axis := way.normalized()
 	var verb: String = recipe.trials[move[0]].verb
 	if verb=="Turn":
@@ -117,6 +122,20 @@ func _show(id: String) -> void:
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
 			mesh.transform = _pose(id,sid)
+	# Refresh the solids on release and after restore. During the push
+	# the stands carry their own collision and the web follows the drag.
+	if turning==JOIN:
+		for col in game.runtime.node(id).get_children():
+			if not col is CollisionShape3D:continue
+			var uid: String = col.get_meta("physical_uid","")
+			if uid.is_empty():continue
+			var sid: String = game.model.assemblies[id].slots.find_key(uid)
+			if not recipes[id].sides.has(sid):continue
+			if not col.has_meta("closed_x"):
+				var side: float = recipes[id].sides[sid]
+				col.set_meta("closed_x",col.position.x-side*1.02)
+			col.position.x = col.get_meta("closed_x")+recipes[id].sides[sid]*_spread()
+	else:game.refresh_assembly_collision(id)
 	if id==FRONT:_lay()
 
 func _next(id: String) -> String:
@@ -139,6 +158,7 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
+			if key==JOIN:point.z += .545
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],
 				"outline":true,"input":"drag","drag_verb":trial.verb}
 			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.065,extra))
@@ -176,8 +196,16 @@ func work(id: String, key: String) -> void:
 	_show(id)
 	if key==JOIN:game.components.invalidate_candidate_geometry()
 
-func receiving_error(_uid: String = "", _destination: String = "") -> String:return ""
-func seat_holds(_uid: String = "") -> bool:return true
+func receiving_error(uid: String = "", _destination: String = "") -> String:
+	for id in recipes:
+		if game.model.assemblies[id].slots.has(uid):
+			if id==TOP and not made.has("front_t7"):return "Join the front"
+			return placement_error(id,uid)
+	return Refusal.WRONG_LOAD
+
+func seat_holds(uid: String = "") -> bool:
+	return recipes.keys().any(func(id):return game.model.assemblies[id].slots.has(uid))
+
 func placement_error(owner: String, sid: String) -> String:
 	if not recipes.has(owner):return ""
 	var key: String = recipes[owner].gates.get(sid,"")
@@ -229,5 +257,8 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	turning = data.turning
 	stroke = data.stroke
-	for id in recipes:_show(id)
+	for id in recipes:
+		_show(id)
+		game.refresh_assembly_collision(id)
+	game.components.invalidate_candidate_geometry()
 

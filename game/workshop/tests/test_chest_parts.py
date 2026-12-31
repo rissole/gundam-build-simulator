@@ -124,6 +124,13 @@ class ChestParts(unittest.TestCase):
             apart.extend(parts)
         self.assertEqual([s for s, spec in data["assemblies"]["hatch_frame"]["slots"].items()
                           if "assembly" in spec], ["hatch_catch", "hatch_opener"])
+        for owner, sub, count in (("chest_front", "front", 213), ("chest_top", "top", 106)):
+            unit = data["assemblies"][owner]
+            design = [s for p in self.data["order"] if p["sub"] == sub and p["page"] not in ("m1", "m2") for s in p["slots"]]
+            self.assertEqual(len(design), count)
+            self.assertEqual(list(unit["slots"]), design)
+            self.assertEqual([s for p in unit["manual"] for s in p["slots"]], design)
+            apart.extend(design)
         # The neck's own builds, beside the chest.
         apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())

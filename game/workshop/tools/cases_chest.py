@@ -1,4 +1,5 @@
 ROUTINE = (
+    'front_join_input_test',
     'hatch_seal_input_test',
     'hatch_input_test',
     'intake_input_test',
@@ -129,6 +130,7 @@ ROUTINE_FRAME = (
 
 STAGED = {
     'hatch_seal_input_test': 'hatch_works',
+    'front_join_input_test': 'front_join',
     'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',

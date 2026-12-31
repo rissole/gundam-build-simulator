@@ -1094,7 +1094,7 @@ func supply_armour(stage: String, count := 100) -> String:
 	var id := "chest_top" if stage.begins_with("top_") else "chest_front"
 	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
 	for step in chapter.steps.slice(0,count):
-		_fill(id,step.definition.slots)
+		if not step.definition.slots.is_empty():_fill(id,step.definition.slots)
 		for row in step.definition.objectives:
 			if row.get("machine","")!="armour_drive":continue
 			_observe(drive,row.command)

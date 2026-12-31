@@ -104,23 +104,18 @@ def flight(owner, uid, source, part, side, index):
 
 def build(chest, steps, trip):
     units, flights, copies = {}, [], {}
-    pages = iter(design(chest))
-    recipe = iter(PAGES)
+    pages = list(design(chest))
+    assert len(PAGES) == len(pages) == sum(c for _, _, _, c in CHAPTERS)
+    recipe = iter(zip(PAGES, pages))
     for chapter, title, owner, count in CHAPTERS:
         top = owner == TOP
-        if not len(PAGES) > sum(len(u["manual"]) for u in units.values()):
-            break
         unit = units.setdefault(owner, dict(title="Chest top" if top else "Chest front",
             carry_class="equipment", work_locations=["support:"+owner+"_stand"],
             slots={}, milestones={}, manual=[], armour=dict(trials={}, gates={}, sides={}, moves={})))
         slots, drive = unit["slots"], unit["armour"]
         rows = []
         for _ in range(count):
-            row = next(recipe, None)
-            if not row:
-                break
-            key, goal, verb, grip = row
-            p = next(pages)
+            (key, goal, verb, grip), p = next(recipe)
             assert (p["page"], p["sub"]) == (key, "top" if top else "front")
             side = 0 if top or key.startswith("t") else 1 if key.startswith("r") else -1
             ids = p["slots"]
@@ -160,9 +155,13 @@ def build(chest, steps, trip):
                         if carry == "hoist":
                             spec["way"] = chest["ways"][uid][-1]
                     fit(actions, uid, kind)
-                # A folded plate's bounding box fills the space behind it.
-                # The stand guards the footprint. Keep the working faces open.
-                spec["collision_shapes"] = []
+                # Keep the screw heads and press fits clear for working from inside.
+                if carry == "pocket":
+                    spec["collision_shapes"] = []
+                if family in ("CH-906-H", "CH-906-E"):
+                    # The middle of a bent wire is air. Give the loose lead a
+                    # narrow grip at its centre instead of a solid metre-wide box.
+                    part["collision_shapes"] = [dict(type="box", size=[.025,.12,.025], position=[0,0,0])]
                 slots[uid] = spec
                 before = [uid]
             group = [s for s in ids if s.startswith(grip+"__")] if grip else ids[-1:]
@@ -173,7 +172,7 @@ def build(chest, steps, trip):
             drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
             for uid in group:
                 if key != "t4":
-                    drive["moves"][uid] = [command, chest["ways"].get(uid, [])[-1:] or [[0, .08, 0]]]
+                    drive["moves"][uid] = [command, (chest["ways"].get(uid) or [[0, .08, 0]])[-1]]
             actions.append(dict(op="operate", machine="armour_drive", command=command,
                                 completed_by=dict(machine="armour_drive", owner="@self", turned=command)))
             view = dict(title=p["title"], sources=ids or shown, context=shown if ids else [], offsets={},
