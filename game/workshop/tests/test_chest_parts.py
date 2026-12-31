@@ -80,8 +80,9 @@ class ChestParts(unittest.TestCase):
                 # A mount's own page shows the whole mount by its base.
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
-                inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
-                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], *(i for i in data["assemblies"] if i.startswith("frame_")), "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
+                inside = lambda ident: [piece for spec in data["assemblies"][ident]["slots"].values()
+                                        for piece in (inside(spec["assembly"]) if "assembly" in spec else [spec["pose_source"]])]
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in ["chest_turn","left_chest_turn","back_right",*data["stands"], *(i for i in data["assemblies"] if i.startswith("frame_")), "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -192,8 +193,10 @@ class ChestParts(unittest.TestCase):
             self.assertEqual([s for p in unit["manual"] for s in p["slots"]], design)
             apart.extend(design)
         plates = [u for u in data["assemblies"].values() if "bed" in u.get("armour", {})]
-        fitted_plates = [s for u in plates for s in u["slots"]]
-        self.assertCountEqual(fitted_plates, [s for u in plates for p in u["manual"] for s in p["slots"]])
+        self.assertEqual([(name,sid) for name,u in data["assemblies"].items() if u in plates
+                          for sid,spec in u["slots"].items() if "assembly" in spec], [("back_right","back_left")])
+        fitted_plates = [s for u in plates for s in u["slots"] if "accepts" in u["slots"][s]]
+        self.assertCountEqual(fitted_plates, [s for u in plates for p in u["manual"] for s in p["slots"] if "accepts" in u["slots"][s]])
         self.assertEqual(len(fitted_plates), 314)
         apart.extend(fitted_plates)
         # The neck's own builds, beside the chest.
@@ -252,7 +255,7 @@ class ChestParts(unittest.TestCase):
     def test_the_skeleton_goes_on_as_the_design_has_it(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
         # The shoulder beam, the top bands and the front rail are builds of their own, on the floor stands.
-        design = [page for page in self.data["order"] if page["sub"] == "skeleton" and page["slots"] and page["page"] not in ("beam", "bands", "railbuild")]
+        design = [page for page in self.data["order"] if page["sub"] == "skeleton" and page["slots"] and page["page"] not in ("beam", "bands", "railbuild", "tiebuild")]
         grown = [slot for page in base["manual"] for slot in page["slots"] if slot in {s for p in design for s in p["slots"]}]
         done = [page for page in design if set(page["slots"]) <= set(grown)]
         self.assertEqual(done, design[:len(done)])
@@ -340,7 +343,7 @@ class ChestParts(unittest.TestCase):
             self.assertEqual((base["slots"][ident]["assembly"], base["slots"][ident]["milestone"]), (ident, "ready"))
             pieces += fitted
         ring = [u for page in self.data["order"] if page["sub"] == "dock" and page["page"] in ("ring","bosses","seal") for u in page["slots"]]
-        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"] + ring)
+        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"] + design["tiebuild"] + ring)
 
     def mount_pieces(self, data):
         """The design's pieces of the four cockpit mounts that go together on the bench, sorted."""
