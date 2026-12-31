@@ -91,7 +91,17 @@
       "socket_ball",
       "socket_half_1",
       "socket_half_2",
+      "panel_ch_901_001",
+      "panel_ch_903_001",
+      "panel_ch_905_001",
+      "panel_ch_917_r_001",
+      "panel_ch_901_002",
+      "panel_ch_903_002",
+      "panel_ch_905_002",
+      "panel_ch_917_l_001",
       "hatch_over",
+      "panel_ch_922_001",
+      "panel_ch_932_a_001",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2967,6 +2977,236 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "panel_ch_901_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -3.042,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_903_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -2.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_905_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -3.042,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_917_r_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -2.0395,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_901_002": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -3.042,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_903_002": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -2.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_905_002": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -3.042,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_917_l_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -2.0395,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_922_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -1.8525,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
+        },
+        "panel_ch_932_a_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -1.966,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3226,7 +3466,17 @@
           "ball_cradle",
           "socket_half_1_rack",
           "socket_half_2_rack",
-          "hatch_front"
+          "panel_ch_901_001_rack",
+          "panel_ch_903_001_rack",
+          "panel_ch_905_001_rack",
+          "panel_ch_917_r_001_rack",
+          "panel_ch_901_002_rack",
+          "panel_ch_903_002_rack",
+          "panel_ch_905_002_rack",
+          "panel_ch_917_l_001_rack",
+          "hatch_front",
+          "panel_ch_922_001_rack",
+          "panel_ch_932_a_001_rack"
         ]
       },
       "chest_lift": {
@@ -17683,6 +17933,1036 @@
             19.315016
           ]
         ]
+      },
+      "panel_ch_901_001": {
+        "title": "Middle web",
+        "payload": "part",
+        "load_uid": "CH-901__001",
+        "owner": "chest_front",
+        "slot": "CH-901__001",
+        "source_support": "panel_ch_901_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_901_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            0,
+            1.3068,
+            -0.23195759999999999
+          ],
+          "magnet_b": [
+            0,
+            1.3068,
+            0.23195759999999999
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.3066,
+            1.562,
+            27.692
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -4.785,
+            1.57,
+            14.2465
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.3066,
+            1.562,
+            27.692
+          ],
+          [
+            -12.3066,
+            5.0,
+            27.692
+          ],
+          [
+            -4.785,
+            5.0,
+            14.2465
+          ],
+          [
+            -4.785,
+            1.89,
+            14.2465
+          ],
+          [
+            -4.785,
+            1.57,
+            14.2465
+          ]
+        ]
+      },
+      "panel_ch_903_001": {
+        "title": "Bolt post",
+        "payload": "part",
+        "load_uid": "CH-903__001",
+        "owner": "chest_front",
+        "slot": "CH-903__001",
+        "source_support": "panel_ch_903_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_903_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.0576,
+            1.225,
+            0
+          ],
+          "magnet_b": [
+            0.0576,
+            1.225,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.67,
+            1.445,
+            28.06
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -4.5,
+            1.49,
+            14.705
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.67,
+            1.445,
+            28.06
+          ],
+          [
+            -12.67,
+            5.0,
+            28.06
+          ],
+          [
+            -4.5,
+            5.0,
+            14.705
+          ],
+          [
+            -4.5,
+            1.81,
+            14.705
+          ],
+          [
+            -4.5,
+            1.49,
+            14.705
+          ]
+        ]
+      },
+      "panel_ch_905_001": {
+        "title": "Inner web",
+        "payload": "part",
+        "load_uid": "CH-905__001",
+        "owner": "chest_front",
+        "slot": "CH-905__001",
+        "source_support": "panel_ch_905_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_905_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            0,
+            1.342,
+            -0.259644
+          ],
+          "magnet_b": [
+            0,
+            1.342,
+            0.259644
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.249,
+            1.562,
+            28.428
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.36,
+            1.57,
+            14.189
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.249,
+            1.562,
+            28.428
+          ],
+          [
+            -12.249,
+            5.0,
+            28.428
+          ],
+          [
+            -5.36,
+            5.0,
+            14.189
+          ],
+          [
+            -5.36,
+            1.89,
+            14.189
+          ],
+          [
+            -5.36,
+            1.57,
+            14.189
+          ]
+        ]
+      },
+      "panel_ch_917_r_001": {
+        "title": "Brow plate",
+        "payload": "part",
+        "load_uid": "CH-917-R__001",
+        "owner": "chest_front",
+        "slot": "CH-917-R__001",
+        "source_support": "panel_ch_917_r_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_917_r_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.3428112,
+            0.2795,
+            0
+          ],
+          "magnet_b": [
+            0.3428112,
+            0.2795,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -2.72,
+            0.5595,
+            24.46
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -4.7458,
+            2.6555,
+            14.165
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -2.72,
+            0.5595,
+            24.46
+          ],
+          [
+            -2.72,
+            5.0,
+            24.46
+          ],
+          [
+            -4.7458,
+            5.0,
+            14.165
+          ],
+          [
+            -4.7458,
+            2.9755,
+            14.165
+          ],
+          [
+            -4.7458,
+            2.6555,
+            14.165
+          ]
+        ]
+      },
+      "panel_ch_901_002": {
+        "title": "Middle web",
+        "payload": "part",
+        "load_uid": "CH-901__002",
+        "owner": "chest_front",
+        "slot": "CH-901__002",
+        "source_support": "panel_ch_901_002_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_901_002"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            0,
+            1.3068,
+            -0.23195759999999999
+          ],
+          "magnet_b": [
+            0,
+            1.3068,
+            0.23195759999999999
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.3066,
+            1.562,
+            27.876
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.415,
+            1.57,
+            14.2465
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.3066,
+            1.562,
+            27.876
+          ],
+          [
+            -12.3066,
+            5.0,
+            27.876
+          ],
+          [
+            -9.415,
+            5.0,
+            14.2465
+          ],
+          [
+            -9.415,
+            1.89,
+            14.2465
+          ],
+          [
+            -9.415,
+            1.57,
+            14.2465
+          ]
+        ]
+      },
+      "panel_ch_903_002": {
+        "title": "Bolt post",
+        "payload": "part",
+        "load_uid": "CH-903__002",
+        "owner": "chest_front",
+        "slot": "CH-903__002",
+        "source_support": "panel_ch_903_002_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_903_002"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.0576,
+            1.225,
+            0
+          ],
+          "magnet_b": [
+            0.0576,
+            1.225,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.67,
+            1.445,
+            28.244
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.7,
+            1.49,
+            14.705
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.67,
+            1.445,
+            28.244
+          ],
+          [
+            -12.67,
+            5.0,
+            28.244
+          ],
+          [
+            -9.7,
+            5.0,
+            14.705
+          ],
+          [
+            -9.7,
+            1.81,
+            14.705
+          ],
+          [
+            -9.7,
+            1.49,
+            14.705
+          ]
+        ]
+      },
+      "panel_ch_905_002": {
+        "title": "Inner web",
+        "payload": "part",
+        "load_uid": "CH-905__002",
+        "owner": "chest_front",
+        "slot": "CH-905__002",
+        "source_support": "panel_ch_905_002_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_905_002"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            0,
+            1.342,
+            -0.259644
+          ],
+          "magnet_b": [
+            0,
+            1.342,
+            0.259644
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.249,
+            1.562,
+            28.612
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.84,
+            1.57,
+            14.189
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.249,
+            1.562,
+            28.612
+          ],
+          [
+            -12.249,
+            5.0,
+            28.612
+          ],
+          [
+            -8.84,
+            5.0,
+            14.189
+          ],
+          [
+            -8.84,
+            1.89,
+            14.189
+          ],
+          [
+            -8.84,
+            1.57,
+            14.189
+          ]
+        ]
+      },
+      "panel_ch_917_l_001": {
+        "title": "Brow plate",
+        "payload": "part",
+        "load_uid": "CH-917-L__001",
+        "owner": "chest_front",
+        "slot": "CH-917-L__001",
+        "source_support": "panel_ch_917_l_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_917_l_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.3428112,
+            0.2795,
+            0
+          ],
+          "magnet_b": [
+            0.3428112,
+            0.2795,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -2.72,
+            0.5595,
+            26.08
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.4542,
+            2.6555,
+            14.165
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -2.72,
+            0.5595,
+            26.08
+          ],
+          [
+            -2.72,
+            5.0,
+            26.08
+          ],
+          [
+            -9.4542,
+            5.0,
+            14.165
+          ],
+          [
+            -9.4542,
+            2.9755,
+            14.165
+          ],
+          [
+            -9.4542,
+            2.6555,
+            14.165
+          ]
+        ]
+      },
+      "panel_ch_922_001": {
+        "title": "Front beam",
+        "payload": "part",
+        "load_uid": "CH-922__001",
+        "owner": "chest_top",
+        "slot": "CH-922__001",
+        "source_support": "panel_ch_922_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_922_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.7008,
+            0.0925,
+            0
+          ],
+          "magnet_b": [
+            0.7008,
+            0.0925,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.09,
+            0.3725,
+            25.24
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.94,
+            1.4125,
+            19.96
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -4.09,
+            0.3725,
+            25.24
+          ],
+          [
+            -4.09,
+            5.0,
+            25.24
+          ],
+          [
+            -9.94,
+            5.0,
+            19.96
+          ],
+          [
+            -9.94,
+            1.7325,
+            19.96
+          ],
+          [
+            -9.94,
+            1.4125,
+            19.96
+          ]
+        ]
+      },
+      "panel_ch_932_a_001": {
+        "title": "Front segment",
+        "payload": "part",
+        "load_uid": "CH-932-A__001",
+        "owner": "chest_top",
+        "slot": "CH-932-A__001",
+        "source_support": "panel_ch_932_a_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_932_a_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            -0.36,
+            0.09,
+            0
+          ],
+          "magnet_b": [
+            0.36,
+            0.09,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -3.66,
+            0.486,
+            24.49
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -9.94,
+            1.65,
+            20.18
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -3.66,
+            0.486,
+            24.49
+          ],
+          [
+            -3.66,
+            5.0,
+            24.49
+          ],
+          [
+            -9.94,
+            5.0,
+            20.18
+          ],
+          [
+            -9.94,
+            1.97,
+            20.18
+          ],
+          [
+            -9.94,
+            1.65,
+            20.18
+          ]
+        ]
       }
     },
     "aside": [
@@ -17732,7 +19012,17 @@
       "socket_ball",
       "socket_half_1",
       "socket_half_2",
-      "hatch_over"
+      "panel_ch_901_001",
+      "panel_ch_903_001",
+      "panel_ch_905_001",
+      "panel_ch_917_r_001",
+      "panel_ch_901_002",
+      "panel_ch_903_002",
+      "panel_ch_905_002",
+      "panel_ch_917_l_001",
+      "hatch_over",
+      "panel_ch_922_001",
+      "panel_ch_932_a_001"
     ]
   },
   "foot_carrier": {
@@ -20200,7 +21490,7 @@
             "FA-606-C",
             "FA-607",
             "H-24060",
-            null,
+            "CH-979-B",
             "S-12050",
             "FA-302"
           ],
@@ -21325,8 +22615,8 @@
             "PC-531",
             "PC-532",
             "PC-533",
-            null,
-            null
+            "D-04030",
+            "D-06025"
           ],
           "label": null,
           "x0": 7.55,
@@ -21354,12 +22644,12 @@
             "PC-554",
             "PC-555",
             "PC-556",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "D-08045",
+            "H-06010",
+            "H-06035",
+            "H-10080",
+            "H-12120",
+            "R-14",
             null,
             "PC-502",
             null
@@ -21947,10 +23237,10 @@
           "label": null,
           "families": [
             "CH-502-R",
-            null,
+            "CH-921",
             "CH-502-L",
-            null,
-            null
+            "CH-925",
+            "CH-927"
           ],
           "x0": -3.175,
           "x1": -0.775,
@@ -22021,7 +23311,7 @@
           "type": "s",
           "label": null,
           "families": [
-            null,
+            "CH-907",
             "LG-345-A",
             "LG-345-B"
           ],
@@ -22048,7 +23338,7 @@
             "LG-354",
             "LG-P95280",
             "LG-K95",
-            null
+            "CH-918-B"
           ],
           "x0": 8.15,
           "x1": 8.75,
@@ -22176,7 +23466,7 @@
             "LG-363",
             "LG-364",
             "LG-365",
-            null
+            "CH-920-R"
           ],
           "x0": 8.15,
           "x1": 8.75,
@@ -22251,7 +23541,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "CH-992-R",
             "LG-455-A"
           ],
           "x0": 11.6,
@@ -22347,12 +23637,12 @@
           "type": "k",
           "label": null,
           "families": [
-            null,
-            null,
+            "CH-993-R",
+            "CH-993-L",
             "LG-625",
             "LG-635",
-            null,
-            null
+            "CH-994-R",
+            "CH-994-L"
           ],
           "x0": 8.975,
           "x1": 9.775,
@@ -22534,13 +23824,13 @@
             "PC-427",
             "PC-428",
             "PC-434",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-920-L",
+            "CH-952-R",
+            "CH-952-L",
+            "CH-953",
+            "CH-971-R",
+            "CH-971-L",
+            "CH-974-A"
           ],
           "x0": 4.1,
           "x1": 4.7,
@@ -22629,7 +23919,7 @@
           "type": "t",
           "label": null,
           "families": [
-            null
+            "CH-904"
           ],
           "x0": 4.1,
           "x1": 4.7,
@@ -22830,8 +24120,8 @@
             "CH-671",
             "CH-677",
             "CH-675",
-            null,
-            null
+            "CH-996-R",
+            "CH-996-L"
           ],
           "x0": 6.525,
           "x1": 7.325,
@@ -22946,8 +24236,8 @@
             "PC-233",
             "PC-234",
             "PC-235",
-            null,
-            null,
+            "CH-997-R",
+            "CH-997-L",
             "PC-210",
             "PC-256"
           ],
@@ -22976,16 +24266,16 @@
             "PC-272",
             "PC-281",
             "PC-282",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-998-R",
+            "CH-998-L",
+            "CH-977-B",
+            "CH-906-A",
+            "CH-906-B",
+            "CH-906-C",
+            "CH-906-D",
+            "CH-906-F",
+            "CH-906-G",
+            "CH-906-J"
           ],
           "x0": 0.05,
           "x1": 0.65,
@@ -23153,12 +24443,12 @@
           "families": [
             "CH-603",
             "CH-601-R",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-918-C",
+            "CH-918-D",
+            "CH-937-B",
+            "CH-937-C",
+            "CH-937-D",
+            "CH-924"
           ],
           "x0": 0.05,
           "x1": 0.65,
@@ -23203,17 +24493,17 @@
           "label": null,
           "families": [
             "CH-848-R",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-907-S",
+            "CH-918-A",
+            "CH-918-E",
+            "CH-919-F",
+            "CH-919-J",
+            "CH-919-K",
+            "CH-927-B",
+            "CH-934-A",
+            "CH-934-B",
+            "D-30150",
+            "H-10090"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -23429,7 +24719,7 @@
             "CH-985-R",
             "CH-986-L",
             "CH-986-R",
-            null,
+            "H-12150",
             "OR-240"
           ],
           "x0": 3.5,
@@ -23445,13 +24735,13 @@
           "label": null,
           "families": [
             "CH-831",
-            null,
-            null,
+            "H-16030",
+            "H-16150",
             "CH-848-L",
-            null,
-            null,
-            null,
-            null,
+            "CH-943",
+            "CH-946",
+            "CH-947",
+            "CH-948",
             "CH-480",
             "CH-489",
             "CH-489-A",
@@ -23475,10 +24765,10 @@
             "CH-183",
             "CH-893-A",
             "CH-779-C",
-            null,
+            "CH-937-A-R",
             "CH-807",
-            null,
-            null
+            "CH-937-A-L",
+            "CH-960-R"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -23492,13 +24782,13 @@
           "type": "w",
           "label": null,
           "families": [
-            null,
+            "CH-960-L",
             "CH-806",
-            null,
+            "CH-978-F",
             "CH-879-B",
-            null,
+            "CH-978-D",
             "CH-809",
-            null,
+            "CH-936-A",
             null,
             "CH-817",
             null
@@ -23516,8 +24806,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-992-L",
+            "CH-906-E"
           ],
           "x0": 0.875,
           "x1": 2.475,
@@ -24554,7 +25844,7 @@
           "families": [
             "CH-201",
             "CH-361",
-            null,
+            "CH-923",
             "HD-755"
           ],
           "x0": -8.65,
@@ -24815,12 +26105,12 @@
             "BP-121",
             "BP-122",
             "BP-131",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-954",
+            "CH-955",
+            "CH-956",
+            "CH-957-R",
+            "CH-957-L",
+            "CH-958"
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -24839,7 +26129,7 @@
             "BP-127",
             "BP-128",
             "BP-130",
-            null
+            "CH-926"
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -24858,23 +26148,23 @@
             "BP-154",
             "BP-155",
             "BP-160",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-961",
+            "CH-962",
+            "CH-964-R",
+            "CH-964-L",
+            "CH-965",
+            "CH-966",
+            "CH-969",
+            "CH-970-A",
+            "CH-970-B",
+            "CH-970-C",
+            "CH-970-D",
+            "CH-970-E",
             "D-10030",
-            null,
-            null,
+            "CH-972",
+            "CH-973-A",
             "H-10035",
-            null,
+            "CH-973-C",
             "H-12035"
           ],
           "x0": 16.25,
@@ -24983,8 +26273,8 @@
             "BP-187",
             "BP-188",
             "BP-189",
-            null,
-            null,
+            "CH-973-D",
+            "CH-973-E",
             "BP-235",
             "BP-239"
           ],
@@ -25008,9 +26298,9 @@
             "OR-072",
             "H-08100",
             "OR-098",
-            null,
-            null,
-            null,
+            "CH-974-B",
+            "CH-976-R",
+            "CH-976-L",
             "OR-038",
             "R-80",
             "BP-240",
@@ -25018,13 +26308,13 @@
             "OR-066",
             "OR-080",
             "H-16055",
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-977-E",
+            "CH-977-F",
+            "CH-977-G",
+            "CH-977-H",
+            "CH-978-E",
             "OR-218",
-            null
+            "CH-978-G"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -25116,7 +26406,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "CH-932-B",
             "BP-214"
           ],
           "x0": 19.7,
@@ -25925,15 +27215,70 @@
           180.0,
           180.0
         ],
+        "CH-601-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-602": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-921": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-925": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-927": [
+          0,
+          -90,
+          -90
+        ],
         "CH-658": [
           0.0,
           -90.0,
           6.0
         ],
+        "CH-907": [
+          0,
+          -90,
+          0
+        ],
         "CH-683": [
           0.0,
           -90.0,
           6.0
+        ],
+        "CH-992-R": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-993-R": [
+          0,
+          0,
+          -90
+        ],
+        "CH-993-L": [
+          0,
+          0,
+          -90
+        ],
+        "CH-994-R": [
+          0,
+          0,
+          -90
+        ],
+        "CH-994-L": [
+          0,
+          0,
+          -90
         ],
         "CH-623": [
           0,
@@ -25950,13 +27295,48 @@
           0,
           -90
         ],
-        "CH-685": [
+        "CH-904": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-603": [
+          0,
           -90,
+          -90
+        ],
+        "CH-601-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-918-C": [
+          0,
+          -90,
+          0
+        ],
+        "CH-918-D": [
+          0,
           0,
           0
         ],
-        "CH-779-C": [
-          -90,
+        "CH-937-B": [
+          0,
+          0,
+          -90
+        ],
+        "CH-937-C": [
+          0,
+          0,
+          -90
+        ],
+        "CH-937-D": [
+          0,
+          0,
+          -90
+        ],
+        "CH-924": [
+          0,
           0,
           -90
         ],
@@ -26000,24 +27380,74 @@
           0,
           0
         ],
-        "CH-601-L": [
+        "CH-685": [
+          -90,
+          0,
+          0
+        ],
+        "CH-779-C": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-937-A-R": [
           0,
           -90,
           0
         ],
-        "CH-602": [
+        "CH-937-A-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-960-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-960-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-978-F": [
+          0,
+          -90,
+          0
+        ],
+        "CH-978-D": [
+          -90,
+          0,
+          0
+        ],
+        "CH-936-A": [
           0,
           -90,
           -90
         ],
-        "CH-603": [
+        "CH-992-L": [
           0,
           -90,
           -90
         ],
-        "CH-601-R": [
+        "CH-906-E": [
+          -84.0,
+          180.0,
+          90.0
+        ],
+        "CH-923": [
           0,
-          -90,
+          0,
+          0
+        ],
+        "CH-926": [
+          0,
+          0,
+          0
+        ],
+        "CH-932-B": [
+          0,
+          0,
           0
         ],
         "PC-514": [
@@ -28114,6 +29544,14 @@
         }
       ],
       "rails": {
+        "CH-921": [
+          0.1242,
+          -0.0233
+        ],
+        "CH-925": [
+          0.1039,
+          -0.0228
+        ],
         "CH-658": [
           0.3677,
           -0.0152
@@ -28121,6 +29559,14 @@
         "CH-683": [
           0.4235,
           -0.0166
+        ],
+        "CH-904": [
+          1.0496,
+          -0.2136
+        ],
+        "CH-906-E": [
+          0.3145,
+          -0.0666
         ],
         "PC-514": [
           0.3501,
@@ -31344,6 +32790,83 @@
           ],
           "turn": -90,
           "joins": []
+        },
+        {
+          "id": "armour_strips",
+          "bounds": [
+            -8.24,
+            -5.01,
+            38.455,
+            38.85
+          ],
+          "turn": 0,
+          "joins": []
+        },
+        {
+          "id": "armour_backs",
+          "bounds": [
+            35.18,
+            38.83,
+            2.11,
+            3.26
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
+          "id": "armour_belly",
+          "bounds": [
+            -11.65,
+            -9.01,
+            34.2,
+            34.98
+          ],
+          "turn": 0,
+          "joins": []
+        },
+        {
+          "id": "armour_covers",
+          "bounds": [
+            35.83,
+            38.83,
+            9.88,
+            10.9
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
+          "id": "armour_webs",
+          "bounds": [
+            27.58,
+            35.81,
+            11.67,
+            12.82
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
+          "id": "armour_front",
+          "bounds": [
+            23.71,
+            26.91,
+            2.12,
+            4.16
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
+          "id": "armour_roof",
+          "bounds": [
+            34.2,
+            38.83,
+            3.28,
+            4.99
+          ],
+          "turn": -90,
+          "joins": []
         }
       ],
       "hoist_bay": [
@@ -32959,6 +34482,2172 @@
             ]
           ],
           "bed": "slot"
+        },
+        {
+          "number": "CH-917-R",
+          "kind": "ch-917-r",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            1.42838,
+            0.559,
+            1.10008
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              24.46,
+              0.28,
+              2.72
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.12,
+          "packing": 0,
+          "trips": [
+            "panel_ch_917_r_001"
+          ]
+        },
+        {
+          "number": "CH-908-R",
+          "kind": "ch-908-r",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            1.35719,
+            0.62926,
+            1.01722
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              24.46,
+              0.879,
+              2.72
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.12,
+          "packing": 0.04
+        },
+        {
+          "number": "CH-917-L",
+          "kind": "ch-917-l",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            1.42838,
+            0.559,
+            1.10008
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              26.08,
+              0.28,
+              2.72
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.12,
+          "packing": 0,
+          "trips": [
+            "panel_ch_917_l_001"
+          ]
+        },
+        {
+          "number": "CH-908-L",
+          "kind": "ch-908-l",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            1.35719,
+            0.62926,
+            1.01722
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              26.08,
+              0.879,
+              2.72
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.12,
+          "packing": 0.04
+        },
+        {
+          "number": "CH-922",
+          "kind": "ch-922",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            2.92,
+            0.185,
+            0.08
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              25.24,
+              0.28,
+              4.09
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.0,
+          "packing": 0,
+          "trips": [
+            "panel_ch_922_001"
+          ]
+        },
+        {
+          "number": "CH-995-L",
+          "kind": "ch-995-l",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            0.95941,
+            0.055,
+            0.66
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              24.49,
+              0.28,
+              3.66
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.287823,
+            0.287823
+          ],
+          "aside": 0.24,
+          "packing": 0
+        },
+        {
+          "number": "CH-995-R",
+          "kind": "ch-995-r",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            0.95941,
+            0.055,
+            0.66
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              24.49,
+              0.338,
+              3.66
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.287823,
+            0.287823
+          ],
+          "aside": 0.0,
+          "packing": 0.003
+        },
+        {
+          "number": "CH-932-A",
+          "kind": "ch-932-a",
+          "rack": "armour_front",
+          "facing": "front",
+          "size": [
+            1.5,
+            0.18,
+            0.2
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              24.49,
+              0.396,
+              3.66
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.24,
+          "packing": 0.003,
+          "trips": [
+            "panel_ch_932_a_001"
+          ]
+        },
+        {
+          "number": "CH-929",
+          "kind": "ch-929",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.01,
+            0.03,
+            1.66
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              34.81,
+              0.35,
+              4.14
+            ],
+            [
+              34.81,
+              0.28,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.12,
+          "packing": 0,
+          "over": 1
+        },
+        {
+          "number": "CH-902-C",
+          "kind": "ch-902-c",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.06509,
+            0.02,
+            1.63328
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              34.81,
+              0.48,
+              4.14
+            ],
+            [
+              34.81,
+              0.42,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.12,
+          "packing": 0.04,
+          "over": 1
+        },
+        {
+          "number": "CH-931-L",
+          "kind": "ch-931-l",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.0485,
+            0.246,
+            1.5785
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              36.0,
+              0.28,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.36,
+          "packing": 0
+        },
+        {
+          "number": "CH-931-R",
+          "kind": "ch-931-r",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.0485,
+            0.246,
+            1.5785
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              36.0,
+              0.566,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.12,
+          "packing": 0.04
+        },
+        {
+          "number": "CH-930-L",
+          "kind": "ch-930-l",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.0485,
+            0.246,
+            1.5785
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              36.0,
+              0.852,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.12,
+          "packing": 0.04
+        },
+        {
+          "number": "CH-930-R",
+          "kind": "ch-930-r",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.0485,
+            0.246,
+            1.5785
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              36.0,
+              1.138,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.36,
+          "packing": 0.04
+        },
+        {
+          "number": "CH-933-D",
+          "kind": "ch-933-d",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.14,
+            0.66,
+            0.94626
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              37.43,
+              0.28,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.36,
+          "packing": 0
+        },
+        {
+          "number": "CH-919-E",
+          "kind": "ch-919-e",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.12,
+            0.04,
+            0.87993
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              37.43,
+              0.943,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": 0.12,
+          "packing": 0.003
+        },
+        {
+          "number": "CH-919-C",
+          "kind": "ch-919-c",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.2,
+            0.06,
+            0.99562
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              37.43,
+              0.986,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.12,
+          "packing": 0.003
+        },
+        {
+          "number": "CH-919-A",
+          "kind": "ch-919-a",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            1.2,
+            0.04,
+            0.87707
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              37.43,
+              1.049,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "aside": -0.36,
+          "packing": 0.003
+        },
+        {
+          "number": "CH-919-B",
+          "kind": "ch-919-b",
+          "rack": "armour_roof",
+          "facing": "front",
+          "size": [
+            0.04,
+            1.64,
+            0.99284
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              38.57,
+              0.28,
+              4.14
+            ],
+            [
+              38.29,
+              0.28,
+              4.14
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.012,
+            0.012
+          ],
+          "aside": 0.0,
+          "packing": 0
+        },
+        {
+          "number": "CH-901",
+          "kind": "ch-901",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.03,
+            2.6136,
+            0.96649
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              27.692,
+              0.22,
+              12.3068
+            ],
+            [
+              27.876,
+              0.22,
+              12.3068
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184,
+          "trips": [
+            "panel_ch_901_001",
+            "panel_ch_901_002"
+          ]
+        },
+        {
+          "number": "CH-903",
+          "kind": "ch-903",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.05,
+            2.45,
+            0.24
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              28.06,
+              0.22,
+              12.67
+            ],
+            [
+              28.244,
+              0.22,
+              12.67
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184,
+          "trips": [
+            "panel_ch_903_001",
+            "panel_ch_903_002"
+          ]
+        },
+        {
+          "number": "CH-905",
+          "kind": "ch-905",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.03,
+            2.684,
+            1.08185
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              28.428,
+              0.22,
+              12.2491
+            ],
+            [
+              28.612,
+              0.22,
+              12.2491
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184,
+          "trips": [
+            "panel_ch_905_001",
+            "panel_ch_905_002"
+          ]
+        },
+        {
+          "number": "CH-902-A",
+          "kind": "ch-902-a",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.02,
+            0.90606,
+            0.82315
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              28.796,
+              0.22,
+              12.3784
+            ],
+            [
+              28.98,
+              0.22,
+              12.3784
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184
+        },
+        {
+          "number": "CH-902-B",
+          "kind": "ch-902-b",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.02,
+            1.33269,
+            1.00822
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              29.164,
+              0.22,
+              12.2859
+            ],
+            [
+              29.348,
+              0.22,
+              12.2859
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184
+        },
+        {
+          "number": "CH-906-H",
+          "kind": "ch-906-h",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.70245,
+            0.84741,
+            0.93554
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              29.8087,
+              0.22,
+              12.3222
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.73745
+        },
+        {
+          "number": "CH-909-R",
+          "kind": "ch-909-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.59881,
+            0.61951,
+            0.76213
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              30.4944,
+              0.22,
+              12.4089
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.63381
+        },
+        {
+          "number": "CH-909-L",
+          "kind": "ch-909-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.59881,
+            0.61951,
+            0.76213
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              31.1282,
+              0.22,
+              12.4089
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.63381
+        },
+        {
+          "number": "CH-910-R",
+          "kind": "ch-910-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.28499,
+            0.89698,
+            0.76575
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              31.6051,
+              0.22,
+              12.4071
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.31999
+        },
+        {
+          "number": "CH-910-L",
+          "kind": "ch-910-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.28499,
+            0.89698,
+            0.76575
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              31.9251,
+              0.22,
+              12.4071
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.31999
+        },
+        {
+          "number": "CH-911-R",
+          "kind": "ch-911-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.29969,
+            0.79699,
+            0.7684
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              32.2524,
+              0.22,
+              12.4058
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.33469000000000004
+        },
+        {
+          "number": "CH-911-L",
+          "kind": "ch-911-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.29969,
+            0.79699,
+            0.7684
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              32.5871,
+              0.22,
+              12.4058
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.33469000000000004
+        },
+        {
+          "number": "CH-912-R",
+          "kind": "ch-912-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.42297,
+            0.71024,
+            0.8403
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              32.9834,
+              0.22,
+              12.3698
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.45797
+        },
+        {
+          "number": "CH-912-L",
+          "kind": "ch-912-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.42297,
+            0.71024,
+            0.8403
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              33.4414,
+              0.22,
+              12.3698
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.45797
+        },
+        {
+          "number": "CH-913-R",
+          "kind": "ch-913-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.39749,
+            1.47401,
+            0.89674
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              33.8866,
+              0.22,
+              12.3416
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.43249000000000004
+        },
+        {
+          "number": "CH-913-L",
+          "kind": "ch-913-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.39749,
+            1.47401,
+            0.89674
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              34.3191,
+              0.22,
+              12.3416
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.43249000000000004
+        },
+        {
+          "number": "CH-914-R",
+          "kind": "ch-914-r",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.35015,
+            1.61259,
+            0.77575
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              34.7279,
+              0.22,
+              12.4021
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.38515
+        },
+        {
+          "number": "CH-914-L",
+          "kind": "ch-914-l",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.35015,
+            1.61259,
+            0.77575
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              35.1131,
+              0.22,
+              12.4021
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.38515
+        },
+        {
+          "number": "CH-919-D",
+          "kind": "ch-919-d",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.005,
+            1.12,
+            0.83
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              35.3977,
+              0.22,
+              12.375
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184
+        },
+        {
+          "number": "CH-933-A",
+          "kind": "ch-933-a",
+          "rack": "armour_webs",
+          "facing": "back",
+          "size": [
+            0.028000000000000004,
+            1.14,
+            0.63
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              35.5817,
+              0.22,
+              12.475
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.184
+        },
+        {
+          "number": "CH-936-B",
+          "kind": "ch-936-b",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.04,
+            1.425,
+            0.33998
+          ],
+          "turn": [
+            0,
+            -90,
+            0
+          ],
+          "stock": [
+            [
+              -8.132,
+              0.22,
+              38.63
+            ],
+            [
+              -7.966,
+              0.22,
+              38.63
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-945-A",
+          "kind": "ch-945-a",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.008,
+            0.80728,
+            0.35
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -7.8,
+              0.22,
+              38.635
+            ],
+            [
+              -7.634,
+              0.22,
+              38.635
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-915-R",
+          "kind": "ch-915-r",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.084,
+            1.39644,
+            0.34604
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -7.468,
+              0.22,
+              38.633
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-915-L",
+          "kind": "ch-915-l",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.084,
+            1.39644,
+            0.34604
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -7.302,
+              0.22,
+              38.633
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-916-R",
+          "kind": "ch-916-r",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.06417,
+            0.97545,
+            0.38466
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -7.136,
+              0.22,
+              38.6523
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-916-L",
+          "kind": "ch-916-l",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.06417,
+            0.97545,
+            0.38466
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -6.97,
+              0.22,
+              38.6523
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-902-D",
+          "kind": "ch-902-d",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.37329,
+            0.252
+          ],
+          "turn": [
+            0,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -6.804,
+              0.22,
+              38.586
+            ],
+            [
+              -6.638,
+              0.22,
+              38.586
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-933-C",
+          "kind": "ch-933-c",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.14,
+            0.29577
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -6.472,
+              0.22,
+              38.6079
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-959-R",
+          "kind": "ch-959-r",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.029,
+            0.8,
+            0.34797
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -6.306,
+              0.22,
+              38.634
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-959-L",
+          "kind": "ch-959-l",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.029,
+            0.8,
+            0.34797
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -6.14,
+              0.22,
+              38.634
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-963",
+          "kind": "ch-963",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.012,
+            0.84,
+            0.3544
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -5.974,
+              0.22,
+              38.6372
+            ],
+            [
+              -5.808,
+              0.22,
+              38.6372
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-977-C",
+          "kind": "ch-977-c",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.04,
+            1.44,
+            0.13182
+          ],
+          "turn": [
+            0,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -5.642,
+              0.22,
+              38.5259
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-928",
+          "kind": "ch-928",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.00936,
+            1.8,
+            0.0395
+          ],
+          "turn": [
+            -90,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -5.476,
+              0.22,
+              38.4798
+            ],
+            [
+              -5.31,
+              0.22,
+              38.4798
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-919-H",
+          "kind": "ch-919-h",
+          "rack": "armour_strips",
+          "facing": "front",
+          "size": [
+            0.09625,
+            0.8,
+            0.1
+          ],
+          "turn": [
+            0,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -5.144,
+              0.22,
+              38.51
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-935",
+          "kind": "ch-935",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.04,
+            1.95,
+            0.04
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              35.288,
+              0.22,
+              2.16
+            ],
+            [
+              35.454,
+              0.22,
+              2.16
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-945-B",
+          "kind": "ch-945-b",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.008,
+            0.96176,
+            0.4
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              35.62,
+              0.22,
+              2.34
+            ],
+            [
+              35.786,
+              0.22,
+              2.34
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-945-C",
+          "kind": "ch-945-c",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.008,
+            1.14612,
+            0.79
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              35.952,
+              0.22,
+              2.535
+            ],
+            [
+              36.118,
+              0.22,
+              2.535
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-942-R",
+          "kind": "ch-942-r",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.26967,
+            1.34866,
+            0.344
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              36.3513,
+              0.22,
+              2.312
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.30067
+        },
+        {
+          "number": "CH-942-L",
+          "kind": "ch-942-l",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.26967,
+            1.34866,
+            0.344
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              36.652,
+              0.22,
+              2.312
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.30067
+        },
+        {
+          "number": "CH-939-R",
+          "kind": "ch-939-r",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.11326,
+            0.9985
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              36.8853,
+              0.22,
+              2.6392
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-939-L",
+          "kind": "ch-939-l",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.11326,
+            0.9985
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              37.0513,
+              0.22,
+              2.6392
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-940-R",
+          "kind": "ch-940-r",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.29969,
+            0.897
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              37.2173,
+              0.22,
+              2.5885
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-940-L",
+          "kind": "ch-940-l",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.02,
+            1.29969,
+            0.897
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              37.3833,
+              0.22,
+              2.5885
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-941-R",
+          "kind": "ch-941-r",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.38643,
+            1.36,
+            0.6385
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              37.6751,
+              0.22,
+              2.4592
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.41742999999999997
+        },
+        {
+          "number": "CH-941-L",
+          "kind": "ch-941-l",
+          "rack": "armour_backs",
+          "facing": "front",
+          "size": [
+            0.38643,
+            1.36,
+            0.6385
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              38.0925,
+              0.22,
+              2.4592
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.41742999999999997
+        },
+        {
+          "number": "CH-938",
+          "kind": "ch-938",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.25,
+            0.676,
+            0.26
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -11.4845,
+              0.22,
+              34.82
+            ],
+            [
+              -11.2035,
+              0.22,
+              34.82
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.281
+        },
+        {
+          "number": "CH-944",
+          "kind": "ch-944",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.003,
+            1.84,
+            0.04
+          ],
+          "turn": [
+            0,
+            -90,
+            0
+          ],
+          "stock": [
+            [
+              -10.98,
+              0.22,
+              34.93
+            ],
+            [
+              -10.814,
+              0.22,
+              34.93
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-967",
+          "kind": "ch-967",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.03826,
+            2.02,
+            0.05
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -10.648,
+              0.22,
+              34.925
+            ],
+            [
+              -10.482,
+              0.22,
+              34.925
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-973-B",
+          "kind": "ch-973-b",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.016,
+            1.97,
+            0.016
+          ],
+          "turn": [
+            0,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -10.316,
+              0.22,
+              34.942
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-951-A",
+          "kind": "ch-951-a",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.21246,
+            1.60416,
+            0.5
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -10.1113,
+              0.22,
+              34.7
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.24346
+        },
+        {
+          "number": "CH-951-B",
+          "kind": "ch-951-b",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.21248,
+            1.85219,
+            0.5
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -9.8678,
+              0.22,
+              34.7
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.24348
+        },
+        {
+          "number": "CH-951-C",
+          "kind": "ch-951-c",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.21244,
+            2.10021,
+            0.5
+          ],
+          "turn": [
+            0,
+            -90,
+            -90
+          ],
+          "stock": [
+            [
+              -9.6243,
+              0.22,
+              34.7
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.24344
+        },
+        {
+          "number": "CH-977-A",
+          "kind": "ch-977-a",
+          "rack": "armour_belly",
+          "facing": "back",
+          "size": [
+            0.31,
+            2.19816,
+            0.69733
+          ],
+          "turn": [
+            0,
+            0,
+            -90
+          ],
+          "stock": [
+            [
+              -9.3321,
+              0.22,
+              34.6013
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.34099999999999997
+        },
+        {
+          "number": "CH-978-C",
+          "kind": "ch-978-c",
+          "rack": "armour_covers",
+          "facing": "front",
+          "size": [
+            0.03,
+            1.742,
+            0.82968
+          ],
+          "turn": [
+            0,
+            -90,
+            0
+          ],
+          "stock": [
+            [
+              35.938,
+              0.22,
+              10.3248
+            ],
+            [
+              36.104,
+              0.22,
+              10.3248
+            ],
+            [
+              36.27,
+              0.22,
+              10.3248
+            ],
+            [
+              36.436,
+              0.22,
+              10.3248
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.166
+        },
+        {
+          "number": "CH-978-A",
+          "kind": "ch-978-a",
+          "rack": "armour_covers",
+          "facing": "front",
+          "size": [
+            0.29966,
+            1.88,
+            0.85
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              36.6843,
+              0.22,
+              10.335
+            ],
+            [
+              37.015,
+              0.22,
+              10.335
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.33065999999999995
+        },
+        {
+          "number": "CH-978-B",
+          "kind": "ch-978-b",
+          "rack": "armour_covers",
+          "facing": "front",
+          "size": [
+            0.54638,
+            1.88,
+            0.95016
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              37.469,
+              0.22,
+              10.3851
+            ],
+            [
+              38.0464,
+              0.22,
+              10.3851
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.57738
+        },
+        {
+          "number": "CH-975-R",
+          "kind": "ch-975-r",
+          "rack": "armour_covers",
+          "facing": "front",
+          "size": [
+            0.215,
+            0.67,
+            0.26
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              38.4581,
+              0.22,
+              10.04
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.246
+        },
+        {
+          "number": "CH-975-L",
+          "kind": "ch-975-l",
+          "rack": "armour_covers",
+          "facing": "front",
+          "size": [
+            0.215,
+            0.67,
+            0.26
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              38.7041,
+              0.22,
+              10.04
+            ]
+          ],
+          "bed": "slot",
+          "pitch": 0.246
         }
       ]
     },
@@ -34767,6 +38456,310 @@
             ]
           ],
           "kg": 98.0
+        },
+        "ch-902-c": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.25,
+              0.01,
+              0
+            ],
+            [
+              0.25,
+              0.01,
+              0
+            ]
+          ],
+          "copies": {
+            "CH-902-C__002": {
+              "normal": [
+                0,
+                -1,
+                0
+              ],
+              "eyes": [
+                [
+                  -0.25,
+                  -0.01,
+                  0
+                ],
+                [
+                  0.25,
+                  -0.01,
+                  0
+                ]
+              ],
+              "kg": 51.0
+            }
+          },
+          "kg": 51.0
+        },
+        "ch-908-r": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.31463,
+              0
+            ],
+            [
+              0.18,
+              0.31463,
+              0
+            ]
+          ],
+          "kg": 72.0
+        },
+        "ch-908-l": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.31463,
+              0
+            ],
+            [
+              0.18,
+              0.31463,
+              0
+            ]
+          ],
+          "kg": 72.0
+        },
+        "ch-919-a": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.02,
+              0
+            ],
+            [
+              0.18,
+              0.02,
+              0
+            ]
+          ],
+          "kg": 91.0
+        },
+        "ch-919-b": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.82,
+              -0.18
+            ],
+            [
+              0,
+              0.82,
+              0.18
+            ]
+          ],
+          "kg": 140.0
+        },
+        "ch-919-c": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.03,
+              0
+            ],
+            [
+              0.18,
+              0.03,
+              0
+            ]
+          ],
+          "kg": 120.0
+        },
+        "ch-919-e": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.02,
+              0
+            ],
+            [
+              0.18,
+              0.02,
+              0
+            ]
+          ],
+          "kg": 250.0
+        },
+        "ch-929": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.015,
+              -0.18
+            ],
+            [
+              0,
+              0.015,
+              0.18
+            ]
+          ],
+          "copies": {
+            "CH-929__002": {
+              "normal": [
+                0,
+                -1,
+                0
+              ],
+              "eyes": [
+                [
+                  0,
+                  -0.015,
+                  -0.18
+                ],
+                [
+                  0,
+                  -0.015,
+                  0.18
+                ]
+              ],
+              "kg": 110.0
+            }
+          },
+          "kg": 110.0
+        },
+        "ch-930-r": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.123,
+              0
+            ],
+            [
+              0.18,
+              0.123,
+              0
+            ]
+          ],
+          "kg": 78.0
+        },
+        "ch-930-l": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.123,
+              0
+            ],
+            [
+              0.18,
+              0.123,
+              0
+            ]
+          ],
+          "kg": 78.0
+        },
+        "ch-931-r": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.123,
+              0
+            ],
+            [
+              0.18,
+              0.123,
+              0
+            ]
+          ],
+          "kg": 70.0
+        },
+        "ch-931-l": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.123,
+              0
+            ],
+            [
+              0.18,
+              0.123,
+              0
+            ]
+          ],
+          "kg": 70.0
+        },
+        "ch-933-d": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.18,
+              0.33,
+              0
+            ],
+            [
+              0.18,
+              0.33,
+              0
+            ]
+          ],
+          "kg": 63.0
         }
       }
     },

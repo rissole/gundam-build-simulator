@@ -81,24 +81,50 @@ RELOCATED = {n for _, row in EXTRA+[FRAME_SLOTS] for n in row if n} | set(" ".jo
 
 # The remaining cockpit kits share the free drawer fronts and upright slots.
 ADDITIONS = {
+    ('foot_2', 'east', -3.45, 'c'): "- - - - - CH-979-B - -",
+    ('foot_2', 'east', -4.25, 'm'): "- - - - - - - - - - - - - - - - - - - - - D-04030 D-06025",
+    ('foot_2', 'east', -5.05, 'm'): "- - - - - - - - - - - - - - D-08045 H-06010 H-06035 H-10080 H-12120 R-14 - - -",
     ('cockpit', 'west', -8.25, 'h'): "CH-663 D-12022 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
     ('cockpit', 'west', -10.65, 'm'): "- - - - - - - - - - - - - - - - - - - CH-751 CH-752 - -",
     ('cockpit', 'west', -16.25, 'g'): "- - - - CH-601-L - CH-602 -",
+    ('cockpit', 'back', -3.175, 'R'): "- CH-921 - CH-925 CH-927",
     ('leg_drives', 'west', -11.45, 'L'): "- CH-658",
+    ('leg_drives', 'west', -13.05, 's'): "CH-907 - -",
+    ('leg_drives', 'west', -13.85, 'c'): "- - - - - - - - - - - CH-918-B",
     ('leg_drives', 'west', -17.85, 'h'): "CH-756 CH-757 CH-762 CH-763 CH-764 CH-765 CH-766 CH-767 CH-768 CH-769 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - CH-770 CH-773 CH-778-A CH-779-A CH-779-B CH-774-A CH-776 CH-777 CH-775 CH-774-B CH-604 CH-607 CH-639 CH-608 CH-610 CH-611 CH-609 CH-612 CH-613 CH-614",
+    ('leg_drives', 'west', -18.65, 'c'): "- - - - - - - - - - - CH-920-R",
     ('leg_drives', 'east', -13.05, 'L'): "CH-683 -",
+    ('leg_drives', 'east', -14.65, 'L'): "CH-992-R -",
     ('leg_drives', 'east', -19.45, 'm'): "CH-758 CH-779-D CH-772 CH-778-B CH-652 CH-665 CH-615 CH-616 CH-617 - - - CH-619 CH-618 CH-640 CH-620 CH-626 CH-627 CH-631 CH-625 CH-624 CH-635 CH-634",
+    ('leg_drives', 'back', 8.975, 'k'): "CH-993-R CH-993-L - - CH-994-R CH-994-L",
     ('leg_drives', 'back', 10.575, 'w'): "- - - - - - - CH-623 CH-682 CH-684",
     ('core_works', 'west', -10.65, 'm'): "- - - - - - - - - - - - - - CH-632 CH-633 CH-636 CH-638 CH-637 CH-653 CH-655 CH-656 CH-674",
     ('core_works', 'west', -11.45, 'm'): "- - - - - - - - - - - - - - - - - - - CH-662 CH-661 - -",
-    ('core_works', 'back', 6.525, 'm'): "CH-659 CH-660 CH-673 - - - - - - - - - - - - - - CH-664 CH-671 CH-677 CH-675 - -",
-    ('core_shell', 'west', -20.25, 'g'): "CH-603 CH-601-R - - - - - -",
+    ('core_works', 'west', -12.25, 'c'): "- - - - - CH-920-L CH-952-R CH-952-L CH-953 CH-971-R CH-971-L CH-974-A",
+    ('core_works', 'west', -15.85, 't'): "CH-904",
+    ('core_works', 'back', 6.525, 'm'): "CH-659 CH-660 CH-673 - - - - - - - - - - - - - - CH-664 CH-671 CH-677 CH-675 CH-996-R CH-996-L",
+    ('core_shell', 'west', -11.45, 'm'): "- - - - - - - - - - - - - - - - - - - CH-997-R CH-997-L - -",
+    ('core_shell', 'west', -12.25, 'm'): "- - - - - - - - - - - - - CH-998-R CH-998-L CH-977-B CH-906-A CH-906-B CH-906-C CH-906-D CH-906-F CH-906-G CH-906-J",
+    ('core_shell', 'west', -20.25, 'g'): "CH-603 CH-601-R CH-918-C CH-918-D CH-937-B CH-937-C CH-937-D CH-924",
+    ('core_shell', 'east', -12.25, 'c'): "- CH-907-S CH-918-A CH-918-E CH-919-F CH-919-J CH-919-K CH-927-B CH-934-A CH-934-B D-30150 H-10090",
     ('core_shell', 'east', -13.05, 'f'): "CH-621 CH-666 - CH-654 CH-681",
     ('core_shell', 'east', -13.85, 'f'): "CH-651 CH-667 - CH-670 CH-669",
-    ('core_shell', 'east', -19.45, 'w'): "- CH-685 - - - CH-779-C - - - -",
+    ('core_shell', 'east', -17.85, 'm'): "- - - - - - - - - - - - - - - - - - - - - H-12150 -",
+    ('core_shell', 'east', -18.65, 'c'): "- H-16030 H-16150 - CH-943 CH-946 CH-947 CH-948 - - - -",
+    ('core_shell', 'east', -19.45, 'w'): "- CH-685 - - - CH-779-C CH-937-A-R - CH-937-A-L CH-960-R",
+    ('core_shell', 'east', -20.25, 'w'): "CH-960-L - CH-978-F - CH-978-D - CH-936-A - - -",
+    ('core_shell', 'back', 0.875, 'L'): "CH-992-L CH-906-E",
+    ('chest', 'east', -15.45, 'l'): "- - CH-923 -",
     ('chest', 'east', -17.05, 'h'): "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - P-02012 - - - - - H-08012 - - - - - D-08050 CH-760 OR-016 CH-753 CH-754 CH-761 CH-755",
+    ('booster_engines', 'west', -11.45, 'm'): "- - - - - - - - - - - - - - - - - CH-954 CH-955 CH-956 CH-957-R CH-957-L CH-958",
+    ('booster_engines', 'west', -12.25, 'k'): "- - - - - CH-926",
+    ('booster_engines', 'west', -13.05, 'm'): "- - - - - CH-961 CH-962 CH-964-R CH-964-L CH-965 CH-966 CH-969 CH-970-A CH-970-B CH-970-C CH-970-D CH-970-E - CH-972 CH-973-A - CH-973-C -",
+    ('booster_engines', 'east', -9.05, 'm'): "- - - - - - - - - - - - - - - - - - - CH-973-D CH-973-E - -",
+    ('booster_engines', 'east', -9.85, 'm'): "- - - - - - CH-974-B CH-976-R CH-976-L - - - - - - - CH-977-E CH-977-F CH-977-G CH-977-H CH-978-E - CH-978-G",
+    ('booster_engines', 'east', -16.25, 'L'): "CH-932-B -",
 }
 BENCH = {n for row in ADDITIONS.values() for n in row.split() if n != "-"}
+BENCH.update(data()["floor"])
 RELOCATED.update(BENCH)
 
 

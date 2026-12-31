@@ -353,6 +353,20 @@
       "you_do": "Close the hull, line the walls and fit the handles."
     },
     {
+      "id": "back_right",
+      "title": "Right back plate",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame and lower it onto the skins."
+    },
+    {
+      "id": "back_left",
+      "title": "Left back plate",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Clamp the left skins and screw the frame down."
+    },
+    {
       "id": "cockpit_pedals",
       "title": "Pilot's pedals",
       "group": "torso",
@@ -430,6 +444,20 @@
       "you_do": "Build and test the door display."
     },
     {
+      "id": "front_frame",
+      "title": "Right front frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the right frame and clip in the intake lead."
+    },
+    {
+      "id": "front_plates",
+      "title": "Right front armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lock the plates around the right intake."
+    },
+    {
       "id": "intake_right_vanes",
       "title": "Right intake vanes",
       "group": "torso",
@@ -449,6 +477,27 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Fit the guard and filter, then send the intake to the rack."
+    },
+    {
+      "id": "front_left",
+      "title": "Left front armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the left half and clip in the hatch lead."
+    },
+    {
+      "id": "front_tunnel",
+      "title": "Hatch tunnel",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the tunnel walls, sill and rain bar."
+    },
+    {
+      "id": "front_join",
+      "title": "Join the chest front",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Roll the stands together and pin the halves."
     },
     {
       "id": "intake_left_vanes",
@@ -498,6 +547,62 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Wind the springs and test the catch."
+    },
+    {
+      "id": "belly_rails",
+      "title": "Belly rails",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the sliding rails and test the catch."
+    },
+    {
+      "id": "top_frame",
+      "title": "Chest top frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the port rings and screw in the feet."
+    },
+    {
+      "id": "top_roof",
+      "title": "Chest roof",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower the roof and tighten the screws."
+    },
+    {
+      "id": "top_collar",
+      "title": "Neck collar",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Pin the corners and bolt down the collar."
+    },
+    {
+      "id": "top_nose",
+      "title": "Chest nose",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close the nose and tighten the screws."
+    },
+    {
+      "id": "belly_plates",
+      "title": "Belly plates",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the three plates and pull the strap."
+    },
+    {
+      "id": "belly_panel",
+      "title": "Under-chest panel",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the pegs and turn studs."
+    },
+    {
+      "id": "belly_covers",
+      "title": "Side covers",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close both covers over the ribs."
     },
     {
       "id": "core_shell",

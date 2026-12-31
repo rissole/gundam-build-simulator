@@ -101,6 +101,8 @@ ROUTINE = (
     'chest_dock_branches_input_test',  # Branches by hand.
     'chest_dock_coils_input_test',  # Cockpit coils by hand.
     'cockpit_input_test',
+    'belly_pull_input_test',
+    'front_join_input_test',
     'hatch_seal_input_test',
     'hatch_input_test',
     'intake_input_test',
@@ -332,6 +334,7 @@ STAGED = {
     'chest_dock_coils_input_test': 'chest_dock_cables',
     'cockpit_input_test': 'foot',
     'hatch_seal_input_test': 'hatch_works',
+    'front_join_input_test': 'front_join',
     'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',
@@ -474,6 +477,18 @@ HATCH_WALKS = {
     **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i == size else i}"
        for stage, size in COCKPIT_PAGES.items() for i in range(1, size+1)},
     **INTAKE_CUES,
+    **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i==count else i}"
+       for stage, count in (("back_right",8),("back_left",5),("belly_rails",13))
+       for i in range(1,count+1)},
+    **{f"cue_top_nose_{i}": f"top_nose:{i}:{9999 if i == 5 else i}" for i in range(1, 6)},
+    **{f"cue_top_collar_{i}": f"top_collar:{i}:{9999 if i == 3 else i}" for i in range(1, 4)},
+    **{f"cue_top_roof_{i}": f"top_roof:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
+    **{f"cue_top_frame_{i}": f"top_frame:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
+    **{f"cue_front_join_{i}": f"front_join:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
+    **{f"cue_front_tunnel_{i}": f"front_tunnel:{i}:{9999 if i == 4 else i}" for i in range(1, 5)},
+    **{f"cue_front_left_{i}": f"front_left:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
+    **{f"cue_front_plates_{i}": f"front_plates:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
+    **{f"cue_front_frame_{i}": f"front_frame:{i}:{9999 if i == 6 else i}" for i in range(1, 7)},
     **{f"cue_hatch_works_{i}": f"hatch_works:{i}:{9999 if i == 10 else i}" for i in range(1, 11)},
     **{f"cue_hatch_frame_{i}": f"hatch_frame:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
     **{f"cue_hatch_opener_{i}": f"hatch_opener:{i}:{9999 if i == 6 else i}" for i in range(1, 7)},
