@@ -416,6 +416,13 @@
       "you_do": "Fit the pegs and turn studs."
     },
     {
+      "id": "belly_covers",
+      "title": "Side covers",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close both covers over the ribs."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
