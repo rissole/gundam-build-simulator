@@ -272,9 +272,9 @@ func run() -> void:
 	hub.made=hub.LABELS.size()
 	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
 	fork.made=fork.LABELS.size()
-	expect(game.model.transfer_supported_assembly("socket_ball","ball_cradle","ball_bowl").is_empty(),"the ball stays on the bearing")
+	expect(game.model.assemblies.socket_ball.location=="support:ball_cradle","ball returned after the trial")
 	for id in ["socket_half_1","socket_half_2"]:
-		expect(game.model.transfer_supported_assembly(id,id+"_rack",id+"_bed").is_empty(),"the timbers support "+id)
+		expect(game.model.transfer_supported_assembly(id,id+"_rack",id+"_saddle").is_empty(),"the travelling rack holds "+id)
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

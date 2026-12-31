@@ -7665,3 +7665,50 @@ Load “Retaining ring” (`./play.command -- --stage=chest_halves`). These are 
 | STEP 6 OF 6 · Dust lip 2 | Can you tell both halves are complete? | Same as step 5 |
 
 New picker text “Lower both halves onto the timbers, fit the liners and keys and press in the dust lips.” New crane load “Ring half” and refusals “Push the ball handle” and “Fit the first liner”.
+
+## First shoulder socket on stand S, pages 22–37
+
+Open player questions. Pages 30 and 35 use the existing cable fits while the coil tool is pending.
+
+Load **Ring trial** (`./play.command -- --stage=chest_trial`). Stay in **Ring trial**. New picker text “Test the ring with the crane and close the cup.”
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 3 · Ring on trial (opens on load) | Can you see the rope straighten and feel the stop at 500 kg? | Fit the seal. Lower both halves, fit the washers and bolts and pull the ball to 500 kg. Ease the rope. |
+| STEP 2 OF 3 · Ring and ball off | Can you follow each bolt back to its own hole? | Withdraw the bolts. Hoist the halves back to the timbers and return the ball. Start each bolt in its original hole. |
+| STEP 3 OF 3 · Dust cap | Does the rubber edge look seated? | Press the dust cap into the mouth. |
+
+Load **Ring transfer** (`./play.command -- --stage=chest_rack`). Stay in **Ring transfer**. New picker text “Hang both halves on the socket peg and lock them onto the travelling rack.”
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 2 · Ring peg (opens on load) | Can you turn the stand without losing sight of the hand wheel? | Turn the wheel to bring the socket upright. Fit the yellow peg and tighten both screws. |
+| STEP 2 OF 2 · Ring on its peg | Can you tell which saddle must lock before the sling releases? | Hang both halves and snap the ring onto the peg. Clamp the rack. Sling the outer half first and lock each saddle before releasing the sling. Refit the ring on the rack. |
+
+Load **Shoulder spine** (`./play.command -- --stage=chest_spine`). Stay in **Shoulder spine**. New picker text “Fit the spine and clamp the bridge.”
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 5 · Spine shoe (opens on load) | Can you reach the rear screws? | Seat the spine shoe and tighten the four screws. |
+| STEP 2 OF 5 · Spine | Does the pin feel driven home? | Slide the tube onto the shoe and drive the pin. |
+| STEP 3 OF 5 · Spine foot | Does the foot point clearly towards the cup? | Slide the foot onto the tube and push in the pin. |
+| STEP 4 OF 5 · Drive lead | Can you find the drive lead exit? | Feed the drive lead through the spine. |
+| STEP 5 OF 5 · C-bridge | Do the clamps visibly hold the bridge until both screws are tight? | Clamp the bridge to the foot and tighten both screws. |
+
+Load **Motor forks** (`./play.command -- --stage=chest_forks`). Stay in **Motor forks**. New picker text “Fit the forks and lock the pins.”
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 3 · Three clevises (opens on load) | Can you tell the three fork positions apart? | Seat the three forks and tighten the six screws. |
+| STEP 2 OF 3 · Clevis bushes | Can you identify the wider cheek before picking up the long bush? | Press the long bush into the wider cheek of each fork and the short bush opposite. |
+| STEP 3 OF 3 · Motor pins | Can you see both rings on each pin? | Push a pin through each fork and snap a ring onto each end. |
+
+Load **Shoulder plugs** (`./play.command -- --stage=chest_plugs`). Stay in **Shoulder plugs**. New picker text “Connect both leads and lock the plugs.”
+
+| Go to | Judge | New manual goal |
+| --- | --- | --- |
+| STEP 1 OF 3 · Two small plugs (opens on load) | Is the green lamp visible from the rear wall? | Plug the sensor and drive leads into the rear wall. |
+| STEP 2 OF 3 · Motor plug | Can you reach the plug after tightening the arm? | Bolt the plug arm to the bridge and seat the motor plug. |
+| STEP 3 OF 3 · Arm plug | Can you tell when the yellow collar locks? | Slide the bracket over the cable. Tighten the screws and turn the plug collar. |
+
+New control “Trial hoist”, load dial in kg and refusals “Finish the ring”, “Sling the outer half”, “Outer half first”, “Saddle locked”, “Lock the rack” and “Use the trial hoist”.

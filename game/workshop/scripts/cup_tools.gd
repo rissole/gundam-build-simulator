@@ -76,12 +76,17 @@ func physics(_delta: float) -> void:
 	timbers.visible = ready
 	timbers.collision_layer = PhysicsLayers.WORLD if ready else 0
 
+func start_error(uid: String) -> String:
+	if uid=="socket_ball" and game.equipment.get_equipment("socket_fork")._done("glide"):return "Use the trial hoist"
+	return ""
+
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if _uid in HALVES:
 		if not game.equipment.get_equipment("socket_fork")._done("glide"):return "Push the ball handle"
 		if _uid==HALVES[1] and not game.model.milestone(HALVES[0],"lined"):return "Fit the first liner"
 		return ""
 	if _uid=="socket_ball":
+		if not start_error(_uid).is_empty():return start_error(_uid)
 		return "" if game.equipment.get_equipment("socket_fork")._done("bleed") else "Turn the bleed screw"
 	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
 	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"

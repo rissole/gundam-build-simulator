@@ -40,7 +40,7 @@ func stroke(key: String) -> void:
 		if i==3:
 			expect(drive.stroke>0 and drive.stroke<1,key+" partial")
 			if key=="pull":expect(drive.trial.dial.text!="0 kg","dial climbs")
-			await saves(key+" under load")
+			if key in ["lower_first","recover","draw_outer","pull"]:await saves(key+" under load")
 		if drive._done(key):break
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(3)

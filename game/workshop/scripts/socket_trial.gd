@@ -129,10 +129,12 @@ func load_path(key: String, progress: float) -> bool:
 
 func update(key: String, p: float) -> void:
 	visible = stand._done("glide") and game.model.milestone(B,"ready")
-	if not visible:return
+	if not visible:
+		rack.collision_layer = 0
+		return
 	for piece in cable:piece.visible = false
 	for t in tray:t.visible = not stand._done("park_pairs")
-	show_rack(key,p)
+	show_rack(key)
 	if stand._done("stow"):
 		if lamp==null:lamp = box(Vector3.ZERO,Vector3.ONE*.024,Color.LIME_GREEN)
 		lamp.global_position = game.runtime.slot_pose(stand.ID,"CH-823__001").origin+Vector3.FORWARD*.058
@@ -242,8 +244,8 @@ func build_rack() -> void:
 	peg.rotation.x = PI/2
 	parts.append(peg)
 	for z in [6.472,6.662]:
-		parts.append(box(Vector3(-1.185,.267,z),Vector3(.35,.226,.155)))
-		var jaw := box(Vector3(-1.01,.4,z),Vector3(.057,.16,.155),Color.ORANGE)
+		parts.append(box(Vector3(-1.36,.165,z),Vector3(.31,.018,.155)))
+		var jaw := box(Vector3(-1.195,.205,z),Vector3(.035,.086,.155),Color.ORANGE)
 		saddles.append(jaw)
 		parts.append(jaw)
 	for piece in parts:piece.reparent(rack)
@@ -259,7 +261,7 @@ func fraction(key: String) -> float:
 	return 1.0 if stand._done(key) else (stand.stroke if stand._next()==key else 0.0)
 
 func bridle(at: Transform3D) -> void:
-	var top := at*Vector3(-.18,.32,0)
+	var top := at*Vector3(-.1795,.206,0)
 	var apex := top+Vector3.UP*.52
 	line(0,top-at.basis.z*.1,top+at.basis.z*.1)
 	for i in 2:
@@ -268,11 +270,12 @@ func bridle(at: Transform3D) -> void:
 	line(3,apex-at.basis.z*.094,apex+at.basis.z*.094)
 	line(4,apex,apex+Vector3.UP*10)
 
-func show_rack(key: String, p: float) -> void:
+func show_rack(key: String) -> void:
 	rack.visible = stand._done("upright")
 	rack.collision_layer = PhysicsLayers.WORLD if rack.visible else 0
 	stop.visible = fraction("stop_half")>fraction("retract")
 	if not rack.visible:return
+	peg.material_override.albedo_color = Color.LIME_GREEN if stand._done("draw_inner") or stand._done("draw_outer") and not stand._done("clear_slide") else Color.ORANGE
 	var pull := fraction("draw_outer")+fraction("draw_inner")
 	var slide := smoothstep(.32,.64,pull)-fraction("clear_slide")+smoothstep(1.32,1.64,pull)-fraction("stow")
 	rack.position = PARK+Vector3.RIGHT*1.52*slide

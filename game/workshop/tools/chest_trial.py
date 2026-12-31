@@ -1,6 +1,6 @@
 """Operations after the loose halves. Keep one slot for each reusable fastener."""
 from itertools import groupby
-from chest_turn import ID
+from chest_turn import ID, OFFSET
 from chest_halves import HALVES
 
 STAGES = {"leads": ("chest_plugs", "Shoulder plugs"), "clevis": ("chest_forks", "Motor forks"), "shoe": ("chest_spine", "Shoulder spine"), "peg": ("chest_rack", "Ring transfer"), "trial": ("chest_trial", "Ring trial")}
@@ -90,7 +90,7 @@ def build(chest, joint, steps, rests, items):
                     mech["moving"].append(uid)
                 if kind in ("washer","h-24200"):
                     mech["moving"].append(uid)
-                    slot["target_offset"] = [.032,-.12,0]
+                    slot["target"] = [round(x+y+z,6) for x,y,z in zip(chest["sources"][uid]["position"],OFFSET,[.027,-.101,0])]
                 mech["gates"][uid] = gate
                 joint["slots"][uid] = slot
             rows.append(dict(op="fit", slots=lot))

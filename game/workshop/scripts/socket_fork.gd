@@ -171,7 +171,7 @@ func _show() -> void:
 	var roll := float(count)
 	if _done("cup_up"):roll += 105.0/180
 	elif _next()=="cup_up":roll += stroke*105.0/180
-	elif _next() in WHEEL:roll += stroke
+	elif _next() in WHEEL and _next()!="upright":roll += stroke
 	# Reverse over the top. Continuing under the spindle would hit the floor.
 	if _done("mouth_up"):roll -= 1.0
 	elif _next()=="mouth_up":roll -= stroke
@@ -285,13 +285,17 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(owner).get_children():
 			var sid := str(mesh.get_meta("slot_id",""))
 			if not mesh is MeshInstance3D:continue
-			if recipe.get("strokes",{}).get(sid,"")!=key and (key in recipe.get("strokes",{}).values() or not (sid==recipe.nipple if key=="prime" else sid.get_slice("__",0)==PART[key])):continue
-			if not sid.is_empty():
-				node = mesh
-				title = game.runtime.definition(owner).slots[sid].label
-				break
+			if key=="prime":
+				if sid!=recipe.nipple:continue
+			elif key in recipe.strokes.values():
+				if recipe.strokes.get(sid,"")!=key:continue
+			elif sid.get_slice("__",0)!=PART[key]:continue
+			node = mesh
+			title = game.runtime.definition(owner).slots[sid].label
+			break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
+		if key=="press_cap":point += Vector3(.29,.035,0)
 		if not _done("glide") and key not in ["swing","pump","lock_sensor","prime","bleed"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Drag" if _done("glide") and key not in WHEEL else "Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR),game.runtime.node("socket_ball")]}))
@@ -375,7 +379,9 @@ func work(owner: String, command: String) -> void:
 	if owner!=ID or command!=_next() or not _on(recipe.trials[command],game.model):return
 	if recipe.runs.has(command) and not _on(recipe.runs[command],game.model):
 		if not Copy.new(game,recipe.runs[command]).complete(ID).is_empty():return
-	if _done("glide") and (not _can_work() or not trial.load_path(command,1)):return
+	if _done("glide"):
+		if not game.model.milestone(trial.A,"ready") or not game.model.milestone(trial.B,"ready"):return
+		if not trial.load_path(command,1):return
 	gesture.clear()
 	pressing = false
 	made += 1
