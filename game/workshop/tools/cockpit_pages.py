@@ -7,3 +7,4 @@ DOOR = {}
 STICKS["bearing"] = ("Set the first cheek on stand C. Tap the bearing flush.", [('Tap', 'bearing', 'CH-753')])
 STICKS["shaft"] = ("Drop in the pivot shaft and clip the ring behind the bearing.", [])
 STICKS["pillars"] = ("Screw the four pillars into the feet through the cheek.", [])
+STICKS["arms"] = ("Tap in the fixed pin. Alternate three washers with two centring arms.", [])
