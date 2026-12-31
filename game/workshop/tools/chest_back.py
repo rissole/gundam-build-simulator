@@ -22,6 +22,7 @@ PAGES = [
     ('back_right', 'b6', 'Hook both straps to the floor hoist. Pump the frame up, lay the skins face down and lower the frame. Unhook the straps.', 'Unhook', ''),
     ('back_right', 'b7', 'Tighten the thirteen skin screws from inside.', 'Tighten', 'H-08050'),
     ('back_left', 'e1', 'Lay out the left posts and ribs. Tighten the seven screws.', 'Tighten', 'H-10080'),
+    ('back_left', 'e2', 'Press the strip and rubber sheets onto the left frame.', 'Press', 'CH-945-C'),
 ]
 
 
