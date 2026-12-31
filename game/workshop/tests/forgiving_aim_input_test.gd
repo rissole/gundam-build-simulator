@@ -130,11 +130,16 @@ func near_miss(kind: String) -> void:
 func what_the_hand_holds(kind: String) -> void:
 	expect(game.model.stock_pocket(kind).ok,"the washers are in the pocket");driver.select_kind(kind);await frames(4)
 	var foot: Dictionary=game.model.assemblies.foot.slots
-	var looks:=0;var asked: Dictionary={};var answered: Dictionary={}
+	var looks:=0;var asked: Dictionary={};var answered: Dictionary={};var alike: Dictionary={}
 	for sid in foot:
 		var next: String=game.model.next_connection("foot",sid)
 		if not str(foot[sid]).is_empty() or next==sid or str(game.model.slot_definition("foot",next).get("accepts",""))!=kind:continue
+		# The foot has 159 such holes, alike but for the screw: three of each screw, from four sides.
+		var screw: String=game.model.slot_definition("foot",sid).get("accepts","")
+		if alike.get(screw,0)>=3:continue
 		var places:=stands("foot",sid)
+		if places.is_empty():continue
+		alike[screw]=alike.get(screw,0)+1
 		for i in mini(4,places.size()):
 			driver.stage_pose("a hole that waits on the washer",places[i*places.size()/mini(4,places.size())]);await frames(2)
 			driver.look(game.components.slot_point("foot",sid));await frames(1)
