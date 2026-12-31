@@ -234,4 +234,7 @@ def build(chest, chapters, builds, used, base_manual):
     # A single box around the bent lead would fill half the cabin.
     cable = frame["slots"][rows["c9"][-1]]
     cable.update(collision_shapes=[], target_offset=[.3, -.72, .05])
+    page(TRACK, "Light and air", "Press the lens to start the fan and light the cockpit.", ("light", "CH-543", "Press the lens"))
+    frame["milestones"]["cage"] = frame["milestones"]["ready"][:]
+    assert len(steps) == 10
     return definitions

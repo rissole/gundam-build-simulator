@@ -17,6 +17,9 @@ var distance_rolled := 0.0
 var lamps: Array[MeshInstance3D] = []
 var blink := 0.0
 var rotor_angle := 0.0
+var cabin_light: OmniLight3D
+var lit_lens: MeshInstance3D
+var rotor: MeshInstance3D
 var landing := 0.0
 var ears := {}
 
@@ -38,6 +41,11 @@ func setup(workshop: Node, lift: Node = null) -> void:
 	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),_track_error)
 	track = game.stations[TRACK]
 	lift.dock_track(track)
+	cabin_light = OmniLight3D.new()
+	cabin_light.light_color = Color("fff2cf")
+	cabin_light.omni_range = 2.1
+	cabin_light.visible = false
+	track.add_child(cabin_light)
 	rest = track.global_position-Vector3.UP*.02
 	for i in 2:
 		var z := rest.z-1.3*i
@@ -212,6 +220,7 @@ func _direction(key: String) -> Vector2:
 		var start := mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		return stroke_direction(start,game.runtime.node(job.owner).global_basis*(-AssemblyRuntime.vec(job.linear)))
 	if key.begins_with("tap") or key.begins_with("press") or key in ["pin","shut"]:return Vector2.DOWN
+	if key=="light":return Vector2.UP
 	if key.begins_with("pull"):return Vector2.UP
 	if key.begins_with("wedge") or key.begins_with("stand"):
 		return stroke_direction(fixtures[key].global_position,Vector3.FORWARD*.05)
@@ -263,6 +272,10 @@ func physics(delta: float) -> void:
 				grip = ""
 				stroke = 0
 				_draw()
+	if made.has("light"):
+		rotor_angle = fmod(rotor_angle+delta*14,TAU)
+		_spin_fan()
+		if not is_instance_valid(lit_lens):_switch_light()
 	for owner in coast.keys():
 		coast[owner] = maxf(0,coast[owner]-delta*.45)
 		if owner==FRAME:
@@ -273,11 +286,24 @@ func physics(delta: float) -> void:
 	_update_track()
 
 func _spin_fan() -> void:
-	var fan := _mesh(FRAME,"CH-533")
-	if fan!=null:fan.transform = _pose(FRAME,"CH-533__001")
+	if not is_instance_valid(rotor):rotor = _mesh(FRAME,"CH-533")
+	if rotor!=null:rotor.transform = _pose(FRAME,"CH-533__001")
+
+func _switch_light() -> void:
+	if cabin_light==null:return
+	cabin_light.visible = made.has("light")
+	if not cabin_light.visible:
+		if is_instance_valid(lit_lens):lit_lens.material_override = null
+		lit_lens = null
+		return
+	lit_lens = _mesh(FRAME,"CH-543")
+	if lit_lens!=null:
+		lit_lens.material_override = game.material(Color("fff2cf"),0,true)
+		cabin_light.global_position = lit_lens.global_position-Vector3.UP*.065
 
 func _draw() -> void:
 	_update_track()
+	if made.has("light") or is_instance_valid(lit_lens):_switch_light()
 	for owner in gates:_show(owner)
 
 func _show(owner: String) -> void:
@@ -298,6 +324,7 @@ func _pose(owner: String, sid: String) -> Transform3D:
 			var left := 1.0-_progress("lens")
 			pose.basis = Basis(Vector3.UP,-PI*.5*left)*pose.basis
 			pose.origin.y -= .018*left
+			if grip=="light":pose.origin.y += stroke*.009
 		if family=="CH-533":
 			pose.basis = Basis(Vector3.BACK,rotor_angle+(stroke*TAU if grip=="flick_fan" else 0.0))*pose.basis
 		if family=="CH-474":
