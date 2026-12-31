@@ -16,6 +16,7 @@ var track: Node3D
 var distance_rolled := 0.0
 var lamps: Array[MeshInstance3D] = []
 var blink := 0.0
+var rotor_angle := 0.0
 var landing := 0.0
 var ears := {}
 
@@ -264,9 +265,16 @@ func physics(delta: float) -> void:
 				_draw()
 	for owner in coast.keys():
 		coast[owner] = maxf(0,coast[owner]-delta*.45)
-		_show(owner)
+		if owner==FRAME:
+			rotor_angle = fmod(rotor_angle+delta*18*coast[owner],TAU)
+			_spin_fan()
+		else:_show(owner)
 		if coast[owner]<=0:coast.erase(owner)
 	_update_track()
+
+func _spin_fan() -> void:
+	var fan := _mesh(FRAME,"CH-533")
+	if fan!=null:fan.transform = _pose(FRAME,"CH-533__001")
 
 func _draw() -> void:
 	_update_track()
@@ -286,6 +294,8 @@ func _pose(owner: String, sid: String) -> Transform3D:
 		if sid.begins_with("CH-417"):pose.basis = Basis(Vector3.RIGHT,-TAU*left)*pose.basis
 	var family := sid.get_slice("__",0)
 	if owner==FRAME:
+		if family=="CH-533":
+			pose.basis = Basis(Vector3.BACK,rotor_angle+(stroke*TAU if grip=="flick_fan" else 0.0))*pose.basis
 		if family=="CH-474":
 			var t := _progress("turn:"+sid.right(3))
 			pose.basis = Basis(Vector3.UP,(t-1)*PI/2)*pose.basis
