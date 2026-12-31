@@ -36,6 +36,7 @@ PAGES = [
     ('r12', 'Lower the shoulder and brow, fit the edge trim and lock the cams.', 'Turn', 'CH-918-A'),
     ('l1a', 'Lower the left web and slide in the shelves.', 'Slide', 'CH-902-D'),
     ('l1b', 'Bolt the posts on and screw in the socket.', 'Screw in', 'CH-906-B'),
+    ('l1c', 'Fit the inner web, screws and spacers.', 'Press', 'CH-918-E'),
 ]
 
 
