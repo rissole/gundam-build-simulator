@@ -39,7 +39,7 @@ const WINDOWS = .25
 ## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
 ## Distribution boards: wall, and place along it. The third coordinate keeps a fire point in its original bay.
-const BOARDS = [["W",4.0],["W",26.0],["E",12.0,4.6],["E",22.0],["E",31.0]]
+const BOARDS = [["W",8.21,15.9],["W",35.2,27.6],["E",12.0,4.6],["E",22.0],["E",31.0]]
 const Shell = preload("res://scripts/hangar_shell.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 # The rear walk is less than three metres from lamps aimed 15.5 m
