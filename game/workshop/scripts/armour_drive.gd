@@ -160,6 +160,9 @@ func _lay() -> void:
 		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
+		# The roof plates' boxes fill the opening below the collar. Use the
+		# assembled mesh for sight while the roof is being worked from below.
+		if id==TOP:body.set_meta("mesh_sight",game.model.assemblies[id].location=="support:"+id+"_stand")
 		if game.model.assemblies[id].location!="support:"+id+"_stand":
 			# The joined left plate rests on its stand until the pair leaves.
 			if id=="back_left" and game.model.assemblies.back_right.location=="support:back_right_stand":continue

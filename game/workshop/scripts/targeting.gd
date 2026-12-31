@@ -663,8 +663,9 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 		query.exclude = excluded
 		if attempt == 15:return false
 	if hit.is_empty(): return true
-	if allowed.has(hit.collider) and not allow_body_hit and hit.position.distance_to(point) >= depth and hit.position.distance_to(point) <= depth+0.025:
-		# A small proxy mismatch is forgiven only when actual receiver material
+	if allowed.has(hit.collider) and not allow_body_hit and hit.position.distance_to(point) >= depth and (hit.position.distance_to(point) <= depth+0.025 or hit.collider.get_meta("mesh_sight",false)):
+		# Check small proxy mismatches and hollow receivers against the visible mesh.
+		# Only accept when actual receiver material
 		# leaves the connection exposed. Deep/back-side body hits stay blocked.
 		var surface = pickup_surfaces.ray_hit(hit.collider,eye,(point-eye).normalized(),eye.distance_to(point))
 		if surface.is_empty() or surface.point.distance_to(point) < depth:
