@@ -22,6 +22,7 @@ PAGES = {
     "pinion": ("Key the pinion onto the shaft and clip on the ring. Turn the pinion against the brake.", "Turn", "slip", "CH-889-B"),
     "frame": ("Lay the seven ribs across the neck trestles and push both posts onto the tongues.", "Push", "slide", ""),
     "wedges": ("Tap the first wedge home. Drive the other thirteen along the posts.", "Tap", "tap", ""),
+    "arms": ("Press in the bushes and bolt both hinge arms from outside.", "Tighten", "wrench", ""),
 }
 
 def build(chest, steps, builds, trip):
