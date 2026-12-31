@@ -2,7 +2,9 @@
 meshes and source frames. Only the work locations are workshop coordinates."""
 import chest_racks
 
-CENTRE = [-6.06, 1.10, 4.83]
+# The back corner of the foot sits 30 mm east and 20 mm north
+# of the lift post. The rack parks alongside its fixed control box.
+CENTRE = [-6.06, 1.10, 4.985]
 HALVES = ["socket_half_1", "socket_half_2"]
 OWNERS = ["chest_hub_motor", "chest_turn", "chest_cup", *HALVES]
 MACHINES = ["hub_drive", "socket_fork", "cup_tools"]
@@ -123,16 +125,22 @@ def group_screws(definition, owner):
     runs = mechanism["sweeps" if hub else "runs"]
     for page in definition["manual"]:
         rows = []
-        for row in page["objectives"]:
+        for index, row in enumerate(page["objectives"]):
             rows.append(row)
             lot = row.get("slots", [])
             if row["op"] != "fit" or len(lot)<2 or not lot[0].startswith(("H-","C-")):
                 continue
-            command = "run_"+lot[0]
+            following = page["objectives"][index+1:index+2]
+            given = following[0].get("command", "") if following else ""
+            tighten = given.endswith("_screws") or given=="drive_ring"
+            command = given if tighten else "run_"+lot[0]
             row["slots"] = lot[:1]
             mechanism["trials"][command] = lot[:1]
             runs[command] = lot[1:]
             mechanism["gates"].update(dict.fromkeys(lot[1:],command))
+            if tighten:
+                following[0]["slots"] = lot[1:]
+                continue
             machine = "left_hub_drive" if hub else "left_socket_fork"
             rows.append(dict(op="operate", machine=machine, command=command, slots=lot[1:],
                              completed_by=dict(machine=machine, owner="@self", turned=command)))
