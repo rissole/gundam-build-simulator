@@ -305,7 +305,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		turning = action
 		stroke = minf(1,stroke+motion.length()/(440 if action in [JOIN,"plate_pull0"] else 115))
 		if stroke>=1:work(id,action)
-		elif key=="pair_backs":_lay()
+		elif action=="pair_backs":_lay()
 		else:_show(id)
 
 func work(id: String, key: String) -> void:
