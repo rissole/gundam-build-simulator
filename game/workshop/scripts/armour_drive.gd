@@ -180,9 +180,9 @@ func _lay() -> void:
 		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
-		# Armour boxes fill the collar opening and the recesses for the cams. Use the
+		# Armour boxes fill the collar opening, cam recesses and cover folds. Use the
 		# assembled mesh for sight while the player works on the stand.
-		if id in [TOP,FRONT]:body.set_meta("mesh_sight",game.model.assemblies[id].location=="support:"+id+"_stand")
+		if id in [TOP,FRONT] or id.begins_with("cover_"):body.set_meta("mesh_sight",game.model.assemblies[id].location=="support:"+id+"_stand")
 		if game.model.assemblies[id].location!="support:"+id+"_stand":
 			# The joined left plate rests on its stand until the pair leaves.
 			if id=="back_left" and game.model.assemblies.back_right.location=="support:back_right_stand":continue

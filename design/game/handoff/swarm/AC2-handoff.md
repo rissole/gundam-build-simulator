@@ -43,6 +43,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Roof 2 placed the lifting eyes over air. Moving the eyes onto the ring web 380 mm out gave five clear hoist angles per half in 32 samples. Roof 2 and 3 passed.
 - Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 - Middle slides and fixed channels hit the support posts. Moved the posts 80 mm behind the work and extended the clamp arms. Rails 2, 3 and 13 passed. The pull strap also needed a box aligned to its slope. Belly plates 4 and 3 passed.
+- The cover folds hid four screws behind the upper sheets’ boxes. Checking the actual mesh on both stands cleared the screws on covers 2 and 4.
 
 ## Player-facing strings
 
