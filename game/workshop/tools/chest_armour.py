@@ -64,6 +64,7 @@ PAGES = [
     ('n5', 'Tighten the four long bolts through the spacers.', 'Tighten', 'H-12150'),
     ('n1', 'Slide both sides and the stiffener together.', 'Slide', 'CH-933-C'),
     ('n2', 'Lower the folded nose plate over the sides and seat the front edge.', 'Seat', 'CH-933-D'),
+    ('n3', 'Tighten the four nose screws from below.', 'Tighten', 'H-08020'),
 ]
 
 
