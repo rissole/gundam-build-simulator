@@ -53,6 +53,7 @@ PAGES = [
     ('f2', 'Clamp both side beams and tighten the sixteen screws.', 'Tighten', 'H-10060'),
     ('f3', 'Drive a steel ring into each port plate.', 'Drive', 'CH-926'),
     ('f6', 'Screw the four round feet in from below.', 'Screw in', 'CH-927-B'),
+    ('f4', 'Clamp both side skirts and tighten the eight screws.', 'Tighten', 'H-12060'),
 ]
 
 
