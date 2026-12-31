@@ -4,6 +4,8 @@ extends CraneParticipant
 const CATCH := "hatch_catch"
 const OPENER := "hatch_opener"
 const FRAME := "hatch_frame"
+const Bands = preload("res://scripts/load_straps.gd")
+var bands: Bands
 var recipes := {}
 var made := {}
 var turning := ""
@@ -20,6 +22,9 @@ func setup(workshop: Node) -> void:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 
 	if recipes.has(FRAME):
+		bands = Bands.new()
+		bands.setup(game,2)
+		game.runtime.node(FRAME).add_child(bands)
 		game.model.changed.connect(_lay)
 		_lay.call_deferred()
 
@@ -33,6 +38,17 @@ func _lay() -> void:
 	var pose := body.global_transform
 	body.force_update_transform()
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
+
+func _wrap() -> void:
+	if bands==null:return
+	bands.visible = not made.has("hatch_armour-bolts") and (made.has("hatch_armour") or turning=="hatch_armour")
+	if not bands.visible:return
+	var length := stroke if turning=="hatch_armour" else 1.0
+	for i in 2:
+		var path := PackedVector3Array()
+		for corner in [Vector2(-.86,-.131),Vector2(.86,-.131),Vector2(.86,.091),Vector2(-.86,.091),Vector2(-.86,-.131)]:
+			path.append(Vector3(-.32+.64*i,corner.x,corner.y-.0706*corner.x))
+		bands.lay(i,path,Vector3.RIGHT,Bands.length(path)*length)
 
 func _next(id: String) -> String:
 	for key in recipes[id].trials:
@@ -87,6 +103,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	return pose
 
 func _show(id: String) -> void:
+	if id==FRAME:_wrap()
 	for mesh in game.runtime.node(id).get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
@@ -149,6 +166,7 @@ func work(id: String, key: String) -> void:
 	turning = ""
 	returning = false
 	stroke = 0
+	if id==FRAME:_wrap()
 
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")

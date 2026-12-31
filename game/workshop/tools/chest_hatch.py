@@ -24,6 +24,7 @@ PAGES = {
     "wedges": ("Tap the first wedge home. Drive the other thirteen along the posts.", "Tap", "tap", ""),
     "arms": ("Press in the bushes and bolt both hinge arms from outside.", "Tighten", "wrench", ""),
     "rubber": ("Lay the rubber sheet across the ribs and smooth the sheet flat.", "Smooth", "smooth", ""),
+    "armour": ("Set the three armour plates down and draw both straps tight.", "Strap", "strap", ""),
 }
 
 def build(chest, steps, builds, trip):
