@@ -409,6 +409,13 @@
       "you_do": "Build the three plates and pull the strap."
     },
     {
+      "id": "belly_panel",
+      "title": "Under-chest panel",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the pegs and turn studs."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
