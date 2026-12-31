@@ -18,13 +18,13 @@ func seen(trip: String) -> void:
 	expect(ride.marks.poses().size()==crane.required_ends,"%s has a glowing plate for each magnet: %d"%[uid,ride.marks.poses().size()])
 	crane._select_route(keep)
 	var at: Vector3=shown_at(body);var from: Array=[]
-	# Sample both edges of the aisle. Count a bearing once, even if the
-	# load can be seen along that line from several distances.
+	# Sample both edges of the aisle. Include the narrow opening at the end of
+	# rack A, keeping the three views at least 22.5 degrees apart.
 	for radius in [1.6,1.25,1.95]:
 		if from.size()>=3:break
-		for turn in 16:
-			if turn in from:continue
-			var feet: Vector3=Vector3(at.x,.05,at.z)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*radius
+		for turn in range(0,32,2)+range(1,32,2):
+			if from.any(func(other):return absi(wrapi(turn-other,-16,16))<2):continue
+			var feet: Vector3=Vector3(at.x,.05,at.z)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/32)*radius
 			var stands:=PhysicsShapeQueryParameters3D.new();stands.shape=CapsuleShape3D.new();stands.shape.radius=.3;stands.shape.height=1.7;stands.collision_mask=PhysicsLayers.WORLD
 			stands.transform=Transform3D(Basis.IDENTITY,feet+Vector3.UP*.95)
 			var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
