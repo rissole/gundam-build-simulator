@@ -43,6 +43,7 @@ PAGES = [
     ('belly_rails', 'ties', 'Tighten four screws through the cross ties.', 'Tighten', 'H-08025'),
     ('belly_rails', 'straps', 'Fit the four straps and tighten the countersunk screws.', 'Tighten', 'L-06012'),
     ('belly_rails', 'studs', 'Bolt on the top arms. Screw in the twelve studs.', 'Screw in', 'CH-969'),
+    ('belly_rails', 'lift', 'Fit the brackets, drums, springs and axles. Clip the rings on and screw in the tape pegs.', 'Screw in', 'CH-970-E'),
 ]
 
 
