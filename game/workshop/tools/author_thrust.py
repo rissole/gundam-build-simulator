@@ -636,6 +636,7 @@ def generate():
         builds.append(dict(id=fuel, definition=plug_name(number), label="Fuel plug", base=page(reg, number, "t3")["slots"][0],
                            home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=-.11*(number-1)))
         if number == 2:
+            builds[-1]["behind"] = "booster_fuel_plug_1"
             screw_stars(frame, {
                 "First axle": [0, 3, 1, 2], "Second axle": [0, 3, 1, 2],
                 "Beam dowels": [0, 3, 1, 2], "Rear socket": [0, 3, 1, 2],

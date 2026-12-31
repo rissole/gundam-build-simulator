@@ -1354,7 +1354,7 @@
 {"id":"booster_fuel_plug_1","definition":"booster_fuel_plug","label":"Fuel plug","base":"BP-215__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":-0.0},
 {"id":"booster_axle_3","definition":"booster_axle_3","label":"Axle","base":"BP-203__003","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":0.175},
 {"id":"booster_axle_4","definition":"booster_axle_4","label":"Axle","base":"BP-203__004","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":0.525},
-{"id":"booster_fuel_plug_2","definition":"booster_fuel_plug_2","label":"Fuel plug","base":"BP-215__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":-0.11}],
+{"id":"booster_fuel_plug_2","definition":"booster_fuel_plug_2","label":"Fuel plug","base":"BP-215__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":-0.11,"behind":"booster_fuel_plug_1"}],
 "parents":[
 {"id":"booster_engine_1","definition":"booster_engine_1","label":"Thrust frame","base":"BP-201__001","location":"support:plate_rack_1","home":[-3.66,0.4685,33.42],"home_rotation_degrees":[180,90,0]},
 {"id":"booster_engine_2","definition":"booster_engine_2","label":"Thrust frame","base":"BP-201__002","location":"support:plate_rack_3","home":[-3.66,0.2325,33.42],"home_rotation_degrees":[180,90,0]}],
