@@ -475,6 +475,11 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	turning = data.turning
 	stroke = data.stroke
+	# A load mounts every build before this knows which strokes are made. The front
+	# hangs by a side that starts 1.02 m out: seat it again now its halves are together.
+	for id in recipes:
+		var build: Dictionary = game.model.assemblies[id]
+		if not build.parent.is_empty() and id!=BASE:game.runtime.mount(build.parent,build.parent_slot,id)
 	_sync_hook()
 	_lay()
 	for id in recipes:

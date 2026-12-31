@@ -1033,8 +1033,7 @@ def contract():
                       parked_shoulder=[ARM_PARKING_X,1.55,ARM_PARKING_Z], saddles=[1.35,4.05,6.05],
                       transfer_bottom=CASSETTE_LIFT, folded_clamp_top=1.7),
         arm_delivery=dict(source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],upend_y=9.6,
-                          # Forward outside the chest's front plates, then up and in from here: out, below.
-                          approach=[1.1,1.09],head_height=1.35,rig_overhead=23.0,
+                          approach_distance=1.13,head_height=1.35,rig_overhead=23.0,
                           right_store_shoulder=[RIGHT_ARM_STORE[0],1.55,RIGHT_ARM_STORE[1]]),
         bulky_fixture=dict(datum=[bx,.85,bz], pelvis_datum=[bx,1.2,bz],
                            height_travel=.45,
@@ -2771,8 +2770,8 @@ def delivery_inputs(layout, data):
     arm_station=data["arm_delivery"]["source_shoulder"]
     for side,sign in [("left",-1),("right",1)]:
         uid=side+"_arm"; center=data["robot"]["shoulders"][0 if sign<0 else 1]
-        out,below=data["arm_delivery"]["approach"]
-        before=[center[0]+sign*out,center[1]-below,center[2]]
+        offset=data["arm_delivery"]["approach_distance"]
+        before=[center[0]+sign*math.sin(math.pi/12)*offset,center[1]-math.cos(math.pi/12)*offset,center[2]]
         layout["crane"]["tasks"][uid]=dict(payload="assembly",load_uid=uid,support="crane_rigging",title=side.title()+" arm to shoulder",
             owner="chest",slot=uid,source_support="arm_cassette",source_equipment="arm_cassette",guided_receiver=side+"_shoulder",
             receiver_equipment=side+"_shoulder",rig_adapter=side+"_shoulder",secured=dict(milestone=uid+"_retained"),
@@ -2787,7 +2786,7 @@ def delivery_inputs(layout, data):
                 approach=[[before[0]-center[0],before[1]-center[1],r(data["arm_delivery"]["forward_z"]-center[2])],
                           [before[i]-center[i] for i in range(3)],[0,0,0]],order="zx",
                 rotations=dict(source=[0,0,0],lift=[[0,0,0],[90,0,0],[90,sign*90,0],[75,sign*90,0]],carry=[75,sign*90,0])),
-            sweep_radius=7.6,exact_receiver=True,needs_front=["lower"],approach=dict(axis=[0,0,0],distance=r(math.hypot(out,below))))
+            sweep_radius=7.6,exact_receiver=True,needs_front=["lower"],approach=dict(axis=[0,0,0],distance=offset))
     right=deepcopy(layout["crane"]["tasks"]["right_arm"]);carry=up(r(RIGHT_ARM_CARRY-arm_station[1]))
     for key in ["guided_receiver","source_equipment","needs_front"]:right.pop(key)
     right.update(title="Right arm to arm rig",owner="right_arm",slot="",source_support="right_arm_store",receiver_support="arm_cassette",

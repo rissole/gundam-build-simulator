@@ -30,8 +30,8 @@ func run() -> void:
 	await cassette_preflight()
 	# Use the same completed build as delivery. The initial pelvis stage still
 	# has a leg in the clamps and cannot index an empty holder.
-	for uid in ["left_leg","right_leg","chest","backpack","power_core","foot","right_foot"]:
-		var owner={"foot":"left_leg","right_foot":"right_leg","backpack":"chest","power_core":"chest"}.get(uid,"pelvis")
+	for uid in ["left_leg","right_leg","chest_base","backpack","power_core","foot","right_foot"]:
+		var owner={"foot":"left_leg","right_foot":"right_leg","backpack":"chest_base","power_core":"chest_base"}.get(uid,"pelvis")
 		expect(game.model.assemblies[uid].parent==owner,uid+" mounted on "+owner+" during preflight")
 	var access=game.equipment.get_equipment("workshop_access")
 	expect(access.front_open("upper") and access.front_open("lower"),"both explicitly opened fronts remain open for measured arm paths")

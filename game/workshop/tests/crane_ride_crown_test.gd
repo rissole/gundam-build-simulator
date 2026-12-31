@@ -7,6 +7,6 @@ func run() -> void:
 		var receiver=game.equipment.get_equipment(uid+"_receiver")
 		done(stages._shelf_item(uid),uid+" goes on")
 		for sid in receiver.spec.get("captive_slots",[]):done(receiver.request("fasten:"+sid),sid+" closes")
-		stages._fill("chest",receiver.spec.retention_slots)
+		stages._fill("chest_base",receiver.spec.retention_slots)
 	await piece("head_crown")
 	finish_as("CRANE_RIDE_CROWN")

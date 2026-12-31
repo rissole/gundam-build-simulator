@@ -17,7 +17,7 @@ func run() -> void:
 	ends_clear((BASE+["head_crown"]).map(func(uid):return uid+"_to_fixture"),"head",{})
 	for uid in BASE:
 		if not await piece(uid):finish_as("CRANE_RIDE_HEAD");return
-		stages._fill("chest",game.equipment.get_equipment(uid+"_receiver").spec.retention_slots)
+		stages._fill("chest_base",game.equipment.get_equipment(uid+"_receiver").spec.retention_slots)
 		if not done(stages._park(),"the empty crane parks after "+uid):finish_as("CRANE_RIDE_HEAD");return
 	finish_as("CRANE_RIDE_HEAD")
 
