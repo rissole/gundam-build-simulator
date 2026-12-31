@@ -23,7 +23,7 @@ func page(owner: String, index: int) -> Dictionary:
 func fill(owner: String, slots: Array) -> void:
 	for sid in slots:
 		var spec: Dictionary = game.model.slot_definition(owner,str(sid))
-		game.model.assemblies[owner].slots[sid] = str(spec.get("pose_source",spec.get("assembly","fixture")))
+		game.model.assemblies[owner].slots[sid] = str(spec.get("assembly",spec.get("pose_source","fixture")))
 
 func evaluate(owner: String, index: int) -> Dictionary:return Objectives.evaluate(game,owner,page(owner,index))
 func _page_index(owner: String, title: String) -> int:
