@@ -58,8 +58,8 @@ def build(chest, steps, builds, trip):
     pages = [p for p in chest["order"] if p["sub"] == "hatch"]
     assert [p["page"] for p in pages] == list(PAGES)
     chest["parts"]["ch-895-c"].update(collision_shapes=SEAL, handling=dict(distance=.47))
-    panel_boxes(chest, (uid for p in pages for uid in p["slots"]),
-                {"CH-899-R", "CH-899-L", "CH-891-A", "CH-892-A", "CH-892-B", "CH-892-C", "CH-895-A"}, -4)
+    raked = {"CH-899-R", "CH-899-L", "CH-891-A", "CH-892-A", "CH-892-B", "CH-892-C", "CH-893-A", "CH-895-A"}
+    panel_boxes(chest, (uid for p in pages for uid in p["slots"]), raked, -4)
     parts, sources = chest["parts"], chest["sources"]
     definitions = {}
     for owner, title, start, end in CHAPTERS[:3]:
@@ -111,9 +111,10 @@ def build(chest, steps, builds, trip):
                     if key == "handles" and kind.startswith("ch-893-"):
                         # Reach under the free ends, beyond the trestles.
                         slot["target"] = [x, y, -.09 - .07*y]
-                    slot["collision_shapes"] = []
-                    if frame and kind in ("ch-890-a", "ch-890-d", "ch-899-r", "ch-899-l", "ch-892-a", "ch-892-b", "ch-892-c", "ch-895-a"):
-                        slot.pop("collision_shapes")
+                    # Keep the raked part profile when fitted too. An empty
+                    # profile falls back to mesh bounds across both bar openings.
+                    if kind.upper() not in raked and kind not in ("ch-890-a", "ch-890-d"):
+                        slot["collision_shapes"] = []
                     fit(actions, uid, kind)
                     wanted.append(uid)
                 slots[uid] = slot
