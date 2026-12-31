@@ -2,6 +2,8 @@ extends "res://tests/kit/leg_engine_bench.gd"
 
 func run() -> void:
 	adopt(await boot_workshop("cockpit_ride"))
+	expect(game.model.assemblies.chest_base.location=="support:chest_lift_bed" and game.equipment.get_equipment("chest_lift").manual_state().lowered,"The chest is on the lowered lift for the ride")
+	expect(game.model.assemblies.cockpit_frame.location=="station:floor_track","The cockpit starts on its track")
 	var work: Node = game.equipment.get_equipment("cockpit_work")
 	var ride = work.ride
 	var entries: Array = work.controls().filter(func(e):return e.action=="ride")
