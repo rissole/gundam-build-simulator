@@ -144,9 +144,10 @@ func _settled(at: Dictionary) -> void:
 			hoist.physics(.1)
 		await _ticks(1);sync()
 		return
-	for tick in PATIENCE*60:
+	# Reading the manual takes longer than six ticks do.
+	for look in PATIENCE*10:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
-		await _ticks(1);sync()
+		await _ticks(6);sync()
 
 ## A save is loaded as the first page of each kind opens (builds of one name, the same rows, parts carried the same
 ## way), and before the first of each machine's commands. A load takes two seconds late in the build, and the

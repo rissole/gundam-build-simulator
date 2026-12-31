@@ -25,5 +25,5 @@ func run() -> void:
 	if error.is_empty():error = stages._booster_whole(0)
 	game.refresh_assembly_collision("booster_chamber_1")
 	expect(error.is_empty() and game.model.milestone("booster_chamber_1","ready"),"setup: the first chamber is built: "+error)
-	await swaps("chamber_build","booster_chamber_2",func(point: Vector3):return Vector3(point.x,.025,SOUTH+.45))
+	await swaps("chamber_build","booster_chamber_2",func(point: Vector3):return Vector3(point.x,.025,SOUTH+.45),game.runtime.definition("booster_chamber_2").milestones.ready)
 	finish("SWAP_HANDS_CHAMBER")
