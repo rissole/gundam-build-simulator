@@ -62,6 +62,9 @@ def stroke(step, owner, spec, uid, command, verb, axis, travel, turns, radius, g
     done = dict(machine="thread_wind", state={"wound:"+owner+"."+uid:True})
     step["completed_by"]["all"].append(done)
     for i, action in enumerate(step["objectives"]):
+        if action["op"] == "seat" and action["slot"] == uid:
+            step["objectives"].insert(i+1, dict(op="operate", machine="thread_wind", command=command, completed_by=done))
+            break
         if action["op"]=="fit" and uid in action["slots"]:
             before, after = action["slots"][:action["slots"].index(uid)+1], action["slots"][action["slots"].index(uid)+1:]
             step["objectives"][i:i+1] = [dict(op="fit",slots=before),
