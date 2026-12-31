@@ -466,11 +466,15 @@ def work(n):
 def run(chest, keep=lambda job: True, procs=1):
     global WORK
     pools, jobs = chest.jobs(); WORK = chest, pools, jobs
-    chosen = [n for n, j in enumerate(jobs) if keep(j)]
-    if procs > 1 and len(chosen) > 20:
-        with multiprocessing.get_context("fork").Pool(procs) as pool: results = dict(pool.imap_unordered(work, chosen, 1))
-    else: results = dict(map(work, chosen))
-    return [f for n in chosen for f in results[n]], len(chosen)
+    try:
+        chosen = [n for n, j in enumerate(jobs) if keep(j)]
+        if procs > 1 and len(chosen) > 20:
+            with multiprocessing.get_context("fork").Pool(procs) as pool: results = dict(pool.imap_unordered(work, chosen, 1))
+        else: results = dict(map(work, chosen))
+        return [f for n in chosen for f in results[n]], len(chosen)
+    finally:
+        # The fork workers have joined. Release the mesh trees before interpreter shutdown.
+        WORK = None
 
 
 def report(chest, found):

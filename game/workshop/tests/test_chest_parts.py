@@ -395,7 +395,7 @@ class ChestParts(unittest.TestCase):
         self.assertFalse(set(self.data["sources"]) & set(self.rest["sources"]), "no piece in both")
         self.assertFalse(set(self.data["parts"]) & set(self.rest["parts"]), "no kind in both")
         for number in HANDED:
-            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in (self.data if number in ("CH-571", "CH-337-B") else self.rest)["sources"].values()), number)
+            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in self.data["sources"].values()), number)
 
     def test_every_piece_has_a_kind_a_model_and_one_seat(self):
         for data in (self.data, self.rest):
@@ -455,6 +455,7 @@ class ChestParts(unittest.TestCase):
 
     def test_the_crane_goes_in_the_manuals_order(self):
         build = json.loads((GAME / "assets/chest/chest-build.json").read_text()); trips = [crane["task"] for crane in build["cranes"]]; asked = []
+        proof = {"lower_first": "trial_lower_first", "lower_second": "trial_lower_second", "hook_ball": "trial_pull"}
         for chapter in json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]:
             for owner, page in chapter.get("steps", []):
                 if owner not in build["assemblies"]: continue
@@ -464,6 +465,10 @@ class ChestParts(unittest.TestCase):
                 for objective in build["assemblies"][owner]["manual"][page]["objectives"]:
                     if objective.get("command") == "ride_call" and objective["task"] in trips:
                         asked.append(objective["task"])
+                    # Socket trials dispatch the crane from the fork control.
+                    if objective.get("machine") in ("socket_fork", "left_socket_fork") and objective.get("command") in proof:
+                        prefix = "left_" if objective["machine"] == "left_socket_fork" else ""
+                        asked.append(prefix + proof[objective["command"]])
         self.assertEqual(trips, list(dict.fromkeys(asked)))
 
     def test_laid_cables_fit_the_chest(self):

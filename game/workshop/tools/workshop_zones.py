@@ -40,7 +40,9 @@ CLOSED, WALKWAY = .05, .75
 ZONES = {
     "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
     "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
-    "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
+    "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 4.6), (-11.4, -3.2, 13.8, 15.8)]),
+    # The chest is built where its store used to be: lift, socket stand and the cockpit's track.
+    "chest_build": dict(title="Chest build", rank=1, rects=[(-11.4, -3.2, 4.6, 13.8)]),
     "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-2.1, 3.3, 28.2, 38.85)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
     "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
@@ -393,11 +395,11 @@ def units(layout, hip):
     lift = W["chest_lift"]
     ox, _, oz = lift["origin"]
     boxes = [box for box in lift["solids"]["head"] if box[3] >= 0]
-    unit("chest_lift", "stores", "Chest lift").add((ox + min(b[0] for b in boxes), ox + max(b[1] for b in boxes),
+    unit("chest_lift", "chest_build", "Chest lift").add((ox + min(b[0] for b in boxes), ox + max(b[1] for b in boxes),
                                                     oz + min(b[4] for b in boxes), oz + max(b[5] for b in boxes)), 1.15)
     px, _, pz = lift["poses"]["power"]
     boxes = lift["solids"]["power"]
-    unit("chest_lift", "stores").add((ox + px + min(b[0] for b in boxes), ox + px + max(b[1] for b in boxes),
+    unit("chest_lift", "chest_build").add((ox + px + min(b[0] for b in boxes), ox + px + max(b[1] for b in boxes),
                                       oz + pz + min(b[4] for b in boxes), oz + pz + max(b[5] for b in boxes)), 2.95)
     c = W["crane"]["console"]
     unit("crane_console", "assembly").add(rect(c[0], c[2], 1.2, 1.2), 1.3)

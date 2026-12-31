@@ -310,28 +310,13 @@ def halves():
                   LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"])]
 
 
-# Short return beside A. Stand the door sheets edge-on in separate slots.
-RACKS["door_sheets"] = [33.19, 35.16, 3.04, 4.18]
-TURN["door_sheets"] = -90
-
-
-def door_sheets():
-    rows = []
-    for i, n in enumerate(("605", "606", "622", "686", "687")):
-        turn = ALONG if i < 3 else AS_BUILT
-        number = "CH-" + n
-        depth = turned(number, turn)[2]
-        rows.append(place(number, "door_sheets", "front", [[33.42+i*.33, SLOT_BED, 3.09+depth/2]], turn, "slot"))
-    return rows
-
-
 # Returns on the same chest skids. The cut sheets stand on their thin
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
-    "armour_strips": [-8.24, -5.01, 38.455, 38.85],
+    "armour_strips": [-2.09, 2.0, 38.455, 38.85],
     "armour_backs": [35.18, 38.83, 2.11, 3.26],
     "armour_belly": [-11.65, -9.01, 34.20, 34.98],
-    "armour_covers": [35.83, 38.83, 9.88, 10.90],
+    "armour_covers": [35.83, 38.845, 9.86, 10.915],
     "armour_webs": [27.58, 35.81, 11.67, 12.82],
     "armour_front": [23.71, 26.91, 2.12, 4.16],
     "armour_roof": [34.20, 38.83, 3.28, 4.99],
@@ -396,10 +381,10 @@ def armour_rows():
         x += pitch*len(stock)
     # Two returns, level with the roof and the side of A. End-on sheets
     # share the existing slot beds. Keep the tags along the accessible edge.
-    for rack, names, face in (("armour_strips", armour_stock.STRIPS, "front"),
-                              ("armour_backs", armour_stock.BACKS, "front"),
+    for rack, names, face in (("armour_strips", armour_stock.STRIPS + armour_stock.BELLY[-2:] + armour_stock.BACKS[:1], "front"),
+                              ("armour_backs", armour_stock.BACKS[1:] + ["CH-686", "CH-687"], "front"),
                               ("armour_belly", armour_stock.BELLY[:8], "back"),
-                              ("armour_covers", armour_stock.BELLY[8:], "front")):
+                              ("armour_covers", armour_stock.BELLY[8:-2] + ["CH-605", "CH-606", "CH-622"], "front")):
         x, end, near, far = RACKS[rack]
         x += .025
         for number in names:
@@ -415,12 +400,12 @@ def armour_rows():
             row["size"] = [w,h,d]
             out.append(row)
             x += pitch*len(stock)
-        assert x <= end
+        assert x <= end, (rack, x, end)
     return out
 
 
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + halves() + door_sheets() + armour_rows()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row() + halves() + armour_rows()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

@@ -27,7 +27,7 @@ func run() -> void:
 	straight_looks()
 	await past_a_build()
 	for kind in chest:
-		if not kind in ["h-06016","w-16","h-20060","n-24"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2"]:continue
+		if not kind in ["h-06016","w-16","h-20060","n-24","ch-601-r","ch-924"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2"]:continue
 		taken(kind)
 		if chest.find(kind)%20==0:await frames(1)
 	var passed := checks.all(func(c):return c.passed)
@@ -39,7 +39,15 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
-	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") != "leg_drives" if kind=="h-16040" else game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2","fasteners"])
+	var assigned := {"h-16040":"leg_drives","ch-601-r":"legs","ch-924":"legs"}
+	var elsewhere := []
+	for kind in chest:
+		if not game.bins.has(kind):continue
+		var section: String = game.bins[kind].get_meta("section")
+		if assigned.has(kind):
+			if section!=assigned[kind]:elsewhere.append(kind)
+		elif section not in ["chest","core_shell","cockpit","core_works","leg_drives","booster_engines","foot_2","fasteners"]:
+			elsewhere.append(kind)
 	expect(chest.size()==893 and homeless.is_empty() and elsewhere.is_empty(),"893 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
