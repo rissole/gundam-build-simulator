@@ -255,3 +255,4 @@ def build(chest, doc, steps, trip, down, up):
     cover("right", 1)
     catch("right")
     cover("left", -1)
+    catch("left")
