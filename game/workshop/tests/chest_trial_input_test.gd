@@ -24,6 +24,10 @@ func socket_page(stage: String, first: int, index: int) -> void:
 
 func stroke(key: String) -> void:
 	stand = Vector3.ZERO
+	if key=="clamp_rack":
+		expect(drive.action_error("tray_ring")=="Sling the outer half","keeper stays until slung")
+		expect(drive.action_error("sling_inner")=="Outer half first","inner half stays captive")
+		expect(drive.placement_error(ID,"CH-831__001")=="Lock the rack","bridge cannot start early")
 	var active: Array = drive.controls()
 	expect(not active.is_empty() and active[0].action==key,"offered "+key)
 	if active.is_empty():return
@@ -40,6 +44,10 @@ func stroke(key: String) -> void:
 		if i==3:
 			expect(drive.stroke>0 and drive.stroke<1,key+" partial")
 			if key=="pull":expect(drive.trial.dial.text!="0 kg","dial climbs")
+			expect(drive.validate(drive.capture()).is_empty(),key+" has a valid support")
+			if drive.trial.ROUTES.has(key) or key in ["draw_outer","draw_inner","retract","tray_ring"]:
+				var id: String = drive.trial.selected(key)
+				expect(game.model.assemblies[id].location=="support:trial_hook",key+" stays on the hook")
 			if key in ["lower_first","recover","draw_outer","pull"]:await saves(key+" under load")
 		if drive._done(key):break
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
@@ -47,6 +55,11 @@ func stroke(key: String) -> void:
 	expect(drive._done(key),"finished "+key)
 	if key=="pull":expect(drive.trial.dial.text=="500 kg","proof load")
 	if key=="slack":expect(drive.trial.dial.text=="0 kg","slack")
+	if key in ["lock_deep","lock_near"]:expect(drive.action_error(key)=="Saddle locked","no loaded release")
+	if key=="stow":
+		for id in [drive.trial.A,drive.trial.B]:
+			expect(game.model.assemblies[id].location=="support:"+id+"_saddle" and game.model.milestone(id,"ready"),"seven pieces retained on "+id)
+		expect(filled(ID,"R-40__CH004") and drive._done("rack_ring"),"same keeper on rack")
 
 # The spine passes below the cup. Use the player's crouch to look
 # under the lip, returning to standing for the next shelf pickup.

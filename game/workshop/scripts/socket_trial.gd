@@ -24,6 +24,9 @@ var stand: Node
 var game: Node
 var handle: MeshInstance3D
 var needle: MeshInstance3D
+var rack_clamp: MeshInstance3D
+var ball_hook: MeshInstance3D
+var drum: MeshInstance3D
 var cable: Array[MeshInstance3D] = []
 var dial: Label3D
 var rack := StaticBody3D.new()
@@ -55,7 +58,17 @@ func setup(fork: Node) -> void:
 	var at := Vector3(.29,1.31,6.55)
 	box(at-Vector3.UP*.66,Vector3(.06,1.32,.06))
 	box(at,Vector3(.29,.29,.08))
+	# The lever pivots below the dial. The hand and the scale stay
+	# in the same view during the proof pull.
+	box(at+Vector3(0,-.17,.04),Vector3(.045,.085,.10),Color("30363c"))
 	handle = box(at+Vector3(0,-.19,.08),Vector3(.19,.045,.045),Color.ORANGE)
+	for i in 11:
+		var theta := lerpf(-1.1,1.1,i*.1)
+		var tick := box(at+Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045,
+			Vector3(.006,.016,.006),Color.ORANGE if i==10 else Color.WHITE)
+		tick.rotation.z = -theta
+	ball_hook = box(Vector3.ZERO,Vector3(.024,.022,.085),Color.ORANGE)
+	drum = box(Vector3.ZERO,Vector3(.32,.18,.19),Color("485664"))
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
 	add_child(dial)
@@ -116,6 +129,9 @@ func line(i: int, a: Vector3, b: Vector3) -> void:
 	var piece := cable[i]
 	piece.visible = true
 	piece.position = (a+b)*.5
+	if length>5:
+		drum.visible = true
+		drum.position = b
 	piece.basis = Basis(Quaternion(Vector3.UP,(b-a)/length)).scaled_local(Vector3(1,length,1))
 
 func load_path(key: String, progress: float) -> bool:
@@ -133,7 +149,9 @@ func update(key: String, p: float) -> void:
 		rack.collision_layer = 0
 		return
 	for piece in cable:piece.visible = false
-	for t in tray:t.visible = not stand._done("park_pairs")
+	ball_hook.visible = false
+	drum.visible = false
+	for t in tray:t.visible = stand._done("slack") and not stand._done("park_pairs")
 	show_rack(key)
 	if stand._done("stow"):
 		if lamp==null:lamp = box(Vector3.ZERO,Vector3.ONE*.024,Color.LIME_GREEN)
@@ -172,8 +190,10 @@ func update(key: String, p: float) -> void:
 		var globe: Node3D = game.runtime.node(BALL)
 		globe.global_position = CENTRE+Vector3.UP*lerpf(-.002,.005,tension)
 		globe.rotation.z = -.17*(1-tension)
-		var eye := globe.global_transform*Vector3(0,.723,0)
+		var eye := globe.global_transform*Vector3(0,.657,0)
 		if key=="hook_ball":eye.y += (1-p)*.36
+		ball_hook.visible = true
+		ball_hook.position = eye
 		var top := CENTRE+Vector3.UP*10
 		var kink := eye+Vector3((1-tension)*.17,.35,0)
 		line(0,eye,kink)
@@ -197,19 +217,11 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
-	if key=="arm_screws":return Vector2.RIGHT
-	if key=="plug_screws":return Vector2.RIGHT
-	if key=="snap_pins":return Vector2.UP
-	if key=="press_bush":return Vector2.DOWN
-	if key=="fork_screws":return Vector2.RIGHT
-	if key=="bridge_screws":return Vector2.RIGHT
-	if key=="foot_pin":return Vector2.LEFT
-	if key=="mallet":return Vector2.DOWN
-	if key=="shoe_screws":return Vector2.RIGHT
-	if key in ["slack","press_cap"]:return Vector2.DOWN
-	if key=="undo_ring":return Vector2.LEFT
-	if key in ["drive_ring","park_pairs"]:return Vector2.RIGHT
-	return Vector2.UP
+	match key:
+		"drive_ring","park_pairs","retract","draw_outer","draw_inner","clear_slide":return Vector2.RIGHT
+		"undo_ring","foot_pin","tray_ring","stow":return Vector2.LEFT
+		"mallet","press_bush","slack","press_cap","lock_deep","lock_near","clamp_rack":return Vector2.DOWN
+	return Vector2.RIGHT if key.ends_with("_screws") else Vector2.UP
 
 func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
 	var left: float = 0.0 if stand._done(command) else (1.0-stand.stroke if stand._next()==command else 1.0)
@@ -230,7 +242,8 @@ func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
 func build_rack() -> void:
 	add_child(rack)
 	stop = box(Vector3(-1.11,1.04,6.565),Vector3(.04,.14,.009),Color.ORANGE)
-	var parts := [box(Vector3(-1.29,.11,6.57),Vector3(1.04,.095,.67)),
+	rack_clamp = box(Vector3(-1.75,.19,6.57),Vector3(.055,.096,.14),Color.ORANGE)
+	var parts := [rack_clamp,box(Vector3(-1.29,.11,6.57),Vector3(1.04,.095,.67)),
 		box(Vector3(-1.108,.57,6.335),Vector3(.085,.9,.065))]
 	for x in [-1.7,-.88]:
 		for z in [6.33,6.81]:
@@ -244,8 +257,9 @@ func build_rack() -> void:
 	peg.rotation.x = PI/2
 	parts.append(peg)
 	for z in [6.472,6.662]:
-		parts.append(box(Vector3(-1.36,.165,z),Vector3(.31,.018,.155)))
-		var jaw := box(Vector3(-1.195,.205,z),Vector3(.035,.086,.155),Color.ORANGE)
+		parts.append(box(Vector3(-1.367,.164,z),Vector3(.36,.016,.155)))
+		# Lock against the casting's flat end, leaving the rounded side clear.
+		var jaw := box(Vector3(-1.512,.215,z),Vector3(.042,.113,.168),Color.ORANGE)
 		saddles.append(jaw)
 		parts.append(jaw)
 	for piece in parts:piece.reparent(rack)
@@ -274,6 +288,8 @@ func show_rack(key: String) -> void:
 	rack.visible = stand._done("upright")
 	rack.collision_layer = PhysicsLayers.WORLD if rack.visible else 0
 	stop.visible = fraction("stop_half")>fraction("retract")
+	rack_clamp.rotation.z = -1.25*(1-fraction("clamp_rack"))
+	stop.position.y = 1.12-.08*(fraction("stop_half")-fraction("retract"))
 	if not rack.visible:return
 	peg.material_override.albedo_color = Color.LIME_GREEN if stand._done("draw_inner") or stand._done("draw_outer") and not stand._done("clear_slide") else Color.ORANGE
 	var pull := fraction("draw_outer")+fraction("draw_inner")
@@ -284,7 +300,9 @@ func show_rack(key: String) -> void:
 		var lock := "lock_deep" if i==0 else "lock_near"
 		var draw := "draw_outer" if i==0 else "draw_inner"
 		var jaw: MeshInstance3D = saddles[i]
-		jaw.rotation.z = -1.05*(1-fraction(lock))
+		var open := 1.0-fraction(lock)
+		jaw.rotation.z = 1.05*open
+		jaw.position.x = -1.512-.065*open
 		jaw.material_override.albedo_color = Color.LIME_GREEN if stand._done(draw) else Color.ORANGE
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		var load: Node3D = game.runtime.node(id)
