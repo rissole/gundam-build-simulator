@@ -81,7 +81,7 @@ RELOCATED = {n for _, row in EXTRA+[FRAME_SLOTS] for n in row if n} | set(" ".jo
 
 # The remaining cockpit kits share the free drawer fronts and upright slots.
 ADDITIONS = {
-    ("booster_engines", "west", -13.05, "m"): "- - - - - CH-778-C CH-628 CH-629 CH-630 CH-641 CH-676 - - - - - - - - - - - -",
+    ("booster_engines", "west", -13.05, "m"): "- - - - - CH-778-C CH-628 CH-629 CH-630 CH-641 CH-676 CH-688 - - - - - - - - - - -",
     ('cockpit', 'west', -8.25, 'h'): "CH-663 D-12022 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
     ('cockpit', 'west', -10.65, 'm'): "- - - - - - - - - - - - - - - - - - - CH-751 CH-752 - -",
     ('cockpit', 'west', -16.25, 'g'): "- - - - CH-601-L - CH-602 -",

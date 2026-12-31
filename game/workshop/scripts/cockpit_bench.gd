@@ -324,7 +324,7 @@ func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if not recipes.has(id) or game.model.bare_piece(id):return ""
 	if _next(id)=="":
-		if id.begins_with("stick_") or id==GAS or id in ["screen_1","screen_2","screen_3","screen_4"]:return ""
+		if id.begins_with("stick_") or id==GAS or id.begins_with("screen_"):return ""
 		return "Use the crane" if id==DOOR else "On the rack"
 	return "Finish the test" if _ready_for(id,_next(id)) else "Finish the build"
 

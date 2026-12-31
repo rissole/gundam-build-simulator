@@ -604,7 +604,7 @@
     {"id": "cockpit_ride", "title": "Cockpit ride", "after": ["screen_main"],
      "steps": [["cockpit_frame", 52], ["cockpit_frame", 53], ["cockpit_frame", 54], ["cockpit_frame", 55]]},
     {"id": "cockpit_windows", "title": "Cockpit screens", "after": ["cockpit_ride"],
-     "steps": [["cockpit_frame", 56], ["cockpit_frame", 57], ["cockpit_frame", 58], ["cockpit_frame", 59]]},
+     "steps": [["cockpit_frame", 56], ["cockpit_frame", 57], ["cockpit_frame", 58], ["cockpit_frame", 59], ["cockpit_frame", 60]]},
     {"id": "intake_right_vanes", "title": "Right intake vanes", "after": ["cockpit_windows"],
      "steps": [["intake_right", 0], ["intake_right", 1], ["intake_right", 2], ["intake_right", 3], ["intake_right", 4], ["intake_right", 5], ["intake_right", 6], ["intake_right", 7], ["intake_right", 8], ["intake_right", 9]]},
     {"id": "intake_right_fan", "title": "Right intake fan", "after": ["intake_right_vanes"],

@@ -262,6 +262,7 @@ func _direction(key: String) -> Vector2:
 	if key=="plug":
 		var mesh := _mesh(FRAME,"CH-798")
 		return stroke_direction(mesh.global_position,Vector3.BACK*.035)
+	if key=="main_drop":return Vector2.DOWN
 	if key.begins_with("sill_"):return Vector2.DOWN
 	if key.begins_with("tip_") or key.begins_with("feed_"):return Vector2.UP
 	if key in ["door_shut","final_shut"]:return Vector2.DOWN
@@ -407,7 +408,7 @@ func _door_parts() -> void:
 	for id in ["pilot_door","door_springs","screen_main"]:
 		if game.model.assemblies[id].parent!=FRAME:continue
 		game.runtime.node(id).global_transform = game.runtime.slot_pose(FRAME,id)
-		if id!="screen_main":game.equipment.get_equipment("cockpit_bench")._show(id)
+		game.equipment.get_equipment("cockpit_bench")._show(id)
 
 func source_error(_uid: String = "") -> String:
 	return "" if made.has("eye_2") else "Fit both eyes"
@@ -486,6 +487,10 @@ func _pose(owner: String, sid: String) -> Transform3D:
 			var pivot := pose.origin-Vector3.UP*.538
 			var tilt := Basis(Vector3.BACK,angle)
 			return Transform3D(tilt,pivot-tilt*pivot)*pose
+		if sid=="screen_main":
+			pose.origin.y += .02*(1-_progress("main_drop"))
+			return _hinged()*pose
+		if family=="CH-688":return _hinged()*pose
 		if sid=="pilot_door":return _hinged()*pose
 		if sid=="door_springs":return _spring(true)*pose
 		if (family in ["CH-641","R-10"] and pose.origin.y<1.7):return _hinged()*pose

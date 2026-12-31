@@ -379,4 +379,8 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
                  *[("catch:"+s,s,"Turn the catch") for s in knobs],[links[n-3]])
         frame["manual"][-1]["diagram_views"][0].update(sources=pieces+([] if n<=2 else [links[n-3]]),
             context=["CH-504__00"+str(1 if n%2 else 2)],direction=[-1 if n%2 else 1,.2,-.3])
+    knob = next(u for u in interior["screen_main"]["slots"] if u.startswith("CH-655__"))
+    page(TRACK,"Main screen","Hang the screen on the door studs. Slide down, turn the catch and connect the lintel cable.",
+         "screen_main", ("main_drop","CH-681__001","Slide the screen down"),("catch:"+knob,knob,"Turn the catch"),install("screens","m-hang"))
+    frame["manual"][-1]["diagram_views"][0].update(context=["CH-625__001","CH-625__002","CH-625__003","CH-585__001"])
     return definitions
