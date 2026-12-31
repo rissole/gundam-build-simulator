@@ -1,5 +1,6 @@
 """Rolling front stands and the flat roof stand. Keep the final rail and lug pages in reserve."""
 import chest_racks
+import chest_back
 from chest_mounts import bare, fit
 
 FRONT, TOP = "chest_front", "chest_top"
@@ -82,7 +83,7 @@ def design(chest):
 
 
 def parents(units):
-    return [dict(id=owner, definition=owner, label=unit["title"], location="support:"+owner+"_stand",
+    return [chest_back.parent(owner, unit) if owner in chest_back.BEDS else dict(id=owner, definition=owner, label=unit["title"], location="support:"+owner+"_stand",
                  frame_offset=[-v for v in CENTRE[owner]], home=HOME[owner], home_rotation_degrees=[0]*3)
             for owner, unit in units.items()]
 
@@ -184,4 +185,5 @@ def build(chest, steps, trip):
                                        diagram_views=[view], objectives=bare(actions), **extra))
         unit["milestones"]["ready"] = list(slots)
         steps[chapter] = [title, rows]
+    chest_back.build(chest, steps, units)
     return units, flights

@@ -13,8 +13,8 @@ var stands := {}
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "armour_drive"
-	for id in [FRONT,TOP]:
-		if not game.model.assemblies.has(id):continue
+	for id in game.model.assemblies:
+		if not game.runtime.definition(id).has("armour"):continue
 		recipes[id] = game.runtime.definition(id).armour
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
@@ -98,14 +98,49 @@ func _solid(frame: Node3D, at: Vector3, size: Vector3) -> void:
 	solid.position = at
 	frame.add_child(solid)
 
+func _flat(id: String, at: Vector3, available: bool) -> void:
+	if not stands.has(id):
+		if not available:return
+		var bed: Array = recipes[id].bed
+		var frame := AnimatableBody3D.new()
+		frame.sync_to_physics = false
+		frame.set_meta("player_name","Armour stand")
+		add_child(frame)
+		hardware.append(frame.get_rid())
+		stands[id] = frame
+		var steel: Material = game.material(Color("495766"),.48)
+		var pad: Material = game.material(Color("c28a35"),.52)
+		for sign_z in [-1,1]:
+			var z: float = bed[1]*sign_z
+			var rail := Vector3(0,at.y-.05,z)
+			var size := Vector3(2*bed[0]+.12,.08,.07)
+			game.primitives.box(frame,rail,size,steel)
+			_solid(frame,rail,size)
+			for sign_x in [-1,1]:
+				var x: float = bed[0]*sign_x
+				var foot := Vector3(x,(at.y-.09)/2,z)
+				var leg := Vector3(.075,at.y-.09,.075)
+				game.primitives.box(frame,foot,leg,steel)
+				_solid(frame,foot,leg)
+				game.primitives.box(frame,Vector3(x,at.y-.005,z),Vector3(.12,.01,.10),pad)
+				if sign_z==1:
+					game.primitives.box(frame,Vector3(x,at.y-.06,0),Vector3(.06,.06,bed[1]*2),steel)
+		frame.global_position = Vector3(at.x,0,at.z)
+	stands[id].visible = available
+	stands[id].collision_layer = PhysicsLayers.WORLD if available else 0
+
 func _lay() -> void:
 	for id in recipes:
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
 		if game.model.assemblies[id].location!="support:"+id+"_stand":continue
 		var available: bool = game.model.assemblies.hatch_frame.location=="support:hatch_back" if id==FRONT else made.has("front_t7")
+		if recipes[id].has("bed"):available = made.has(recipes[id].after)
 		body.visible = available
 		body.collision_layer = PhysicsLayers.LOOSE_PARTS if available else 0
+		if recipes[id].has("bed"):
+			_flat(id,body.global_position,available)
+			continue
 		for side in ([-1,0,1] if id==FRONT else [2]):
 			if available and not stands.has(side):_stand(id,side)
 			if not stands.has(side):continue
@@ -222,7 +257,8 @@ func work(id: String, key: String) -> void:
 	turning = ""
 	stroke = 0
 	_show(id)
-	if key==JOIN:game.components.invalidate_candidate_geometry()
+	_lay()
+	game.components.invalidate_candidate_geometry()
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	for id in recipes:
@@ -285,6 +321,7 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	turning = data.turning
 	stroke = data.stroke
+	_lay()
 	for id in recipes:
 		_show(id)
 		game.refresh_assembly_collision(id)

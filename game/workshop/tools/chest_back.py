@@ -1,0 +1,78 @@
+"""Face-down back plates and loose belly units. One supported parent per later lift."""
+from chest_mounts import bare, fit
+
+# Design frame centre, stand origin, rotation, half-width and half-depth of the rails.
+BEDS = {
+    "back_right": ([1.70,13.85,1.505], [-10.35,.91,17.37], [90,0,0], [.63,.96]),
+    "back_left": ([-1.70,13.85,1.505], [-7.28,.91,17.37], [90,0,0], [.63,.96]),
+}
+# Stage, title, last page and picker instruction.
+STAGES = [
+    ("back_right", "Right back plate", "b7", "Build the frame and lower it onto the skins."),
+    ("back_left", "Left back plate", "e3", "Clamp the left skins and screw the frame down."),
+]
+# Owner, design page, instruction, final stroke and grip.
+PAGES = [
+    ("back_right", "b1", "Lay out the three posts. Slide the four ribs between the posts.", "Slide", "CH-937-D"),
+]
+
+
+def parent(owner, unit):
+    centre, home, turn, _ = BEDS[owner]
+    return dict(id=owner, definition=owner, label=unit["title"], location="support:"+owner+"_stand",
+                frame_offset=[-v for v in centre], home=home, home_rotation_degrees=turn, rotation_degrees=turn)
+
+
+def build(chest, steps, units):
+    book = {p["page"]: p for p in chest["order"] if p["sub"] in ("backs", "belly")}
+    prior = "roof_n3"
+    stages = iter(STAGES)
+    rows = []
+    for owner, key, goal, verb, grip in PAGES:
+        if not rows:
+            stage, title, last, _ = next(stages)
+        page = book[key]
+        centre, home, turn, bed = BEDS[owner]
+        support = "support:"+owner+"_stand"
+        unit = units.setdefault(owner, dict(title=title, carry_class="equipment", work_locations=[support],
+            slots={}, milestones={}, manual=[], armour=dict(trials={}, gates={}, sides={}, moves={}, bed=bed, after=prior)))
+        slots, drive = unit["slots"], unit["armour"]
+        shown = list(slots)
+        before = shown[-1:]
+        actions = []
+        ids = page["slots"]
+        command = "plate_"+key
+        for uid in ids:
+            family = chest["sources"][uid]["family"]
+            part = chest["parts"][family.lower()]
+            spec = dict(accepts=family.lower(), label=part["title"], pose_source=uid, requires=before)
+            if part["carry"] == "trolley":
+                spec.update(support_required=True, source_supports=["parts_trolley"])
+            if part["carry"] == "pocket":
+                spec["collision_shapes"] = []
+            drive["gates"][uid] = prior
+            slots[uid] = spec
+            fit(actions, uid, family.lower())
+            before = [uid]
+        group = [s for s in ids if s.startswith(grip+"__")] if grip else before
+        assert group, key
+        drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
+        for uid in group:
+            way = (chest["ways"].get(uid) or [[0,0,-.08]])[-1]
+            drive["moves"][uid] = [command, way if any(way) else [0,0,-.08]]
+        actions.append(operate(command))
+        view = dict(title=page["title"], sources=ids or shown, context=shown if ids else [], offsets={},
+                    direction=[.38,.32,-1], up=[0,1,0], context_padding=.025)
+        rows.append([owner, len(unit["manual"])])
+        unit["manual"].append(dict(title=page["title"], goal=goal, slots=ids, view="components",
+                                   diagram_views=[view], objectives=bare(actions)))
+        unit["milestones"]["ready"] = list(slots)
+        steps[stage] = [title, rows]
+        if key == last:
+            rows = []
+        prior = command
+
+
+def operate(command):
+    return dict(op="operate", machine="armour_drive", command=command,
+                completed_by=dict(machine="armour_drive", owner="@self", turned=command))
