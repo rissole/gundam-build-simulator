@@ -20,7 +20,7 @@ func _rack_error(id: String) -> String:
 
 func _stored() -> void:
 	if game.model.assemblies[BASE].location=="station:pedal_rack":made.rack = true
-	else:made.erase("rack")
+	# Carrying the tested tray on to the cockpit keeps the rack visit complete.
 
 func manual_load(objective: Dictionary) -> Dictionary:
 	return {"build":BASE,"station":"pedal_rack"} if objective.command=="rack" else {}

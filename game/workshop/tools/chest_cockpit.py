@@ -42,7 +42,7 @@ def offset(source, axis, reach):
     return [round(a*reach, 6) for a in row]
 
 
-def build(chest, chapters, builds, used, base_manual):
+def build(chest, chapters, builds, used, base_manual, interior):
     rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels", "cage")}
     kinds = {item["instance_id"]: item["kind"] for item in chest["items"]}
     definitions = {}
@@ -87,9 +87,11 @@ def build(chest, chapters, builds, used, base_manual):
                 operate(*lot[:3], **(lot[3] if len(lot)>3 else {}))
                 continue
             if isinstance(lot, str):
-                child = definitions[lot]
+                child = interior[lot] if lot in interior else definitions[lot]
                 specs[lot] = dict(assembly=lot, milestone="ready", label=child["title"],
                                   pose_source=child["root_slot"], requires=needs)
+                if on_floor:
+                    d["cockpit_gates"][lot] = next(reversed(d["cockpit_actions"]))
                 actions.append(dict(op="seat", slot=lot))
                 slots.append(lot)
                 shown.extend(s for s in child["slots"] if s in sources)
@@ -259,4 +261,11 @@ def build(chest, chapters, builds, used, base_manual):
          rows["c15"][:6], *slide(rows["c15"][6:8], "Push the socket", [0,-.1,0]), rows["c15"][8:])
     frame["milestones"]["panels"] = frame["milestones"]["ready"][:]
     assert len(steps) == 5
+
+    steps = []
+    chapters["cockpit_interior"] = ["Cockpit interior", steps]
+    def install(sub, key):
+        return next(r["slots"] for r in chest["order"] if r["sub"] == sub and r["page"] == key)
+
+    page(TRACK, "Pedals into the cockpit", "Carry the pedal tray from the cockpit rack to the front of the floor.", "pedal_plate")
     return definitions

@@ -276,6 +276,13 @@
       "you_do": "Close the hull, line the walls and fit the handles."
     },
     {
+      "id": "cockpit_interior",
+      "title": "Cockpit interior",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Plug in the pedals and bolt the seat to the floor."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

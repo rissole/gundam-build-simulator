@@ -30,7 +30,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
 	# For a split cockpit walk, supply only the pages before the first one under
 	# test. Picture runs (from=9999) continue from their previous page.
-	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
+	if stage in ["cockpit_seat","cockpit_wheels","cockpit_cage","cockpit_panels","cockpit_interior","cockpit_floor"] and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_seat(from-1) if stage=="cockpit_seat" else stages.supply_cockpit(stage,from-1,first_row)
 		if not error.is_empty():faults.append(error);return
 		await _ticks(3)
