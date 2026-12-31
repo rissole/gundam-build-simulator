@@ -77,14 +77,28 @@ class RunnerTests(unittest.TestCase):
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
         self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
         for stage in walked:
-            parts = [walk.split(':')[1:3] for walk in CUE_WALKS.values() if walk.split(':')[0] == stage]
-            if parts != [[]]:
-                ends = sorted((int(start), int(end)) for start, end in parts)
-                self.assertEqual([start for start, _ in ends], [1] + [end + 1 for _, end in ends[:-1]], stage)
-                self.assertGreaterEqual(ends[-1][1], 9999, stage)
-        for walk in CUE_WALKS.values():
-            for state in walk.split(':')[3:]:
-                self.assertEqual(runner.recipe_bases().get(state), walk.split(':')[0], walk)
+            # A split page must cover every row once, including future
+            # rows after the last split. Page numbers start at 1, rows at 0.
+            spans = []
+            for walk in CUE_WALKS.values():
+                fields = walk.split(':')
+                if fields[0] != stage:
+                    continue
+                self.assertIn(len(fields), (1, 3, 4, 6), walk)
+                first, last = map(int, fields[1:3]) if len(fields) > 1 else (1, 9999)
+                if len(fields) == 4:
+                    self.assertEqual(runner.recipe_bases().get(fields[3]), stage, walk)
+                start, end = 0, 9999
+                if len(fields) == 6:
+                    self.assertEqual(fields[3], stage, walk)
+                    start, end = map(int, fields[4:])
+                    self.assertTrue(0 <= start < end <= 9999, walk)
+                    self.assertTrue(first == last or end == 9999, walk)
+                self.assertLessEqual(first, last, walk)
+                spans.append(((first, start), (last + 1, 0) if end == 9999 else (last, end)))
+            spans.sort()
+            self.assertEqual([lo for lo, _ in spans], [(1, 0)] + [hi for _, hi in spans[:-1]], stage)
+            self.assertGreaterEqual(spans[-1][1], (10000, 0), stage)
 
     def test_diagnostics_require_names_and_cannot_enter_routine(self):
         for script, args in [('run_diagnostics.py', []),
