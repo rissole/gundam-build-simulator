@@ -64,14 +64,19 @@ def stroke(step, owner, spec, uid, command, verb, axis, travel, turns, radius, g
     slot["wind"]["at"] = grip
     done = dict(machine="thread_wind", state={"wound:"+owner+"."+uid:True})
     step["completed_by"]["all"].append(done)
+    movement = dict(op="operate",machine="thread_wind",command=command,completed_by=done)
     for i, action in enumerate(step["objectives"]):
+        if action["op"] == "seat" and action["slot"] == uid:
+            step["objectives"].insert(i+1, movement)
+            break
         if action["op"]=="fit" and uid in action["slots"]:
             before, after = action["slots"][:action["slots"].index(uid)+1], action["slots"][action["slots"].index(uid)+1:]
-            step["objectives"][i:i+1] = [dict(op="fit",slots=before),
-                dict(op="operate",machine="thread_wind",command=command,completed_by=done)]
+            step["objectives"][i:i+1] = [dict(op="fit",slots=before), movement]
             if after:
                 step["objectives"].insert(i+2,dict(op="fit",slots=after))
             break
+    else:
+        raise ValueError(f"{owner}.{uid} has no placement before {command}")
 
 
 def bench_work(chest, bench, page, definitions):
