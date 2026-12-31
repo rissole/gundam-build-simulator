@@ -128,10 +128,22 @@ Two kinds of text are never cut, only shortened:
 
 # Routine verification
 
-Use `python3 game/workshop/tools/run_regressions.py` (or `--only NAME ...`) for
-routine verification. It selects fast model/component/source tests and one startup
-smoke, warns above 60 seconds, and reports slowest cases. Improve slow tests; do
-not increase the performance budget or interpret a warning as a correctness pass.
+Run `python3 game/workshop/tools/run_regressions.py --plan` to inspect the
+working changes against HEAD. Drop `--plan` to run the edit checks. Use
+`--since REF` for committed changes or `--only NAME ...` for a specific risk.
+An empty plan means nothing ran. Review unmatched inputs and add the relevant
+named checks. Keep work local and headless. Reserve `--full` for one shared-code
+merge run and the twice-daily main schedule. Pushes do not run the suite.
+
+Test a new motion once. Check additional pages with `test_pages`, the relevant
+component data checks and the changed pages' cue walks in branch review.
+Keep a real input case for a distinct grip, access constraint, transfer,
+refusal, or recovery. Avoid new page wrappers and totals copied from the last
+build. Count what was actually exercised. Supplied progress proves staging
+only. Check an affected route in its own stage. Reproduce the first failed
+setup once and leave blocked work alone until its prerequisite passes.
+Use phase timings to fix slow cases. Keep the 60-second warning and existing
+timeouts. A performance warning stays open even when assertions passed.
 
 Expensive diagnostics require an explicit user request and named cases through
 `python3 game/workshop/tools/run_diagnostics.py --only NAME ...`. Never run them

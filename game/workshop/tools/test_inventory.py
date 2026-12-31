@@ -11,6 +11,7 @@ import cases_head as head
 import cases_legs as legs
 
 ROUTINE = (
+    'test_pages',
     'hand_motion_test',
     'access_lift_test',
     'assembly_model_test',
@@ -26,7 +27,7 @@ ROUTINE = (
     'crane_ride_landing_test',
     'crane_ride_release_test',
     'crane_ride_routes_test',
-    'crane_ride_clearance_test',  # Every ridden route's glide ends; C01 flown end to end (FA-02 Phase 4 review).
+    'crane_ride_clearance_test',  # C01 flown end to end (FA-02 Phase 4 review).
     'crane_ride_hip_frame_test',  # The sockets' trips: ends and rides in hip_frame (crane ride clearance).
     'crane_ride_hip_waist_test',  # The bearing, yoke and cradle: ends and rides in hip_waist (crane ride clearance).
     'crane_ride_legs_test',  # The left leg's members' ends; the shin and fork ridden (crane ride clearance).
@@ -403,20 +404,30 @@ ROUTINE += tuple(ARM_LIFTS)
 
 # One save per group. Complete intervening stages in picker order so later
 # probes see everything built earlier. Skip the gaps between groups.
-TRIP_GROUPS = (
-    ("foot", "hip_frame", "hip_waist", "pelvis"),
+# Only the boundaries are scheduling decisions. Newly inserted stages
+# inside a range inherit the same trip checks.
+TRIP_RANGES = (
+    ("foot", "pelvis"),
     ("left_leg_build", "left_calf"),
     ("left_leg_dock", "right_leg_build"),
     ("chest", "chest_base"),
     ("chest_base_legs", "chest_base_floor"),
-    ("chest_ribs",),
-    ("chest_beam",),
+    ("chest_ribs", "chest_ribs"),
+    ("chest_beam", "chest_beam"),
     ("chest_frame", "chest_covers"),
-    ("chest_neck", "chest_neck_walls", "chest_neck_on", "chest_turn", "chest_cup"),
-    ("core", "booster_rings", "booster_turnover", "booster_chamber_second"),
-    ("booster_frame", "booster_base", "booster_engine_chamber", "backpack"),
-    ("left_arm", "right_arm", "pauldrons", "head", "head_sensors"),
+    ("chest_neck", "chest_cup"),
+    ("core", "booster_chamber_second"),
+    ("booster_frame", "backpack"),
+    ("left_arm", "head_sensors"),
 )
+
+def trip_groups():
+    from regression_support import stage_order
+    order = stage_order()
+    return tuple(tuple(order[order.index(first):order.index(last)+1]) for first, last in TRIP_RANGES)
+
+
+TRIP_GROUPS = trip_groups()
 TRIPS = {f"trips_{group[0]}": group for group in TRIP_GROUPS}
 ROUTINE += tuple(TRIPS)
 STAGED.update({name: group[0] for name, group in TRIPS.items()})

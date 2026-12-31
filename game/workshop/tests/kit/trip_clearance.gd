@@ -83,13 +83,15 @@ func run() -> void:
 		var registered: Array=[]
 		for group in groups:registered.append_array(group)
 		for part in by_stage:
-			expect(registered.count(part)==1,"one group for "+part)
+			if first==groups[0][0]:expect(registered.count(part)==1,"one group for "+part)
 			if part in selected:
 				for key in by_stage[part]:wanted[key]=true
-		for key in crane.tasks:
-			if not places.has(key):expect(false,"no pickup step "+key)
-		for slot in hoist_slots:
-			if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
+		# Global inventory failures belong to one group, not every range.
+		if first==groups[0][0]:
+			for key in crane.tasks:
+				if not places.has(key):expect(false,"no pickup step "+key)
+			for slot in hoist_slots:
+				if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
 	for current_stage in selected:
 		stage=current_stage
 		if stage=="chest_base":check_crane("side_beam_1")
@@ -104,11 +106,18 @@ func run() -> void:
 		var key: String=contact_key(row.stage,row.trip,row.phase,row.obstacle)
 		known[key]=row.depth_m
 		if not blocked.has(key):print("CLEARED ",key)
+	var faults := {}
 	for obstacle in blocked:
 		var detail: String="sweep contact, no sampled penetration" if blocked[obstacle]==0.0 else "depth %.4f m"%blocked[obstacle]
 		var limit: float=known.get(obstacle,0.0)+DEPTH_TOLERANCE
-		expect(known.has(obstacle) and blocked[obstacle]<=limit,obstacle+" "+detail)
-	print("TRIPS ",seen.size()," of ",crane.tasks.size()+hoist._slots().size())
+		if not known.has(obstacle) or blocked[obstacle]>limit:
+			var load: String = obstacle.get_slice(" ",1)
+			faults.get_or_add(load,[]).append(obstacle+" "+detail)
+	for load in faults:
+		var hits: Array=faults[load]
+		expect(false,"%s (%d contacts, see log)"%[hits[0],hits.size()])
+		for hit in hits:print("CONTACT ",hit)
+	print("TRIPS judged=",seen.size()," expected=",wanted.size()," blocked=",faults.size())
 	for key in wanted:
 		if not seen.has(key):expect(false,"missed "+key)
 	if not grouped and first=="foot" and stop=="complete":

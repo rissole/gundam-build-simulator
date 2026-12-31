@@ -1,5 +1,38 @@
 # Test handoff, 31 December 2026
 
+## Current testing workflow
+
+Use [TESTING.md](../../../../game/workshop/tests/TESTING.md) and the repository
+AGENTS.md for current instructions. The original notes below record the starting
+problems. The chest checkpoint remains in the separate ST1 worktree. Both working
+trees have the testing changes. No swarm, full suite or diagnostics were started.
+
+Run `python3 game/workshop/tools/run_regressions.py --plan` before an edit check.
+A clean checkout needs `--since REF` or named cases. Keep the data audit separate
+from the changed pages' live cue walks and from actual controls.
+
+### Checkpoint evidence
+
+Using isolated copies of existing ST1 fixtures, the boundary check judged all
+six expected pickups at Chest base legs. It caught all six obstructions and stopped
+before publishing Chest base floor. The independent `trips_chest_base_legs` sweep
+checked 17 of 17 transfers across those two stages. Six loads hit obstacles.
+At pickup, `spine_block_1` overlapped ArmourCoversSolid by 0.230 m and
+Shelf_ch-978-a by 0.265 m. These are collision measurements.
+
+Two further checkpoint problems remain. The `chest_storage_test` report names
+CH-896 in hip_1 position three with only two levels. In an isolated
+`chest_rear_posts_input_test` run the third post was visible from two sampled
+stands and the parts shelf blocked the pickup descent. It failed in 13.2 seconds
+before the rest of the journey. This cannot establish the original timeout cause.
+
+Keep the 60-second warning and current timeouts. Inspect phase durations in the
+run report before changing concurrency. The GitHub workflow, full head snapshot
+batch and a complete cold run still need evidence at the scheduled or merge run.
+Shared geometry and equipment changes still invalidate the entire saved world.
+
+## Original handoff
+
 For the agent who takes over the tests. Nothing is running. State of the code: [CHECKPOINT.md](CHECKPOINT.md).
 **Measured** means read from a run; **suspected** means my reading, not tested.
 

@@ -18,14 +18,14 @@ includes the table of objectives; a missing cue is must-fix, always. No table, n
 The proof is the cue walk: a routine case per stage (`cue_<stage>`) goes through every page in the manual's order and fails when nothing is
 lit, the lit thing can't be reached or refuses, or a save loaded there lights something else ([how it works](../../game/workshop/tests/TESTING.md#cue-walks)).
 `run_review.py` runs the walks of the changed pages, lists each page with its walk's result, and names an affected stage's walks it left to
-GitHub: read those there. "NO WALK" beside a page is must-fix. The page rule in part (a) only reads the data and proves no cue.
+the full merge run. "NO WALK" beside a page is must-fix. The page rule in part (a) only reads the data and proves no cue.
 
 The walk doesn't judge whether the cue is easy to see, and it skips the free flight of a ridden crane trip: a new or moved trip also needs a
 `crane_ride_*` case that flies it.
 
 ## Pictures for anything that changes how the game looks
 
-A branch that changes how anything looks isn't reviewed without pictures of the running game (2026-12-25). GitHub draws them, so no
+Only run rendered review on explicit request. Otherwise record presentation as unreviewed. GitHub draws them, so no
 window opens on the user's Mac. With the branch pushed, from its worktree, in the background:
 
 ```sh
@@ -53,8 +53,7 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
 1. From the worktree, with the branch checked out:
    python3 game/workshop/tools/run_review.py
    (main...HEAD; headless; usually under a minute). Keep its summary.
-   If the branch was pushed, read its GitHub run instead:
-   game/workshop/tools/ci_result.sh <commit>
+   Pushes do not start tests. Use an existing review only for the same diff.
 2. Read the diff (git diff main...HEAD) and the author's report.
    First the direction table: every objective of every new or changed page,
    by running the live guidance (see "Direction first").
@@ -63,7 +62,7 @@ Review branch <branch> in <worktree> against main. Follow design/game/review-pro
    string run_review lists against AGENTS.md "Player-facing text". Propose
    rewordings; the author applies them. Strings don't go to the user.
 4. Only if a doubt remains that only play can settle, run at most the tier-3
-   checks run_review lists (one per changed page), nothing wider.
+   checks run_review lists. Reuse one check for repeated movements.
 5. Report in the format in review-process.md.
 
 Don't play whole stages, run the full routine suite, rerun what run_review

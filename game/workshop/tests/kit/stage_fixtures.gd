@@ -33,43 +33,60 @@ func run() -> void:
 			for boundary in boundaries:first = mini(first,Stages.SEQUENCE.find(boundary))
 			while first >= 0 and not FileAccess.file_exists(folder.path_join(Stages.SEQUENCE[first]+".json")):first -= 1
 			if first >= 0:game = await boot_save(folder.path_join(Stages.SEQUENCE[first]+".json"),Stages.SEQUENCE[first])
+			if first >= 0 and game == null:
+				expect(false,"Cannot restore "+Stages.SEQUENCE[first])
+				quit(1)
+				return
 			if game == null:
 				first = 0
 				game = await boot_workshop()
 			var stages = Stages.new(game)
 			for stage in stages.stages().slice(first):
+				print("STAGE_START ", stage)
 				var errors: Array[String] = stages.stage_errors(stage)
 				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
 				if not errors.is_empty():break
 				var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
 				expect(missing.is_empty(),stage+" builds have their solids: "+str(missing))
+				if checks.any(func(c):return not c.passed):break
 				if stage in boundaries:
 					# Written beside the file, then renamed: a waiting test never reads half a save.
 					var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())
 					expect(error.is_empty(),"the "+stage+" fixture is written: "+error)
+					if not error.is_empty():break
 					print("STAGE_FIXTURE ",stage)
 					boundaries.erase(stage)
-					if boundaries.is_empty() or not error.is_empty():break
+					if boundaries.is_empty():break
 				var error: String = stages.complete(stage)
 				expect(error.is_empty(),stage+" completes: "+error)
-				if not error.is_empty():break
+				if checks.any(func(c):return not c.passed):break
 				await process_frame
 			game.free();game = null
 			await frames(2)
-		expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
-		# Each recipe from its boundary's save, in a workshop of its own.
+		if checks.all(func(c):return c.passed):expect(boundaries.is_empty(),"every requested boundary is written; missing "+str(boundaries))
+		# A head batch shares its stand and only advances to the next requested page.
+		var previous := ""
 		for recipe in recipes:
-			game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
+			if checks.any(func(c):return not c.passed):break
+			if game == null:
+				game = await boot_save(folder.path_join(Recipes.base(recipe)+".json"),Recipes.base(recipe))
 			expect(game != null,"the "+Recipes.base(recipe)+" save restores for "+recipe)
 			if game == null:continue
-			var error: String = await Recipes.make(game,recipe)
+			var error: String
+			if previous.is_empty():
+				error = await Recipes.make(game,recipe)
+			else:
+				error = Recipes.advance_head(game,previous,recipe)
 			var problems: Array[String] = []
 			if error.is_empty():problems = Recipes.errors(game,recipe)
 			expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
 			if error.is_empty() and problems.is_empty():
 				error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())
 				expect(error.is_empty(),"the "+recipe+" fixture is written: "+error)
-				print("STAGE_FIXTURE ",recipe)
+				if error.is_empty():print("STAGE_FIXTURE ",recipe)
+			if recipe.begins_with("head_"):
+				previous = recipe
+				continue
 			game.free();game = null
 			await frames(2)
 	var passed: bool = checks.all(func(check):return check.passed)

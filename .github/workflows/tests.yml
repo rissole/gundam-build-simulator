@@ -1,16 +1,9 @@
-# Workshop tests on GitHub's runners, so several branches can be tested at once.
-# Runs on every push to main and swarm/** branches, unless it only touches documents
-# and pictures in design/. By hand (named diagnostics):
-#   gh workflow run tests.yml --ref swarm/<packet> -f diagnostics="stage_sequence_test"
-# There is no pull_request trigger, so forks can't start it.
-# Costs nothing while the repo is public and runs-on stays a standard runner (never a
-# "larger runner"). Logs are kept 3 days and only where needed: artifacts share 500 MB.
+# The edit loop runs locally. Scheduled full verification uses the default branch.
 name: Workshop tests
 
 on:
-  push:
-    branches: [main, 'swarm/**']
-    paths-ignore: ['design/**/*.md', 'design/**/*.jpg', 'design/**/*.png', 'design/**/*.txt', 'design/arms/**']
+  schedule:
+    - cron: '17 0,12 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -24,29 +17,71 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}-${{ github.event_name }}
+  group: tests-${{ github.ref }}-${{ github.event_name }}-${{ inputs.only }}-${{ inputs.diagnostics }}
   cancel-in-progress: true
 
 env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  named:
+    if: ${{ inputs.only && !inputs.diagnostics }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - env:
+          ONLY: ${{ inputs.only }}
+        run: python3 game/workshop/tools/run_regressions.py --only $ONLY
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-named
+          path: game/workshop/verification/regressions-*/
+          retention-days: 3
+
+  # The staged saves the routine cases start from, made once for all parts.
+  saves:
+    if: ${{ !inputs.diagnostics && !inputs.only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Staged saves
+        run: python3 game/workshop/tools/run_regressions.py --full --make-saves
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-saves
+          path: game/workshop/verification/regressions-*/
+          retention-days: 3
+
+  # Failed staging blocks the matrix once, with logs on the producer.
   routine:
-    if: ${{ !inputs.diagnostics }}
+    needs: saves
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot
-      - name: Routine tests, part ${{ matrix.part }} of 24
-        env:
-          ONLY: ${{ inputs.only }}
-        run: |
-          python3 game/workshop/tools/run_regressions.py --jobs 4 --shard ${{ matrix.part }}/24 ${ONLY:+--only $ONLY}
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
+      - name: Routine tests, part ${{ matrix.part }} of 32
+        run: python3 game/workshop/tools/run_regressions.py --full --jobs 4 --saves-made --shard ${{ matrix.part }}/32
       - uses: actions/upload-artifact@v4
         if: failure() || cancelled()
         with:
@@ -54,27 +89,84 @@ jobs:
           path: game/workshop/verification/regressions-*/
           retention-days: 3
 
-  review:
-    if: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+  diagnostics:
+        description: Diagnostic case names, space separated, run instead of the routine cases
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}-${{ inputs.only }}-${{ inputs.diagnostics }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  named:
+    if: ${{ inputs.only && !inputs.diagnostics }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - env:
+          ONLY: ${{ inputs.only }}
+        run: python3 game/workshop/tools/run_regressions.py --only $ONLY
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-named
+          path: game/workshop/verification/regressions-*/
+          retention-days: 3
+
+  # The staged saves the routine cases start from, made once for all parts.
+  saves:
+    if: ${{ !inputs.diagnostics && !inputs.only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Staged saves
+        run: python3 game/workshop/tools/run_regressions.py --full --make-saves
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-saves
+          path: game/workshop/verification/regressions-*/
+          retention-days: 3
+
+  # Failed staging blocks the matrix once, with logs on the producer.
+  routine:
+    needs: saves
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/actions/godot
-      - name: Text rules and geometry, part ${{ matrix.part }} of 5 (the routine job has the regressions)
-        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions --shard ${{ matrix.part }}/5
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/download-artifact@v4
         with:
-          name: logs-review-${{ matrix.part }}
-          path: game/workshop/verification/
+          name: stage-saves
+          path: game/workshop/verification/stage-fixtures/
+      - name: Routine tests, part ${{ matrix.part }} of 32
+        run: python3 game/workshop/tools/run_regressions.py --full --jobs 4 --saves-made --shard ${{ matrix.part }}/32
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: logs-routine-${{ matrix.part }}
+          path: game/workshop/verification/regressions-*/
           retention-days: 3
 
   diagnostics:

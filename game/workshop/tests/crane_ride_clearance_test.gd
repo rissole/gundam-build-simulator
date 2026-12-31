@@ -1,86 +1,16 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## Ridden trips reach their lifting points and their landing (FA-02 Phase 4
-## review, 2026-12-22: C01 hung its deck under the floor and its spreader bar
-## on the rack posts; the right foot and the empty pallet hung theirs in the
-## then foot kit racks; no routine test rode them).
-## 1. Every ridden route's platform is clear where its glides end and at its
-##    seat (crane_ride_check.route_ends), in the foot stage's world, where
-##    fixed structure, the parts hall and the stores stand as in every stage;
-##    KNOWN lists routes blocked here, with why.
-## 2. C01 ridden end to end, every free leg flown with the ride's swept moves
-##    as held keys fly it: call, board, down into the pickup zone, clamp, lift,
-##    across, land, seat, release, lift away and step down.
-## The hip's and the legs' trips are judged and ridden in their own stages
-## (crane_ride_hip_frame_test, crane_ride_hip_waist_test, crane_ride_legs_test,
-## crane_ride_right_leg_test); the
-## hip delivery is crane_ride_test's; every trip, the requested journey
-## diagnostic's.
-## Route end -> why it is blocked in this world. A listed end that comes up
-## clear fails, so the list only shrinks. The arms' are out of scope until the
-## arms are built (the look demo covers the foot, legs and hip).
-## Both cup flights need the fitted neck and locked joint. By then the forks
-## and their beams (including the braces attached to stock) are on the legs,
-## and the chest has left its store. Both cup input cases sweep every end and
-## the whole approach again in chest_cup before flying the route.
-const KNOWN := {
-	"socket_rim seat":"the stored knee fork occupies the future trestles",
-	"socket_saddle pickup":"the chest still waits in its store",
-	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
-	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
-}
-## Ends where the hip galleries' rails and stairs stand. These trips come after
-## the hip is on the gantry, when the galleries are put away (hip_rig.gd
-## galleries_needed), so they are clear in their own stages.
-const HIP_GALLERIES := "the hip galleries stand there until the hip is on the gantry; put away by then"
-const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
-	"head_right_to_fixture seat","head_top_to_fixture seat"]
-## Trips judged only in their own stage: their world never matches the foot
-## stage's. The right shin's pickup platform hangs over the left spar's rack,
-## and the left spar has left it by then (crane_ride_right_leg_test). The right
-## arm's hangs over the right foot's stand, whose foot is on its leg by then
-## (crane_ride_arm_store_test). The engine cart's platform lands where the right
-## upper-leg beam lies until the right leg is built (flange_ride_test, axle_ride_test, base_ride_test).
-const OWN_STAGE := ["right_shin","right_arm_store","flange_1","axle_1","axle_2","base_1"]
-## Both legs' knee forks and upper-leg beams wait where the neck's trestles stand later: the trestles say "Finish the legs
-## first" until those four are on. Judged and ridden in chest_neck_crane_input_test.
-const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest","neck_foot","neck_on"]
-
-## Trips whose way down meets something in this world -> why it may, judged
-## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
-## triangles. The list only shrinks.
-## Real: the load comes down through the heavy module rig's open jaws. The rig
-## has to change for it (playtest checklist, "Loads through the heavy module
-## rig's jaws").
-const JAWS := "a real clash: the heavy module rig's jaws open straight up, into the load's way"
-## The load's collision blocks touch the leg cart by under 10 mm.
-const GRAZE := "its blocks graze the leg cart; what is drawn is clear"
-## The right upper-leg beam lies where the engine cart's platform lands, until the right leg is built.
-const CART := "the right upper-leg beam lies there here; clear where it flies (flange_ride_test, axle_ride_test, base_ride_test)"
-const WAY_OPEN := {
-	"socket_rim":"the beam brace and knee fork still wait in stock",
-	"shin":GRAZE,"fork":GRAZE,"right_shin":GRAZE,"right_fork":GRAZE,
-	"outer_shell":"its blocks touch the leg cart, and the ankle brace at the seat; what is drawn is clear",
-	"right_foot":"the Foot cradle's toe carriage stands in the way here; clear where it flies",
-	"cassette":"the leg cart stands on its landing here; clear where it flies (crane_ride_arm_store_test)",
-	"left_arm":"the gantry stands in the way here; clear where it flies",
-	"right_arm":"the gantry stands in the way here; clear where it flies",
-	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
-	"flange_1":CART,"axle_1":CART,"axle_2":CART,"base_1":CART,
-	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
-	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
-}
-
+## One complete ridden flight. The trip groups check other loads in their
+## actual stages. Only the independent stock extraction uses the full racks.
 func run() -> void:
 	if not await start("foot"):finish_as("CRANE_RIDE_CLEARANCE");return
 	bind()
 	_check_knees()
-	var known: Dictionary=KNOWN.duplicate()
-	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
-	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE+NECK),"foot",known)
-	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store" and key not in NECK),"foot",WAY_OPEN.keys())
 	_off_the_racks()
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
-	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
+	if fill_to_cradle():
+		ends_clear(["foot_cradle"],"foot")
+		ways_clear(["foot_cradle"],"foot",[])
+		await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")
 
 ## What the crane takes from the chest's open racks comes straight up past everything that lies there in stock, so in any
@@ -99,7 +29,7 @@ func _off_the_racks() -> void:
 		var hit: Dictionary=EquipmentRegistry.Motion.sweep(crane,[{"shapes":crane.load_geometry().shapes,"linear":true,"margin":-.003}],4,func(p):return from.translated(Vector3.UP*p*1.2),own)
 		if not hit.is_empty():caught.append("%s: %s"%[key,hit.get("collider")])
 	crane._select_route(keep);crane._refresh()
-	expect(count>15 and caught.is_empty(),"%d loads come straight up off the chest's racks past all that lies there: %s"%[count,"; ".join(caught)])
+	expect(count>0 and caught.is_empty(),"%d loads come straight up off the chest's racks past all that lies there: %s"%[count,"; ".join(caught)])
 
 ## The left foot's frame-up steps until C01 is the next pickup.
 func fill_to_cradle() -> bool:

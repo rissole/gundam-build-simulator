@@ -51,10 +51,12 @@ static func place_load(model: AssemblyModel, uid: String, location: String) -> v
 	else:model.assemblies[uid].location = location
 
 static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> Node:
+	print("TEST_PHASE boot")
 	var workshop = load("res://scenes/workshop.tscn").instantiate()
 	workshop.automated_test = true
 	for property in options:workshop.set(property,options[property])
 	tree.root.add_child(workshop)
+	print("TEST_PHASE ", "restore" if options.has("save_path") else "play")
 	return workshop
 
 ## Boots the robot workshop, then supplies earlier work up to `stage` as the
@@ -85,7 +87,7 @@ const FIXTURE_ENV = "GUNDAM_STAGE_FIXTURES"
 ## has none (diagnostics, a direct launch, options that name their own save).
 ## Each test loads its own copy and drops the save slot afterwards, so nothing
 ## it does writes back. A fixture that does not restore to a valid boundary is
-## a save bug: it reports an error, and the caller stages from scratch instead.
+## a save bug. The runner stops the process on a failed restore.
 ## `stage` may also name a mid-stage state (tests/kit/stage_recipes.gd).
 func boot_fixture(stage: String, settle_frames: int = 8, options: Dictionary = {}) -> Node:
 	var folder: String = OS.get_environment(FIXTURE_ENV)
@@ -136,6 +138,7 @@ func boot_save(source: String, stage: String, settle_frames: int = 8, options: D
 	workshop.save.path = "";workshop.save_path = "";Save.notice = ""
 	var errors: Array[String] = load("res://tests/kit/stage_recipes.gd").errors(workshop,stage)
 	if workshop.restored_save and errors.is_empty():
+		print("TEST_PHASE play")
 		print("STAGE_FIXTURE_LOADED ",stage)
 		return workshop
 	push_error("Stage fixture "+stage+" did not restore to its boundary: "+("; ".join(errors) if workshop.restored_save else "save discarded"))
