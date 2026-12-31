@@ -88,6 +88,7 @@
       "hatch_over",
       "panel_ch_901_001",
       "panel_ch_903_001",
+      "panel_ch_905_001",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2868,6 +2869,29 @@
             "height": 0.67
           },
           "lamp_offsets": []
+        },
+        "panel_ch_905_001": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.55,
+          "deck_y": -3.042,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.67
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3123,7 +3147,8 @@
           "cup_trestles",
           "hatch_front",
           "panel_ch_901_001_rack",
-          "panel_ch_903_001_rack"
+          "panel_ch_903_001_rack",
+          "panel_ch_905_001_rack"
         ]
       },
       "chest_lift": {
@@ -17086,6 +17111,109 @@
             14.705
           ]
         ]
+      },
+      "panel_ch_905_001": {
+        "title": "Inner web",
+        "payload": "part",
+        "load_uid": "CH-905__001",
+        "owner": "chest_front",
+        "slot": "CH-905__001",
+        "source_support": "panel_ch_905_001_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "armour_drive",
+        "secured": {
+          "milestone": "panel_ch_905_001"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "magnet_a": [
+            0,
+            1.342,
+            -0.259644
+          ],
+          "magnet_b": [
+            0,
+            1.342,
+            0.259644
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -12.249,
+            1.562,
+            28.428
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.36,
+            1.57,
+            14.189
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.32
+        },
+        "route_positions": [
+          [
+            -12.249,
+            1.562,
+            28.428
+          ],
+          [
+            -12.249,
+            5.0,
+            28.428
+          ],
+          [
+            -5.36,
+            5.0,
+            14.189
+          ],
+          [
+            -5.36,
+            1.89,
+            14.189
+          ],
+          [
+            -5.36,
+            1.57,
+            14.189
+          ]
+        ]
       }
     },
     "aside": [
@@ -17131,7 +17259,8 @@
       "socket_crown",
       "hatch_over",
       "panel_ch_901_001",
-      "panel_ch_903_001"
+      "panel_ch_903_001",
+      "panel_ch_905_001"
     ]
   },
   "foot_carrier": {
@@ -32416,7 +32545,10 @@
             ]
           ],
           "bed": "slot",
-          "pitch": 0.184
+          "pitch": 0.184,
+          "trips": [
+            "panel_ch_905_001"
+          ]
         },
         {
           "number": "CH-902-A",
