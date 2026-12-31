@@ -5,7 +5,8 @@ from chest_mounts import bare, fit
 
 FRONT, TOP = "chest_front", "chest_top"
 # Floor stands have sunk before the rolling stands take their place.
-HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-9.94, 1.32, 20.53]}
+# The right side edge must drop west of the web shoe at x -8.45.
+HOME = {FRONT: [-7.1, 1.57, 14.25], TOP: [-10.09, 1.32, 20.53]}
 CENTRE = {FRONT: [0, 13.965, -1.60], TOP: [0, 15.2, -.45]}
 SPREAD = 1.02
 CHAPTERS = [
