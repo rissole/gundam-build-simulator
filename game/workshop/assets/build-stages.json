@@ -395,6 +395,13 @@
       "you_do": "Clamp the left skins and screw the frame down."
     },
     {
+      "id": "belly_rails",
+      "title": "Belly rails",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the sliding rails and test the catch."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

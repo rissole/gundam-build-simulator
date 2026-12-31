@@ -174,6 +174,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 	var recipe: Dictionary = recipes[id]
 	if id==slung and sid in recipe.sling.frame:pose.origin.z -= rise
 	pose.origin.x += float(recipe.sides.get(sid,0))*_spread()
+	if id=="belly_rails":pose = _slide(pose,sid,recipe)
 	if not recipe.moves.has(sid):return pose
 	var move: Array = recipe.moves[sid]
 	if made.has(move[0]):return pose
@@ -233,6 +234,11 @@ func controls() -> Array[Dictionary]:
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
 			var point: Vector3 = game.components.slot_point(id,trial.target)
+			if key=="rail_return":
+				preload("res://scripts/equipment_button.gd").set_hold_handler(mesh,_return_rails)
+				result.append(control_entry(mesh,key,"Thumb tab",.075,{"point":point,"verb":"Hold",
+					"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"outline":true}))
+				continue
 			if key==JOIN:point.z += .545
 			# The four folded plates are gripped at the upper lip.
 			if key=="roof_r1":point.y += .125
@@ -256,7 +262,7 @@ func refresh_ghost() -> void:
 				clear_arrows()
 				return
 			var verb: String = recipes[entry.on_build].trials[entry.action].verb
-			show_arrows(entry.point,Vector2.DOWN if verb in ["Tap","Drive","Press"] else Vector2.RIGHT,
+			show_arrows(entry.point,Vector2.DOWN if verb in ["Tap","Drive","Press","Pull"] else Vector2.RIGHT,
 				verb in ["Turn","Tighten","Screw in"],false)
 			return
 	clear_arrows()
@@ -272,7 +278,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	for id in recipes:
 		if _next(id)!=action:continue
 		turning = action
-		stroke = minf(1,stroke+motion.length()/(440 if action==JOIN else 115))
+		stroke = minf(1,stroke+motion.length()/(440 if action in [JOIN,"plate_pull0"] else 115))
 		if stroke>=1:work(id,action)
 		else:_show(id)
 
@@ -323,8 +329,8 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var key: String = objective.get("command","")
 	for id in recipes:
 		if not recipes[id].has("sling") or _next(id)!=key:continue
-		var rig: Dictionary = recipes[id].sling
-		if key==rig.raised:return [_hoist_entry("pump")]
+		var sling: Dictionary = recipes[id].sling
+		if key==sling.raised:return [_hoist_entry("pump")]
 		var error := _hook_error(id,key)
 		if error=="Align the hook":return [_hoist_entry("push")]
 		if error=="Raise the hook":return [_hoist_entry("pump")]
@@ -377,14 +383,14 @@ func _apex(id: String) -> Vector3:
 
 func _hook_error(id: String, key: String) -> String:
 	if not recipes[id].has("sling"):return ""
-	var rig: Dictionary = recipes[id].sling
-	if key==rig.hook:
+	var sling: Dictionary = recipes[id].sling
+	if key==sling.hook:
 		if hoist.load_uid!="" or hoist.carrying_fixture():return "Hook occupied"
 		var off: Vector3 = hoist.hook()-_apex(id)
 		if Vector2(off.x,off.z).length()>.09:return "Align the hook"
 		if off.y<-.13:return "Raise the hook"
 		if off.y>.002:return "Lower the hook"
-	if key==rig.release and rise>.001:return "Lower the hook"
+	if key==sling.release and rise>.001:return "Lower the hook"
 	return ""
 
 func _hoist_entry(action: String) -> Dictionary:
@@ -398,9 +404,9 @@ func _sync_hook() -> void:
 	var load := ""
 	for id in recipes:
 		if not recipes[id].has("sling"):continue
-		var rig: Dictionary = recipes[id].sling
-		if _next(id)==rig.hook:waiting = id
-		if made.has(rig.hook) and not made.has(rig.release):load = id
+		var sling: Dictionary = recipes[id].sling
+		if _next(id)==sling.hook:waiting = id
+		if made.has(sling.hook) and not made.has(sling.release):load = id
 	if load!=slung:
 		if load=="":
 			hoist.fixture = previous_fixture
@@ -450,3 +456,35 @@ func pose_load() -> void:
 	_show(slung)
 	var key: String = recipes[slung].sling.raised
 	if rise>=.49 and _next(slung)==key:work(slung,key)
+
+# Pull down the slope. The rubber picks up the middle runner halfway.
+# Hold the tab to keep both square bolts retracted on the return.
+func _return_rails(held: bool, delta: float) -> void:
+	if not held or not action_error("rail_return").is_empty():return
+	turning = "rail_return"
+	stroke = minf(1,stroke+delta/.95)
+	if stroke>=1:work("belly_rails",turning)
+	else:_show("belly_rails")
+
+func _slide(pose: Transform3D, sid: String, recipe: Dictionary) -> Transform3D:
+	var amount := 0.0
+	if turning=="plate_pull0":amount = stroke
+	elif turning=="rail_return":amount = 1-stroke
+	elif made.has("plate_pull0") and not made.has("rail_return"):amount = 1
+	if amount<=0:return pose
+	var lot := int(recipe.slides.get(sid,0))
+	var travel := .8*amount if lot==2 else maxf(0,.8*amount-.4) if lot==1 else 0.0
+	pose.origin += Vector3(0,-1,.375)*travel
+	if sid.begins_with("CH-965__"):
+		pose.basis = Basis(Vector3.RIGHT,travel/.0135)*pose.basis
+	if sid.begins_with("CH-970-B__"):
+		pose.basis = Basis(Vector3.RIGHT,-.8*amount/.038)*pose.basis
+	var release := minf(1,minf(amount,1-amount)*40)
+	if sid.begins_with("CH-972__") or sid.begins_with("D-06025__"):
+		pose.origin.z += .010*release
+	if sid.begins_with("CH-973-") or sid.begins_with("D-04030__"):
+		var pivot := Vector3(0,-.156,.118)
+		var turn := Basis(Vector3.RIGHT,-.10*release)
+		pose.origin = pivot+turn*(pose.origin-pivot)
+		pose.basis = turn*pose.basis
+	return pose

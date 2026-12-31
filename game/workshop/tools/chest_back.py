@@ -49,6 +49,7 @@ PAGES = [
     ('belly_rails', 'shaft', 'Slide the shaft through the arms, springs, lever and tabs.', 'Slide', 'CH-973-B'),
     ('belly_rails', 'cpins', 'Tap the seven pins through the arms, tabs and lever.', 'Tap', 'D-04030'),
     ('belly_rails', 'parms', 'Fit both cups and rubber rings. Screw the panel arms onto the hooks.', 'Tighten', 'C-12050'),
+    ('belly_rails', 'pull0', 'Pull the bottom strap until both slides lock. Hold the thumb tab to return the slides.', 'Pull', ''),
 ]
 
 
@@ -116,7 +117,14 @@ def build(chest, steps, units):
         if key in ("middle","fixed"):
             group = ids[:2]
         assert group, key
-        if key != "b6":
+        if key == "pull0":
+            for code, number, action in ((command,"CH-996-L","Pull"), ("rail_return","CH-973-E","Hold")):
+                target = next(s for s in slots if s.startswith(number+"__"))
+                drive["trials"][code] = dict(target=target, requires=before, verb=action)
+                actions.append(operate(code))
+            command = "rail_return"
+            group = []
+        elif key != "b6":
             drive["trials"][command] = dict(target=group[-1], requires=before, verb=verb)
             actions.append(operate(command))
         else:
