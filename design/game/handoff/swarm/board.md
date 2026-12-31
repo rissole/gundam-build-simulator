@@ -5,6 +5,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**STOPPED by the user, 31 December, evening, to get the tests under control. Nothing runs; start nothing. Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.**
+
 **State of 31 December, 9:50 AEDT.** Main is at **merge 68 `b96952166`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**, 68 **the shoulder cup, the head's arms and top**, tests in 24 parts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **Priority (user, 31 Dec): "i still want the chest and power core prioritised on the robot before the head".** Free lanes go to the chest, in the order of `design/torso/chest/direction.md`; the head after. **The head is paused with its own pickup page: [HEAD-resume.md](HEAD-resume.md).**
