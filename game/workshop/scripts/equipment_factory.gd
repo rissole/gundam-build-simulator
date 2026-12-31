@@ -74,6 +74,9 @@ func _init(workshop: Node) -> void:
 		_row("engine_frame",preload("res://scripts/engine_frame.gd"),53,53,_setup_with_cart),
 		_row("head_stand",preload("res://scripts/head_stand.gd"),54,54,_setup_plain),
 		_row("head_hoist",preload("res://scripts/head_hoist.gd"),55,55,_setup_plain),
+		_row("left_hub_drive",preload("res://scripts/hub_drive.gd"),57,57,_setup_left),
+		_row("left_socket_fork",preload("res://scripts/socket_fork.gd"),58,58,_setup_left),
+		_row("left_cup_tools",preload("res://scripts/cup_tools.gd"),59,59,_setup_left),
 		_row("cup_tools",preload("res://scripts/cup_tools.gd"),56,56,_setup_plain),
 		_row("cockpit_work",preload("res://scripts/cockpit_work.gd"),57,57,_setup_cockpit),
 		_row("dock_gauge",preload("res://scripts/dock_gauge.gd"),58,58,_setup_plain),
@@ -117,6 +120,9 @@ func build(wanted: Array) -> void:
 
 func _setup_cockpit(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("chest_lift"))
+
+func _setup_left(item: Node3D, _id: String, _made: Dictionary) -> void:
+	item.setup(game,"left_")
 
 func _setup_plain(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game)

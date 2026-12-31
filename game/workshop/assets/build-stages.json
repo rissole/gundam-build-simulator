@@ -367,6 +367,76 @@
       "you_do": "Close the hull, line the walls and fit the handles."
     },
     {
+      "id": "left_chest_hub_motor",
+      "title": "Left shoulder motor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder motor on stand D, try the brake and run the sun gear."
+    },
+    {
+      "id": "left_chest_turn",
+      "title": "Left shoulder joint",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder joint on the socket stand, fit the motor and try the brake."
+    },
+    {
+      "id": "left_chest_cup",
+      "title": "Left shoulder cup",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
+    },
+    {
+      "id": "left_chest_bearing",
+      "title": "Left shoulder bearing",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Turn the cup over, fit the bronze liners and grease the bearing."
+    },
+    {
+      "id": "left_chest_halves",
+      "title": "Left retaining ring",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower both halves onto the timbers, fit the liners and keys and press in the dust lips."
+    },
+    {
+      "id": "left_chest_trial",
+      "title": "Left ring trial",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Test the ring with the crane and close the cup."
+    },
+    {
+      "id": "left_chest_rack",
+      "title": "Left ring transfer",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Hang both halves on the socket peg and lock them onto the travelling rack."
+    },
+    {
+      "id": "left_chest_spine",
+      "title": "Left shoulder spine",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the spine and clamp the bridge."
+    },
+    {
+      "id": "left_chest_forks",
+      "title": "Left motor forks",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the forks and lock the pins."
+    },
+    {
+      "id": "left_chest_plugs",
+      "title": "Left shoulder plugs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Connect both leads and lock the plugs."
+    },
+    {
       "id": "back_right",
       "title": "Right back plate",
       "group": "torso",

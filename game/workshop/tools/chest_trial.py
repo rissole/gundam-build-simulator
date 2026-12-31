@@ -35,7 +35,7 @@ def build(chest, joint, steps, rests, items):
     for half in HALVES:
         for suffix in ("_rim","_peg","_saddle"):
             rests[half+suffix] = dict(assemblies=[half], assembly_ids=[half])
-    rests["trial_hook"] = dict(assemblies=HALVES+["socket_ball"], assembly_ids=HALVES+["socket_ball"])
+    rests["socket_sling"] = dict(assemblies=HALVES+["socket_ball"], assembly_ids=HALVES+["socket_ball"])
     mech = joint["joint"]
     before, gate = mech["trials"]["glide"], "glide"
     context = ["CH-811__001"]

@@ -103,3 +103,18 @@ def build(chest,steps,trip):
         chapter.extend([[ident,n] for ident in HALVES])
     steps[STAGE]=[TITLE,chapter]
     return defs,parents,supports
+
+
+def proof_routes(ball):
+    """Re-use the original eyes. Translate the flat halves by their common
+    bore centre, keeping the open side facing the ball on the way down."""
+    for i, command in enumerate(("lower_first", "lower_second")):
+        half = route(i)
+        sign = 1 if i else -1
+        half.update(task="trial_"+command, position=half["seat"], support=half["receiver_support"],
+                    receiver_support=HALVES[i]+"_rim", trial=command,
+                    seat=[round(-.238482+sign*.039018,6),1.46735,round(6.03+sign*.169984,6)])
+        yield half
+    # The bowl bears the ball throughout. There is no free flight.
+    yield dict(ball, task="trial_pull", trial="hook_ball", position=ball["seat"],
+               support=ball["receiver_support"], receiver_support=ball["support"], seat=[ball["seat"][0],1.30235,ball["seat"][2]])

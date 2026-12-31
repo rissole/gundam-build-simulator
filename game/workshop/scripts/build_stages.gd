@@ -107,6 +107,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_foot_stage_errors(errors,stage)
 		errors.append_array(game.equipment.state_gate_errors())
 		return errors
+	var shoulder := "left_" if stage.begins_with("left_chest_") else ""
 	match stage:
 		"hip_frame":
 			_location(errors,"pelvis","support:bulky_fixture")
@@ -276,23 +277,33 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
-		"chest_rack":
-			_need(errors,_equipment("socket_fork")._done("press_cap"),"Finish the socket")
-		"chest_spine":
-			_need(errors,_equipment("socket_fork")._done("stow"),"Finish the socket")
-		"chest_forks":
-			_need(errors,_equipment("socket_fork")._done("bridge_screws"),"Finish the socket")
-		"chest_plugs":
-			_need(errors,_equipment("socket_fork")._done("snap_pins"),"Finish the socket")
-		"chest_trial":
-			for half in ["socket_half_1","socket_half_2"]:_need(errors,game.model.milestone(half,"ready"),"Finish the ring")
-		"chest_halves":
+		"left_chest_hub_motor":
+			_need(errors,_equipment("socket_fork")._done("collar"),"Finish the first shoulder")
+		"chest_rack","left_chest_rack":
+			_need(errors,_equipment(shoulder+"socket_fork")._done("press_cap"),"Finish the socket")
+		"chest_spine","left_chest_spine":
+			_need(errors,_equipment(shoulder+"socket_fork")._done("stow"),"Finish the socket")
+		"chest_forks","left_chest_forks":
+			_need(errors,_equipment(shoulder+"socket_fork")._done("bridge_screws"),"Finish the socket")
+		"chest_plugs","left_chest_plugs":
+			_need(errors,_equipment(shoulder+"socket_fork")._done("snap_pins"),"Finish the socket")
+		"chest_trial","left_chest_trial":
+			for half in [shoulder+"socket_half_1",shoulder+"socket_half_2"]:_need(errors,game.model.milestone(half,"ready"),"Finish the ring")
+		"chest_halves","left_chest_halves":
 			_location(errors,"socket_ball","support:ball_bowl")
-			_need(errors,_equipment("socket_fork")._done("glide"),"Push the ball handle")
-			for half in ["socket_half_1","socket_half_2"]:_location(errors,half,"support:"+half+"_rack")
-		"chest_bearing":
-			_location(errors,"chest_turn","support:turn_stand")
-			_need(errors,model.milestone("chest_turn","cup_set"),"Fasten the cup")
+			_need(errors,_equipment(shoulder+"socket_fork")._done("glide"),"Push the ball handle")
+			for half in [shoulder+"socket_half_1",shoulder+"socket_half_2"]:_location(errors,half,"support:"+half+"_rack")
+		"chest_bearing","left_chest_bearing":
+			_location(errors,shoulder+"chest_turn","support:"+shoulder+"turn_stand")
+			_need(errors,model.milestone(shoulder+"chest_turn","cup_set"),"Fasten the cup")
+		"chest_cup","left_chest_cup":
+			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
+			_location(errors,shoulder+"chest_turn","support:"+shoulder+"turn_stand")
+			_need(errors,model.milestone(shoulder+"chest_turn","ready"),"Lock the shoulder joint")
+			_location(errors,shoulder+"chest_cup","support:"+shoulder+"cup_rack")
+		"chest_turn","left_chest_turn":
+			_location(errors,shoulder+"chest_hub_motor","station:prep4")
+			_need(errors,_equipment(shoulder+"hub_drive").manual_proves({"owner":shoulder+"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
 		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":
 			_location(errors,stage,"loose")
 		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","back_right","back_left","belly_rails","belly_plates","belly_panel","belly_covers","top_nose":
@@ -311,14 +322,6 @@ func stage_errors(stage: String) -> Array[String]:
 			if section!="vanes":
 				var test := "try-vanes" if section=="fan" else "try-fan"
 				_need(errors,_equipment("intake_drive").manual_proves({"owner":id,"turned":owner+"_"+test}),"Test the intake")
-		"chest_cup":
-			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
-			_location(errors,"chest_turn","support:turn_stand")
-			_need(errors,model.milestone("chest_turn","ready"),"Lock the shoulder joint")
-			_location(errors,"chest_cup","support:cup_rack")
-		"chest_turn":
-			_location(errors,"chest_hub_motor","station:prep4")
-			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
 		"chest_dock_rails","chest_dock_power":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Hang the ring" if stage=="chest_dock_rails" else "Fit the rails")
@@ -441,6 +444,7 @@ func stage_errors(stage: String) -> Array[String]:
 func complete(stage: String) -> String:
 	var errors=stage_errors(stage)
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
+	var shoulder := "left_" if stage.begins_with("left_chest_") else ""
 	match stage:
 		"orientation":return _orientation()
 		"arm_lines":return _arm_ready(stage,"lines.10")
@@ -504,9 +508,16 @@ func complete(stage: String) -> String:
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
-		"chest_hub_motor":return _shoulder_motor()
-		"chest_turn":return _shoulder_joint()
-		"chest_cup":return _finish_cup()
+		"chest_hub_motor","left_chest_hub_motor":return _shoulder_motor(shoulder)
+		"chest_turn","left_chest_turn":return _shoulder_joint(shoulder)
+		"chest_cup","left_chest_cup":return _finish_cup(shoulder)
+		"chest_bearing","left_chest_bearing":return _bearing(shoulder)
+		"chest_trial","left_chest_trial":return _socket_pages(31,34,shoulder)
+		"chest_rack","left_chest_rack":return _socket_pages(34,36,shoulder)
+		"chest_spine","left_chest_spine":return _socket_pages(36,41,shoulder)
+		"chest_forks","left_chest_forks":return _socket_pages(41,44,shoulder)
+		"chest_plugs","left_chest_plugs":return _socket_pages(44,47,shoulder)
+		"chest_halves","left_chest_halves":return _ring_halves(shoulder)
 		"cockpit_wheels":return supply_cockpit(stage)
 		"cockpit_cage":return supply_cockpit(stage)
 		"cockpit_panels":return supply_cockpit(stage)
@@ -516,13 +527,6 @@ func complete(stage: String) -> String:
 		"cockpit_windows":return supply_cockpit(stage)
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
-		"chest_bearing":return _bearing()
-		"chest_trial":return _socket_pages(31,34)
-		"chest_rack":return _socket_pages(34,36)
-		"chest_spine":return _socket_pages(36,41)
-		"chest_forks":return _socket_pages(41,44)
-		"chest_plugs":return _socket_pages(44,47)
-		"chest_halves":return _ring_halves()
 		"front_frame","front_plates","front_left","front_tunnel","front_join","top_frame","top_roof","top_collar","back_right","back_left","belly_rails","belly_plates","belly_panel","belly_covers","top_nose":return supply_armour(stage)
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
@@ -1248,9 +1252,9 @@ func _pass_base_over() -> String:
 	return ""
 
 ## Leave the tested motor on D until the stand takes it.
-func _shoulder_motor() -> String:
-	var id := "chest_hub_motor"
-	var drive := _equipment("hub_drive")
+func _shoulder_motor(side := "") -> String:
+	var id := side+"chest_hub_motor"
+	var drive := _equipment(side+"hub_drive")
 	var error: String = game.automation.suspend_at_station(id,"prep4")
 	if not error.is_empty():return error
 	for page in game.runtime.definition(id).manual:
@@ -1263,50 +1267,52 @@ func _shoulder_motor() -> String:
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
 	return ""
 
-func close_cup() -> String:
-	var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
+func close_cup(side := "") -> String:
+	var error: String = game.model.transfer_supported_assembly(side+"chest_cup",side+"cup_rack",side+"cup_trestles")
 	if not error.is_empty():return error
-	_fill("chest_cup")
-	_equipment("cup_tools").work("chest_cup","tighten")
+	_fill(side+"chest_cup")
+	_equipment(side+"cup_tools").work(side+"chest_cup","tighten")
 	return ""
 
-func cup_saddle() -> String:
-	var error := close_cup()
+func cup_saddle(side := "") -> String:
+	var error := close_cup(side)
 	if not error.is_empty():return error
-	for page in game.runtime.definition("chest_turn").manual.slice(17,23):
-		_fill("chest_turn",page.slots)
-	return "" if game.model.milestone("chest_turn","saddle_set") else "Fasten the saddle"
+	var issue := _socket_pages(17,23,side)
+	if not issue.is_empty():return issue
+	return "" if game.model.milestone(side+"chest_turn","saddle_set") else "Fasten the saddle"
 
-func _finish_cup() -> String:
-	var error := cup_saddle()
+func _finish_cup(side := "") -> String:
+	var error := cup_saddle(side)
 	if not error.is_empty():return error
-	var stand := _equipment("socket_fork")
+	var stand := _equipment(side+"socket_fork")
 	_observe(stand,"cup_up")
-	stand.work("chest_turn","cup_up")
-	error = game.model.transfer_supported_assembly("chest_cup","cup_trestles","crane_rigging")
+	stand.work(side+"chest_turn","cup_up")
+	error = game.model.transfer_supported_assembly(side+"chest_cup",side+"cup_trestles","crane_rigging")
 	if not error.is_empty():return error
-	var result: Dictionary = game.model.install_supported("chest_turn","chest_cup","chest_cup","crane_rigging")
+	var result: Dictionary = game.model.install_supported(side+"chest_turn",side+"chest_cup",side+"chest_cup","crane_rigging")
 	if not result.ok:return result.error
-	game.runtime.mount("chest_turn","chest_cup","chest_cup")
-	game.refresh_assembly_collision("chest_turn")
-	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
-	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+	game.runtime.mount(side+"chest_turn",side+"chest_cup",side+"chest_cup")
+	game.refresh_assembly_collision(side+"chest_turn")
+	error = _socket_pages(24,25,side)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(side+"chest_turn","cup_set") else "Fasten the cup"
 
-func _socket_pages(first: int, end: int) -> String:
-	var stand := _equipment("socket_fork")
-	for page in game.runtime.definition("chest_turn").manual.slice(first,end):
+func _socket_pages(first: int, end: int, side := "") -> String:
+	var stand := _equipment(side+"socket_fork")
+	for page in game.runtime.definition(side+"chest_turn").manual.slice(first,end):
 		for row in page.objectives:
-			if row.op=="operate":
+			if row.op=="operate" and row.machine==stand.equipment_id:
 				_observe(stand,row.command)
-				stand.work("chest_turn",row.command)
+				stand.work(side+"chest_turn",row.command)
 				if not stand._done(row.command):return stand.command_label(row.command)
-			else:_fill("chest_turn",row.slots)
-	game.refresh_assembly_collision("chest_turn")
+			elif row.op=="fit":_fill(side+"chest_turn",row.slots)
+			elif row.op=="seat":_fill(side+"chest_turn",[row.slot])
+	game.refresh_assembly_collision(side+"chest_turn")
 	return ""
 
-func _ring_halves() -> String:
+func _ring_halves(side := "") -> String:
 	for index in 3:
-		for id in ["socket_half_1","socket_half_2"]:
+		for id in [side+"socket_half_1",side+"socket_half_2"]:
 			if index==0:
 				var error: String = game.model.transfer_supported_assembly(id,id+"_rack",id+"_bed")
 				if not error.is_empty():return error
@@ -1315,19 +1321,20 @@ func _ring_halves() -> String:
 			if index==2 and not game.model.milestone(id,"ready"):return "Press in the dust lip"
 	return ""
 
-func _bearing() -> String:
-	var stand := _equipment("socket_fork")
-	for page in game.runtime.definition("chest_turn").manual.slice(25,30):
+func _bearing(side := "") -> String:
+	var stand := _equipment(side+"socket_fork")
+	for page in game.runtime.definition(side+"chest_turn").manual.slice(25,30):
 		for row in page.objectives:
-			if row.op=="operate":
+			if row.op=="operate" and row.machine==stand.equipment_id:
 				_observe(stand,row.command)
-				stand.work("chest_turn",row.command)
-			else:_fill("chest_turn",row.slots)
+				stand.work(side+"chest_turn",row.command)
+			elif row.op=="fit":_fill(side+"chest_turn",row.slots)
+			elif row.op=="seat":_fill(side+"chest_turn",[row.slot])
 	if not stand._done("bleed"):return "Turn the bleed screw"
 	var error: String = game.model.transfer_supported_assembly("socket_ball","ball_cradle","ball_bowl")
 	if not error.is_empty():return error
 	_observe(stand,"glide")
-	stand.work("chest_turn","glide")
+	stand.work(side+"chest_turn","glide")
 	return "" if stand._done("glide") else "Push the ball handle"
 
 func supply_armour(stage: String, count := 100) -> String:
@@ -1404,15 +1411,15 @@ func supply_intake(stage: String, count: int = 28) -> String:
 			if not drive.made.has(row.command):return "Finish "+row.command
 	return ""
 
-func _shoulder_joint() -> String:
-	var id := "chest_turn"
-	var stand := _equipment("socket_fork")
+func _shoulder_joint(side := "") -> String:
+	var id := side+"chest_turn"
+	var stand := _equipment(side+"socket_fork")
 	for page in game.runtime.definition(id).manual.slice(0,17):
 		for row in page.objectives:
 			if row.op=="seat":
-				var error := _mount_cylinder("chest_hub_motor",id,"motor")
+				var error := _mount_cylinder(side+"chest_hub_motor",id,"motor")
 				if not error.is_empty():return error
-			elif row.op=="operate":
+			elif row.op=="operate" and row.machine==stand.equipment_id:
 				_observe(stand,row.command)
 				if row.has("slots"):_fill(id,row.slots)
 				stand.work(id,row.command)

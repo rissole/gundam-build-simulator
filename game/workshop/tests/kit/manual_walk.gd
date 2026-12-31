@@ -420,7 +420,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive":
+		"armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

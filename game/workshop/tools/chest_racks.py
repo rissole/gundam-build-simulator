@@ -294,11 +294,11 @@ def socket_row():
         stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
         row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
         if number == "CH-805":
-            row["trips"] = ["socket_saddle"]
+            row["trips"] = ["socket_saddle","left_socket_saddle"]
         if number == "CH-811":
             # Clear the 120 mm magnet on the first rim, leaving 6 mm to the back petal.
             row["stock"][1][0] += .024
-            row["trips"] = ["socket_rim"]
+            row["trips"] = ["socket_rim","left_socket_rim"]
         row.update(size=size, mesh_bounds=True)
         result.append(row)
         x += count*spacing
@@ -307,7 +307,7 @@ def socket_row():
 
 def halves():
     return [place("CH-841","chest_rack_c2","back",[[30.39+i*.78,BED,5.68] for i in range(4)],
-                  LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2"])]
+                  LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"])]
 
 
 # Short return beside A. Stand the door sheets edge-on in separate slots.

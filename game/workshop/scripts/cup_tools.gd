@@ -3,17 +3,24 @@ extends CraneParticipant
 ## as one assembly. The rim is also the frame for the eight screws.
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Copy = preload("res://scripts/finished_copy.gd")
-const ID = "chest_cup"
-const BED = "support:cup_trestles"
-const RACK = "support:cup_rack"
+var ID := "chest_cup"
+var BED := "support:cup_trestles"
+var RACK := "support:cup_rack"
 var screws := []
 var stroke := 0.0
-const HALVES = ["socket_half_1","socket_half_2"]
+var HALVES := ["socket_half_1","socket_half_2"]
 var timbers: StaticBody3D
 
-func setup(workshop: Node) -> void:
+var side := ""
+
+func setup(workshop: Node, prefix := "") -> void:
+	side = prefix
+	ID = side+ID
+	BED = "support:"+side+"cup_trestles"
+	RACK = "support:"+side+"cup_rack"
+	HALVES = [side+"socket_half_1",side+"socket_half_2"]
 	game = workshop
-	equipment_id = "cup_tools"
+	equipment_id = side+"cup_tools"
 	if not game.model.assemblies.has(ID):return
 	timbers = StaticBody3D.new()
 	add_child(timbers)
@@ -47,7 +54,7 @@ func _sync() -> void:
 	if _where() not in [RACK,BED]:return
 	var body: AnimatableBody3D = game.runtime.node(ID)
 	if not is_instance_valid(body):return
-	var flight: Dictionary = Layout.layout().crane.tasks.socket_rim
+	var flight: Dictionary = Layout.layout().crane.tasks[side+"socket_rim"]
 	var at: Transform3D = Layout.authored_pose(flight.receiver_pose if _where()==BED else flight.source_pose)
 	if body.visible and body.collision_layer==PhysicsLayers.LOOSE_PARTS and body.global_transform.is_equal_approx(at):return
 	body.visible = true
@@ -71,30 +78,33 @@ func _halves() -> void:
 
 func physics(_delta: float) -> void:
 	if timbers==null:return
-	var ready: bool = game.equipment.get_equipment("socket_fork")._done("glide")
+	var ready: bool = game.equipment.get_equipment(side+"socket_fork")._done("glide")
+	if side.is_empty() and game.equipment.get_equipment("socket_fork")._done("stow"):ready = false
 	if ready==timbers.visible:return
 	timbers.visible = ready
 	timbers.collision_layer = PhysicsLayers.WORLD if ready else 0
 
 func start_error(uid: String) -> String:
-	if uid=="socket_ball" and game.equipment.get_equipment("socket_fork")._done("glide"):return "Use the trial hoist"
+	if not side.is_empty() and not game.equipment.get_equipment("socket_fork")._done("collar"):return "Finish the first shoulder"
+	if uid=="socket_ball" and game.equipment.get_equipment(side+"socket_fork")._done("glide"):return "Finish the ring"
 	return ""
 
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	if _uid=="socket_ball" and _destination=="ball_cradle":return ""
 	if _uid in HALVES:
-		if not game.equipment.get_equipment("socket_fork")._done("glide"):return "Push the ball handle"
+		if not game.equipment.get_equipment(side+"socket_fork")._done("glide"):return "Push the ball handle"
 		if _uid==HALVES[1] and not game.model.milestone(HALVES[0],"lined"):return "Fit the first liner"
 		return ""
 	if _uid=="socket_ball":
 		if not start_error(_uid).is_empty():return start_error(_uid)
-		return "" if game.equipment.get_equipment("socket_fork")._done("bleed") else "Turn the bleed screw"
+		return "" if game.equipment.get_equipment(side+"socket_fork")._done("bleed") else "Turn the bleed screw"
 	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
-	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"
+	return "" if game.model.milestone(side+"chest_turn","ready") else "Lock the shoulder joint"
 
 func seat_holds(_uid: String = "") -> bool:return _uid in HALVES
 
 func source_error(_uid: String = "") -> String:
-	return "" if game.equipment.get_equipment("socket_fork")._done("cup_up") else "Turn the saddle"
+	return "" if game.equipment.get_equipment(side+"socket_fork")._done("cup_up") else "Turn the saddle"
 
 func retention_error(_uid: String = "") -> String:
 	var crane: Node = game.equipment.get_equipment("service_crane")
@@ -103,7 +113,7 @@ func retention_error(_uid: String = "") -> String:
 	return ""
 
 func release_error(_uid: String = "") -> String:
-	if game.model.assemblies[ID].parent!="chest_turn" or game.model.milestone("chest_turn","cup_set"):return ""
+	if game.model.assemblies[ID].parent!=side+"chest_turn" or game.model.milestone(side+"chest_turn","cup_set"):return ""
 	var remaining := retention_error()
 	return "Fasten the cup" if remaining.is_empty() else remaining
 

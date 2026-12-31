@@ -91,6 +91,18 @@
       "socket_ball",
       "socket_half_1",
       "socket_half_2",
+      "trial_lower_first",
+      "trial_lower_second",
+      "trial_pull",
+      "left_socket_rim",
+      "left_socket_saddle",
+      "left_socket_crown",
+      "left_socket_ball",
+      "left_socket_half_1",
+      "left_socket_half_2",
+      "left_trial_lower_first",
+      "left_trial_lower_second",
+      "left_trial_pull",
       "pilot_door",
       "panel_ch_901_001",
       "panel_ch_903_001",
@@ -3209,6 +3221,284 @@
           },
           "lamp_offsets": []
         },
+        "trial_lower_first": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.65,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "trial_lower_second": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.65,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "trial_pull": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.77535,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.8
+          },
+          "lamp_offsets": []
+        },
+        "left_socket_rim": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.621646,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "left_socket_saddle": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.81,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "left_socket_crown": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.968939,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 1.0
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "left_socket_ball": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.051,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.8
+          },
+          "lamp_offsets": []
+        },
+        "left_socket_half_1": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.85,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "left_socket_half_2": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.85,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "left_trial_lower_first": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.65,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "left_trial_lower_second": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.65,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "left_trial_pull": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.77535,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.8
+          },
+          "lamp_offsets": []
+        },
         "pilot_door": {
           "side": [
             -1.0,
@@ -3496,6 +3786,18 @@
           "ball_cradle",
           "socket_half_1_rack",
           "socket_half_2_rack",
+          "socket_half_1_bed",
+          "socket_half_2_bed",
+          "ball_bowl",
+          "left_cup_rack",
+          "left_socket_saddle_rack",
+          "left_cup_trestles",
+          "ball_cradle",
+          "left_socket_half_1_rack",
+          "left_socket_half_2_rack",
+          "left_socket_half_1_bed",
+          "left_socket_half_2_bed",
+          "ball_bowl",
           "pilot_door_rack",
           "panel_ch_901_001_rack",
           "panel_ch_903_001_rack",
@@ -18995,6 +19297,1280 @@
           ]
         ]
       },
+      "trial_lower_first": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "socket_half_1",
+        "owner": "socket_half_1",
+        "slot": "",
+        "source_support": "socket_half_1_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "socket_half_1_rim",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.2775,
+            1.46735,
+            5.860016
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          [
+            -5.539018,
+            5.0,
+            20.054984
+          ],
+          [
+            -0.2775,
+            5.0,
+            5.290016
+          ],
+          [
+            -0.2775,
+            1.47935,
+            5.290016
+          ],
+          [
+            -0.2775,
+            1.46735,
+            5.860016
+          ]
+        ],
+        "trial": "lower_first"
+      },
+      "trial_lower_second": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "socket_half_2",
+        "owner": "socket_half_2",
+        "slot": "",
+        "source_support": "socket_half_2_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "socket_half_2_rim",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.199464,
+            1.46735,
+            6.199984
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          [
+            -5.460982,
+            5.0,
+            19.315016
+          ],
+          [
+            -0.199464,
+            5.0,
+            6.769984
+          ],
+          [
+            -0.199464,
+            1.47935,
+            6.769984
+          ],
+          [
+            -0.199464,
+            1.46735,
+            6.199984
+          ]
+        ],
+        "trial": "lower_second"
+      },
+      "trial_pull": {
+        "title": "Test ball",
+        "payload": "assembly",
+        "load_uid": "socket_ball",
+        "owner": "socket_ball",
+        "slot": "",
+        "source_support": "ball_bowl",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "ball_cradle",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "ball_eye": [
+            0,
+            0.723,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -0.238482,
+            1.29535,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.238482,
+            1.30235,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.45
+        },
+        "route_positions": [
+          [
+            -0.238482,
+            1.29535,
+            6.03
+          ],
+          [
+            -0.238482,
+            5.0,
+            6.03
+          ],
+          [
+            -0.238482,
+            5.0,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.75235,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.30235,
+            6.03
+          ]
+        ],
+        "trial": "hook_ball"
+      },
+      "left_socket_rim": {
+        "title": "Rim",
+        "payload": "assembly",
+        "load_uid": "left_chest_cup",
+        "owner": "left_chest_cup",
+        "slot": "",
+        "source_support": "left_cup_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "left_cup_trestles",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "rim_front": [
+            -0.029081,
+            0.110293,
+            -0.448
+          ],
+          "rim_back": [
+            -0.029081,
+            0.110293,
+            0.448
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.685455,
+            0.351939,
+            25.104
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.5004550000000005,
+            1.071939,
+            19.685000000000002
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.685455,
+            0.351939,
+            25.104
+          ],
+          [
+            -5.685455,
+            5.0,
+            25.104
+          ],
+          [
+            -5.500455,
+            5.0,
+            19.685
+          ],
+          [
+            -5.500455,
+            1.571939,
+            19.685
+          ],
+          [
+            -5.500455,
+            1.071939,
+            19.685
+          ]
+        ],
+        "hand": "left_"
+      },
+      "left_socket_saddle": {
+        "title": "Saddle",
+        "payload": "part",
+        "load_uid": "CH-805__002",
+        "owner": "left_chest_turn",
+        "slot": "CH-805__002",
+        "source_support": "left_socket_saddle_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "secured": {
+          "milestone": "saddle_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "front": [
+            0.115,
+            0,
+            -0.21
+          ],
+          "back": [
+            0.115,
+            0,
+            0.21
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.865,
+            0.35000000000000003,
+            29.62
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            90
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.07,
+            1.4425,
+            4.83
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            90
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.865,
+            0.35,
+            29.62
+          ],
+          [
+            -5.865,
+            5.0,
+            29.62
+          ],
+          [
+            -6.07,
+            5.0,
+            4.83
+          ],
+          [
+            -6.07,
+            1.9425,
+            4.83
+          ],
+          [
+            -6.07,
+            1.4425,
+            4.83
+          ]
+        ],
+        "hand": "left_"
+      },
+      "left_socket_crown": {
+        "title": "Shoulder cup",
+        "payload": "assembly",
+        "load_uid": "left_chest_cup",
+        "owner": "left_chest_turn",
+        "slot": "left_chest_cup",
+        "source_support": "left_cup_trestles",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "secured": {
+          "milestone": "cup_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "crown_eye": [
+            -0.129,
+            0.483,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5004550000000005,
+            1.071939,
+            19.685000000000002
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.323936,
+            0.888589,
+            4.83
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "distance": 0.65
+        },
+        "route_positions": [
+          [
+            -5.500455,
+            1.071939,
+            19.685
+          ],
+          [
+            -5.500455,
+            5.0,
+            19.685
+          ],
+          [
+            -4.673936,
+            5.0,
+            4.83
+          ],
+          [
+            -4.673936,
+            0.888589,
+            4.83
+          ],
+          [
+            -5.323936,
+            0.888589,
+            4.83
+          ]
+        ],
+        "hand": "left_",
+        "source_equipment": "left_cup_tools"
+      },
+      "left_socket_ball": {
+        "title": "Test ball",
+        "payload": "assembly",
+        "load_uid": "socket_ball",
+        "owner": "socket_ball",
+        "slot": "",
+        "source_support": "ball_cradle",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "ball_bowl",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "ball_eye": [
+            0,
+            0.723,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.796518,
+            1.29535,
+            4.83
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.45
+        },
+        "route_positions": [
+          [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          [
+            -4.67,
+            5.0,
+            24.06
+          ],
+          [
+            -6.796518,
+            5.0,
+            4.83
+          ],
+          [
+            -6.796518,
+            1.74535,
+            4.83
+          ],
+          [
+            -6.796518,
+            1.29535,
+            4.83
+          ]
+        ],
+        "hand": "left_"
+      },
+      "left_socket_half_1": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "left_socket_half_1",
+        "owner": "left_socket_half_1",
+        "slot": "",
+        "source_support": "left_socket_half_1_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "left_socket_half_1_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.719018,
+            0.37,
+            32.019984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.719018,
+            0.37,
+            32.019984
+          ],
+          [
+            -5.719018,
+            5.0,
+            32.019984
+          ],
+          [
+            -5.539018,
+            5.0,
+            20.054984
+          ],
+          [
+            -5.539018,
+            1.67,
+            20.054984
+          ],
+          [
+            -5.539018,
+            1.17,
+            20.054984
+          ]
+        ],
+        "hand": "left_"
+      },
+      "left_socket_half_2": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "left_socket_half_2",
+        "owner": "left_socket_half_2",
+        "slot": "",
+        "source_support": "left_socket_half_2_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "left_socket_half_2_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.640982,
+            0.37,
+            32.660016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.640982,
+            0.37,
+            32.660016
+          ],
+          [
+            -5.640982,
+            5.0,
+            32.660016
+          ],
+          [
+            -5.460982,
+            5.0,
+            19.315016
+          ],
+          [
+            -5.460982,
+            1.67,
+            19.315016
+          ],
+          [
+            -5.460982,
+            1.17,
+            19.315016
+          ]
+        ],
+        "hand": "left_"
+      },
+      "left_trial_lower_first": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "left_socket_half_1",
+        "owner": "left_socket_half_1",
+        "slot": "",
+        "source_support": "left_socket_half_1_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "left_socket_half_1_rim",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.835536,
+            1.46735,
+            4.660016
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          [
+            -5.539018,
+            5.0,
+            20.054984
+          ],
+          [
+            -6.835536,
+            5.0,
+            4.090016
+          ],
+          [
+            -6.835536,
+            1.47935,
+            4.090016
+          ],
+          [
+            -6.835536,
+            1.46735,
+            4.660016
+          ]
+        ],
+        "hand": "left_",
+        "trial": "lower_first"
+      },
+      "left_trial_lower_second": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "left_socket_half_2",
+        "owner": "left_socket_half_2",
+        "slot": "",
+        "source_support": "left_socket_half_2_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "left_socket_half_2_rim",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.7575,
+            1.46735,
+            4.999984
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          [
+            -5.460982,
+            5.0,
+            19.315016
+          ],
+          [
+            -6.7575,
+            5.0,
+            5.569984
+          ],
+          [
+            -6.7575,
+            1.47935,
+            5.569984
+          ],
+          [
+            -6.7575,
+            1.46735,
+            4.999984
+          ]
+        ],
+        "hand": "left_",
+        "trial": "lower_second"
+      },
+      "left_trial_pull": {
+        "title": "Test ball",
+        "payload": "assembly",
+        "load_uid": "socket_ball",
+        "owner": "socket_ball",
+        "slot": "",
+        "source_support": "ball_bowl",
+        "support": "crane_rigging",
+        "receiver_equipment": "left_cup_tools",
+        "receiver_support": "ball_cradle",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "ball_eye": [
+            0,
+            0.723,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -6.796518,
+            1.29535,
+            4.83
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.796518,
+            1.30235,
+            4.83
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.45
+        },
+        "route_positions": [
+          [
+            -6.796518,
+            1.29535,
+            4.83
+          ],
+          [
+            -6.796518,
+            5.0,
+            4.83
+          ],
+          [
+            -6.796518,
+            5.0,
+            4.83
+          ],
+          [
+            -6.796518,
+            1.75235,
+            4.83
+          ],
+          [
+            -6.796518,
+            1.30235,
+            4.83
+          ]
+        ],
+        "hand": "left_",
+        "trial": "hook_ball"
+      },
       "pilot_door": {
         "title": "Cockpit door",
         "payload": "assembly",
@@ -19185,6 +20761,18 @@
       "socket_ball",
       "socket_half_1",
       "socket_half_2",
+      "trial_lower_first",
+      "trial_lower_second",
+      "trial_pull",
+      "left_socket_rim",
+      "left_socket_saddle",
+      "left_socket_crown",
+      "left_socket_ball",
+      "left_socket_half_1",
+      "left_socket_half_2",
+      "left_trial_lower_first",
+      "left_trial_lower_second",
+      "left_trial_pull",
       "pilot_door",
       "panel_ch_901_001",
       "panel_ch_903_001",
@@ -34370,7 +35958,8 @@
             0.3
           ],
           "trips": [
-            "socket_rim"
+            "socket_rim",
+            "left_socket_rim"
           ],
           "mesh_bounds": true
         },
@@ -34495,7 +36084,8 @@
             0.18
           ],
           "trips": [
-            "socket_saddle"
+            "socket_saddle",
+            "left_socket_saddle"
           ],
           "mesh_bounds": true
         },
@@ -34543,7 +36133,9 @@
           ],
           "trips": [
             "socket_half_1",
-            "socket_half_2"
+            "socket_half_2",
+            "left_socket_half_1",
+            "left_socket_half_2"
           ]
         },
         {

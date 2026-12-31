@@ -612,7 +612,11 @@ func drag(action: String, motion: Vector2, _reset := false) -> void:
 # Motion ----------------------------------------------------------------------
 # Standalone fixtures keep their own work and save its attachment with the job.
 # The hoist still owns the handle, valve, wheels, driver and collision sweep.
-var fixture: Node
+var socket: Node
+var fixture: Node:
+	get:
+		if is_instance_valid(socket) and socket.attached():return socket
+		return fixture
 
 func carrying_fixture() -> bool:
 	return is_instance_valid(fixture) and fixture.attached()
@@ -640,6 +644,9 @@ func _work_pump(delta: float) -> void:
 		var whole := sin(deg_to_rad(HANDLE[1]))-sin(deg_to_rad(HANDLE[0]))
 		var rise: float = float(data.stroke)*(sin(deg_to_rad(next))-sin(deg_to_rad(from)))/whole
 		rise = minf(rise,float(data.hook[1])-height)
+		if carrying_fixture() and fixture==socket:
+			blocked_reason = fixture.hoist_error("pump")
+			if not blocked_reason.is_empty():pull = stroke;return
 		blocked_reason = _in_the_way(global_transform,rise)
 		if not blocked_reason.is_empty():pull = stroke;return
 		height += rise
@@ -888,7 +895,7 @@ func _deep(hulls: Array) -> float:
 		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]
 		query.shape = shape;query.transform = hull[1];query.collision_mask = PhysicsLayers.ALL;query.exclude = own
 		if hull.size() > 2:shape.margin = 0.0
-		if hull.size()==4:query.exclude = own+[hull[3]]
+		if hull.size()==4:query.exclude = own+(hull[3] if hull[3] is Array else [hull[3]])
 		var hits := space.intersect_shape(query,1)
 		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,query.exclude)
 		if hits.is_empty():continue

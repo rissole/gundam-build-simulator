@@ -3,8 +3,8 @@ extends WorkshopEquipment
 ## the whole housing over, leaving the gear end up for the bench supply.
 const Copy = preload("res://scripts/finished_copy.gd")
 const Shape = preload("res://scripts/rig_kit_shape.gd")
-const ID = "chest_hub_motor"
-const LABELS = {"coils":"Sweep the copper coils round","magnets":"Slide the magnets round","turn":"Turn the rotor",
+var ID := "chest_hub_motor"
+const BASE_LABELS = {"coils":"Sweep the copper coils round","magnets":"Slide the magnets round","turn":"Turn the rotor",
 	"try":"Try the rotor","release":"Press the yellow button and turn","twist":"Twist the end cap",
 	"flip":"Turn the motor over","power":"Switch on bench power"}
 const ACTIONS = {"coils":"Sweep","magnets":"Slide","turn":"Turn","try":"Turn","release":"Press","twist":"Twist","flip":"Flip","power":"Switch on"}
@@ -18,11 +18,19 @@ var pressing := false
 var supply: MeshInstance3D
 var cable: MeshInstance3D
 
-func setup(workshop: Node) -> void:
+var LABELS := BASE_LABELS
+var side := ""
+
+func setup(workshop: Node, prefix := "") -> void:
+	side = prefix
+	ID = side+ID
 	game = workshop
-	equipment_id = "hub_drive"
+	equipment_id = side+"hub_drive"
 	if not game.model.assemblies.has(ID):return
-	recipe = game.runtime.definition(ID).hub
+	var definition: Dictionary = game.runtime.definition(ID)
+	recipe = definition.hub
+	if not side.is_empty():
+		LABELS = Copy.commands(definition,equipment_id,BASE_LABELS)
 	for sid in game.model.assemblies[ID].slots:
 		if sid.get_slice("__",0) in ROTATES+["CH-490","CH-493","CH-497","CH-489-A"]:
 			game.runtime.mounted_poses[ID+"."+sid] = _pose.bind(sid)
@@ -74,12 +82,16 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(supply,key,"Bench power",.055,{"verb":"Switch on","point":supply.global_position+Vector3.UP*.045,"outline":true}))
 		return result
 	for mesh in game.runtime.node(ID).get_children():
-		if not mesh is MeshInstance3D or str(mesh.get_meta("slot_id","")).get_slice("__",0)!=PARTS[key]:continue
+		if not mesh is MeshInstance3D:continue
+		var sid := str(mesh.get_meta("slot_id",""))
+		if key.begins_with("run_"):
+			if sid!=key.trim_prefix("run_"):continue
+		elif sid.get_slice("__",0)!=PARTS[key]:continue
 		var point: Vector3 = mesh.global_transform*mesh.mesh.get_aabb().get_center()
 		if key in ["coils","magnets"]:point += game.runtime.node(ID).global_basis.x*.034
 		if key in ["turn","try"]:point = mesh.global_transform*Vector3(.073,.024,0)
 		if key in ["flip","twist"]:point = mesh.global_transform*Vector3(.014,.065,0)
-		result.append(control_entry(mesh,key,game.runtime.definition(ID).slots[mesh.get_meta("slot_id")].label,.05,{"input":"drag","drag_verb":ACTIONS[key],"point":point,"on_build":ID,"on_work":true,
+		result.append(control_entry(mesh,key,game.runtime.definition(ID).slots[mesh.get_meta("slot_id")].label,.05,{"input":"drag","drag_verb":ACTIONS.get(key,"Tighten"),"point":point,"on_build":ID,"on_work":true,
 			"allowed":[game.assembly_node(ID)],"outline":true}))
 		break
 	return result
