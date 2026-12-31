@@ -7703,3 +7703,76 @@ New refusals include “Fit the front brackets”, “Pocket M16 washers”, “
 New actions include Tap the pins, Knock out the wedge, Pull the stand, Pull and push, Turn the stud, Snap the lid shut.
 
 New refusal and cue text includes “On the track”, “Already there”, “Brake release” and the action for the unfinished test.
+
+## Cockpit cage and interior
+
+Player feedback is open. The stages, page titles, goals and control wording below are new.
+
+Load **Cockpit cage** (`./play.command -- --stage=cockpit_cage`).
+
+- [ ] **Cockpit cage**, **STEP 1 OF 10**, **Corner feet**, on load. Can you find all four landing points over the wheels?
+- [ ] **Cockpit cage**, **STEP 2 OF 10**, **Corner posts**. Can you follow the pin through the post from the outside?
+- [ ] **Cockpit cage**, **STEP 3 OF 10**, **Low walls**. Can you see the hooks settle as you lower a sill?
+- [ ] **Cockpit cage**, **STEP 4 OF 10**, **Door frame and top rails**. Can you tell which way to move the lintel from the doorway?
+- [ ] **Cockpit cage**, **STEP 5 OF 10**, **Roof bows**. Can you aim at the far bow screws from beside the track?
+- [ ] **Cockpit cage**, **STEP 6 OF 10**, **Seats and strikers**. Can you distinguish the door strikers from the window strikers?
+- [ ] **Cockpit cage**, **STEP 7 OF 10**, **Side connectors**. Can you reach the ring nuts through the window openings?
+- [ ] **Cockpit cage**, **STEP 8 OF 10**, **Fan**. Can you see the rotor coast after you let go?
+- [ ] **Cockpit cage**, **STEP 9 OF 10**, **Lamp**. Does the roof lead point you to the right connector?
+- [ ] **Cockpit cage**, **STEP 10 OF 10**, **Light and air**. Can you see the light and spinning fan from where you press the lens?
+
+New stage description and manual goals
+
+- Build the frame and switch on the light and fan.
+- Corner feet — Set the feet over the four corners and bolt each foot down.
+- Corner posts — Lower the posts over the stubs and tap in each pin.
+- Low walls — Fit the struts. Drop the sills and rear rails onto their hooks.
+- Door frame and top rails — Fit the jambs and top rails. Lower the lintel over the door.
+- Roof bows — Lay the bows across the top rails and bolt down both ends.
+- Seats and strikers — Screw on the hinge seats, door strikers and window strikers.
+- Side connectors — Bolt on the brackets. Push in the connectors and tighten the ring nuts. Plug in the suit socket, window sockets and wall leads.
+- Fan — Screw the ring under the rear bow. Fit the motor, press on the rotor and flick the blades.
+- Lamp — Snap in the door socket. Screw on the lamp body, fit the light and turn the lens. Plug in the roof lead.
+- Light and air — Press the lens to start the fan and light the cockpit.
+
+Load **Cockpit panels** (`./play.command -- --stage=cockpit_panels`).
+
+- [ ] **Cockpit panels**, **STEP 1 OF 5**, **Lower panels**, on load. Can you follow the panel hooks down without losing the grip?
+- [ ] **Cockpit panels**, **STEP 2 OF 5**, **Upper panels and roof**. Can you see the second roof panel land from the aisle?
+- [ ] **Cockpit panels**, **STEP 3 OF 5**, **Lock the panels**. Can you tell which studs still need turning after walking round the hull?
+- [ ] **Cockpit panels**, **STEP 4 OF 5**, **Padding**. Can you reach both roof pads through the open door?
+- [ ] **Cockpit panels**, **STEP 5 OF 5**, **Stick rails and handles**. Can you see the sockets below the stick rails?
+
+New stage description and manual goals
+
+- Close the hull, line the walls and fit the handles.
+- Lower panels — Hang the lower panels on their hooks. Slide the corner and front strips down.
+- Upper panels and roof — Fit the upper panels over the lower edges. Lower both roof panels onto the bows.
+- Lock the panels — Turn each stud a quarter turn. Fit the filter and seal, then turn the grille.
+- Padding — Press the roof pads into place, then line the walls and door opening.
+- Stick rails and handles — Bolt on both stick rails, push the sockets up underneath and screw on the handles.
+
+Load **Cockpit interior** (`./play.command -- --stage=cockpit_interior`).
+
+- [ ] **Cockpit interior**, **STEP 1 OF 6**, **Pedals into the cockpit**, on load. Can you bring the tray from its rack to the front of the cockpit without snagging the sill?
+- [ ] **Cockpit interior**, **STEP 2 OF 6**, **Pedal floor screws**. Can you aim at all four floor screws before the heel plate goes on?
+- [ ] **Cockpit interior**, **STEP 3 OF 6**, **Plug in**. Can you see the plug move into the socket from the doorway?
+- [ ] **Cockpit interior**, **STEP 4 OF 6**, **Heel plate**. Can you tell where the heel plate sits over the cable?
+- [ ] **Cockpit interior**, **STEP 5 OF 6**, **Seat into the cockpit**. Can you carry the seat upright past the grab handles?
+- [ ] **Cockpit interior**, **STEP 6 OF 6**, **Seat floor bolts**. Can you reach both rear bolts with the seat in place?
+
+New stage description and manual goals
+
+- Plug in the pedals and bolt the seat to the floor.
+- Pedals into the cockpit — Carry the pedal tray from the cockpit rack to the front of the floor.
+- Pedal floor screws — Fit the washers and tighten the four pedal screws.
+- Plug in — Push the pedal lead into the floor socket.
+- Heel plate — Lower the heel plate and tighten both screws.
+- Seat into the cockpit — Carry the seat upright through the door and set the rails behind the pedals.
+- Seat floor bolts — Fit the washers and tighten the four seat bolts.
+
+New control prompts
+
+Flick the rotor, Lower the lintel, Lower the panel, Lower the post, Lower the rail, Lower the sill, Press the lens, Press the pad, Press the rotor, Push the connector, Push the plug, Push the socket, Tap the pin, Turn the grille, Turn the lens, Turn the ring nut, Turn the stud.
+
+New stage checks use “Finish the floor”, “Finish the cage”, “Press the lens” and “Finish the panels”.
