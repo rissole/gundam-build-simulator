@@ -12,6 +12,7 @@ PAGES = {
     "peg": ("Turn the wheel to bring the socket upright. Fit the yellow peg and tighten both screws.", ['ch-845:upright'], ['peg_screws']),
     "hang": ("Hang both halves and snap the ring onto the peg. Clamp the rack. Sling the outer half first and lock each saddle before releasing the sling. Refit the ring on the rack.", ['r-40:hang_inner,hang_outer'], ['clamp_rack', 'stop_half', 'sling_outer', 'tray_ring', 'draw_outer', 'lock_deep', 'clear_slide', 'sling_inner', 'retract', 'draw_inner', 'lock_near', 'rack_ring', 'stow']),
     "shoe": ("Seat the spine shoe and tighten the four screws.", [], ['shoe_screws']),
+    "spine": ("Slide the tube onto the shoe and drive the pin.", [], ['mallet']),
 }
 
 
@@ -58,6 +59,9 @@ def build(chest, joint, steps, rests, items):
                     slot["target_offset"] = [round(.7*v,6) for v in slot["way"]]
                 if kind == "or-754":
                     slot["target_offset"] = [0,0,-.38]
+                if name=="spine" and kind=="d-16080":
+                    mech.setdefault("strokes",{})[uid] = after[0]
+                    mech["moving"].append(uid)
                 if kind.startswith(("h-","c-")) and name!="trial":
                     mech.setdefault("strokes",{})[uid] = after[0]
                     mech["moving"].append(uid)

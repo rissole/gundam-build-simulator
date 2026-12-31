@@ -184,6 +184,7 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
+	if key=="mallet":return Vector2.DOWN
 	if key=="shoe_screws":return Vector2.RIGHT
 	if key in ["slack","press_cap"]:return Vector2.DOWN
 	if key=="undo_ring":return Vector2.LEFT
@@ -193,6 +194,9 @@ func direction(key: String) -> Vector2:
 func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
 	var left: float = 0.0 if stand._done(command) else (1.0-stand.stroke if stand._next()==command else 1.0)
 	var axis := AssemblyRuntime.vec(game.model.slot_definition(stand.ID,sid).way).normalized()
+	if sid.begins_with("D-"):
+		at.origin += axis*.065*left
+		return at
 	at.origin += axis*.024*left
 	at.basis = Basis(axis,TAU*left)*at.basis
 	return at
