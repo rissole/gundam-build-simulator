@@ -4,13 +4,13 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 
 | Stage | Prior passes | Walked | Passed | Mended | Failing | Still to walk |
 |---|---|---|---|---|---|---|
-| top_collar | 1–2 | 2–3 | 2–3 | 3 | — | — |
-| cockpit_hinges | 1–7, 9 | 7–8 | 7–8 | 8 | — | — |
+| top_collar | 1–2 | 1–3 | 1–3 | 3 | — | — |
+| cockpit_hinges | 1–7, 9 | 1–9 | 1–9 | 8 | — | — |
 | top_frame | — | 1–4 | 1–4 | 1 | — | — |
 | top_roof | — | 1–4 | 1–4 | 1–2 | — | — |
 | top_nose | — | 1–5 | 1–5 | 3–4 | — | — |
-| front_frame | 1–2 | 1, 3–6 | 1, 3–6 | — | — | — |
-| front_left | 1–2 | 3–7 | 3–7 | 6–7 | — | — |
+| front_frame | 1–2 | 1–6 | 1–6 | — | — | — |
+| front_left | 1–2 | 1, 3–7 | 1, 3–7 | 6–7 | — | — |
 | front_plates | — | 1–7 | 1–7 | 1, 7 | — | — |
 | front_tunnel | — | 1–4 | 1–4 | — | — | — |
 | front_join | — | 1–4 | 1–4 | — | — | — |
@@ -26,7 +26,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 | cockpit_windows | — | 1–6 | 1–6 | — | — | — |
 | cockpit_ride | — | 1–4 | 1–4 | — | — | — |
 | back_right | — | 1–8 | 1–8 | 7 | — | — |
-| back_left | — | 1–2, 5 | 1–2, 5 | 5 | — | 3–4 |
+| back_left | — | 1–5 | 1–5 | 3, 5 | — | — |
 | chest_backs | — | 1–2 | 1–2 | 1–2 | — | — |
 | left_chest_shoulder | — | 1–4 | 1–4 | 4 | — | — |
 | left_chest_rack | — | 1–2 | 1–2 | — | — | — |
@@ -44,6 +44,7 @@ Each number is a page within its stage. Prior passes come from the packet. Walke
 - Kept crane_ride_crown_test and registered it at head_sensors. It uniquely drives the deliberately low straight approach and checks the suspended parts for crossings. No crossing occurred before the lift. The stale shelf warning failed, the exact lift-only sequence passed with all 28 checks. Targeted regressions pending.
 - Middle slides and fixed channels hit the support posts. Moved the posts 80 mm behind the work and extended the clamp arms. Rails 2, 3 and 13 passed. The pull strap also needed a box aligned to its slope. Belly plates 4 and 3 passed.
 - The cover folds hid four screws behind the upper sheets’ boxes. Checking the actual mesh on both stands cleared the screws on covers 2 and 4.
+- Hook arm screw CH008 was hidden by the back frame box. The probe found 79 clear mesh views in 175 samples at the hole, with only four accepted by the box. Using the assembled mesh on the back stands cleared left 3. Left 4 and right 4 also passed.
 
 ## Player-facing strings
 

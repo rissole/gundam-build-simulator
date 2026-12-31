@@ -180,10 +180,12 @@ func _lay() -> void:
 		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
-		# Armour boxes fill the collar opening, cam recesses and cover folds. Use the
-		# assembled mesh for sight while the player works on the stand.
-		if id in [TOP,FRONT] or id.begins_with("cover_"):body.set_meta("mesh_sight",game.model.assemblies[id].location=="support:"+id+"_stand")
-		if game.model.assemblies[id].location!="support:"+id+"_stand":
+		# Armour boxes fill the collar opening, cam recesses, cover folds
+		# and hook arm. Check sight against the actual mesh on these stands.
+		var on_stand: bool = game.model.assemblies[id].location=="support:"+id+"_stand"
+		if id in [TOP,FRONT] or id.begins_with("cover_") or recipes[id].has("sling"):
+			body.set_meta("mesh_sight",on_stand)
+		if not on_stand:
 			# The joined left plate rests on its stand until the pair leaves.
 			if id=="back_left" and game.model.assemblies.back_right.location=="support:back_right_stand":continue
 			for side in ([-1,0,1] if id==FRONT else [2] if id==TOP else [id]):
