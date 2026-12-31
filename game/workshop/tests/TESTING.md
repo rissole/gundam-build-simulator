@@ -143,6 +143,11 @@ has `blocked_by` in the report and contributes no test evidence. During isolated
 save preparation use `--make-saves` with the same selection as the consumer.
 `--saves-made` forbids rebuilding missing prerequisites.
 
+GitHub keeps the last run's saves in its cache (`stage-saves-*`), per branch, with main's as the fallback. Dispatched and
+named runs reuse those whose inputs are the same, so a rerun after the 20 minute limit carries on where it stopped. A change
+to game code, layout or parts still makes them all again. Scheduled runs on main always make them afresh. `--trim-saves`
+drops any save whose setup job didn't pass, and a failed job keeps nothing. Take `tools/ci_seconds.py` times from a scheduled run.
+
 A restored workshop drops transient state such as a pinned page and route
 memo. Direct launches and named diagnostics use their own staging.
 

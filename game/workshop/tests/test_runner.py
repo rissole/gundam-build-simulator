@@ -237,6 +237,30 @@ class RunnerTests(unittest.TestCase):
             self.assertAlmostEqual(work, charged)
             self.assertLessEqual(self.simulated([(n, '', [n] if available[n].stage else []) for n in ordered], seconds), 13 * 60, names)
 
+    def test_trimmed_saves_never_hide_a_failed_setup_job(self):
+        # GitHub keeps these for its next run: a save from a failed or cut-off job would skip that job there.
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(folder) / 'saves'
+            self.assertEqual(runner.trim_saves(root), ('none', 0))
+            fixtures = runner.StageFixtures.prepare(root, 'new', ['foot', 'pelvis', 'backpack'], {})
+            (root / 'old').mkdir()
+            (root / 'made.txt').write_text('new\n')
+            write = lambda stage, code: runner.Case(['-c', f"open({str(fixtures.folder / (stage + '.json'))!r}, 'w').close(); "
+                                                     f"print('Ran 1 test in 0.001s'); print('OK'); raise SystemExit({code})"], 'python')
+            jobs = {'good': write('foot', 0), 'bad': write('pelvis', 1)}
+            with patch.object(runner.StageFixtures, 'jobs', return_value=[('good', '', ['foot']), ('bad', '', ['pelvis'])]), \
+                 patch.object(runner.StageFixtures, 'case', side_effect=lambda: jobs.pop(next(iter(jobs)))):
+                results = runner.run_pool([], {}, Path(folder), 1, None, None, fixtures)
+            self.assertEqual([row['passed'] for row in results], [True, False])
+            self.assertTrue(fixtures.ready('pelvis'))
+            self.assertEqual(runner.trim_saves(root), ('new', 1))
+            self.assertEqual([fixtures.ready(stage) for stage in ('foot', 'pelvis')], [True, False])
+            self.assertFalse((root / 'old').exists())
+            self.assertEqual(runner.trim_saves(root), ('new', 1))
+            # Cut off before any job ended: nothing it was making counts.
+            fixtures.unproven(['foot'])
+            self.assertEqual(runner.trim_saves(root), ('new', 0))
+
     def test_a_case_without_its_save_fails_at_once(self):
         with tempfile.TemporaryDirectory() as folder:
             available = {'late': runner.Case([], stage='backpack')}

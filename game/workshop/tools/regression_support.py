@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import select
+import shutil
 import subprocess
 import sys
 import time
@@ -137,6 +138,7 @@ LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
+UNPROVEN = "unproven.list"
 # The stage walk is split at stage boundaries so none nears the case time limit on a
 # slow machine: each later one, named here, carries on from its boundary's save.
 # Each mid-stage state is a job of its own, from its boundary's save.
@@ -316,6 +318,28 @@ class StageFixtures:
 
     def environment(self) -> dict[str, str]:
         return {FIXTURE_ENV: str(self.folder), FIXTURE_STAGES_ENV: ",".join(self.missing())}
+
+    def unproven(self, stages: list[str]) -> None:
+        """Lists the saves whose setup job hasn't passed. A job writes its saves before its last checks."""
+        (self.folder / UNPROVEN).write_text(json.dumps(stages))
+
+
+def trim_saves(root: Path) -> tuple[str, int]:
+    """Leaves what GitHub keeps for its next run: the folder the last --make-saves
+    filled, without any save whose setup job didn't pass. A kept one would skip
+    that job next time and hide its failure. Local runs keep every folder."""
+    made = root / "made.txt"
+    folder = root / made.read_text().strip() if made.is_file() else root / "none"
+    if not folder.is_dir():
+        return "none", 0
+    for other in root.iterdir():
+        if other.is_dir() and other != folder:
+            shutil.rmtree(other)
+    listed = folder / UNPROVEN
+    for stage in json.loads(listed.read_text()) if listed.is_file() else []:
+        (folder / (stage + ".json")).unlink(missing_ok=True)
+    listed.unlink(missing_ok=True)
+    return folder.name, sum(1 for save in folder.glob("*.json") if save.name != "keys.json")
 
 
 def command_for(case: Case, engine_log: Path) -> list[str]:
@@ -513,6 +537,8 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
         for name, waits_for, makes in [] if saves_made else fixtures.jobs():
             available[name] = replace(fixtures.case(), stage=waits_for)
             setups[name] = makes
+        if setups:
+            fixtures.unproven([stage for makes in setups.values() for stage in makes])
         queue[:0] = setups
         chosen = [*setups, *chosen]
 
@@ -578,6 +604,9 @@ def run_pool(chosen: list[str], available: dict[str, Case], output: Path, jobs: 
                     result["passed"] = False
                     result["errors"].append(f"Setup omitted {absent}")
             finished[job.name] = result
+            if job.name in setups:
+                fixtures.unproven([stage for name, makes in setups.items() for stage in makes
+                                   if not finished.get(name, {}).get("passed")])
             print(("PASS " if result["passed"] else "FAIL ") + f"{job.name} {result['seconds']:.1f}s " + "; ".join(result["summaries"]), flush=True)
             if not result["passed"]:
                 print("  " + next(iter(result["errors"]), "No passing summary or clean exit"), result["phases"], flush=True)
@@ -680,6 +709,7 @@ def main(diagnostic: bool = False) -> int:
     saves = parser.add_mutually_exclusive_group()
     saves.add_argument("--make-saves", action="store_true", help="Only make the staged saves the chosen cases start from")
     saves.add_argument("--saves-made", action="store_true", help="Another job made the staged saves: a case whose save is missing fails at once")
+    saves.add_argument("--trim-saves", action="store_true", help="After --make-saves on GitHub: drop other folders and every save whose setup job didn't pass")
     parser.add_argument("--timeout", type=float,
                         help="Override every case's timeout in seconds (default 180)")
     args = parser.parse_args()
@@ -687,6 +717,9 @@ def main(diagnostic: bool = False) -> int:
         parser.error("--timeout must be positive")
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    if args.trim_saves:
+        print("{}-{}".format(*trim_saves(PROJECT / "verification" / "stage-fixtures")))
+        return 0
     try:
         available = cases(diagnostic)
     except ValueError as error:
