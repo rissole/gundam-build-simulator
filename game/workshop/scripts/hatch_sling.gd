@@ -8,16 +8,22 @@ const BACK := .091
 const SLOPE := .0706
 
 # Leave room for the long edge under the chain ends when upright.
-func _bar_at(frame: Transform3D) -> Vector3:return frame.origin+Vector3.UP*2.10
+func _bar_at(frame: Transform3D) -> Vector3:
+	if stands._crane().task=="mount_hatch_frame":
+		return frame*Vector3(0,.6641,-.0845)+Vector3.UP*2.10
+	return frame.origin+Vector3.UP*2.10
 
 func _round(end: Vector3, frame: Transform3D) -> PackedVector3Array:
 	if stands._crane().task=="mount_hatch_frame":
 		var x := .145*signf(end.x-frame.origin.x)
 		var bar := Vector3(x,.6641,-.0845)
-		var path := PackedVector3Array([end])
+		var amount: float = stands.game.equipment.get_equipment("armour_drive")._amount("slack")
+		var middle := end.lerp(frame*bar,.5)+Vector3.RIGHT*signf(x)*.20*amount
+		var path := PackedVector3Array([end,middle])
 		for i in 9:
 			var a := TAU*i/8.0
 			path.append(frame*(bar+Vector3(0,.016*cos(a),.016*sin(a))))
+		path.append(middle)
 		path.append(end)
 		return path
 	# Intersect the vertical through the centre with the upper run of

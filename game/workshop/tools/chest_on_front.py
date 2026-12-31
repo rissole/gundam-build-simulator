@@ -190,3 +190,7 @@ def build(chest, doc, steps, trip, down, up):
              ["CH-920-R__001","CH-920-L__001"])
     hardware("hatch", "links", "Swan necks", "Pin both pairs of swan necks and clip on the rings.",
              ["CH-920-R__001","CH-920-L__001"])
+    ease = motion("slack", hatch, "Lower", "Strap", previous[:], grip="CH-893-B__001")
+    proof = page("Test the links", "Ease the strap a hand’s width. Release the hook once the links hold.",
+                 [], [ease, trip(sling)[-1]], ["CH-893-B__001","CH-898__003","CH-898__004"], task=sling)
+    proof["completed_by"]["all"].append(ease["completed_by"])

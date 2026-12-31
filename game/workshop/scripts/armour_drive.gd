@@ -230,6 +230,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 
 func _show(id: String) -> void:
 	if id==BASE:
+		if turning=="slack":game.equipment.get_equipment("hatch_drive").refresh_rig()
 		_lay()
 		return
 	for mesh in game.runtime.node(id).get_children():
