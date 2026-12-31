@@ -4,6 +4,7 @@ const Shape = preload("res://scripts/rig_kit_shape.gd")
 const FRAME = "cockpit_frame"
 const TRACK = "floor_track"
 # Rear beam centre. The wheels touch at design height 12.350.
+var ride: RefCounted
 var rest: Vector3
 var jobs := {}
 var made := {}
@@ -43,6 +44,7 @@ func setup(workshop: Node, lift: Node = null) -> void:
 	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),_track_error)
 	track = game.stations[TRACK]
 	lift.dock_track(track)
+	ride = preload("res://scripts/cockpit_ride.gd").new(self,lift)
 	cabin_light = OmniLight3D.new()
 	cabin_light.light_color = Color("fff2cf")
 	cabin_light.omni_range = 2.1
@@ -99,7 +101,7 @@ func _update_track() -> void:
 		var elapsed := .19-landing
 		height = maxf(0,.02-4.905*elapsed*elapsed)
 		if elapsed>.064:height = .004*sin(PI*(elapsed-.064)/.126)
-	var at := rest + Vector3.UP*height + Vector3.BACK*_roll()
+	var at: Vector3 = rest + Vector3.UP*(height-ride.drop()) + Vector3.BACK*(_roll()+ride.distance)
 	track.global_position = at
 	for key in fixtures:
 		var mesh: MeshInstance3D = fixtures[key]
@@ -149,6 +151,10 @@ func controls() -> Array[Dictionary]:
 		if job.target.begins_with("wedge"):point.z -= .11
 		var label := str(job.verb).split(" the ")[-1].capitalize()
 		if key=="roll":label = "Brake release"
+		if key=="ride":
+			if not ride.sitting:
+				entries.append(control_entry(mesh,key,"Pilot’s seat",.24,{"input":"use","verb":"Sit","point":point,"allowed":allowed,"outline":true,"success_toast":false}))
+			continue
 		entries.append(control_entry(mesh,key,label,.045,{"input":"drag","drag_verb":job.verb.get_slice(" ",0),
 			"point":point,"on_build":job.owner,"on_work":job.owner!=FRAME,"allowed":allowed,"outline":true}))
 	return entries
@@ -156,11 +162,17 @@ func controls() -> Array[Dictionary]:
 func _track_error(_id: String) -> String:
 	return EquipmentRegistry.gate_error(game,FRAME,game.runtime.definition(FRAME).root_slot)
 
+func request(action: String) -> String:
+	var reason := action_error(action)
+	if reason=="" and action=="ride":ride.sit()
+	return reason
+
 func action_error(action: String) -> String:
 	if action.begins_with("wedge"):
 		var reason := _track_error(FRAME)
 		if not reason.is_empty():return reason
 	if game.hands.occupied():return Refusal.HANDS_FULL
+	if action=="ride" and _available(action):return ride.ready_error()
 	return "" if jobs.has(action) and _available(action) else "Already there"
 
 func placement_error(owner: String, sid: String) -> String:
@@ -261,6 +273,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 func work(owner: String, command: String) -> void:
 	if not jobs.has(command) or owner!=jobs[command].owner or not _available(command):return
 	made[command] = true
+	if command=="ride":ride.distance = ride.TRAVEL
 	if command.begins_with("flick"):coast[owner] = 1.0
 	grip = ""
 	stroke = 0
@@ -268,6 +281,7 @@ func work(owner: String, command: String) -> void:
 
 func physics(delta: float) -> void:
 	if game.paused or track==null:return
+	ride.physics(delta)
 	landing = maxf(0,landing-delta)
 	if game.model.assemblies[FRAME].location=="station:"+TRACK:blink = fmod(blink+delta,1.0)
 	if not grip.is_empty():
@@ -364,7 +378,7 @@ func _pose(owner: String, sid: String) -> Transform3D:
 	if owner not in ["plain_1","plain_2","drive_1","drive_2","rim_1","rim_2"]:return pose
 	var n := owner.right(1)
 	var drive := owner.begins_with("drive")
-	var rolling := _roll()/.09 if game.model.top_level(owner)==FRAME else 0.0
+	var rolling: float = (_roll()+ride.distance)/.09 if game.model.top_level(owner)==FRAME else 0.0
 	var angle := rolling + TAU*_progress("spin"+n)
 	if n=="2":angle -= 2*rolling
 	if grip=="rock"+n:angle += .18*sin(stroke*TAU)
@@ -395,13 +409,17 @@ func _pose(owner: String, sid: String) -> Transform3D:
 	pose.basis = rotation*pose.basis
 	return pose
 
-func capture() -> Dictionary:return {"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
+func capture() -> Dictionary:return {"ride":ride.capture() if ride!=null else {},"made":made.keys(),"grip":grip,"stroke":stroke,"distance":distance_rolled}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid cockpit movement."]
 	if not data is Dictionary or not data.get("made") is Array or not data.get("grip") is String:return bad
 	if not PoseCodec.number(data.get("stroke")) or data.stroke<0 or data.stroke>1:return bad
 	if not PoseCodec.number(data.get("distance")) or data.distance<0 or data.distance>.15:return bad
+	if ride!=null and data.has("ride"):
+		if not data.ride is Dictionary or not ride.valid(data.ride):return bad
+		if (data.ride.distance==ride.TRAVEL)!=data.made.has("ride"):return bad
+		if (data.ride.distance>0 or data.ride.sitting) and not data.made.has("door_shut"):return bad
 	var model := candidate if candidate!=null else game.model as AssemblyModel
 	var seen := {}
 	for cmd in data.made+([] if data.grip.is_empty() else [data.grip]):
@@ -417,6 +435,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 
 func apply(data: Dictionary) -> void:
 	made.clear()
+	if ride!=null:ride.apply(data.get("ride",{"distance":0,"sitting":false,"yaw":0,"pitch":-.28}))
 	for cmd in data.made:made[cmd] = true
 	grip = data.grip
 	stroke = data.stroke
