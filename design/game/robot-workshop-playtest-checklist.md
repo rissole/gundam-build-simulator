@@ -7751,3 +7751,170 @@ New manual titles, goals and controls
 - Seal and red knob — Screw on the red knob and press the seal into the groove. Pull the knob to test the catch. (Pull · CH-895-B · Red knob)
 
 New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
+
+## Chest front and top · FR1
+
+Open for player feedback. The comparison is of exported models. No in-game appearance or usability sign-off.
+
+### Right front frame
+
+Load Right front frame (`./play.command -- --stage=front_frame`).
+
+At load · Right front frame · STEP 1 OF 6 · Egg-crate frame
+
+Can you see the forks under the web as the crane comes down?
+
+New picker text — Build the right frame and clip in the intake lead.
+
+New manual titles, goals and controls
+
+- Egg-crate frame — Lower the middle web onto the right forks. Slide the four shelves into the slots. (Slide · CH-902-D · Top shelf)
+- Posts — Bolt both posts to the shelves. Screw the socket onto the rubber stalk. (Screw in · CH-906-B · Intake socket)
+- Inner web — Seat the inner web on the shelves. Tighten the screws and push in four spacers. (Press · CH-918-E · Spacer tube)
+- Rubber and pins — Fit the yellow pins and press both rubber strips onto the frame. (Press · CH-918-D · Rubber strip)
+- Rail hooks — Set both hooks on their bronze shoes and tighten the four bolts. (Tighten · H-16030 · M16 × 30 screw)
+- Intake lead — Drop the sleeve and pin into the outer hook. Clip in the lead, fit both plugs and snap the cover shut. (Snap shut · CH-906-F · Lead cover)
+
+### Right front armour
+
+Load Right front armour (`./play.command -- --stage=front_plates`).
+
+At load · Right front armour · STEP 1 OF 7 · Chin
+
+Can you tell when both yellow cams have locked the chin?
+
+New picker text — Lock the plates around the right intake.
+
+New manual titles, goals and controls
+
+- Chin — Slide the chin under both webs. Turn the yellow cams a quarter turn from inside. (Turn · CH-918-A · Cam)
+- Lower side — Clamp the corner and side plates. Turn both pairs of cams. (Turn · CH-918-A · Cam)
+- Lower face — Fit the cheek strip and hang the lower face on the pin. Lock the cams. (Turn · CH-918-A · Cam)
+- Upper side — Set the upper side in the clamps and turn both cams. (Turn · CH-918-A · Cam)
+- Upper face — Hang the upper cheek and face around the intake opening. Lock the cams. (Turn · CH-918-A · Cam)
+- Seam strap — Lay the strap across the seam and tighten the four screws from behind. (Tighten · H-08020 · M8 × 20 screw)
+- Shoulder and brow — Lower the shoulder and brow, fit the edge trim and lock the cams. (Turn · CH-918-A · Cam)
+
+### Left front armour
+
+Load Left front armour (`./play.command -- --stage=front_left`).
+
+Go to · Left front armour · STEP 5 OF 7 · Left leads
+
+Can you follow the hatch lead from the intake socket to the inner web?
+
+New picker text — Build the left half and clip in the hatch lead.
+
+New manual titles, goals and controls
+
+- Left shelves — Lower the left web and slide in the shelves. (Slide · CH-902-D · Top shelf)
+- Left posts — Bolt the posts on and screw in the socket. (Screw in · CH-906-B · Intake socket)
+- Left inner web — Fit the inner web, screws and spacers. (Press · CH-918-E · Spacer tube)
+- Left hooks — Fit the pins and strips. Bolt both hooks to the shoes. (Tighten · H-16030 · M16 × 30 screw)
+- Left leads — Connect the intake lead. Clip the thin hatch lead to the inner web. (Clip · CH-906-J · Web clip)
+- Left lower armour — Hang the lower armour and lock the cams. (Turn · CH-918-A · Cam)
+- Left upper armour — Fit the upper armour, strap and trim. Lock the cams. (Turn · CH-918-A · Cam)
+
+### Hatch tunnel
+
+Load Hatch tunnel (`./play.command -- --stage=front_tunnel`).
+
+Go to · Hatch tunnel · STEP 3 OF 4 · Hatch fittings
+
+Can you reach both hinge lugs with the walls in place?
+
+New picker text — Fit the tunnel walls, sill and rain bar.
+
+New manual titles, goals and controls
+
+- Tunnel — Set the floor on the middle stand, clamp the walls upright and screw on the roof. (Tighten · C-12050 · M12 × 50 socket screw)
+- Step — Lay the rubber on the floor and press the sill down. (Press · CH-919-E · Sill plate)
+- Hatch fittings — Bolt the strikers to the sill and both hinge lugs to the roof. (Tighten · C-12040 · M12 × 40 socket screw)
+- Rain bar — Screw down the rain bar and press the blank plug into the right wall. (Press · CH-919-K · Blank plug)
+
+### Join the chest front
+
+Load Join the chest front (`./play.command -- --stage=front_join`).
+
+At load · Join the chest front · STEP 1 OF 4 · Bring the halves together
+
+Can you judge when both halves touch the tunnel from behind the left web?
+
+New picker text — Roll the stands together and pin the halves.
+
+New manual titles, goals and controls
+
+- Bring the halves together — Roll both stands in until the spacers meet the tunnel. (Push · CH-905 · Inner web)
+- Joining pins — Drive the four pins from inside the tunnel. (Drive · D-30150 · Ø30 × 150 pin)
+- Joining bolts — Tighten the eight long bolts through the spacers. (Tighten · H-16150 · M16 × 150 screw)
+- Hatch socket — Pull the hatch lead through the left wall. Press the socket onto the lead and into the wall. (Press · CH-919-J · Hatch socket)
+
+### Chest top frame
+
+Load Chest top frame (`./play.command -- --stage=top_frame`).
+
+Go to · Chest top frame · STEP 4 OF 4 · Feet
+
+Can you reach all four feet from the edge of the stand?
+
+New picker text — Fit the port rings and screw in the feet.
+
+New manual titles, goals and controls
+
+- Beams — Lay the neck beams on the flat stand. Fit the front beam, rear bars and four port plates. (Slide · CH-924 · Port plate)
+- Side beams — Clamp both side beams and tighten the sixteen screws. (Tighten · H-10060 · M10 × 60 screw)
+- Port rings — Drive a steel ring into each port plate. (Drive · CH-926 · Port ring)
+- Feet — Screw the four round feet in from below. (Screw in · CH-927-B · Foot)
+
+### Chest roof
+
+Load Chest roof (`./play.command -- --stage=top_roof`).
+
+Go to · Chest roof · STEP 4 OF 4 · Roof screws
+
+Can you see the roof screws from below?
+
+New picker text — Lower the roof and tighten the screws.
+
+New manual titles, goals and controls
+
+- Side edges — Clamp both side skirts and tighten the eight screws. (Tighten · H-12060 · M12 × 60 screw)
+- Rubber, ring, spacers — Lay both strips and the split ring on the frame. Push in four spacers. (Press · CH-934-B · Nose spacer)
+- Roof — Lower the four roof plates over the frame and seat the edges. (Seat · CH-931-L · Rear roof plate)
+- Roof screws — Tighten the eight roof screws from below. (Tighten · H-10060 · M10 × 60 screw)
+
+### Neck collar
+
+Load Neck collar (`./play.command -- --stage=top_collar`).
+
+Go to · Neck collar · STEP 2 OF 3 · Collar corners
+
+Do the eight pins make the corner order clear?
+
+New picker text — Pin the corners and bolt down the collar.
+
+New manual titles, goals and controls
+
+- Collar — Set the four straight collar segments around the neck opening. (Seat · CH-992-L · Side segment)
+- Collar corners — Fit eight pins and tap the corners down over the pins. (Tap · CH-994-L · Rear corner)
+- Collar bolts — Tighten the ten bolts through the ring and roof from below. (Tighten · H-12080 · M12 × 80 screw)
+
+### Chest nose
+
+Load Chest nose (`./play.command -- --stage=top_nose`).
+
+Go to · Chest nose · STEP 5 OF 5 · Nose screws
+
+Can you see the last screws pull the nose down?
+
+New picker text — Close the nose and tighten the screws.
+
+New manual titles, goals and controls
+
+- Nose back plate — Hold the back plate against the spacers and pull both rubber feet through. (Pull · CH-934-A · Nose buffer)
+- Back plate on — Tighten the four long bolts through the spacers. (Tighten · H-12150 · M12 × 150 screw)
+- Nose frame — Slide both sides and the stiffener together. (Slide · CH-933-C · Nose stiffener)
+- Nose plate — Lower the folded nose plate over the sides and seat the front edge. (Seat · CH-933-D · Nose plate)
+- Nose screws — Tighten the four nose screws from below. (Tighten · H-08020 · M8 × 20 screw)
+
+New equipment and prompts — Armour stand, Chest front, Chest top. New stock cards use the part numbers and names in the chest catalogue. Refusals — “Seal the hatch”, “Join the front”, “Finish the fittings”.
