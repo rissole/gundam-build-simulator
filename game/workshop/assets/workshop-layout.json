@@ -82,9 +82,16 @@
       "neck_nest",
       "neck_foot",
       "neck_on",
+      "cradle_front",
+      "cradle_rear",
+      "hang_ring",
       "socket_rim",
       "socket_saddle",
       "socket_crown",
+      "socket_ball",
+      "socket_half_1",
+      "socket_half_2",
+      "hatch_over",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2795,6 +2802,171 @@
           },
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "cradle_front": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.5,
+          "deck_y": -2.0185,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "cradle_rear": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.5,
+          "deck_y": -2.0185,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "hang_ring": {
+          "side": [
+            0.802462,
+            0,
+            0.596703
+          ],
+          "offset": 2.430021,
+          "deck_y": -2.89,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "socket_ball": {
+          "side": [
+            1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.051,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.8
+          },
+          "lamp_offsets": []
+        },
+        "hatch_over": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -3.5105,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.65
+          },
+          "lift_through": 2,
+          "lamp_offsets": []
+        },
+        "socket_half_1": {
+          "side": [
+            -0.707107,
+            0,
+            -0.707107
+          ],
+          "offset": 3.464823,
+          "deck_y": -1.85,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "socket_half_2": {
+          "side": [
+            -0.707107,
+            0,
+            -0.707107
+          ],
+          "offset": 3.464823,
+          "deck_y": -1.85,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3045,9 +3217,16 @@
           "chest_nest_bed",
           "chest_foot_bed",
           "chest_neck_bed",
+          "chest_cradle_1",
+          "chest_cradle_2",
+          "chest_ring_bed",
           "cup_rack",
           "socket_saddle_rack",
-          "cup_trestles"
+          "cup_trestles",
+          "ball_cradle",
+          "socket_half_1_rack",
+          "socket_half_2_rack",
+          "hatch_front"
         ]
       },
       "chest_lift": {
@@ -16622,6 +16801,888 @@
           ]
         ],
         "source_equipment": "cup_tools"
+      },
+      "cradle_front": {
+        "title": "Front cradle",
+        "payload": "part",
+        "load_uid": "CH-152__001",
+        "owner": "chest_base",
+        "slot": "CH-152__001",
+        "source_support": "chest_cradle_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cradle_front_pinned"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.5,
+            0.15,
+            0.03
+          ],
+          "right": [
+            0.5,
+            0.15,
+            0.03
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.065,
+            0.5385,
+            27.61
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.3935,
+            9.92
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "route_positions": [
+          [
+            -5.065,
+            0.5385,
+            27.61
+          ],
+          [
+            -5.065,
+            5.0,
+            27.61
+          ],
+          [
+            -7.4,
+            5.0,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            9.92
+          ],
+          [
+            -7.4,
+            1.3935,
+            9.92
+          ]
+        ],
+        "dock_fork": 2.1,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          2.1
+        ],
+        "spreader_points": [
+          [
+            -0.5,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0,
+            0
+          ]
+        ]
+      },
+      "cradle_rear": {
+        "title": "Rear cradle",
+        "payload": "part",
+        "load_uid": "CH-152__002",
+        "owner": "chest_base",
+        "slot": "CH-152__002",
+        "source_support": "chest_cradle_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "cradle_rear_pinned"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "left": [
+            -0.5,
+            0.15,
+            0.03
+          ],
+          "right": [
+            0.5,
+            0.15,
+            0.03
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.065,
+            0.5385,
+            28.87
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.3935,
+            10.92
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.12
+        },
+        "route_positions": [
+          [
+            -5.065,
+            0.5385,
+            28.87
+          ],
+          [
+            -5.065,
+            5.0,
+            28.87
+          ],
+          [
+            -7.4,
+            5.0,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            12.1
+          ],
+          [
+            -7.4,
+            1.5135,
+            10.92
+          ],
+          [
+            -7.4,
+            1.3935,
+            10.92
+          ]
+        ],
+        "dock_fork": 2.1,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          2.1
+        ],
+        "spreader_points": [
+          [
+            -0.5,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0,
+            0
+          ]
+        ]
+      },
+      "hang_ring": {
+        "title": "Rear ring",
+        "payload": "assembly",
+        "load_uid": "chest_dock_ring",
+        "owner": "chest_base",
+        "slot": "chest_dock_ring",
+        "source_support": "chest_ring_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "hang_ring_pinned"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "ring_left": [
+            -0.5,
+            0,
+            0.04
+          ],
+          "ring_right": [
+            0.5,
+            0,
+            0.04
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            1.43,
+            15.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.65,
+            11.398
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            0,
+            -1
+          ],
+          "distance": 0.18
+        },
+        "route_positions": [
+          [
+            -7.1,
+            1.43,
+            15.4
+          ],
+          [
+            -7.1,
+            5.0,
+            15.4
+          ],
+          [
+            -7.4,
+            5.0,
+            12.1
+          ],
+          [
+            -7.4,
+            1.65,
+            12.1
+          ],
+          [
+            -7.4,
+            1.65,
+            11.578
+          ],
+          [
+            -7.4,
+            1.65,
+            11.398
+          ]
+        ],
+        "dock_fork": 1.05,
+        "rig_adapter": "chest_lift",
+        "rig_center_offset": [
+          0,
+          0,
+          1.05
+        ],
+        "spreader_points": [
+          [
+            -0.5,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_stands"
+      },
+      "socket_ball": {
+        "title": "Test ball",
+        "payload": "assembly",
+        "load_uid": "socket_ball",
+        "owner": "socket_ball",
+        "slot": "",
+        "source_support": "ball_cradle",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "ball_bowl",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "ball_eye": [
+            0,
+            0.723,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.238482,
+            1.29535,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.45
+        },
+        "route_positions": [
+          [
+            -4.67,
+            0.571,
+            24.06
+          ],
+          [
+            -4.67,
+            5.0,
+            24.06
+          ],
+          [
+            -0.238482,
+            5.0,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.74535,
+            6.03
+          ],
+          [
+            -0.238482,
+            1.29535,
+            6.03
+          ]
+        ]
+      },
+      "hatch_over": {
+        "title": "Hatch",
+        "payload": "assembly",
+        "load_uid": "hatch_frame",
+        "owner": "hatch_frame",
+        "slot": "",
+        "source_support": "hatch_front",
+        "support": "crane_rigging",
+        "receiver_equipment": "hatch_drive",
+        "receiver_support": "hatch_back",
+        "secured": {
+          "milestone": "strapped"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_left": [
+            -0.25,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.0805,
+            19.6
+          ],
+          "rotation_degrees": [
+            94,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.5,
+            1.0765,
+            19.6
+          ],
+          "rotation_degrees": [
+            -86,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.3
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.0805,
+            19.6
+          ],
+          [
+            -5.5,
+            1.9805,
+            19.6
+          ],
+          [
+            -5.5,
+            2.8805,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            1.3765,
+            19.6
+          ],
+          [
+            -5.5,
+            1.0765,
+            19.6
+          ]
+        ],
+        "route_rotations": [
+          [
+            94,
+            0,
+            0
+          ],
+          [
+            94,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            -86,
+            0,
+            0
+          ],
+          [
+            -86,
+            0,
+            0
+          ],
+          [
+            -86,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "hatch_drive",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.3,
+          "rests": []
+        },
+        "rig_adapter": "hatch_drive",
+        "handle_points": {
+          "strap_left": [
+            -0.5,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.5,
+            0,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
+      },
+      "socket_half_1": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "socket_half_1",
+        "owner": "socket_half_1",
+        "slot": "",
+        "source_support": "socket_half_1_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "socket_half_1_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.719018,
+            0.37,
+            30.459984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.539018,
+            1.17,
+            20.054984
+          ],
+          "rotation_degrees": [
+            90,
+            -74.122353,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.719018,
+            0.37,
+            30.459984
+          ],
+          [
+            -5.719018,
+            5.0,
+            30.459984
+          ],
+          [
+            -5.539018,
+            5.0,
+            20.054984
+          ],
+          [
+            -5.539018,
+            1.67,
+            20.054984
+          ],
+          [
+            -5.539018,
+            1.17,
+            20.054984
+          ]
+        ]
+      },
+      "socket_half_2": {
+        "title": "Ring half",
+        "payload": "assembly",
+        "load_uid": "socket_half_2",
+        "owner": "socket_half_2",
+        "slot": "",
+        "source_support": "socket_half_2_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "socket_half_2_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            0.125681,
+            -0.3687,
+            -0.09
+          ],
+          "eye_1": [
+            -0.065828,
+            0.304593,
+            -0.09
+          ],
+          "eye_2": [
+            -0.216306,
+            -0.102091,
+            -0.09
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.640982,
+            0.37,
+            31.100016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.460982,
+            1.17,
+            19.315016
+          ],
+          "rotation_degrees": [
+            90,
+            105.877647,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.640982,
+            0.37,
+            31.100016
+          ],
+          [
+            -5.640982,
+            5.0,
+            31.100016
+          ],
+          [
+            -5.460982,
+            5.0,
+            19.315016
+          ],
+          [
+            -5.460982,
+            1.67,
+            19.315016
+          ],
+          [
+            -5.460982,
+            1.17,
+            19.315016
+          ]
+        ]
       }
     },
     "aside": [
@@ -16662,9 +17723,16 @@
       "neck_nest",
       "neck_foot",
       "neck_on",
+      "cradle_front",
+      "cradle_rear",
+      "hang_ring",
       "socket_rim",
       "socket_saddle",
-      "socket_crown"
+      "socket_crown",
+      "socket_ball",
+      "socket_half_1",
+      "socket_half_2",
+      "hatch_over"
     ]
   },
   "foot_carrier": {
@@ -20483,28 +21551,28 @@
             "CH-788",
             "CH-785",
             "CH-796",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-328",
+            "CH-329",
+            "CH-332",
+            "CH-334",
+            "CH-340",
+            "CH-341",
+            "CH-342",
+            "CH-344",
+            "CH-346",
+            "CH-347",
+            "CH-348",
+            "CH-349-G",
+            "D-06022",
+            "L-08012",
+            "L-08030",
+            "L-08050",
+            "L-10025",
+            "L-10045",
+            "L-10060",
+            "L-10085",
+            "L-16090",
+            "CH-196",
             null,
             null,
             null,
@@ -20603,10 +21671,10 @@
           "label": null,
           "families": [
             "CH-797",
-            null,
-            null,
-            null,
-            null,
+            "CH-987-R",
+            "CH-987-L",
+            "CH-868",
+            "CH-866",
             "CH-715",
             "CH-716",
             "CH-701",
@@ -20706,11 +21774,11 @@
             "CH-581",
             "CH-732",
             "CH-736",
+            "CH-879-G",
             null,
+            "CH-879-H",
             null,
-            null,
-            null,
-            null
+            "CH-879-J"
           ],
           "x0": -4.0,
           "x1": -3.4,
@@ -20724,14 +21792,14 @@
           "type": "g",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "CH-349-A",
+            "CH-349-B",
+            "CH-349-C",
+            "CH-331",
+            "CH-333",
+            "CH-330",
+            "CH-349-E",
+            "CH-349-F"
           ],
           "x0": -4.0,
           "x1": -3.4,
@@ -21300,9 +22368,9 @@
           "type": "s",
           "label": null,
           "families": [
-            null,
-            null,
-            null
+            "CH-989-R",
+            "CH-989-L",
+            "CH-879-D"
           ],
           "x0": 9.775,
           "x1": 10.575,
@@ -21573,11 +22641,10 @@
         {
           "section": "core_works",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-891-A"
           ],
           "x0": 4.1,
           "x1": 4.7,
@@ -21588,11 +22655,10 @@
         {
           "section": "core_works",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-895-A"
           ],
           "x0": 4.1,
           "x1": 4.7,
@@ -21603,11 +22669,10 @@
         {
           "section": "core_works",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-895-C"
           ],
           "x0": 4.1,
           "x1": 4.7,
@@ -21619,11 +22684,10 @@
         {
           "section": "core_works",
           "face": "east",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-335-R"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21634,11 +22698,10 @@
         {
           "section": "core_works",
           "face": "east",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-335-L"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21649,11 +22712,10 @@
         {
           "section": "core_works",
           "face": "east",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-323-R"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21664,11 +22726,10 @@
         {
           "section": "core_works",
           "face": "east",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-323-L"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21682,8 +22743,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-892-A",
+            "CH-892-B"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21697,8 +22758,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-892-C",
+            "CH-190"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21709,12 +22770,14 @@
         {
           "section": "core_works",
           "face": "east",
-          "type": "s",
+          "type": "f",
           "label": null,
           "families": [
-            null,
-            null,
-            null
+            "CH-982-R",
+            "CH-984-R",
+            "CH-858",
+            "CH-984-L",
+            "CH-982-L"
           ],
           "x0": 7.55,
           "x1": 8.15,
@@ -21977,46 +23040,109 @@
         {
           "section": "core_shell",
           "face": "west",
-          "type": "L",
+          "type": "t",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-337-B-R"
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -17.05,
+          "z0": -15.85,
           "z1": -15.45,
           "facing": "east"
         },
         {
           "section": "core_shell",
           "face": "west",
-          "type": "L",
+          "type": "t",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-337-B-L"
           ],
           "x0": 0.05,
           "x1": 0.65,
-          "z0": -18.65,
+          "z0": -16.25,
+          "z1": -15.85,
+          "facing": "east",
+          "shared_deck": true
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "T",
+          "label": null,
+          "families": [
+            "CH-865"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -17.05,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "T",
+          "label": null,
+          "families": [
+            "CH-879-K"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -17.85,
           "z1": -17.05,
           "facing": "east"
         },
         {
           "section": "core_shell",
           "face": "west",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-981-R",
+            "CH-981-L",
+            "CH-343-R"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -18.65,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            "CH-983-R",
+            "CH-983-L",
+            "CH-343-L"
+          ],
+          "x0": 0.05,
+          "x1": 0.65,
+          "z0": -19.45,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "core_shell",
+          "face": "west",
+          "type": "k",
+          "label": null,
+          "families": [
+            "CH-172",
+            "CH-173",
+            "CH-171",
+            "CH-174",
+            "CH-175",
+            "CH-176"
           ],
           "x0": 0.05,
           "x1": 0.65,
           "z0": -20.25,
-          "z1": -18.65,
+          "z1": -19.45,
           "facing": "east"
         },
         {
@@ -22042,8 +23168,8 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-821",
+            "CH-842"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -22054,31 +23180,76 @@
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "T",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-834"
           ],
           "x0": 3.5,
           "x1": 4.1,
-          "z0": -13.05,
+          "z0": -12.25,
           "z1": -11.45,
           "facing": "west"
         },
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "c",
           "label": null,
           "families": [
+            "CH-848-R",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "f",
+          "label": null,
+          "families": [
+            null,
+            null,
+            "CH-843",
+            null,
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "f",
+          "label": null,
+          "families": [
+            null,
+            null,
+            "CH-832",
             null,
             null
           ],
           "x0": 3.5,
           "x1": 4.1,
           "z0": -14.65,
-          "z1": -13.05,
+          "z1": -13.85,
           "facing": "west"
         },
         {
@@ -22087,7 +23258,7 @@
           "type": "h",
           "label": null,
           "families": [
-            null,
+            "CH-835",
             null,
             null,
             null,
@@ -22113,40 +23284,40 @@
             "CH-815",
             "CH-828",
             "CH-820",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-826",
+            "CH-823",
+            "CH-844",
+            "CH-846",
+            "CH-836",
+            "CH-840",
+            "CH-837",
+            "CH-838",
+            "CH-839",
             "CH-829",
+            "CH-824",
+            "CH-849",
+            "CH-759",
+            "CH-852",
+            "CH-853",
             null,
             null,
+            "CH-855",
+            "CH-857",
             null,
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            "D-40270",
+            "OR-010",
+            "H-24200",
+            "H-24300",
+            "N-10",
+            "CH-879-L",
+            "CH-859",
+            "CH-860",
+            "CH-861",
+            "CH-869",
+            "CH-867-A",
+            "CH-867-B",
+            "CH-870"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -22160,47 +23331,47 @@
           "type": "h",
           "label": null,
           "families": [
+            "CH-871",
+            "CH-874",
+            "CH-876",
+            "CH-878-A",
+            "CH-878-C",
+            "CH-879-A",
+            "CH-879-C",
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-879-E",
+            "CH-881-C",
+            "CH-881-D",
+            "CH-881-B",
+            "CH-882",
+            "CH-883",
+            "CH-884",
+            "CH-885-A",
+            "CH-885-C",
+            "CH-885-D",
+            "CH-885-E",
+            "CH-886-A",
+            "CH-886-B",
+            "CH-886-C",
+            "CH-886-D",
+            "CH-886-E",
+            "CH-887-A",
+            "CH-887-B",
+            "CH-887-C",
+            "CH-889-A",
+            "CH-889-B",
+            "CH-890-C",
+            "CH-888-R",
+            "CH-888-L",
+            "CH-889-E",
+            "CH-889-G",
+            "CH-889-H",
+            "CH-893-B",
+            "CH-893-C",
+            "CH-894-A",
+            "CH-894-B",
+            "CH-894-C",
+            "CH-895-B",
             null,
             null,
             null,
@@ -22233,22 +23404,22 @@
           "type": "h",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-199",
+            "CH-185",
+            "CH-187",
+            "CH-186",
+            "CH-182",
+            "CH-188",
+            "H-12060",
+            "D-16042",
+            "H-10075",
+            "R-18",
+            "H-06080",
+            "D-06036",
+            "P-02016",
+            "CH-862-R",
+            "CH-862-L",
+            "CH-863",
             null,
             null,
             null,
@@ -22313,20 +23484,20 @@
             "CH-493",
             "CH-496",
             "CH-819",
-            null,
-            null,
-            null,
+            "CH-822",
+            "CH-845",
+            "CH-833",
             "CH-847",
             "CH-830",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-872",
+            "CH-877",
+            "CH-878-B",
+            "CH-885-B",
+            "CH-194",
+            "CH-192",
+            "CH-193",
+            "CH-193-F",
+            "CH-191",
             "CH-818",
             "CH-801"
           ],
@@ -22342,27 +23513,27 @@
           "type": "m",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-321",
+            "CH-322-B",
+            "CH-324-A",
+            "CH-327",
+            "CH-336-D",
+            "CH-338",
+            "CH-339",
+            "CH-349-D",
+            "CH-349-H",
+            "CH-325",
+            "CH-326",
+            "CH-324-B",
+            "CH-197",
+            "CH-151",
+            "R-120",
+            "CH-864-L",
+            "CH-864-R",
+            "CH-985-L",
+            "CH-985-R",
+            "CH-986-L",
+            "CH-986-R",
             null,
             "OR-240"
           ],
@@ -22378,10 +23549,10 @@
           "type": "c",
           "label": null,
           "families": [
+            "CH-831",
             null,
             null,
-            null,
-            null,
+            "CH-848-L",
             null,
             null,
             null,
@@ -22405,9 +23576,9 @@
           "families": [
             "CH-804",
             null,
-            null,
-            null,
-            null,
+            "CH-170",
+            "CH-183",
+            "CH-893-A",
             null,
             null,
             "CH-807",
@@ -22429,7 +23600,7 @@
             null,
             "CH-806",
             null,
-            null,
+            "CH-879-B",
             null,
             "CH-809",
             null,
@@ -22447,14 +23618,17 @@
         {
           "section": "core_shell",
           "face": "back",
-          "type": "L",
+          "type": "f",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-163",
+            "CH-165",
+            "CH-153",
+            "CH-166",
+            "CH-164"
           ],
           "x0": 0.875,
-          "x1": 2.475,
+          "x1": 1.675,
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
@@ -22464,12 +23638,35 @@
         {
           "section": "core_shell",
           "face": "back",
-          "type": "s",
+          "type": "f",
           "label": null,
           "families": [
-            null,
-            null,
-            null
+            "CH-157",
+            "CH-155",
+            "CH-158",
+            "CH-167",
+            "CH-168"
+          ],
+          "x0": 1.675,
+          "x1": 2.475,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south"
+        },
+        {
+          "section": "core_shell",
+          "face": "back",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-154",
+            "CH-336-A",
+            "CH-336-B",
+            "CH-336-C",
+            "CH-337-A",
+            "CH-322-A",
+            "CH-345-L",
+            "CH-345-R"
           ],
           "x0": 2.475,
           "x1": 3.275,
@@ -22790,7 +23987,7 @@
             "D-40120",
             "D-40210",
             "D-201",
-            null,
+            "D-20110",
             "D-20170",
             "D-20240",
             "D-20260",
@@ -23499,25 +24696,25 @@
           "label": null,
           "families": [
             "HD-787",
+            "CH-193-E",
+            "CH-193-C",
+            "CH-193-B",
+            "CH-193-D",
+            "D-16060",
+            "CH-156",
             null,
             null,
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-199-C",
+            "CH-199-B",
+            "CH-199-A",
+            "CH-195",
+            "CH-198",
+            "CH-198-A",
+            "CH-198-B",
+            "CH-198-C",
+            "CH-198-D",
+            "CH-198-E",
             "HD-742",
             "HD-515-L",
             "HD-729",
@@ -23536,21 +24733,21 @@
             "N-16",
             "N-20",
             "D-1040",
+            "CH-159",
+            "CH-160",
+            "CH-161",
             null,
+            "CH-162",
+            "CH-169",
+            "CH-177",
+            "CH-178",
+            "CH-181",
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "CH-179",
+            "CH-180",
+            "CH-189",
+            "CH-184",
+            "H-08016",
             null,
             null,
             null,
@@ -24073,27 +25270,64 @@
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "L",
+          "type": "t",
           "label": null,
           "families": [
-            null,
-            null
+            "CH-988-R"
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -20.25,
+          "z0": -19.05,
           "z1": -18.65,
+          "facing": "west",
+          "shared_deck": true
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "t",
+          "label": null,
+          "families": [
+            "CH-988-L"
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -19.45,
+          "z1": -19.05,
           "facing": "west"
         },
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "s",
+          "type": "f",
           "label": null,
           "families": [
-            null,
-            null,
-            null
+            "CH-990-R",
+            "CH-873-R",
+            "CH-887-D",
+            "CH-873-L",
+            "CH-990-L"
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
+          "z0": -20.25,
+          "z1": -19.45,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "g",
+          "label": null,
+          "families": [
+            "CH-881-A",
+            "CH-890-A",
+            "CH-890-D",
+            "CH-899-R",
+            "CH-899-L",
+            "CH-889-C",
+            "CH-889-D",
+            "CH-889-F"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -24767,6 +26001,41 @@
           0.0,
           180.0
         ],
+        "CH-891-A": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-895-A": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-895-C": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-335-R": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-335-L": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-323-R": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-323-L": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
         "LG-642": [
           -90,
           0,
@@ -25257,6 +26526,26 @@
           0,
           -90
         ],
+        "CH-987-R": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-987-L": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-868": [
+          0,
+          -90,
+          0
+        ],
+        "CH-866": [
+          0,
+          -90,
+          0
+        ],
         "CH-715": [
           -15,
           90,
@@ -25427,6 +26716,61 @@
           -90,
           0
         ],
+        "CH-879-G": [
+          0,
+          -90,
+          0
+        ],
+        "CH-879-H": [
+          0,
+          -90,
+          0
+        ],
+        "CH-879-J": [
+          0,
+          -90,
+          0
+        ],
+        "CH-349-A": [
+          0,
+          -90,
+          0
+        ],
+        "CH-349-B": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-349-C": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-331": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-333": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-330": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-349-E": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-349-F": [
+          0,
+          -90,
+          0
+        ],
         "CH-571-R": [
           0.0,
           -90.0,
@@ -25467,9 +26811,49 @@
           0,
           -90
         ],
+        "CH-821": [
+          0,
+          0,
+          0
+        ],
+        "CH-842": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-834": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-843": [
+          0,
+          -90,
+          0
+        ],
+        "CH-832": [
+          0,
+          -90,
+          0
+        ],
         "CH-804": [
           -90,
           0,
+          -90
+        ],
+        "CH-170": [
+          0,
+          -90,
+          0
+        ],
+        "CH-183": [
+          0,
+          -90,
+          0
+        ],
+        "CH-893-A": [
+          0,
+          -90,
           -90
         ],
         "CH-807": [
@@ -25482,12 +26866,322 @@
           -90,
           0
         ],
+        "CH-879-B": [
+          0,
+          -90,
+          0
+        ],
         "CH-809": [
           0,
           0,
           0
         ],
         "CH-817": [
+          0,
+          0,
+          0
+        ],
+        "CH-892-A": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-892-B": [
+          0,
+          0,
+          0
+        ],
+        "CH-892-C": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-190": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-982-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-984-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-858": [
+          0,
+          -90,
+          0
+        ],
+        "CH-984-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-982-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-337-B-R": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-337-B-L": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-865": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-879-K": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-981-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-981-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-343-R": [
+          -30.0,
+          0.0,
+          0.0
+        ],
+        "CH-983-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-983-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-343-L": [
+          -30.0,
+          0.0,
+          0.0
+        ],
+        "CH-172": [
+          -6.0,
+          0.0,
+          -90.0
+        ],
+        "CH-173": [
+          0,
+          0,
+          0
+        ],
+        "CH-171": [
+          0,
+          -90,
+          0
+        ],
+        "CH-174": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-175": [
+          0,
+          0,
+          0
+        ],
+        "CH-176": [
+          -6.0,
+          0.0,
+          0.0
+        ],
+        "CH-163": [
+          -90,
+          0,
+          0
+        ],
+        "CH-165": [
+          -90,
+          0,
+          0
+        ],
+        "CH-153": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-166": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-164": [
+          -90,
+          0,
+          0
+        ],
+        "CH-157": [
+          0,
+          -90,
+          0
+        ],
+        "CH-155": [
+          -90,
+          0,
+          0
+        ],
+        "CH-158": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-167": [
+          -90,
+          0,
+          0
+        ],
+        "CH-168": [
+          -90,
+          0,
+          0
+        ],
+        "CH-154": [
+          -90,
+          0,
+          0
+        ],
+        "CH-336-A": [
+          0,
+          -90,
+          0
+        ],
+        "CH-336-B": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-336-C": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-337-A": [
+          0,
+          0,
+          0
+        ],
+        "CH-322-A": [
+          0,
+          0,
+          -90
+        ],
+        "CH-345-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-345-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-988-R": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-988-L": [
+          0.0,
+          -90.0,
+          6.0
+        ],
+        "CH-990-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-873-R": [
+          0,
+          -90,
+          0
+        ],
+        "CH-887-D": [
+          0,
+          0,
+          -90
+        ],
+        "CH-873-L": [
+          0,
+          -90,
+          0
+        ],
+        "CH-990-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-881-A": [
+          0,
+          0,
+          -90
+        ],
+        "CH-890-A": [
+          0,
+          0,
+          -90
+        ],
+        "CH-890-D": [
+          0,
+          -90,
+          -90
+        ],
+        "CH-899-R": [
+          0,
+          0,
+          0
+        ],
+        "CH-899-L": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-C": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-D": [
+          0,
+          0,
+          0
+        ],
+        "CH-889-F": [
+          0,
+          0,
+          0
+        ],
+        "CH-989-R": [
+          -90,
+          0,
+          0
+        ],
+        "CH-989-L": [
+          -90,
+          0,
+          0
+        ],
+        "CH-879-D": [
           0,
           0,
           0
@@ -26603,6 +28297,90 @@
           0.6754,
           -0.0265
         ],
+        "CH-842": [
+          0.3067,
+          -0.0802
+        ],
+        "CH-891-A": [
+          0.6574,
+          -0.0719
+        ],
+        "CH-895-A": [
+          1.1064,
+          -0.0915
+        ],
+        "CH-895-C": [
+          1.0909,
+          -0.0896
+        ],
+        "CH-335-R": [
+          0.5665,
+          -0.125
+        ],
+        "CH-335-L": [
+          0.5665,
+          -0.125
+        ],
+        "CH-323-R": [
+          0.7908,
+          -0.0428
+        ],
+        "CH-323-L": [
+          0.7908,
+          -0.0428
+        ],
+        "CH-892-A": [
+          0.3818,
+          -0.0995
+        ],
+        "CH-892-C": [
+          0.3962,
+          -0.1068
+        ],
+        "CH-337-B-R": [
+          0.6971,
+          -0.1092
+        ],
+        "CH-337-B-L": [
+          0.6971,
+          -0.1092
+        ],
+        "CH-865": [
+          0.6258,
+          -0.023
+        ],
+        "CH-879-K": [
+          0.6808,
+          -0.0802
+        ],
+        "CH-343-R": [
+          0.3382,
+          -0.067
+        ],
+        "CH-343-L": [
+          0.3382,
+          -0.067
+        ],
+        "CH-172": [
+          0.1341,
+          -0.011
+        ],
+        "CH-174": [
+          0.1238,
+          -0.0157
+        ],
+        "CH-176": [
+          0.1655,
+          -0.0248
+        ],
+        "CH-988-R": [
+          0.5713,
+          -0.0961
+        ],
+        "CH-988-L": [
+          0.5713,
+          -0.0961
+        ],
         "HD-573": [
           0.2461,
           -0.0436
@@ -27308,7 +29086,9 @@
           "CH-806": 0.141,
           "CH-807": 0.04,
           "CH-817": 0.06,
-          "CH-809": 0.028
+          "CH-809": 0.028,
+          "CH-165": 0.18,
+          "CH-166": 0.18
         }
       },
       "fasteners": {
@@ -29519,7 +31299,7 @@
           "id": "chest_rack_c2",
           "bounds": [
             23.62,
-            29.97,
+            33.17,
             5.18,
             6.18
           ],
@@ -29529,7 +31309,7 @@
         {
           "id": "chest_rack_c1",
           "bounds": [
-            26.95,
+            23.62,
             33.17,
             4.18,
             5.16
@@ -30528,6 +32308,93 @@
           ]
         },
         {
+          "number": "R-732",
+          "kind": "r-732",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.1997,
+            0.72186,
+            0.74882
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              24.85,
+              0.22,
+              4.6044
+            ],
+            [
+              25.17,
+              0.22,
+              4.6044
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
+          "number": "OR-754",
+          "kind": "or-754",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.2006,
+            0.73797,
+            0.764
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              25.62,
+              0.22,
+              4.612
+            ],
+            [
+              25.94,
+              0.22,
+              4.612
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
+          "number": "CH-825",
+          "kind": "ch-825",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.21283,
+            0.71487,
+            0.735
+          ],
+          "turn": [
+            0,
+            0,
+            90
+          ],
+          "stock": [
+            [
+              26.39,
+              0.22,
+              4.5975
+            ],
+            [
+              26.71,
+              0.22,
+              4.5975
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
           "number": "CH-802-R",
           "kind": "ch-802-r",
           "rack": "chest_rack_c1",
@@ -30723,6 +32590,43 @@
           "bed": "slot"
         },
         {
+          "number": "CH-152",
+          "kind": "ch-152",
+          "rack": "chest_rack_c1",
+          "facing": "back",
+          "size": [
+            1.1,
+            0.515,
+            0.06
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              27.61,
+              0.28,
+              5.065
+            ],
+            [
+              28.87,
+              0.28,
+              5.065
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.4,
+            0.4
+          ],
+          "trips": [
+            "cradle_front",
+            "cradle_rear"
+          ]
+        },
+        {
           "number": "CH-811",
           "kind": "ch-811",
           "rack": "chest_rack_c2",
@@ -30883,6 +32787,53 @@
             "socket_saddle"
           ],
           "mesh_bounds": true
+        },
+        {
+          "number": "CH-841",
+          "kind": "ch-841",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.611,
+            0.18,
+            0.9415
+          ],
+          "turn": [
+            -90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              30.39,
+              0.28,
+              5.68
+            ],
+            [
+              31.17,
+              0.28,
+              5.68
+            ],
+            [
+              31.95,
+              0.28,
+              5.68
+            ],
+            [
+              32.73,
+              0.28,
+              5.68
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.16,
+            0.16
+          ],
+          "trips": [
+            "socket_half_1",
+            "socket_half_2"
+          ]
         }
       ]
     },
@@ -31965,6 +33916,14 @@
           "over": "front_rail",
           "name": "front rail",
           "short": "rail"
+        },
+        "chest_dock_ring": {
+          "bed": "chest_ring_bed",
+          "rack": "",
+          "task": "",
+          "over": "hang_ring",
+          "name": "rear ring",
+          "short": "ring"
         }
       },
       "pedal": {

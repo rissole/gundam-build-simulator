@@ -123,11 +123,23 @@ class DeepAisles(unittest.TestCase):
                      if c["section"] == "core_shell" and c["face"] == "east"]
         wanted = chest_storage.shoulder_bays()
         self.assertEqual([(c["type"], c["families"]) for c in shoulders[:len(wanted)]], wanted)
-        intakes = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"]
-                   if c["section"] == "cockpit" and c["face"] == "east"]
-        wanted = chest_storage.intake_bays()
-        self.assertEqual([(c["type"], c["families"]) for c in intakes[:len(wanted)]], wanted)
-        self.assertEqual(set(at) | {f for c in cockpit + intakes + shoulders for f in c["families"] if f}, set(chest_storage.stocked()))
+        hall = json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]
+        placed = list(at) + [f for c in cockpit + shoulders for f in c["families"] if f]
+        for aisle, face, wanted, start in [
+            ("cockpit", "east", chest_storage.EAST, 0),
+            ("cockpit", "back", chest_storage.BACK, 0),
+            ("core_works", "west", chest_storage.WEST_2, 12),
+            ("core_works", "east", chest_storage.EAST_2, 0),
+            ("core_shell", "west", chest_storage.WEST_3, 10),
+            ("core_shell", "back", chest_storage.BACK_3, 0),
+            ("leg_drives", "back", chest_storage.BACK_1, 1),
+            ("booster_engines", "east", chest_storage.ENGINE_END, -len(chest_storage.ENGINE_END)),
+        ]:
+            rows = [(c["type"], c["families"]) for c in hall["columns"]
+                    if c["section"] == aisle and c["face"] == face]
+            self.assertEqual(rows[start:][:len(wanted)], wanted, (aisle, face))
+            placed.extend(f for _, row in wanted for f in row if f)
+        self.assertCountEqual(placed, chest_storage.stocked())
 
 
 def slots_of(modules):

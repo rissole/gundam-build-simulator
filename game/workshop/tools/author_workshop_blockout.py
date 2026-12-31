@@ -217,10 +217,10 @@ DEEP_AISLES = {
           # The knee cylinders' works.
           ("c",["LG-355","LG-356","LG-357","LG-358","LG-359","LG-360","LG-361","LG-362","LG-363","LG-364","LG-365",None]),
           *leg_engine_storage.WEST_BACK],
-    east=leg_engine_storage.EAST, back=leg_engine_storage.BACK),
+    east=leg_engine_storage.EAST, back=leg_engine_storage.BACK[:1]+chest_storage.BACK_1+leg_engine_storage.BACK[2:]),
  # The power core's bench parts, then its shell (core_storage.py).
- "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
- "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=chest_storage.shoulder_bays()),
+ "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1]+chest_storage.WEST_2, east=chest_storage.EAST_2, back=author_band.BAYS),
+ "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1]+chest_storage.WEST_3, east=chest_storage.shoulder_bays(), back=chest_storage.BACK_3),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),leg_engine_storage.LEGS[0],("m",fingers.M),("c",fingers.C),leg_engine_storage.LEGS[2],("L",[None,None])],
      back=[("X",["LG-260-A","LG-260-B"])],
@@ -558,8 +558,8 @@ def parts_hall():
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
             for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
-    room, section, units, bins = deep_half(pump_storage.AISLE, thrust_storage.RUN, [],
-                                            pump_storage.STOCK + chamber_storage.STOCK + thrust_storage.stock(json.loads((ASSETS / "boosters/thrust.json").read_text())), standalone=True)
+    room, section, units, bins = deep_half(pump_storage.AISLE, dict(thrust_storage.RUN, east=thrust_storage.RUN["east"]+chest_storage.ENGINE_END), [],
+                                            chest_storage.stocked() + pump_storage.STOCK + chamber_storage.STOCK + thrust_storage.stock(json.loads((ASSETS / "boosters/thrust.json").read_text())), standalone=True)
     out["deep"].append(room)
     out["sections"].append(section)
     out["units"].extend(units)

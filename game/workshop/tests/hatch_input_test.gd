@@ -15,7 +15,7 @@ func run() -> void:
 	elif test_part("motor"):
 		await frames(4)
 		if await hung("hatch_opener"):await fit_pages(0,0)
-	else:
+	elif test_part("planets") or test_part("output"):
 		work_on("hatch_opener")
 		var first := 1 if test_part("planets") else 3
 		await supply_before(first)
