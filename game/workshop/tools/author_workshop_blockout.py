@@ -209,7 +209,7 @@ DEEP_ROOF = CARRY_CLEAR       # underside of the low roof, and the opening's hei
 DEEP_WALL = .3
 LEGS_COLOUR = "#3f8a94"
 DEEP_AISLES = {
- "hip_2": dict(id="cockpit", title="Cockpit", codes="CH", colour=chest_storage.COLOUR, west=chest_storage.cockpit(), east=[]),
+ "hip_2": dict(id="cockpit", title="Cockpit", codes="CH", colour=chest_storage.COLOUR, west=chest_storage.cockpit(), east=chest_storage.EAST, back=chest_storage.BACK),
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
           ("c",["LG-342","LG-344","LG-347","LG-348","LG-349","LG-350","LG-351","LG-352","LG-354","LG-P95280","LG-K95",None]),

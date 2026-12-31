@@ -58,6 +58,9 @@ def plan_with_eye():
     # Keep the four displaced wheel and floor fittings with their cockpit parts.
     for family in COCKPIT_PINS:
         source[source.index(family)] = None
+    for family in ("H-06030", "OR-150"):
+        row = next(b["families"] for b in plan["bays"]["west"] if family in b["families"])
+        row[row.index(family)] = None
     for bank in json.loads((core_storage.ASSETS / "head/drawers.json").read_text()):
         row = next(b for b in plan["bays"]["west"] if b["z"] == bank["z"])
         assert row["kind"] == bank["kind"]
@@ -123,7 +126,7 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
-    placed.update(f for _, fs in cockpit() for f in fs if f)
+    placed.update(f for _, fs in cockpit()+EAST+BACK for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
@@ -133,7 +136,7 @@ def shelved():
     rows = [v for side in bays().values() for v in side]
     head = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     families = {n for _, _, _, n in head_places()}
-    poses = core_storage.shelved(data(), rows+cockpit()+shoulder_bays(), set(stocked()) - families, FEW, PLUMB)
+    poses = core_storage.shelved(data(), rows+cockpit()+EAST+BACK+shoulder_bays(), set(stocked()) - families, FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
@@ -142,6 +145,13 @@ def shelved():
     # 16 mm farther forward, so bring the rubber up to the web.
     stand["HD-579"]["rail"][1] = -.036
     return poses | stand
+
+
+# C1 is occupied by the shoulder. The opposite side of aisle four has
+# four upright panel racks, two double bays and the pedal tray landing.
+EAST = [("L", [None, None]), ("L", ["CH-575", "CH-559"]), ("L", ["CH-576", "CH-571-L"]),
+        *[("P", [n]) for n in ("CH-552", "CH-557", "CH-573", "CH-574")]]
+BACK = [("R", ["CH-502-R", None, "CH-502-L", None, None])]
 
 
 @lru_cache(None)
@@ -158,7 +168,17 @@ def cockpit():
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
             if row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
+    # Keep existing hardware in place. The second cabinet has free fronts.
     drawers = columns[-8.25][1]
+    spare = columns[-9.05][1]
+    assert not any(spare[34:41])
+    spare[34:41], drawers[39:46] = drawers[39:46], [None]*7
+    medium = columns[-10.65][1]
+    assert medium[15] is None
+    medium[15], medium[8] = medium[8], None
+    assert medium[16] is None and spare[41] is None
+    medium[16], spare[41] = "OR-150", "H-06030"
+    columns[-17.85][1][0] = "CH-571-R"
     for i, family in enumerate(COCKPIT_PINS, 39):
         assert drawers[i] is None
         drawers[i] = family
@@ -170,6 +190,9 @@ def cockpit():
     # The shared bank has no fronts for these two screw lengths.
     assert drawers[44:46] == [None, None]
     drawers[44:46] = ["H-06060", "H-12080"]
+    # The 1550 mm panel needs to stand tall to clear the end sheets.
+    assert columns[-19.45][1] == [None, "CH-551"]
+    columns[-19.45] = ("P", ["CH-551"])
     return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
 
 

@@ -32,6 +32,7 @@ def pc(text):
 # cabinet of 21 small drawers over two wide ones, taken by their fronts like the bank's.
 S_ROOM = [(0, y, 790, h, 560) for y, h in ((400, 490), (930, 490), (1460, 590))]
 KINDS = {
+    "P": (2, [(0, 210, 1590, 1700, 560)]),
     "s": (1, S_ROOM),
     "L": (2, [(0, 350, 1590, 760, 560), (0, 1150, 1590, 900, 560)]),
     "c": (1, [((i % 2*2-1)*200, 300*(i//2+1), 330, 230, 520) for i in range(12)]),

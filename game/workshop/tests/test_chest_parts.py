@@ -301,7 +301,7 @@ class ChestParts(unittest.TestCase):
         self.assertFalse(set(self.data["sources"]) & set(self.rest["sources"]), "no piece in both")
         self.assertFalse(set(self.data["parts"]) & set(self.rest["parts"]), "no kind in both")
         for number in HANDED:
-            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in self.rest["sources"].values()), number)
+            for side in "RL": self.assertEqual(have[number] // 2, sum(s["family"] == f"{number}-{side}" for s in (self.data if number == "CH-571" else self.rest)["sources"].values()), number)
 
     def test_every_piece_has_a_kind_a_model_and_one_seat(self):
         for data in (self.data, self.rest):
