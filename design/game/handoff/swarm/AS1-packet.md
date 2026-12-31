@@ -27,7 +27,7 @@ This branch holds every finished piece of the chest: skeleton with core frame, b
 
 Your module: `game/workshop/tools/chest_on_shoulders.py`. In this order, a commit each:
 
-1. **Send the frame down** (whole.py: "Send it down again") if it isn't there, then the **right shoulder** onto the standing skeleton: pages 38 to 41 of `SK4-handoff.md`, "Next in order": three crown and lid eyes, the crane takes the weight before the four stand screws come out, side entry, two 40 mm pins, four rear M24 bolts, the dock plug below the tongue. The crane stays on until the last bolt is tight. This is a 200 kg piece the player has built over 37 pages: the flight must be seen from the crane's rider and from the floor.
+1. **Send the frame down** (whole.py: "Send it down again") if it isn't there, then the **right shoulder** onto the standing skeleton: pages 38 to 41 of `SK4-handoff.md`, "Next in order": three crown and lid eyes, the crane takes the weight before the four stand screws come out, side entry, two 40 mm pins, four rear M24 bolts, the dock plug below the tongue. The crane stays on until the last bolt is tight. The player has built this heavy piece over 37 pages: the flight must be seen from the crane's rider and from the floor.
 2. The **left shoulder** the same way, from the same code and data; its pages may be shorter where the player knows the work.
 3. **Both back plates** (whole.py: `backs` m1): as a pair, straight down, their hooks catch in the top of the shoulder beam. `FR1-packet.md` and the design's `parts/backs.md`.
 4. The **two front ties** (`skeleton` tiebuild to wind): built, flown across the front after the ride, a bolt at each end, then wound tight.
