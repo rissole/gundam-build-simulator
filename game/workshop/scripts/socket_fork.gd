@@ -255,12 +255,13 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not _can_work():return result
 	var key := _next()
+	if key in trial.CRANE:return result
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
 	if _done("glide") and key not in WHEEL and key not in PART:
 		node = trial.handle
-		title = "Trial hoist"
+		title = "Socket stand"
 		point = node.global_position
 	elif key=="glide":
 		var globe: Node3D = game.runtime.node("socket_ball")
@@ -344,6 +345,7 @@ func action_error(action: String) -> String:
 	return ""
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
+	if action in trial.CRANE:return
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	if action=="collar":
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(PI*.5),0,1)
@@ -404,6 +406,7 @@ func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true
 func manual_proves(condition: Dictionary) -> bool:return condition.get("owner","")==ID and _done(condition.get("turned",""))
 func manual_state() -> Dictionary:return {"made":made}
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","")==_next() and _next() in trial.CRANE:return trial.crane_cues()
 	return controls().filter(func(entry):return entry.action==objective.get("command",""))
 
 func capture() -> Dictionary:return {"made":made,"stroke":stroke}
@@ -426,7 +429,11 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 			for i in int(data.made)+int(data.stroke>0):
 				var route: Array = trial.ROUTES.get(LABELS.keys()[i],[])
 				if not route.is_empty() and route[0]==half:rest = route[2] if i<data.made else trial.HOOK
-			if model.assemblies[half].location!="support:"+rest:return bad
+			var actual: String = model.assemblies[half].location
+			if data.made<LABELS.size():
+				var key: String = LABELS.keys()[int(data.made)]
+				if key in trial.CRANE and trial.selected(key)==half and actual in ["support:crane_rigging","support:"+half+"_rim"]:continue
+			if actual!="support:"+rest:return bad
 	for i in int(data.made)+int(data.stroke>0):
 		var key: String = LABELS.keys()[i]
 		if not _on(recipe.trials[key],model):return bad

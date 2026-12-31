@@ -1,9 +1,11 @@
 extends Node3D
-## Guided winch. A load leaves a rest only after the sling takes it.
+## Proof dial and transfer fixtures. A load leaves a rest only after the sling takes it.
 const Layout = preload("res://scripts/hangar_layout.gd")
 const BALL = "socket_ball"
 const A = "socket_half_1"
 const B = "socket_half_2"
+const CRANE = {"lower_first":"trial_lower_first","lower_second":"trial_lower_second",
+	"hook_ball":"trial_pull","pull":"trial_pull","slack":"trial_pull"}
 const HOOK = "trial_hook"
 const ROUTES = {
 	"hang_inner":[A,A+"_bed",A+"_peg"],
@@ -25,7 +27,6 @@ var game: Node
 var handle: MeshInstance3D
 var needle: MeshInstance3D
 var rack_clamp: MeshInstance3D
-var ball_hook: MeshInstance3D
 var drum: MeshInstance3D
 var cable: Array[MeshInstance3D] = []
 var dial: Label3D
@@ -67,7 +68,6 @@ func setup(fork: Node) -> void:
 		var tick := box(at+Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045,
 			Vector3(.006,.016,.006),Color.ORANGE if i==10 else Color.WHITE)
 		tick.rotation.z = -theta
-	ball_hook = box(Vector3.ZERO,Vector3(.024,.022,.085),Color.ORANGE)
 	drum = box(Vector3.ZERO,Vector3(.32,.18,.19),Color("485664"))
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
@@ -137,6 +137,10 @@ func line(i: int, a: Vector3, b: Vector3) -> void:
 func load_path(key: String, progress: float) -> bool:
 	if not ROUTES.has(key):return true
 	var trip: Array = ROUTES[key]
+	if CRANE.has(key):
+		# Stage supply, or the real crane after release.
+		if game.model.assemblies[trip[0]].location=="support:"+trip[2]:return true
+		return progress==1 and game.model.transfer_supported_assembly(trip[0],trip[1],trip[2]).is_empty()
 	var id: String = trip[0]
 	if trip[1]!=HOOK and game.model.assemblies[id].location=="support:"+trip[1]:
 		if not game.model.transfer_supported_assembly(id,trip[1],HOOK).is_empty():return false
@@ -149,7 +153,6 @@ func update(key: String, p: float) -> void:
 		rack.collision_layer = 0
 		return
 	for piece in cable:piece.visible = false
-	ball_hook.visible = false
 	drum.visible = false
 	for t in tray:t.visible = stand._done("slack") and not stand._done("park_pairs")
 	show_rack(key)
@@ -169,6 +172,12 @@ func update(key: String, p: float) -> void:
 	needle.position = Vector3(.29,1.31,6.60)+Vector3.UP.rotated(Vector3.BACK,-angle)*.055
 	dial.text = "%d kg"%roundi(500*tension)
 	handle.rotation.x = tension
+	if key in CRANE:
+		if selected(key)==BALL:
+			var globe: Node3D = game.runtime.node(BALL)
+			globe.global_position = CENTRE+Vector3.UP*lerpf(-.002,.005,tension)
+			globe.rotation.z = -.17*(1-tension)
+		return
 	if ROUTES.has(key) and not key.begins_with("sling") and not key.begins_with("lock_"):
 		var trip: Array = ROUTES[key]
 		var at := travel(trip[0],trip[1],trip[2],p)
@@ -186,18 +195,29 @@ func update(key: String, p: float) -> void:
 			var eye: Vector3 = at*AssemblyRuntime.vec(Layout.layout().crane.tasks[trip[0]].magnetic_points.values()[i])
 			line(i,eye,hook)
 		line(3,hook,hook+Vector3.UP*10)
-	elif key in ["hook_ball","pull","slack"]:
-		var globe: Node3D = game.runtime.node(BALL)
-		globe.global_position = CENTRE+Vector3.UP*lerpf(-.002,.005,tension)
-		globe.rotation.z = -.17*(1-tension)
-		var eye := globe.global_transform*Vector3(0,.657,0)
-		if key=="hook_ball":eye.y += (1-p)*.36
-		ball_hook.visible = true
-		ball_hook.position = eye
-		var top := CENTRE+Vector3.UP*10
-		var kink := eye+Vector3((1-tension)*.17,.35,0)
-		line(0,eye,kink)
-		line(1,kink,top)
+
+func crane_ready(task: String) -> bool:
+	return CRANE.get(stand._next(),"")==task and (stand._can_work() or game.equipment.get_equipment("service_crane").attached_count()>0)
+
+func crane_cues() -> Array[Dictionary]:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	if crane.task!=CRANE[stand._next()] or crane.station=="park":return crane.console_entries()
+	var ride: Node = crane.ride
+	if ride.docked():return ride.manual_control_entries("ride_engage")
+	if crane.attached_count()>0 and (crane._installed() or stand._done("slack")):
+		return ride.manual_control_entries("ride_release")
+	return ride.manual_control_entries("ride_carry")
+
+func proof_drive(direction: float, dt: float) -> String:
+	var key: String = stand._next()
+	if key=="pull" and direction<0:return "Pull to 500 kg"
+	if key=="slack" and direction>0:return "Ease the rope"
+	if direction==0:return ""
+	if key not in ["pull","slack"]:return "Release the magnets"
+	stand.stroke = minf(1,stand.stroke+dt*.5)
+	if stand.stroke>=1:stand.work(stand.ID,key)
+	else:update(key,stand.stroke)
+	return ""
 
 func hardware(sid: String, at: Transform3D) -> Transform3D:
 	var screw := sid.begins_with("H-")

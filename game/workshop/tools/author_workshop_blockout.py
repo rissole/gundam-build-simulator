@@ -2341,6 +2341,14 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if spec.get("trial"):
+            task = layout["crane"]["tasks"][key]
+            task["trial"] = spec["trial"]
+            if spec["trial"] != "hook_ball":
+                # Slide the open side round the captive handle before seating.
+                dz = -.57 if spec["trial"] == "lower_first" else .57
+                task.update(**plan(source, seat, lift=lift, approach=[
+                    [0,r(5.0-seat[1]),dz],[0,.012,dz],[0,0,0]]))
         if spec.get("side_entry"):
             task = layout["crane"]["tasks"][key]
             task.update(approach=dict(axis=[1,0,0], distance=straight),
@@ -2364,6 +2372,7 @@ def chest_base_tasks(layout, data, park):
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
+        if spec.get("trial"):beside = (2.6,0)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
@@ -2372,7 +2381,7 @@ def chest_base_tasks(layout, data, park):
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
         lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
-        if key.startswith("socket_half_"):lowest = .09
+        if spec["load_uid"].startswith("socket_half_"):lowest = .09
         low = lowest-.05 if lowest < 0 else min(.05,lowest+.03)
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         # Keep the original drop for the raised rack pickups. The foot turns

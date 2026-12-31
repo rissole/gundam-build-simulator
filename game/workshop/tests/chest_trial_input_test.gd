@@ -12,7 +12,8 @@ func socket_page(stage: String, first: int, index: int) -> void:
 	var page: Dictionary = game.runtime.definition(ID).manual[index]
 	for row in page.objectives:
 		if row.op=="operate":
-			if row.command in drive.WHEEL or row.command=="collar":await control(row.command)
+			if row.command in drive.trial.CRANE:await fly(row.command)
+			elif row.command in drive.WHEEL or row.command=="collar":await control(row.command)
 			else:await stroke(row.command)
 			if not drive._done(row.command):break
 		else:
@@ -72,3 +73,61 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 		driver.look(point)
 		await frames(3)
 		await bring_carried()
+
+# Supply the empty flight and the cross-hall leg. Drive both contact
+# strokes through the platform. The retained ball never enters free flight.
+func fly(key: String) -> void:
+	var crane = game.equipment.get_equipment("service_crane")
+	var ride = crane.ride
+	var task: String = drive.trial.CRANE[key]
+	if key in ["pull","slack"]:
+		var way := Vector3.UP if key=="pull" else Vector3.DOWN
+		for i in 45:
+			ride.drive(way,.05)
+			if i==12:
+				expect(drive.stroke>0 and drive.stroke<1 and not ride.release_error().is_empty(),"tension retains the eye")
+				if key=="pull":await saves("pull under load")
+			if drive._done(key):break
+		expect(drive.trial.dial.text==("500 kg" if key=="pull" else "0 kg"),key+" dial")
+		if key=="slack":
+			expect(ride.release_error().is_empty(),"slack releases the eye")
+			ride._release()
+			await frames(3)
+		return
+	expect(crane.next_trip()==task,key+" next "+crane.next_trip())
+	ride._bring(task)
+	ride.hook = ride._pickup_beam().origin+Vector3.UP*.2
+	crane._refresh()
+	for i in 60:
+		ride.drive(Vector3.DOWN,.05)
+		if ride.docked():break
+	expect(ride.docked() and ride.engage_error().is_empty(),key+" dock "+ride.blocked_reason+" "+ride.engage_error())
+	if not ride.docked():return
+	ride._attach()
+	if key=="hook_ball":return
+	for i in 120:
+		ride.drive(Vector3.UP,.05)
+		if crane.moving:
+			var held: String = ride.held_motion
+			ride.held_motion = ""
+			crane.physics(.05)
+			ride.held_motion = held
+		if ride.carrying() and ride.phase=="fly":break
+	expect(ride.carrying(),key+" lift "+crane.blocked_reason+" "+ride.blocked_reason)
+	if not ride.carrying():return
+	expect(game.model.assemblies[crane.uid].location=="support:crane_rigging","carried by the service crane")
+	if key=="lower_first":await saves("half under load")
+	ride.load_frame = ride.landing()
+	crane._refresh()
+	for i in 150:
+		ride.drive(Vector3.DOWN,.05)
+		if crane.moving:
+			var held: String = ride.held_motion
+			ride.held_motion = ""
+			crane.physics(.05)
+			ride.held_motion = held
+		if crane._installed():break
+	expect(crane._installed() and ride.release_error().is_empty(),key+" landed "+crane.blocked_reason+" "+ride.blocked_reason)
+	if crane._installed():expect(crane.receiver_pose.origin.distance_to(drive.trial.pose(crane.uid,crane.receiver_support).origin)<.0001,"rim centre "+str(crane.receiver_pose.origin)+" "+str(drive.trial.pose(crane.uid,crane.receiver_support).origin))
+	if crane._installed():ride._release()
+	await frames(2)
