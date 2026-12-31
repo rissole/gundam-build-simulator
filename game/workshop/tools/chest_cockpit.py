@@ -268,4 +268,5 @@ def build(chest, chapters, builds, used, base_manual, interior):
         return next(r["slots"] for r in chest["order"] if r["sub"] == sub and r["page"] == key)
 
     page(TRACK, "Pedals into the cockpit", "Carry the pedal tray from the cockpit rack to the front of the floor.", "pedal_plate")
+    page(TRACK, "Pedal floor screws", "Fit the washers and tighten the four pedal screws.", install("pedals", "floor"))
     return definitions
