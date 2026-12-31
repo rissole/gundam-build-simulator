@@ -441,7 +441,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				if not error.is_empty():return error
 				if not m.stored():return "The build missed its shelf"
 			# A page may work a piece of another build: the strap on the waist's page is the chest's.
-			var whose: String=objective.completed_by.get("owner","@self")
+			var whose: String=objective.get("completed_by",{}).get("owner","@self")
 			m.work(owner if whose=="@self" else whose,command)
 			return ""
 		"chamber_frames","engine_head":
