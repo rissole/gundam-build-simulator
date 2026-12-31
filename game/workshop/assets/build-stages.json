@@ -339,6 +339,13 @@
       "you_do": "Build the left half and clip in the hatch lead."
     },
     {
+      "id": "front_tunnel",
+      "title": "Hatch tunnel",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the tunnel walls, sill and rain bar."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

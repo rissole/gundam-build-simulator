@@ -44,6 +44,7 @@ PAGES = [
     ('t1', 'Set the floor on the middle stand, clamp the walls upright and screw on the roof.', 'Tighten', 'C-12050'),
     ('t2', 'Lay the rubber on the floor and press the sill down.', 'Press', 'CH-919-E'),
     ('t3', 'Bolt the strikers to the sill and both hinge lugs to the roof.', 'Tighten', 'C-12040'),
+    ('t4b', 'Screw down the rain bar and press the blank plug into the right wall.', 'Press', 'CH-919-K'),
 ]
 
 
