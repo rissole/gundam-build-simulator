@@ -25,6 +25,7 @@ PAGES = {
     "arms": ("Press in the bushes and bolt both hinge arms from outside.", "Tighten", "wrench", ""),
     "rubber": ("Lay the rubber sheet across the ribs and smooth the sheet flat.", "Smooth", "smooth", ""),
     "armour": ("Set the three armour plates down and draw both straps tight.", "Strap", "strap", ""),
+    "recess": ("Press the ochre recesses into the plates.", "Press", "press", ""),
 }
 
 def build(chest, steps, builds, trip):
