@@ -318,6 +318,9 @@ func check_crane(key: String) -> void:
 		if leg==0 and ride._lift_through()==1:b=a.interpolate_with(b,ride.LIFT_OFF_PATH)
 		for part in MOVING:sweep(where,part,a,b,contacts)
 		sweep(where,"platform",crane._load_beam(a),crane._load_beam(b))
+	if crane._guide()!=null and crane._guide().has_method("ride_drives"):
+		var driven:=guide_faults()
+		expect(driven.is_empty(),label+" goes in along its guide, the rider with it: "+"; ".join(driven))
 	pad.free()
 	ride.phase=phase;crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 

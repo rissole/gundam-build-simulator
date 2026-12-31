@@ -75,7 +75,27 @@ func way_down() -> String:
 			var error: String=_part_sweep(part,from,to) if part in MOVING else ride._platform_sweep(crane._load_beam(from),crane._load_beam(to))
 			if error.is_empty():continue
 			blocked.append("the "+part+", "+("along to the approach" if leg==last-2 else "down to the seat")+": "+error);break
-	return "; ".join(blocked)
+	return "; ".join(blocked+guide_faults())
+
+## A guide takes its load on from where the crane sets it down, and the hook goes with it: what is in the way of the
+## hanger, the rider and the platform on each stretch between the guide's stops, its rig folding at the first. The
+## guide's own drive sweeps the load and the rig. The world stands still, so the way back is the same way. Empty for
+## a trip that ends where the crane sets its load down.
+func guide_faults() -> Array[String]:
+	var faults: Array[String]=[]
+	var guide=crane._guide()
+	if guide==null or not guide.has_method("ride_drives"):return faults
+	var stop: float=guide.spec.capture
+	var ignored: Array[RID]=[ride.body.get_rid(),game.player.get_rid()]
+	ignored.append_array(crane.load_geometry().rids)
+	ignored.append_array(game.leg_layout.blockout.rids_for_groups(["crane_bridge"]))
+	for stretch in [[0.0,stop,0,0,"on the guide's way to its first stop"],[stop,stop,0,1,"as the guide's rig folds"],[stop,float(guide.spec.travel),1,1,"on the guide's way in to the seat"]]:
+		for part in ["hanger","rider","platform"]:
+			var at:=func(_frame: Transform3D,p: float) -> Array:return _hung(part,Transform3D.IDENTITY,guide.beam_pose(guide.load_pose(lerpf(stretch[0],stretch[1],p)),lerpf(stretch[2],stretch[3],p)))
+			assert(not at.call(Transform3D.IDENTITY,0.0).is_empty())
+			var error: String=EquipmentRegistry.Motion.sweep(crane,[{"shapes_at":at,"margin":.001}],maxi(20,ceili((stretch[1]-stretch[0])/.04)),func(_p: float) -> Transform3D:return Transform3D.IDENTITY,ignored).get("error","")
+			if not error.is_empty():faults.append("the "+part+" "+stretch[4]+": "+error)
+	return faults
 
 ## Within this of its seat a load mates with its receiver, as in the crane's own sweep.
 const MATING := .30
@@ -105,8 +125,7 @@ func _mating_exclusions(part: String, ignored: Array[RID], seated: Array[RID]) -
 		return seated if frame.origin.distance_to(crane.receiver_pose.origin)<MATING else ignored
 
 ## One part of what hangs from the hook with the load at `frame`, as world shapes.
-func _hung(part: String, frame: Transform3D) -> Array[Dictionary]:
-	var beam: Transform3D=crane._load_beam(frame)
+func _hung(part: String, frame: Transform3D, beam: Transform3D = crane._load_beam(frame)) -> Array[Dictionary]:
 	var deck: Transform3D=ride._deck_transform(beam)
 	var result: Array[Dictionary]=[]
 	match part:
@@ -124,6 +143,9 @@ func _hung(part: String, frame: Transform3D) -> Array[Dictionary]:
 			var tall: float=MotionSweep.local_bounds(game.player.find_children("*","CollisionShape3D",true,false)[0].shape).size.y
 			var inside: float=2*(ride.DECK_HALF-.12)
 			result.append(_box(Vector3(inside,tall,inside),deck*Transform3D(Basis.IDENTITY,ride.platform.position+Vector3.UP*(tall/2+.02))))
+		"platform":
+			MotionSweep.collect_shapes(ride.body,ride.body.global_transform.affine_inverse(),result)
+			for entry in result:entry.world=deck*entry.transform
 	return result
 
 func _box(size: Vector3, at: Transform3D) -> Dictionary:
@@ -177,6 +199,7 @@ func rider_faults(key: String) -> Array[String]:
 		for part in ["hanger","rider","platform"]:
 			var error: String=ride._platform_sweep(crane._load_beam(from),crane._load_beam(to)) if part=="platform" else _part_sweep(part,from,to)
 			if not error.is_empty():faults.append("the "+part+(" on the way to the approach: " if leg==last-2 else " on the way down: ")+error)
+	faults.append_array(guide_faults())
 	ride.phase=phase
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	return faults

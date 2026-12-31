@@ -12,6 +12,7 @@ GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 sys.path.insert(0, str(GAME / "tools"))
 import core_hole_check  # noqa: E402
+import core_passage  # noqa: E402
 from glb_io import read  # noqa: E402
 from part_numbers import PART_NUMBERS  # noqa: E402
 
@@ -50,6 +51,14 @@ class CoreParts(unittest.TestCase):
 
     def test_every_screw_lies_in_its_holes(self):
         self.assertEqual(core_hole_check.centred(), [])
+
+    def test_the_way_into_the_chest_is_judged_by_the_models(self):
+        near, core, mark = core_passage.inputs()
+        self.assertEqual(json.loads(core_passage.OUT.read_text())["inputs"], mark, "run core_passage.py")
+        rail, drum = near["CH-166__001"], core["PC-203__001"]
+        reach = {"core": core_passage.reached(core_passage.placed(drum, drum["file"]))}
+        self.assertEqual(core_passage.met(rail, reach), {})
+        self.assertGreater(core_passage.met(rail, reach, (0, .004)).get("core", 0), 1, "a rail 4 mm over stands in the drum's way")
 
     def test_order_matches_taking_it_apart(self):
         slots = self.data["assemblies"]["power_core"]["slots"]

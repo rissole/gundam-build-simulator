@@ -808,7 +808,7 @@ func halt() -> void:
 	velocity = Vector3.ZERO;_refused = {};_over_judged = {}
 	if not held_motion.is_empty():crane.moving = false
 	var guide = crane._guide()
-	if guide != null and guide.has_method("ride_drives") and guide.ride_drives():guide.ride_drive(false)
+	if guide != null and guide.has_method("ride_drives") and guide.ride_drives():guide.ride_drive(0)
 
 ## A parked empty crane whose next load is ridden carries that load's rig, so
 ## the platform never hangs beside another route's spreader.
@@ -1287,11 +1287,11 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 		blocked_reason = crane.hold_reason()
 		if crane.path >= LIFT_OFF_PATH and crane._crane_owned() and _lift_through() <= 1:_lift_off()
 		return
-	# A guided receiver still has travel: held C drives the load in (the core).
+	# A guided receiver still has travel: held C drives the load in (the core), held Space back.
 	if crane.station == "receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count() > 0:
 		var guide = crane._guide()
 		if guide != null and guide.has_method("ride_drives") and guide.ride_drives():
-			blocked_reason = guide.ride_drive(input.y < 0)
+			blocked_reason = guide.ride_drive(input.y)
 			return
 	if not crane.motion.is_empty() or input.y <= 0:return
 	# Seated on the lifting points: nothing lifts until the magnets engage.
