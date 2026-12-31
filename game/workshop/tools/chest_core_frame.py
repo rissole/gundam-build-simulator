@@ -182,3 +182,12 @@ def mounting(chest, page, definitions, built, trip):
         for uid in screws:
             stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.022,.5,.009,[0,.01])
         previous = screws
+
+    kerb, a, b = rows["l3"]
+    step = page(BASE,"Kerb strip","Slide the strip down behind the peg heads. Tighten both screws.",
+                [[kerb],[a,b]], rows["l2"],(.4,.3,1))
+    wait(kerb, waiting, "Tighten the frame screws")
+    stroke(step,BASE,base,kerb,"slide","Slide down",[0,1,0],.04,0,.02,[0,.05])
+    for uid in (a,b):
+        wait(uid, [BASE+"."+kerb], "Slide the strip down")
+        stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.01,.375,.007,[0,.01])
