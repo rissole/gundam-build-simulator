@@ -82,16 +82,18 @@ func _stand(id: String, side: int) -> void:
 			wheel.position = Vector3(x,.064,z)
 			frame.add_child(wheel)
 	for z in [-depth,depth]:
-		# The outer stands' cross bars run under the middle web, which hangs lower than the pads.
+		# The nose hangs down in front of the back plate at z = -.70.
+		# Keep the forward crossbar behind it, between the side rails.
+		var cross_z: float = -.61 if roof and z<0 else z
 		var bar := high-.03 if not roof and side!=0 else high-.05
-		game.primitives.box(frame,Vector3(0,bar,z),Vector3(width*2,.06,.06),steel)
+		game.primitives.box(frame,Vector3(0,bar,cross_z),Vector3(width*2,.06,.06),steel)
 		if roof:
 			# Support the two neck beams before the outer beams go in.
 			var rail := Vector3(0,high-.015,z*.60)
 			game.primitives.box(frame,rail,Vector3(width*2,.03,.05),steel)
 			# Keep the top millimetre of the bearing face clear for the final drop.
 			_solid(frame,rail-Vector3.UP*.0005,Vector3(width*2,.029,.05))
-			_solid(frame,Vector3(0,high-.05,z),Vector3(width*2,.06,.06))
+			_solid(frame,Vector3(0,high-.05,cross_z),Vector3(width*2,.06,.06))
 			for end in [-1,1]:
 				game.primitives.box(frame,Vector3(end*1.47,high+.012,z),Vector3(.26,.024,.09),pad)
 				game.primitives.box(frame,Vector3(end*1.60,high+.08,z),Vector3(.04,.16,.09),steel)
