@@ -14,8 +14,11 @@ func run() -> void:
 	adopt(await boot_workshop("chest_base"))
 	expect(game.model.transfer_supported_assembly(BASE,at(BASE).trim_prefix("support:"),BED).is_empty(),"the first beam lies on the lift")
 	var manual: Array = game.runtime.definition(BASE).manual
+	# Each page after the one before: later ones may share a title (the dock cage has its own Tie rods).
 	var first := manual.find_custom(func(page):return page.title in pages)
-	var last := manual.map(func(page):return page.title).rfind_custom(func(title):return title in pages)
+	var last := first
+	for title in pages:last = manual.find_custom(func(page):return page.title == title,last)
+	if last < 0:expect(false,"the manual has these pages in this order: "+str(pages));finish(named());return
 	# Build the earlier pages in a single update. All the hardware and target
 	# checks in this section still go through normal input.
 	var supplied: Array = []
