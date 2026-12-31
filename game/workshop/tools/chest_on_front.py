@@ -254,3 +254,4 @@ def build(chest, doc, steps, trip, down, up):
                "Push", "CH-978-A")
     cover("right", 1)
     catch("right")
+    cover("left", -1)
