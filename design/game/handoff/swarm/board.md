@@ -18,13 +18,13 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
-| BL1, Astra | `JT1`, `swarm/chest-hatch` | Back plates (14 pages) and belly (29). Before them on the branch: intakes, hatch, front and top (44 pages, `c40dccb9c`) |
+| Stopped for the limit | `JT1`, `swarm/chest-hatch`, `76f18c156` | Back plates and belly: 35 pages committed, no handoff written; look and cues unchecked (`BL1-packet.md`). Also front and top (`FR1-handoff.md`) |
 | Cockpit bench | `CS1`, `swarm/cockpit-bench`, `e8a43505e` | Sticks, screens and door built on the bench (104 steps); starts on the hatch's branch. Joined after JN3 |
-| JN3, Astra | `RV3`, `swarm/chest-join` | **On its way into main:** joins the cockpit (wheels, floor, cage, interior: 47 pages, `8cd06c5ae`), first shoulder socket (`c150fdac5`), core dock and frame sides (`a4ef983e9`), intakes and hatch (`3ceb2a372`), page kit; then one full run, one review |
+| Joined chest | `RV3`, `swarm/chest-join`, `ef65d0c75` | **On its way into main.** Joined: cockpit, first shoulder socket, dock and frame sides, intakes and hatch, page kit. Full run 52883627278, long tests 52883626493. Before main: the hatch's faults (HX1), a review, green runs |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK7, Astra | `CP6`, `swarm/chest-dock` | Core dock built (34 of 37; 32 to 34 wait for the coil cables), core frame 5 of 23; first the 16 real red cases of the full run, then the frame |
+| Stopped for the limit | `CP6`, `swarm/chest-dock`, `57f8b6062` | Dock fixes done (`bb1e7a935`, in the join). Core frame bench pages after it; the last commit is an unchecked checkpoint (`DK7-packet.md`) |
 | Page kit | branch `swarm/page-kit`, `69989b9c5` | Shared hand movements and the check of whole chapters from data: built, in test; then main. Retiring old cases (PK2) waits for the Astra reset |
-| SK3, Astra | `CK1`, `swarm/shoulder-sockets` | First shoulder built to page 37 of 41 (`c150fdac5`, in test); the pull test back onto the existing crane, then the second shoulder by data |
+| Stopped for the limit | `CK1`, `swarm/shoulder-sockets`, `3cc378400` | Own winch taken out, second shoulder built by data (`3eb2db9a7`). Last commit is an unchecked checkpoint: left rack's jaw was on the wrong side, layout one island over the limit (`SK3-packet.md`) |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
