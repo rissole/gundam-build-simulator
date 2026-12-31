@@ -114,16 +114,24 @@ static func fit_text(parts: Dictionary, kinds: Array, where: String = "") -> Str
 	if not where.is_empty():result += " · "+where
 	return result
 
-static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
+## `states` holds each machine's manual_state() once asked for: pages read together
+## (one refresh, in which nothing moves) share it.
+static func evaluate(game, owner: String, page: Dictionary, states: Dictionary = {}) -> Dictionary:
 	var objectives: Array = page.get("objectives",[]) if page.get("objectives") is Array else []
 	var ticked: Array[bool] = []
 	var counts: Array[String] = []
+	# The rows a machine works, in order, and what completes each, by row.
+	var sequence: Array[int] = []
+	var proofs: Dictionary = {}
+	var physical_complete := true
 	for i in objectives.size():
 		ticked.append(false)
 		counts.append("")
 		if not objectives[i] is Dictionary:continue
 		var objective: Dictionary = objectives[i]
 		var op := str(objective.get("op",""))
+		var independent := bool(objective.get("independent",false))
+		if objective.get("completed_by") is Dictionary:proofs[i] = _bind(objective.completed_by,owner)
 		# An operate objective may name the slots its control fills (captive bolts).
 		if op == "fit" or (op == "operate" and objective.get("slots") is Array):
 			var slots: Array = objective.get("slots",[]) if objective.get("slots") is Array else []
@@ -131,87 +139,43 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 			for sid in slots:
 				if _filled(game,owner,str(sid)):filled += 1
 			# A wound layer's part goes on with the first turn; it is done at the last.
-			ticked[i] = filled == slots.size() and (str(objective.get("machine","")) != "coil_winder" or proves(game,_bind(objective.get("completed_by",{}),owner)))
+			ticked[i] = filled == slots.size() and (str(objective.get("machine","")) != "coil_winder" or proves(game,proofs.get(i,{}),states))
 			if slots.size() > 1:counts[i] = "%d/%d"%[filled,slots.size()]
+			if not slots.is_empty() and not ticked[i]:physical_complete = false
+			if op == "operate" and not independent:sequence.append(i)
 		elif op == "seat":
-			ticked[i] = _filled(game,owner,str(objective.get("slot","")))
+			var slot := str(objective.get("slot",""))
+			ticked[i] = _filled(game,owner,slot)
+			if not slot.is_empty() and not ticked[i]:physical_complete = false
+			if objective.has("via") and not independent:sequence.append(i)
 		elif MACHINE_OPS.has(op):
+			if not independent:sequence.append(i)
 			var machine = game.equipment.get_equipment(str(objective.get("machine","")))
 			if machine != null:
 				var bound := objective
-				if objective.get("completed_by") is Dictionary:
+				if proofs.has(i) and not is_same(proofs[i],objective.completed_by):
 					bound = objective.duplicate()
-					bound.completed_by = _bind(objective.completed_by,owner)
+					bound.completed_by = proofs[i]
 				var count: Vector2i = machine.manual_count(bound)
 				if count.y >= 0:counts[i] = "%d/%d"%[count.x,count.y]
 				# An independent objective ticks on its own effect, in any order
 				# (the movement rows: walk, jump, crouch, zoom).
-				if bool(objective.get("independent",false)):
+				if independent:
 					var effect: Dictionary = machine.manual_effect(objective)
-					ticked[i] = not effect.is_empty() and _state_matches(effect,machine.manual_state())
-	# Machine objectives tick through the latest cumulative state that still matches.
-	var sequence: Array[int] = []
-	for i in objectives.size():
-		if not objectives[i] is Dictionary:continue
-		var op := str(objectives[i].get("op",""))
-		if bool(objectives[i].get("independent",false)):continue
-		if MACHINE_OPS.has(op) or (op == "seat" and objectives[i].has("via")):sequence.append(i)
-	# A machine's scope applies from its first objective, so earlier work on
-	# other machines (fitting rig inserts) ticks before the crane task starts.
-	var scope: Dictionary = page.get("machine_scope",{})
-	var cumulative: Dictionary = {}
-	var blind: Dictionary = {}
+					ticked[i] = not effect.is_empty() and _state_matches(effect,_state_of(machine,states))
 	var latest := -1
-	var guards: Array = []
-	if page.has("requires_state"):guards.append(page.requires_state)
-	for k in sequence.size():
-		var objective: Dictionary = objectives[sequence[k]]
-		if objective.has("requires_state"):guards.append(objective.requires_state)
-		var op := str(objective.get("op",""))
-		var machine_id := ""
-		var effect_objective := objective
-		if op == "seat":
-			var via: Dictionary = objective.via if objective.get("via") is Dictionary else {}
-			machine_id = str(via.get("machine",""))
-			effect_objective = {"op":"operate","command":str(via.get("command",""))}
-		else:machine_id = str(objective.get("machine",""))
-		if blind.get(machine_id,false):continue
-		var machine = game.equipment.get_equipment(machine_id)
-		if machine == null:
-			blind[machine_id] = true
-			continue
-		var expected: Dictionary = cumulative.get(machine_id,{}).duplicate(true)
-		# A later physical state can retire a temporary requirement (for example
-		# latched backpack hinges no longer need crane tension). It retires the scope
-		# too: a crane that has let go may be on its next trip while the hands go on here.
-		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
-			expected.merge(machine.manual_effect(effect_objective),true)
-			expected.merge(scope.get(machine_id,{}))
-		else:
-			for key in scope.get(machine_id,{}):expected.erase(key)
-		cumulative[machine_id] = expected
-		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
-	for k in sequence.size():
-		if k > latest:break
-		var index := sequence[k]
-		var objective: Dictionary = objectives[index]
-		var op := str(objective.get("op",""))
-		var machine_id := str(objective.get("machine",""))
-		if op == "seat":
-			var via: Dictionary = objective.via if objective.get("via") is Dictionary else {}
-			machine_id = str(via.get("machine",""))
-		if blind.get(machine_id,false):continue
-		# A matching rig stop never substitutes for the physical installation.
-		if op != "seat" and not objective.get("slots") is Array:ticked[index] = true
-	var physical_complete := true
-	for i in objectives.size():
-		if objectives[i] is Dictionary and not _objective_slots(objectives[i]).is_empty() and not ticked[i]:physical_complete = false
-	if physical_complete and proves(game,_bind(page.get("completed_by",{}),owner)):
+	if physical_complete and proves(game,_bind(page.get("completed_by",{}),owner),states):
 		# Use the same resolved ticks in the sidebar and both objective panels.
 		ticked.fill(true)
 		for index in sequence:
 			if _objective_slots(objectives[index]).is_empty():counts[index] = ""
 		latest = sequence.size()-1
+	else:
+		latest = _latest(game,page,sequence,proofs,states)
+		for k in latest+1:
+			var objective: Dictionary = objectives[sequence[k]]
+			# A matching rig stop never substitutes for the physical installation.
+			if str(objective.get("op","")) != "seat" and not objective.get("slots") is Array:ticked[sequence[k]] = true
 	var fits_complete := true
 	var started := false
 	var current := -1
@@ -223,6 +187,47 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 			var op := str(objectives[i].get("op",""))
 			if (op == "fit" or op == "seat" or (op == "operate" and objectives[i].get("slots") is Array)) and not ticked[i]:fits_complete = false
 	return {"ticked":ticked,"counts":counts,"current":current,"fits_complete":fits_complete,"machine_complete":sequence.is_empty() or latest == sequence.size()-1,"started":started}
+
+## Machine objectives tick through the latest cumulative state that still matches:
+## its place in `sequence`, or -1. `proofs` is what completes each row.
+static func _latest(game, page: Dictionary, sequence: Array[int], proofs: Dictionary, states: Dictionary) -> int:
+	# A machine's scope applies from its first objective, so earlier work on
+	# other machines (fitting rig inserts) ticks before the crane task starts.
+	var scope: Dictionary = page.get("machine_scope",{})
+	# What is expected of each machine, and which of them stand otherwise.
+	var cumulative: Dictionary = {}
+	var apart: Dictionary = {}
+	var latest := -1
+	if page.has("requires_state") and not proves(game,page.requires_state,states):return latest
+	for k in sequence.size():
+		var objective: Dictionary = page.objectives[sequence[k]]
+		# Guards add up: past one that fails, or a machine that is not in the hall, no row is the latest.
+		if objective.has("requires_state") and not proves(game,objective.requires_state,states):break
+		var machine_id := str(objective.get("machine",""))
+		var effect_objective := objective
+		if str(objective.get("op","")) == "seat":
+			var via: Dictionary = objective.via if objective.get("via") is Dictionary else {}
+			machine_id = str(via.get("machine",""))
+			effect_objective = {"op":"operate","command":str(via.get("command",""))}
+		var machine = game.equipment.get_equipment(machine_id)
+		if machine == null:break
+		var expected: Dictionary = cumulative.get_or_add(machine_id,{})
+		# A later physical state can retire a temporary requirement (for example
+		# latched backpack hinges no longer need crane tension). It retires the scope
+		# too: a crane that has let go may be on its next trip while the hands go on here.
+		if not proves(game,proofs.get(sequence[k],{}),states):
+			expected.merge(machine.manual_effect(effect_objective),true)
+			expected.merge(scope.get(machine_id,{}))
+		else:
+			for key in scope.get(machine_id,{}):expected.erase(key)
+		if _state_matches(expected,_state_of(machine,states)):apart.erase(machine_id)
+		else:apart[machine_id] = true
+		if apart.is_empty():latest = k
+	return latest
+
+static func _state_of(machine, states: Dictionary) -> Dictionary:
+	if not states.has(machine.equipment_id):states[machine.equipment_id] = machine.manual_state()
+	return states[machine.equipment_id]
 
 ## Rows that say nothing of the player's work: right before the page began.
 static func already_right(page: Dictionary, state: Dictionary) -> Array:
@@ -353,12 +358,6 @@ static func machines(condition: Dictionary) -> Array[String]:
 			return result
 	if condition.has("machine"):result.append(str(condition.machine))
 	return result
-
-static func _machines_match(game, expected: Dictionary) -> bool:
-	for id in expected:
-		var machine = game.equipment.get_equipment(str(id))
-		if machine == null or not _state_matches(expected[id],machine.manual_state()):return false
-	return true
 
 static func errors(definitions: Dictionary, machines: Dictionary) -> Array[String]:
 	var found: Array[String] = []

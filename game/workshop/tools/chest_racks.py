@@ -252,32 +252,33 @@ def hall(rack, box):
 
 
 def shoulder_row():
-    """C1 returns north from row A. Only low stock below the chest delivery."""
+    """C1 returns north from row A. Only low stock below the chest delivery.
+    The front armour stands against its north end, so all that hands take has its front south of that."""
     rack = "chest_rack_c1"
     out = []
-    for i, number in enumerate(("R-732", "OR-754", "CH-825")):
-        x,y,z = parts()[number]["size"]
-        slot = place(number,rack,"front",[[24.85+i*.77+j*.32,SLOT_BED,4.23+z/2] for j in range(2)],
-                     [0,0,90],"slot")
-        slot["size"] = [y,x,z]
-        out.append(slot)
-    for number, at, angle in [("CH-802-R", [27.61], -90), ("CH-802-L", [28.87], 90),
-                              ("CH-816", [29.85, 30.51], -90)]:
+    for number, at, angle in [("CH-802-R", 27.61, -90), ("CH-802-L", 28.87, 90),
+                              ("CH-816", 29.85, -90)]:
         x, y, z = parts()[number]["size"]
         arm = .40 if z > 1 else .18
-        flat = place(number, rack, "front", [[v, BED, 4.25+y/2] for v in at],
+        flat = place(number, rack, "front", pile(number, at, 4.25+y/2, x),
                      [0, 90, angle], "bearers", bearers=[-arm, arm])
         flat["size"] = [z, x, y]
         out.append(flat)
-    for number, at in [("CH-803", [31.10, 31.43]), ("CH-808", [31.76, 32.09]),
-                       ("CH-827-R", [32.42]), ("CH-827-L", [32.75])]:
+    # On edge from here to row A, each in a slot as wide as it needs.
+    at = 30.16
+    for number in ("CH-803", "R-732", "OR-754", "CH-825", "CH-808", "CH-827-R", "CH-827-L"):
         x, y, z = parts()[number]["size"]
+        ring = number in ("R-732", "OR-754", "CH-825")
         tilt = number == "CH-803"
-        plate = place(number, rack, "front", [[v, SLOT_BED, 4.22+(y if tilt else z)/2] for v in at],
-                      [90, 0, 0] if tilt else AS_BUILT, "slot")
-        if tilt:
-            plate["size"] = [x, z, y]
-        out.append(plate)
+        pitch = .30 if ring else .166
+        count = parts()[number]["count"]
+        slot = place(number, rack, "front", [[at+(j+.5)*pitch, SLOT_BED, 4.23+z/2 if ring else 4.22+(y if tilt else z)/2] for j in range(count)],
+                     [0, 0, 90] if ring else [90, 0, 0] if tilt else AS_BUILT, "slot", pitch=pitch)
+        if ring or tilt:
+            slot["size"] = [y, x, z] if ring else [x, z, y]
+        out.append(slot)
+        at += count*pitch
+    assert at <= RACKS[rack][1] - .05, (rack, at)
     # Stand on the same two bearers as each shoulder plate, behind the plate.
     if "CH-152" in parts():
         out.append(place("CH-152", rack, "back", [[x, BED, 5.065] for x in (27.61, 28.87)],
@@ -317,23 +318,39 @@ def halves():
                   LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2","left_socket_half_1","left_socket_half_2"])]
 
 
+PAIR, THIN = .10, .05   # two thin plates of one number stand this close: one card is for both
+
 # Returns on the same chest skids. The cut sheets stand on their thin
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
-    "armour_strips": [-2.09, 2.0, 38.455, 38.85],
-    "armour_backs": [35.18, 38.83, 2.11, 3.26],
+    # The front's plates and all long strips stand along the west wall, from the crane column to the fire point: the walkway
+    # before them is the one to the trestles, nearest the front's rolling stand.
+    "armour_faces": [19.42, 23.25, 12.70, 13.76],
+    "armour_strips": [23.27, 26.99, 13.365, 13.76],
+    # The back's at the south wall, east of the roof's aisle: the floor hoist comes out of the roof's rack there.
+    "armour_backs": [-1.27, 2.24, 37.735, 38.77],
     # These two stand against the west wall by the entrance, from the crane column on. South of row A they stood where the crane's rider
     # hangs for every load of that row, and hid the rear lifting posts.
-    "armour_belly": [4.45, 7.09, 13.05, 13.83],
+    "armour_belly": [4.45, 7.47, 13.05, 13.83],
     "armour_covers": [1.43, 4.445, 12.775, 13.83],
-    "armour_webs": [27.58, 35.81, 11.67, 12.82],
-    "armour_front": [23.71, 26.91, 2.12, 4.16],
-    "armour_roof": [34.20, 38.83, 3.28, 4.99],
+    # The crane's three only. What hands take can't stand here: the wall column leaves 330 mm.
+    "armour_webs": [27.58, 28.72, 11.67, 12.82],
+    # The brow plates obstructed the turn out of C1. Store them
+    # beside the cheek stands, with the long strip across the gap
+    # behind the hangar spawn. Leave the east face for the hoist.
+    "armour_front": [1.25, 4.45, 3.67, 5.71],
+    "armour_crossbar": [-8.73, -5.73, 3.64, 4.01],
+    # It ends 860 mm before the south wall: the way in to the engines' hand rack and round the backpack.
+    "armour_roof": [34.20, 37.99, 3.28, 4.99],
 }
 RACKS.update(ARMOUR_ROWS)
 TURN.update(dict.fromkeys(ARMOUR_ROWS, -90))
-TURN["armour_strips"] = 0
-ZONE = {"armour_belly": "entrance", "armour_covers": "entrance"}  # the others stand in the assembly stores
+TURN["armour_backs"] = TURN["armour_crossbar"] = 0
+JOINS["armour_faces"] = [[23.26, 13.42, 13.45], [23.26, 13.68, 13.65]]
+# A tie from the rack's back rail to the wall column behind it: x, and the column's face (z).
+TIES = {"armour_webs": [[28.30, 13.15]]}
+ZONE = {"armour_faces": "entrance", "armour_front": "stores", "armour_crossbar": "stores",
+        "armour_belly": "entrance", "armour_covers": "entrance"}  # the others stand in the assembly stores
 
 
 def armour_rows():
@@ -361,17 +378,18 @@ def armour_rows():
             out.append(row)
             base = stock[0][1]+h+spacer
 
-    stack("armour_front", 24.46, 2.72, ["908-R", "917-R"])
-    stack("armour_front", 26.08, 2.72, ["908-L", "917-L"])
-    stack("armour_front", 25.24, 4.09, ["922"])
-    stack("armour_front", 24.49, 3.66, ["932-A", "995-R", "995-L"])
-    stack("armour_roof", 34.81, 4.14, ["902-C", "929"], ALONG)
-    stack("armour_roof", 36.00, 4.14, ["930-R", "930-L", "931-R", "931-L"], ALONG)
-    stack("armour_roof", 37.43, 4.14, ["919-A", "919-C", "919-E", "933-D"])
-    stack("armour_roof", 38.43, 4.14, ["919-B"])
-    x = 27.60
-    for short in ("901 903 905 902-A 902-B 906-H 909-R 909-L 910-R 910-L 911-R 911-L "
-                  "912-R 912-L 913-R 913-L 914-R 914-L 919-D 933-A").split():
+    stack("armour_front", 2.00, 4.27, ["908-R", "917-R"])
+    stack("armour_front", 3.62, 4.27, ["908-L", "917-L"])
+    stack("armour_crossbar", -7.23, 3.825, ["922"])
+    stack("armour_front", 2.03, 5.21, ["932-A", "995-R", "995-L"])
+    # The hoist rolls straight out before each: south of the engines' cart, north of the back's rack. The rubber's eyes
+    # are 380 mm either side of its middle, so it lies between the other two.
+    stack("armour_roof", 34.96, 4.14, ["930-R", "930-L", "931-R", "931-L"], ALONG)
+    stack("armour_roof", 36.12, 4.14, ["902-C", "929"], ALONG)
+    stack("armour_roof", 37.36, 4.14, ["919-A", "919-C", "919-E", "933-D"])
+
+    def web(short, rack, x, face="front", least=.166):
+        """Stands one of the front's plates in its slots from x on; returns where the next one starts."""
         number = "CH-"+short
         w, h, d = parts()[number]["size"]
         turn = AS_BUILT
@@ -379,21 +397,35 @@ def armour_rows():
             turn, w, h = [0, 0, 90], h, w
         elif short.startswith(("913", "914")):
             turn, w, h, d = [0, 90, 90], d, w, h
-        elif short == "933-A":
-            turn, w, h, d = [0, 90, 90], d, w, h
         elif short in ("903", "906-H"):
             turn, w, d = ALONG, d, w
-        pitch = max(w+.035, .184)
-        stock = [[x+(i+.5)*pitch, SLOT_BED, 12.79-d/2] for i in range(parts()[number]["count"])]
-        row = place(number, "armour_webs", "back", stock, turn, "slot", pitch=pitch)
+        pitch = max(w+.031, least)
+        step = PAIR if rack == "armour_faces" and w <= THIN else pitch
+        _, _, z0, z1 = RACKS[rack]
+        z = z0+.03+d/2 if face == "front" else z1-.03-d/2
+        count = parts()[number]["count"]
+        row = place(number, rack, face, [[x+pitch/2+i*step, SLOT_BED, z] for i in range(count)], turn, "slot", pitch=step)
         row["size"] = [w, h, d]
         out.append(row)
-        x += pitch*len(stock)
+        return x+pitch+step*(count-1)
+
+    x = 27.60
+    for short in ("901", "903", "905"):
+        x = web(short, "armour_webs", x, "back", .184)
+    x = 19.445
+    for short in "902-A 902-B 906-H 913-R 913-L 914-R 914-L 912-R 912-L".split():
+        x = web(short, "armour_faces", x)
+    assert x <= RACKS["armour_faces"][1], ("armour_faces", x)
+    # The low ones stand on C1, between the test ball and the shoulder plates.
+    x = 24.44
+    for short in "909-R 909-L 910-R 910-L 911-R 911-L".split():
+        x = web(short, "chest_rack_c1", x)
+    assert x <= 27.0, ("chest_rack_c1", x)
     # Two returns, level with the roof and the side of A. End-on sheets
     # share the existing slot beds. Keep the tags along the accessible edge.
     for rack, names, face in (("armour_strips", armour_stock.STRIPS + armour_stock.BELLY[-2:] + armour_stock.BACKS[:1], "front"),
-                              ("armour_backs", armour_stock.BACKS[1:] + ["CH-686", "CH-687"], "front"),
-                              ("armour_belly", armour_stock.BELLY[:8], "front"),
+                              ("armour_backs", ["CH-919-B", "CH-919-D"] + armour_stock.BACKS[1:], "front"),
+                              ("armour_belly", armour_stock.BELLY[:8] + ["CH-933-A", "CH-686", "CH-687"], "front"),
                               ("armour_covers", armour_stock.BELLY[8:-2] + ["CH-605", "CH-606", "CH-622"], "front")):
         x, end, near, far = RACKS[rack]
         x += .025
@@ -402,14 +434,18 @@ def armour_rows():
             w, d, h = sorted(part["size"])
             turn = next(angles for angles, basis in chest_storage.core_storage.axis_turns()
                         if [sum(abs(a)*b for a,b in zip(row,part["size"])) for row in basis] == [w,h,d])
-            pitch = max(w+.031, .166)
+            # The tunnel's walls hang on the hoist: they stand as built, their eyes up, its arm between them and the aisle.
+            if number == "CH-919-B":
+                turn = AS_BUILT
+            pitch = .20 if number == "CH-919-B" else max(w+.031, .166)
             toe = .005 if rack == "armour_strips" else .03
             z = near+toe+d/2 if face == "front" else far-.03-d/2
-            stock = [[x+(i+.5)*pitch, SLOT_BED, z] for i in range(part["count"])]
-            row = place(number, rack, face, stock, turn, "slot", pitch=pitch)
+            step = PAIR if rack == "armour_strips" and w <= THIN else pitch
+            stock = [[x+pitch/2+i*step, SLOT_BED, z] for i in range(part["count"])]
+            row = place(number, rack, face, stock, turn, "slot", pitch=step)
             row["size"] = [w,h,d]
             out.append(row)
-            x += pitch*len(stock)
+            x += pitch+step*(len(stock)-1)
         assert x <= end, (rack, x, end)
     return out
 
@@ -429,7 +465,7 @@ def rows():
             box = hall(a["rack"], [at[0]-a["size"][0]/2, at[0]+a["size"][0]/2, at[2]-a["size"][2]/2, at[2]+a["size"][2]/2])
             for (q0, q1, q2, q3), low in LOW_RIDES:
                 assert at[1]+a["size"][1] <= low or box[1] <= q0 or box[0] >= q1 or box[3] <= q2 or box[2] >= q3, (a["number"], "under a low ride")
-    racks = [dict(id=key, bounds=bounds, turn=TURN[key], **(dict(rail_z=RAILS[key]) if key in RAILS else {}), joins=JOINS.get(key, [])) for key, bounds in RACKS.items()]
+    racks = [dict(id=key, bounds=bounds, turn=TURN[key], **(dict(rail_z=RAILS[key]) if key in RAILS else {}), joins=JOINS.get(key, []), **(dict(ties=TIES[key]) if key in TIES else {})) for key, bounds in RACKS.items()]
     return dict(racks=racks, hoist_bay=list(HOIST_BAY), hoops=[r(HOIST_BAY[1]+.02+SLOT*k) for k in range(len(SLOTS)+1)], places=places)
 
 

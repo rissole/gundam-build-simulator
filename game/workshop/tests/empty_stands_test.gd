@@ -63,13 +63,14 @@ func _plate_visible(text: String) -> bool:
 func fresh() -> void:
 	await open("")
 	var down: Array = stands().keys().filter(func(support):return not up(support))
-	expect(stands().size() == 25 and "shroud_stand" in stands() and down.is_empty(),"a fresh workshop: all 25 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
+	expect(stands().size() == 24 and "chest_store" not in stands() and "shroud_stand" in stands() and down.is_empty(),"a fresh workshop: all 24 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
 	ran.append("fresh")
 
 func round_trip() -> void:
 	await open("left_leg_build")
 	# The orientation room deliberately hides the whole hangar on a fresh start.
-	for text in ["CHEST","BACKPACK","STRUCTURAL SHIN","RIGHT STRUCTURAL SHIN"]:
+	expect(not _plate_visible("CHEST"),"no store plate for the chest built on the lift")
+	for text in ["BACKPACK","STRUCTURAL SHIN","RIGHT STRUCTURAL SHIN"]:
 		expect(_plate_visible(text),text+" starts on its stand")
 	var crane = game.equipment.get_equipment("service_crane")
 	var error: String = stages.dock_foot(game.equipment.get_equipment("foot_carrier"))
@@ -152,16 +153,16 @@ func finished() -> void:
 		expect(_plate_visible(text),text+" remains on its fixed frame")
 	# On the hook every trip reads alike: only the store's own trip raises it.
 	var crane = game.equipment.get_equipment("service_crane")
-	var chest: Dictionary = game.model.assemblies.chest
-	var held: String = chest.location
+	var backpack: Dictionary = game.model.assemblies.backpack
+	var held: String = backpack.location
 	var task: String = crane.task
-	chest.location = "support:crane_rigging"
+	backpack.location = "support:crane_rigging"
 	var wanted: Array = []
-	for trip in ["chest","chest_store"]:
+	for trip in ["backpack","backpack_store"]:
 		crane.task = trip
-		wanted.append(game.leg_layout.stands.needed("chest_store","chest"))
-	chest.location = held;crane.task = task
-	expect(wanted == [false,true],"on the hook for the robot the chest's store is not needed; on its own store trip it is: "+str(wanted))
+		wanted.append(game.leg_layout.stands.needed("backpack_store","backpack"))
+	backpack.location = held;crane.task = task
+	expect(wanted == [false,true],"on the hook for the robot the backpack's store is not needed; on its own store trip it is: "+str(wanted))
 	ran.append("finished")
 
 ## A save loads with its empty stands already down, and a player saved where a
@@ -179,7 +180,7 @@ func reloaded() -> void:
 	Save.delete(path)
 	expect(error.is_empty() and game != null,"the finished hall saves and loads: "+error)
 	if game == null:return
-	expect(game.model.assemblies.power_core.parent=="chest" and not stands().has("core_store"),"loaded, the core stays in the chest and has no store")
+	expect(game.model.assemblies.power_core.parent=="chest_base" and not stands().has("core_store"),"loaded, the core stays in the chest and has no store")
 	var left: Array = stands().keys().filter(func(support):return not gone(support))
 	expect(left.is_empty(),"loaded, every empty stand is simply down: "+str(left))
 	expect(game.player.global_position.distance_to(stood) < .1,"the player saved where a post stood is put back there: "+str(game.player.global_position))

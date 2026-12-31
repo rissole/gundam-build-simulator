@@ -25,12 +25,17 @@ func run() -> void:
 	if await ride_core():await bolts()
 	sampling=false
 	table()
-	for page in [1,2]:
-		var step: Dictionary = game.runtime.definition("chest").manual[page]
+	for page in pages():
+		var step: Dictionary = game.runtime.definition("chest_base").manual[page]
 		for index in step.objectives.size():
-			var key := "chest %d.%d "%[page,index]
+			var key := "chest_base %d.%d "%[page,index]
 			expect(order.any(func(entry):return entry.begins_with(key)),key+"played")
 	finish_as("CORE_PAGES_LIT")
+
+## The core's two pages in the chest's manual: into the dock, then bolted and connected.
+func pages() -> Array:
+	var start: int=game.runtime.definition("chest_base").delivery_start
+	return [start+1,start+2]
 
 func step() -> Dictionary:
 	var tracked: Dictionary=game.manual_progress.tracked()
@@ -68,7 +73,7 @@ func table() -> void:
 	for key in order:
 		var row: Dictionary=rows[key]
 		print("LIT ",key," | frames ",row.frames," | control ",row.control," ",row.names.keys()," | target ",row.target," | green ",row.green," | dark ",row.dark," ",row.dark_when)
-		if ["chest 1","chest 2"].any(func(page):return key.begins_with(page)):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
+		if pages().any(func(page):return key.begins_with("chest_base %d."%page)):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
 
 ## Saved with the clamps left part-way over the core, the workshop loads as it was and still lights them.
 func reloaded() -> void:

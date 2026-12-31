@@ -42,6 +42,8 @@ ROUTINE = (
     'floor_hoist_edge_input_test',  # A part on the floor hoist swung onto low crates, the mobile platform and the parts trolley: never inside, S and the pump take it off, not stood on what rolls.
     'floor_hoist_input_test',  # The floor hoist by real input: rolled, pumped, a part hooked, carried, saved and set down.
     'floor_hoist_rack_input_test',  # A part hooked out of an open-fronted rack under a deck, drawn out touching nothing, stood on the floor.
+    'floor_hoist_roof_input_test',  # A plate hooked off a stack whose neighbour is 100 mm away, turned in a narrow aisle and pulled out of it.
+    'floor_hoist_slot_input_test',  # A plate taller than the player lifted out of a rack's slot.
     'floor_hoist_stops_input_test',  # What stops the floor hoist: the player under its arm, the open pit, a crate; its part on the lift's plate.
     'chest_lift_input_test',  # The chest lift by real input: Down held onto the plate, the ride, the ladder out, Up, the cable's end.
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
@@ -204,7 +206,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_2b_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test', 'manual_order_7_test', 'manual_order_8_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     *boosters.ROUTINE,
     *legs.ROUTINE_ENGINE,
@@ -302,11 +304,15 @@ STAGED = {
     'floor_hoist_edge_input_test': 'foot',
     'floor_hoist_input_test': 'foot',
     'floor_hoist_rack_input_test': 'foot',
+    'floor_hoist_roof_input_test': 'front_tunnel',
+    'floor_hoist_slot_input_test': 'front_tunnel',
     'floor_hoist_stops_input_test': 'foot',
     'crane_ride_hip_frame_test': 'hip_frame',
     'crane_ride_hip_waist_test': 'hip_waist',
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
+    'chest_content_test': 'chest',
+    'shoulder_content_test': 'chest',
     'crane_ride_arm_rig_test': 'left_arm',
     'arm_preflight_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
@@ -350,11 +356,12 @@ STAGED = {
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
     'manual_order_2_test': 'foot',
-    'manual_order_2b_test': 'foot',
     'manual_order_3_test': 'foot',
     'manual_order_4_test': 'foot',
     'manual_order_5_test': 'foot',
     'manual_order_6_test': 'foot',
+    'manual_order_7_test': 'foot',
+    'manual_order_8_test': 'foot',
     'empty_stands_test': 'complete',
 }
 

@@ -5,6 +5,8 @@ class CountingComponents extends Components:
 	func slot_point(owner: String, sid: String) -> Vector3:
 		point_calls += 1
 		return super.slot_point(owner,sid)
+	func _moving_point(owner: String, record: Dictionary, pose: Transform3D) -> Vector3:
+		point_calls+=1;return super(owner,record,pose)
 class Fixture extends Node3D:
 	const SNAP_DISCOVERY_RANGE = 4.0
 	var model = AssemblyModel.new()
@@ -59,6 +61,12 @@ func run():
 	compare(game,components,"nearby and distant owners match exhaustive discovery in original order")
 	components.point_calls=0;components.candidates()
 	expect(components.point_calls==1,"warm discovery evaluates only the articulated point, not distant static slots")
+	# Far beyond the aim's range a moving target is looked up once in FAR_CALLS, and found when it comes near.
+	game.camera.position=Vector3(40,0,0);components.candidates();components.point_calls=0
+	for i in components.FAR_CALLS:components.candidates()
+	expect(components.point_calls==1,"a far articulated point is looked up once in %d calls: %d"%[components.FAR_CALLS,components.point_calls])
+	game.camera.position=Vector3(4,0,0)
+	compare(game,components,"back within range the articulated target is found at once")
 	game.camera.position=Vector3(12,0,0)
 	compare(game,components,"authored target outside physical assembly bounds remains discoverable")
 	game.camera.position=Vector3(16,0,0)

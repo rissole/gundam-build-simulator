@@ -290,7 +290,7 @@ func _by_hand(at: Dictionary) -> String:
 	if str(game.model.assemblies[owner].location)=="loose":
 		probe("opens")
 		var station:=_lit_station(owner)
-		return "no stand is lit for the %s: %s"%[owner,", ".join(game.stations.keys().filter(func(id):return str(id).begins_with("prep")).slice(0,3).map(func(id):return "%s '%s'"%[id,game.station_error(id,owner)]))] if station.is_empty() else game.automation.suspend_at_station(owner,station)
+		return "no stand is lit for the %s: %s"%[owner,", ".join(game.stations.keys().filter(func(id):return str(id).begins_with("prep")).slice(0,3).map(func(id):return "%s '%s'"%[id,game.station_error(id,owner)]))] if station in ["","home"] else game.automation.suspend_at_station(owner,station)
 	var open: Array=place.objective_slots(at.step).filter(func(sid):return _open(owner,sid))
 	for sid in open:
 		var spec: Dictionary=game.model.slot_definition(owner,sid)

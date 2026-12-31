@@ -3,7 +3,7 @@ from chest_mounts import bare, fit
 
 # Design frame centre, stand origin, rotation, half-width and half-depth of the rails.
 BEDS = {
-    "belly_rails": ([0,12.1,-1.24], [-4.23,1.36,17.55], [0,0,0], [.72,.26]),
+    "belly_rails": ([0,12.1,-1.24], [-3.10,1.36,17.55], [0,0,0], [.72,.26]),
     "belly_top": ([0,11.95,-1.30625], [-10.26,.87,22.69], [-69.444,0,0], [.87,.21]),
     "belly_middle": ([0,11.95,-1.27625], [-7.44,.87,22.69], [-69.444,0,0], [.78,.21]),
     "belly_bottom": ([0,11.95,-1.24625], [-4.89,.87,22.69], [-69.444,0,0], [.68,.21]),

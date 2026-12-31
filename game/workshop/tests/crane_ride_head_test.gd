@@ -5,10 +5,10 @@ extends "res://tests/kit/crane_ride_check.gd"
 const ROUND := -2.5
 const HIGH := 6.0
 const CAR := {"head_left":1,"head_right":2}
-## What stops a piece taken low and straight. The two sides stand nested.
+## What stops a piece taken low and straight. The two sides stand north of the baseplate.
 const LIFT := "Go around the lift"
 # The crown clears the stock on the low route and stops at the lift.
-const TOLD := {"head_left":["Go over the right wraparound side",LIFT]}
+const TOLD := {"head_baseplate":["Go over the left wraparound side",LIFT]}
 const BASE: Array[String]=["head_baseplate","head_left","head_right","head_top"]
 
 func run() -> void:

@@ -1496,6 +1496,10 @@ def contract():
                 box("rope_davit_"+outer["id"],[x,1.2,-sign*.80],[.10,.10,.30],"yellow",root)
                 box("rope_davit_arm_"+outer["id"],[x-.275,1.2,-sign*.60],[.65,.10,.10],"yellow",root)
                 box(root+"_outer_pier",[x-.55,.575,-sign*.60],[.10,1.15,.10],"yellow",root)
+                # Like the inner piers, recess only the drawing where it
+                # meets the jamb. Keep the head flush against the arm.
+                data["solids"][-1]["visual_size"] = [.10,1.14,.10]
+                data["solids"][-1]["visual_offset"] = [0,.005,0]
                 box(root+"_mast",[.30,.825,-sign*.50],[.12,1.65,.12],parent=root)
                 tie=group(root+"_tie",parent=root,at=[3.90,1.40,-sign*.50],rotation=[0,0,math.degrees(math.atan2(-.50,7.2))])
                 box(root+"_tie_member",[0,0,0],[math.hypot(7.2,.50),.08,.08],parent=tie)
@@ -2116,7 +2120,10 @@ def leg_member_rides(rides, tasks, data):
     rides["fork"].update(side=[0,0,1],offset=3.7)
     # The hook block hangs high enough for the platform's arm to pass over the
     # raised knee ram on the hip side's walkway (F10, 2026-12-26).
-    for key in ("spar","right_spar"):rides[key]["hook_above"]=1.2
+    # Swing the deck ten degrees so the long empty spreader starts
+    # clear of the closed leaves and their forward davits.
+    for key in ("spar","right_spar"):
+        rides[key].update(hook_above=1.2,side=[r(math.cos(math.radians(10))),0,r(math.sin(math.radians(10)))])
     galleries=data["rail"]["galleries"]
     for key,ride in rides.items():
         if key not in ("shin","fork","spar","right_shin","right_fork","right_spar"):continue
@@ -2386,6 +2393,20 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        # The shelves are already fitted. Enter behind them with the posts,
+        # from the open inner edge with each web, and in front with the brow.
+        # Keep the broad folded brow entirely outside the frame on descent.
+        if key.startswith(("panel_ch_903_", "panel_ch_905_", "panel_ch_917_")):
+            task = layout["crane"]["tasks"][key]
+            if key.startswith("panel_ch_903_"):
+                entry = [0, 0, .4]
+            elif key.startswith("panel_ch_905_"):
+                entry = [-.4 if key.endswith("_001") else .4, 0, 0]
+            else:
+                entry = [0, .05, -1.2]
+            distance = math.hypot(*entry)
+            task["approach"] = dict(axis=[r(-v/distance) for v in entry], distance=r(distance))
+            task.update(plan(source,seat,lift=lift,approach=[[entry[0],r(5.0-seat[1]),entry[2]],entry,[0,0,0]]))
         if "armour_entry" in spec:
             task = layout["crane"]["tasks"][key]
             if "mate_within" in spec:task["mate_within"] = spec["mate_within"]
@@ -2484,6 +2505,7 @@ def chest_base_tasks(layout, data, park):
         # Its rider north of the hook, the spoke's spreader hangs south of them: clear of the pad from .2 east,
         # of the closed upper gantry up to 2.15 south, and beside the teleporter from 2.1.
         if key == "neck_spoke":wait = [.27,.035,2.14]
+        if key == "mount_chest_top":wait = [0,.035,2.30]
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
@@ -2496,6 +2518,9 @@ def chest_base_tasks(layout, data, park):
         rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
         # The hatch lands lower than it starts. Leave the same extra 50 mm
         # under its hanger at the lower stop as for the neck foot.
+        # The header posts extend below the deck on these three low stands.
+        # Keep at least 20 mm of air beneath them as the load rises.
+        if key in ("hang_ring", "mount_hatch_frame", "mount_belly_panel"):rise = .10
         if key == "hatch_over":rise = .05 + max(0, source[1]-seat[1])
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))

@@ -72,7 +72,9 @@ func candidate_geometry(owner: String) -> Dictionary:
 		var record = {"sid":sid,"spec":spec,"radius":presented.get("target_radius",0.24),"child_target":spec.get("target_child",presented.get("target_child",""))}
 		# Child targets and articulated mounts cannot be frozen in this frame.
 		record.dynamic = spec.has("target_child") or presented.has("target_child") or game.runtime.mounted_poses.has(owner+"."+sid)
-		if record.dynamic:dynamic.append(record)
+		if record.dynamic:
+			_keep_point(record,spec,presented)
+			dynamic.append(record)
 		else:
 			record.point = inverse*slot_point(owner,sid)
 			bounds = AABB(record.point,Vector3.ZERO) if first else bounds.expand(record.point)
@@ -91,6 +93,32 @@ func candidate_geometry(owner: String) -> Dictionary:
 	var result = {"records":records,"dynamic":dynamic,"takes":takes,"brought":brought,"bounds":bounds,"has_static":not first,"cells":cells.values()}
 	_candidate_geometry[owner] = result
 	return result
+
+## What a moving connection's point is made of, so a frame only has to read its pose.
+func _keep_point(record: Dictionary, spec: Dictionary, presented: Dictionary) -> void:
+	var d := spec.duplicate()
+	d.merge(presented,true)
+	if d.has("target_child"):return
+	if d.has("target") or d.has("target_position"):record.local = AssemblyRuntime.vec(d.get("target",d.get("target_position",[])))
+	elif d.has("target_offset"):record.seat = AssemblyRuntime.vec(d.target_offset)
+	else:record.seat = _seat_bounds(d.pose_source).get_center()
+
+func _moving_point(owner: String, record: Dictionary, pose: Transform3D) -> Vector3:
+	if record.has("local"):return pose*record.local
+	if record.has("seat"):return slot_pose(owner,record.sid)*record.seat
+	return slot_point(owner,record.sid)
+
+## A moving connection this far beyond the aim's range is looked up again only every FAR_CALLS calls:
+## no machine carries one across FAR_MARGIN in that time, and a change to the model clears them all.
+const FAR_MARGIN = 3.0
+const FAR_CALLS = 16
+const NEAR_MARGIN = 0.6
+const NEAR_CALLS = 8
+var _far_call := 0
+
+## How far a point is from the aim ray; behind the eye, from the eye itself.
+static func _off_ray(offset: Vector3, forward: Vector3) -> float:
+	return (offset-forward*maxf(0.0,offset.dot(forward))).length()
 
 ## Static connection points grouped in owner-local cells, so a view can skip
 ## every point of a cell the aim cone cannot reach.
@@ -183,6 +211,10 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 	# agrees only for a unit view axis, so any other camera scale visits all.
 	var axis: Vector3 = game.camera.global_basis.z
 	var cull: bool = view != null and absf(axis.length()-1.0) < 0.0001
+	var far_squared: float = pow(game.SNAP_DISCOVERY_RANGE+FAR_MARGIN,2)
+	_far_call = (_far_call+1)%FAR_CALLS
+	var turn := _far_call
+	var build := _far_call
 	for owner in game.model.assemblies:
 		if not game.interactable_assembly(owner):continue
 		if view != null and not view.component_owner(owner):continue
@@ -193,6 +225,11 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 		if geometry.has_static:
 			var world_bounds: AABB = pose*geometry.bounds
 			nearby = eye.distance_squared_to(eye.clamp(world_bounds.position,world_bounds.end)) <= range_squared
+		# Every moving connection of a far build at once, each build in its turn.
+		build += 1
+		var due: bool = build%FAR_CALLS == 0
+		if not nearby and not due and eye.distance_to(pose.origin) > geometry.get("moving_reach",INF)+game.SNAP_DISCOVERY_RANGE+FAR_MARGIN:continue
+		var moving_reach := 0.0
 		var reach := PackedByteArray()
 		if cull and nearby:reach = _cells_in_view(geometry,pose,eye,-axis)
 		var discovered := -1
@@ -210,7 +247,18 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 				# A forwarded child target has no physical receiver until it is mounted.
 				var child_target: String = record.child_target
 				if not child_target.is_empty() and a.slots.get(child_target,"").is_empty():continue
-				point = slot_point(owner,sid)
+				turn += 1
+				if record.has("last"):moving_reach = maxf(moving_reach,record.last.length())
+				if record.has("last") and not due:
+					var last: Vector3 = pose*record.last
+					if turn%FAR_CALLS != 0 and eye.distance_squared_to(last) > far_squared:continue
+					# Close by, but well off the aim on work the aim ray misses.
+					if cull and turn%NEAR_CALLS != 0 and _off_ray(last-eye,-axis) > record.radius+NEAR_MARGIN:
+						if discovered < 0:discovered = 1 if view.discovered(owner) else 0
+						if discovered == 0:continue
+				point = _moving_point(owner,record,pose)
+				record.last = pose.affine_inverse()*point
+				moving_reach = maxf(moving_reach,record.last.length())
 			else:
 				if cull and reach[record.cell] == 0:
 					aimed = false
@@ -221,6 +269,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
+		geometry.moving_reach = moving_reach
 	return result
 
 ## Open connections that take what the hands, the pocket or the machine that brings it hold,

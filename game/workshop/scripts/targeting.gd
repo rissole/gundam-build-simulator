@@ -79,10 +79,14 @@ func update_target() -> void:
 	var stacks := {}
 	var held = game.held_build()
 	var fitting_part = held.is_empty() and not game.components.selected_uid(game.selected_kind).is_empty()
+	# No build's middle or shelf opening is 4 m from its origin.
+	var eye: Vector3 = game.camera.global_position
+	var far_build := float(game.SNAP_DISCOVERY_RANGE)+4.0
 	for id in game.builds:
 		var location: String = game.model.assemblies[id].location
 		if location == "loose" or location.begins_with("station:"):
 			var body: WorkshopPart = game.bodies[id]
+			if eye.distance_squared_to(body.global_position) > far_build*far_build:continue
 			# A build hung off its own origin (a station_hold, the hip cylinder
 			# held at mid-length) is aimed at its middle, where its ghost was.
 			var centred: bool = location=="loose" or (game.has_method("station_hold") and game.station_hold(id)!=Transform3D.IDENTITY)
@@ -116,7 +120,6 @@ func update_target() -> void:
 
 	# The furthest possible bin point (top of the standing harness)
 	# is under 3 m from its origin. Skip transforming distant rows.
-	var eye: Vector3 = game.camera.global_position
 	var far_bin := float(game.SNAP_DISCOVERY_RANGE)+3.0
 	var straight_ahead := _straight_ahead()
 	var bins: Dictionary = game.bins

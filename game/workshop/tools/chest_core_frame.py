@@ -118,12 +118,13 @@ def bench_work(chest, bench, page, definitions):
     for i, owner in enumerate(HALVES):
         side = ("Right","Left")[i]
         root = rows["h1"][i]
-        bench(owner, side+" frame half", root, ("prep7","prep8")[i], [0,0,0])
+        # 1.2 by 1.3 m. Only a whole workbench has room to roll one.
+        bench(owner, side+" frame half", root, ("bench_3_span","bench_4_span")[i], [0,0,0])
         spec = definitions[owner]
         spec["station_hold"]["turns"] = False
         spec["handling"]["distance"] = 1.35
         strips = rows["h1"][2+i::2]
-        page(owner, side+" frame edges", "Lay the "+side.lower()+" half on stand "+"EF"[i]+". Fit the three edge strips inside the opening.",
+        page(owner, side+" frame edges", "Lay the "+side.lower()+" half across Workbench "+"34"[i]+". Fit the three edge strips inside the opening.",
              [[root],strips], direction=(.3,.4,-1))
         spec["milestones"]["ready"].append(root)
         screws = rows["h2"][i::2]
@@ -138,6 +139,10 @@ def bench_work(chest, bench, page, definitions):
         spec["slots"][rib]["requires_state"] = dict(machine="thread_wind",state={"wound:"+owner+"."+ring:True})
         spec["slots"][rib]["state_refusal"] = "Tighten the ring nut"
 
+
+def sill(chest, bench, page, definitions):
+    # Workbench 4 is free once the left half hangs on the frame.
+    rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "coreframe"}
     root, a, b, rubber, skin, *screws = rows["s1"]
     bench(SILL, "Sill", root, "bench_4_span", [0,0,0])
     page(SILL, "Sill", "Lay the bar across Workbench 4. Fit the pegs, rubber and skin. Roll the sill and screw the skin on from inside.",
@@ -149,7 +154,7 @@ MOUNT_STAGE = "chest_frame_on"
 MOUNT_TITLE = "Core frame on"
 
 
-def mounting(chest, page, definitions, built, trip):
+def mounting(chest, bench, page, definitions, built, trip):
     from chest_cage import BASE
     rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"]=="coreframe"}
     base = definitions[BASE]
@@ -212,6 +217,7 @@ def mounting(chest, page, definitions, built, trip):
         wait(uid, [BASE+"."+kerb], "Slide the strip down")
         stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.01,.375,.007,[0,.01])
 
+    sill(chest, bench, page, definitions)
     wedges = rows["l4"]
     step = page(BASE,"Sill on","Push the sill pegs through the halves. Drive the wedges through the open corners.",
                 [[SILL],wedges], rows["l3"], (.4,.3,1))

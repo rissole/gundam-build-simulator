@@ -226,8 +226,9 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
 		"chest_frame_on":
 			_location(errors,"chest_base","support:chest_lift_bed")
-			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l","frame_sill"]:
+			for id in ["frame_lower_r","frame_lower_l","frame_upper_r","frame_upper_l","frame_half_r","frame_half_l"]:
 				_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+			_location(errors,"frame_sill","loose")
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
 		"chest_ties":
 			_need(errors,_equipment("cockpit_work").made.has("final_shut"),"Shut the cockpit door")

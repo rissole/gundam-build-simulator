@@ -4,6 +4,7 @@ import heapq
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,12 @@ from test_inventory import ROUTINE, DIAGNOSTIC, CUE_WALKS
 
 
 class RunnerTests(unittest.TestCase):
+    def test_workflow_names_each_block_once(self):
+        # A doubled block makes GitHub refuse the whole file, and the scheduled runs just stop.
+        for path in (TOOLS.parents[2]/".github/workflows").glob("*.yml"):
+            keys = [line for line in path.read_text().splitlines() if re.match(r" {0,2}[a-z_-]+:", line)]
+            self.assertEqual(sorted(set(keys)), sorted(keys), path.name)
+
     def test_explicit_inventory_and_unclassified_failure(self):
         self.assertFalse(set(ROUTINE) & set(DIAGNOSTIC))
         self.assertEqual(set(runner.cases()), set(ROUTINE))

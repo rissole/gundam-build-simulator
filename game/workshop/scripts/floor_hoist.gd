@@ -332,7 +332,9 @@ func _look_on_shelves() -> void:
 		var at := shown.global_transform*_slung(uid).affine_inverse()
 		if at.basis.y.y < .999:continue
 		# What lay on it of its own kind has gone: its solid is still there for a tick.
-		var up := _ray(at.origin+Vector3.UP*.02,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE),[game.bins[kind].get_rid()] as Array[RID])
+		# Thin interleaves leave only 3 mm of air. The old 20 mm
+		# start was already inside the plate above the lifting eyes.
+		var up := _ray(at.origin+Vector3.UP*.001,at.origin+Vector3.UP*(_reach(uid)+OVER+FREE),[game.bins[kind].get_rid()] as Array[RID])
 		if up.is_empty():waiting[uid] = at;beyond.pop_back()
 	# And what lies on top on the parts trolley's deck, eyes up: from a shelf the arm can't get into.
 	var cart := _cart()
@@ -968,6 +970,8 @@ func _drive(delta: float) -> void:
 	var before := global_transform
 	for way in [[1.0,spin],[.6,.5],[.6,-.5],[1.0,0.0],[0.0,spin],[.3,0.0]]:
 		if way[0] == 0.0 and spin == 0.0:continue
+		# Neither rolling nor turning is no way out: a turn on the spot that is held keeps its reason.
+		if speed == 0.0 and way[1] == 0.0:continue
 		if way[0] == .6 and (absf(speed) < .2 or spin != 0.0 or _depth(_moved(speed*delta*2,0.0)) == 0.0):continue
 		if not _try(speed*way[0]*delta,way[1]*delta,stuck):continue
 		if way[0] < .6:_bump()
@@ -1122,13 +1126,19 @@ func _find_place() -> void:
 		# Its screws draw it in, and the hook's hold on it goes along.
 		_place = _placed(_hold.at[0],_hold.at[1],_home_in(_hold.at[0],_hold.at[1],load_uid));_bob = _place.to.origin
 		laid[load_uid] = Transform3D(laid[load_uid].basis,_bob);return
+	# A matching rim still in storage can be nearer than the rim on
+	# the trestles. Keep a blocked seat only to explain its refusal
+	# when none of the matching seats is ready.
 	var least := INF
+	var blocked := true
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
 		var to: Variant = _home_in(entry[0],entry[1],load_uid)
 		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
-		if away < least:
+		var gated: bool = not game.equipment.slot_state_error(entry[0],entry[1]).is_empty()
+		if (blocked and not gated) or (blocked==gated and away<least):
+			blocked = gated
 			least = away;_place = _placed(entry[0],entry[1],to)
 	if was.get("sid","") != _place.get("sid",""):_came_out = true
 	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < TURN_BY:game.components.hung_body = bodies.get(load_uid)

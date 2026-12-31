@@ -70,6 +70,12 @@ func _rack(rack: Dictionary, places: Array) -> void:
 		var id := "join_%.2f"%join[1]
 		_member(id,Vector3(join[0],TOP-DEEP/2,join[1]),Vector3(.02,DEEP-.02,.16),"foundation","rail_1")
 		for dy in [-.028,.028]:_build.bolt(Vector3(join[0]-.01,TOP-DEEP/2+dy,join[2]),Vector3(-1,0,0),.8)
+	# A tie to the wall column behind the rack, a foot plate on the column.
+	for tie in rack.get("ties",[]):
+		var id := "tie_wall_%.2f"%tie[0]
+		_member(id,Vector3(tie[0],TOP-DEEP/2,(z1+tie[1])/2),Vector3(.08,DEEP-.02,tie[1]-z1),"frame","rail_2")
+		_build.block(id+"_foot",Vector3(tie[0],TOP-DEEP/2,tie[1]-.006),Vector3(.22,DEEP,.012),"foundation",id)
+		for dx in [-.08,.08]:_build.bolt(Vector3(tie[0]+dx,TOP-DEEP/2,tie[1]-.012),Vector3(0,0,-1),.8)
 	var cards: Array[Dictionary] = []
 	var bearers := {}
 	for place in places:
@@ -83,8 +89,8 @@ func _rack(rack: Dictionary, places: Array) -> void:
 			if place.bed=="slot":
 				for at in place.stock:
 					var half: float = place.get("pitch",.33)*.5
-					if hoops.is_empty():hoops.append(at[0]-half)
-					hoops.append(at[0]+half)
+					for x in [at[0]-half,at[0]+half]:
+						if not hoops.any(func(hoop):return absf(hoop-x)<.04):hoops.append(x)
 		_dividers(hoops,z0,z1)
 	if rack.id=="chest_rack_c1":
 		# The 680 mm test ball rests across the two rubber bearers.

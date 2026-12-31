@@ -38,6 +38,12 @@ func release_and_leave() -> void:
 	var off: Vector3=Vector3(14.6,0,22.25)-ride._deck_offset()
 	var at: Vector3=crane._beam_pose().origin
 	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
+	# The forward davits now sweep the old parking spot. Closing here
+	# must refuse before the rider flies clear and sets down.
+	var access=game.equipment.get_equipment("workshop_access")
+	expect(access.request("upper_close")=="Move the crane" and current_step()==JAWS_STEP,"keep the upper leaves off the rider")
+	off.z-=.30
+	if not await fly_to(Vector3(off.x,at.y,off.z),false):return
 	if not await fly_to(Vector3(off.x,off.y+ride.DECK_REST+.3,off.z),false):return
 	game.scripted_controls[KEY_C]=true;await frames(60);release_keys();await frames(3)
 	expect(absf(ride._deck_world().y-ride.DECK_REST)<.01,"empty hook sets the deck on the floor")
@@ -64,7 +70,6 @@ func release_and_leave() -> void:
 	expect(before.ticked==[true,true,true,true,true,true,true,false],"crane work stays ticked while the jaws are open: "+str(before.ticked))
 	# Playtest 2026-12-19: closing the upper gantry once the hip is down sent
 	# the manual back to "Upper gantry: Open".
-	var access=game.equipment.get_equipment("workshop_access")
 	var shut: String=access.request("upper_close")
 	await frames(2)
 	expect(shut.is_empty() and current_step()==JAWS_STEP,"closing the upper gantry after the release keeps the manual on the jaws: "+shut+" step "+str(current_step()))

@@ -259,7 +259,7 @@
       "title": "Core frame benches",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Build the four clamps, both frame halves and the sill."
+      "you_do": "Build the four clamps and both frame halves."
     },
     {
       "id": "chest_frame_on",

@@ -34,7 +34,7 @@ func way_past() -> void:
 				room=minf(room,spare-.05)
 	expect(room>=.35,"it passes the parked arm rig with %.2f m either side"%room)
 
-func uids(kind: String) -> Array:return game.model.uids_at("bin").filter(func(uid):return game.model.items[uid].kind==kind)
+func uids(kind: String) -> Array:return game.model.uids_of(kind,"bin")
 
 ## Puts one stocked part on the trolley through the model's own rules.
 func put(kind: String) -> bool:

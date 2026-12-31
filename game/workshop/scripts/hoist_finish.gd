@@ -9,12 +9,43 @@ static func member(id: String, size: Vector3, drawing: Vector3) -> ArrayMesh:
 	var model := "hoist_%s_%d_%d"%[kind,roundi(size[size.max_axis_index()]*1000),roundi(size[size.min_axis_index()]*1000)]
 	# The source is named by the solid, while the drawing ends at
 	# the neighbouring pier and fork faces (including the shared arm).
-	var source := RigKit.mesh(model,model)
+	var source := _exposed(RigKit.mesh(model,model),kind)
 	var box := source.get_aabb()
 	var scale := drawing/box.size
 	var b = new()
 	b._fold(source,Transform3D(Basis.from_scale(scale),-box.get_center()*scale))
 	return b.baked_mesh()
+
+## The imported pieces in models/workshop/hoist.py are closed for export.
+## Leave out the caps buried in the adjoining steel, before scaling to the span.
+static func _exposed(source: Mesh, kind: String) -> ArrayMesh:
+	var arrays := source.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var kept := PackedInt32Array()
+	var half := source.get_aabb().size/2
+	for i in range(0,indices.size(),3):
+		var a := vertices[indices[i]]
+		var n := normals[indices[i]]
+		var axis := n.abs().max_axis_index()
+		if absf(n[axis])>.99999 and is_equal_approx(a[axis],vertices[indices[i+1]][axis]) and is_equal_approx(a[axis],vertices[indices[i+2]][axis]):
+			if kind=="pier" and axis==1:
+				# Ends of the shaft and webs, feet of the studs, seal and bearing.
+				if n.y<0 and roundi(a.y*1000) in [-577,-576,558,559,571]:continue
+				if n.y>0 and is_equal_approx(a.y,.540):continue
+			elif kind=="arm" and axis==1:
+				# The two webs run between the top and bottom flanges.
+				if n.y>0 and is_equal_approx(a.y,.70*half.y):continue
+				if n.y<0 and is_equal_approx(a.y,-.82*half.y):continue
+			elif kind in ["tip","reverse"] and axis==0:
+				# Bolt heads sit in the two bearing cheeks.
+				if n.x*a.x<0 and is_equal_approx(absf(a.x),.74*half.x-.001):continue
+		for j in 3:kept.append(indices[i+j])
+	arrays[Mesh.ARRAY_INDEX] = kept
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return result
 
 static func fixture(kind: String) -> ArrayMesh:
 	var model := "hoist_"+kind

@@ -1,13 +1,13 @@
 extends "res://tests/core_storage_test.gd"
 ## The chest's largest pieces on the open floor (tools/chest_racks.py): every piece on its
 ## rack with its number on it, offered from a walkway, with room in front for the machine that
-## takes it, and leaving one by one from where it stands.
+## takes it, and leaving one by one from where it stands. chest_rack_ways_test walks there through the whole hall.
 const Limits = preload("res://tests/kit/layout_limits.gd")
 const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
-const HOISTED := ["CH-812","CH-813","CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
+const BODY := .26 # half as wide as the player stands
 
 func run() -> void:
 	setup()
@@ -67,23 +67,31 @@ func run() -> void:
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
 	expect(cards==127,"One card a number: %d"%cards)
 	var missed := []
+	var rects: Array = Limits.obstacles(game)
 	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]
 		var offered: String = "" if game.model.definitions.parts[place.kind].carry_class=="equipment" else "E"
 		var seen := 0
-		for away in [.45,.65]:
-			for high in [.13,clampf(place.size[1]*.6,.13,1.2)]:
-				var feet: Vector3 = bin.global_transform*Vector3(0,0,.27+away);feet.y = .01
-				game.automation.place_player(feet)
-				game.camera.position.y = 1.63
-				game.automation.look_at_point(bin.global_transform*Vector3(0,high,.27))
-				game._update_target()
-				if game.target.get("kind","")==place.kind and game.targeting.offered_key==offered:seen += 1
-		if seen==0:missed.append("%s: %s '%s'"%[place.number,game.target.get("kind",""),game.targeting.offered_key])
-	expect(missed.is_empty(),"Every number is offered from the walkway before it: "+str(missed))
-	var rects: Array = Limits.obstacles(game)
+		var shut_by := {}
+		for beside in [0.0,-.35,.35]:
+			for away in [.45,.65,1.1,1.5]:
+				var feet: Vector3 = bin.global_transform*Vector3(beside,0,.27+away);feet.y = .01
+				# Another rack before it leaves nowhere to stand.
+				var inside: Array = rects.filter(func(r):return feet.x>r.rect[0]-BODY and feet.x<r.rect[1]+BODY and feet.z>r.rect[2]-BODY and feet.z<r.rect[3]+BODY)
+				if not inside.is_empty():
+					shut_by[inside[0].name] = true
+					continue
+				for high in [.13,clampf(place.size[1]*.6,.13,1.2)]:
+					game.automation.place_player(feet)
+					game.camera.position.y = 1.63
+					game.automation.look_at_point(bin.global_transform*Vector3(0,high,.27))
+					game._update_target()
+					if game.target.get("kind","")==place.kind and game.targeting.offered_key==offered:seen += 1
+			if seen>0:break
+		if seen==0:missed.append("%s: %s '%s', before it %s"%[place.number,game.target.get("kind",""),game.targeting.offered_key,", ".join(shut_by.keys())])
+	expect(missed.is_empty(),"Every number is offered from clear floor before it: "+str(missed))
 	var shut := []
-	for place in data.places.filter(func(p):return p.number in HOISTED):
+	for place in data.places.filter(func(p):return game.model.definitions.parts[p.kind].get("carry","")=="hoist"):
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for at in place.stock:
 			var z0: float = bounds[2]-HOIST_GROUND if place.facing=="front" else bounds[3]+.005
