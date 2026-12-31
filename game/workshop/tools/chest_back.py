@@ -46,6 +46,7 @@ PAGES = [
     ('belly_rails', 'lift', 'Fit the brackets, drums, springs and axles. Clip the rings on and screw in the tape pegs.', 'Screw in', 'CH-970-E'),
     ('belly_rails', 'hook', 'Bolt both floor hooks to the upper tie.', 'Tighten', 'C-12050'),
     ('belly_rails', 'catch', 'Bolt on the blocks and slide both bolts into the notches.', 'Slide', 'CH-972'),
+    ('belly_rails', 'shaft', 'Slide the shaft through the arms, springs, lever and tabs.', 'Slide', 'CH-973-B'),
 ]
 
 
