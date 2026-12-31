@@ -33,6 +33,8 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Next into main:** core dock cables and cage, the cockpit's wheels and floor, the head to page 98; in the order they turn green.
 
+**Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, on `HS1` as soon as the head lane ends): one shared table of hand movements, each tested once; pages checked from their data. Until then build packets test only their own pages locally, neighbours on GitHub.
+
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
 **Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
