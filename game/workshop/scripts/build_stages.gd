@@ -336,6 +336,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"chest_front_on":
 			_location(errors,"chest_base","support:chest_lift_bed")
+		"chest_intakes_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -533,6 +535,9 @@ func complete(stage: String) -> String:
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":return supply_bench(stage)
 		"chest_front_on":
+			var error:=supply_rails(9999,stage)
+			return error
+		"chest_intakes_on":
 			var error:=supply_rails(9999,stage)
 			return _pass_base_over() if error.is_empty() else error
 		"core_shell":return _core_shell()
@@ -1155,7 +1160,13 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 					if not error.is_empty():return error
 				"operate":
 					var machine:=_equipment(action.machine)
-					if action.machine=="thread_wind":
+					if action.command=="ride_land" and action.task.begins_with("lift_intake_"):
+						var id: String = action.task.trim_prefix("lift_")
+						var error: String = game.model.station_to_support(id,id+"_rack",id+"_forks")
+						if error!="":return error
+						game.runtime.node(id).reparent(game)
+					elif action.machine=="armour_drive":machine.work(owner,action.command)
+					elif action.machine=="thread_wind":
 						for key in machine.manual_effect(action):
 							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)

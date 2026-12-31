@@ -2394,7 +2394,7 @@ def chest_base_tasks(layout, data, park):
             lead = list(approach[0])
             lead[1] = r(5.0-seat[1])
             task.update(plan(source, seat, lift=lift, approach=([lead]+approach if len(approach)==2 else approach), **turned))
-            if spec.get("station"):task["source_station"] = True
+            if spec.get("station"):task.update(source_station=True, follow_owner="chest_base")
         if key == "pilot_door":layout["crane"]["tasks"][key]["source_station"] = True
         if "fork" in spec:
             # The last two legs enter under the cockpit floor and lower the

@@ -1,6 +1,7 @@
 extends CraneParticipant
 ## The three rolling stands share a single chest frame. The outer stands
 ## carry their fitted parts inwards together. Their travel is saved mid-push.
+const BASE := "chest_base"
 const FRONT := "chest_front"
 const TOP := "chest_top"
 const JOIN := "front_t4"
@@ -18,6 +19,7 @@ func setup(workshop: Node, floor_hoist: Node) -> void:
 		recipes[id] = game.runtime.definition(id).armour
 		for sid in game.model.assemblies[id].slots:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
+	recipes[BASE] = game.runtime.definition(BASE).facing
 	hoist = floor_hoist
 	add_child(straps)
 	straps.setup(game,2)
@@ -147,9 +149,15 @@ func _flat(id: String, at: Vector3, available: bool) -> void:
 
 func _lay() -> void:
 	for id in recipes:
+		if id==BASE:continue
 		var body: AnimatableBody3D = game.runtime.node(id)
 		if not is_instance_valid(body):continue
-		if game.model.assemblies[id].location!="support:"+id+"_stand":continue
+		if game.model.assemblies[id].location!="support:"+id+"_stand":
+			for side in ([-1,0,1] if id==FRONT else [2] if id==TOP else [id]):
+				if stands.has(side):
+					stands[side].visible = false
+					stands[side].collision_layer = 0
+			continue
 		var available: bool = game.model.milestone("cockpit_frame","ready") if id==FRONT else made.has("rail_return")
 		if id=="back_right":available = game.model.milestone("cockpit_frame","panels")
 		elif recipes[id].has("bed"):
@@ -171,6 +179,26 @@ func _lay() -> void:
 			if id==FRONT:at.x += side*(1.545+_spread())
 			frame.global_position = at
 			PhysicsServer3D.body_set_state(frame.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,frame.global_transform)
+
+	if game.model.assemblies[FRONT].parent!=BASE:return
+	for id in ["intake_right","intake_left"]:
+		if not game.model.assemblies[BASE].slots.has(id):continue
+		var side := 1 if id=="intake_right" else -1
+		var at: String = game.model.assemblies[id].location
+		if not at in ["station:"+id+"_rack","support:crane_rigging","support:"+id+"_forks"]:continue
+		if not stands.has(side):_stand(FRONT,side)
+		var stand: AnimatableBody3D = stands[side]
+		var seat: Transform3D = game.runtime.mount_pose(BASE,id,id)
+		var offset := 1.50-.75*_amount("roll_"+id)
+		stand.visible = true
+		stand.collision_layer = PhysicsLayers.WORLD
+		stand.global_position = Vector3(seat.origin.x+.25*side,0,seat.origin.z-offset+.18)
+		if at=="support:"+id+"_forks":
+			seat.origin.z -= offset-.75*_amount("push_"+id)
+			game.runtime.node(id).global_transform = seat
+
+func _amount(key: String) -> float:
+	return 1.0 if made.has(key) else smoothstep(0,1,stroke) if turning==key else 0.0
 
 func _spread() -> float:
 	return 0.0 if made.has(JOIN) else 1.02*(1.0-stroke) if turning==JOIN else 1.02
@@ -201,6 +229,9 @@ func _pose(id: String, sid: String) -> Transform3D:
 	return pose
 
 func _show(id: String) -> void:
+	if id==BASE:
+		_lay()
+		return
 	for mesh in game.runtime.node(id).get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and not sid.is_empty():
@@ -309,6 +340,11 @@ func work(id: String, key: String) -> void:
 	game.components.invalidate_candidate_geometry()
 
 func source_error(uid: String = "") -> String:
+	if uid.begins_with("intake_"):
+		if game.model.assemblies[FRONT].parent!=BASE:return "Hang the front"
+		for sid in game.runtime.definition(BASE).slots[uid].requires:
+			if game.model.assemblies[BASE].slots[sid]=="":return "Fit the bolts"
+			if game.equipment.get_equipment("thread_wind").home.get(BASE+"."+sid,1.0)<1:return "Tighten the bolts"
 	if recipes.has(uid) and _next(uid)!="":return "Finish the armour"
 	return ""
 

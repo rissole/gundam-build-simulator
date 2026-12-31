@@ -112,3 +112,37 @@ def build(chest, doc, steps, trip, down, up):
     hardware("front", "m2", "Bolts behind the intakes",
              "Fit four washers and tighten the four M24 bolts through the intake openings.",
              [s for s in doc["assemblies"][FRONT]["slots"] if s.startswith("CH-903")])
+
+    drive = base["facing"] = dict(trials={}, gates={})
+
+    def motion(key, owner, verb, label, requires, **extra):
+        drive["trials"][key] = dict(target=owner, label=label, verb=verb, requires=requires, **extra)
+        return dict(op="operate", machine="armour_drive", command=key,
+                    completed_by=dict(machine="armour_drive", owner="@self", turned=key))
+
+    chapter("chest_intakes_on", "Intakes on")
+
+    def cartridge(side, sign, height):
+        owner = "intake_"+side
+        task, bed = "lift_"+owner, owner+"_forks"
+        unit = doc["assemblies"][owner]
+        anchor = unit["root_slot"]
+        centre = chest["sources"][anchor]["position"]
+        at = add(down, add(centre,[0,0,-1.50]))
+        spec = seat(unit["title"])
+        spec.update(assembly=owner, milestone="ready", pose_source=anchor,
+                    support_required=True, source_supports=[bed])
+        slots[owner] = spec
+        doc["supports"][bed] = dict(assemblies=[owner], assembly_ids=[owner])
+        for key in ("assemblies","assembly_ids"):
+            doc["crane_rigging"][key].append(owner)
+        doc["cranes"].append(dict(task=task, title=unit["title"], owner=owner, slot="",
+            payload="assembly", load_uid=owner, support=owner+"_rack", station=True,
+            position=[1.185,height,-21.48], rotation=[0,0,-90+sign*8.4],
+            seat=at, seat_rotation=[0,0,0], source="armour_drive", secured="",
+            receiver_support=bed, armour_entry=[[0,.30,0],[0,0,0]],
+            points=dict(strap_a=[-.20*sign,1.16,.18],strap_b=[.36*sign,1.08,.18])))
+        page(side.title()+" intake stand", "Crane the "+side+" intake onto the empty outer stand.",
+             [], trip(task), list(unit["slots"]), task=task)
+
+    cartridge("right", 1, .7013)
