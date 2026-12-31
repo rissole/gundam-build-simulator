@@ -70,9 +70,14 @@ class ChestParts(unittest.TestCase):
         base = data["assemblies"]["chest_base"]
         chapters = json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]
         steps = [page for chapter in chapters for owner, page in chapter.get("steps", []) if owner == "chest_base"]
-        self.assertEqual(steps, list(range(len(base["manual"]))))
+        # The corner covers hook over the rear waist bolts, so they come last: once the chest is on the waist.
+        corners = next(chapter for chapter in chapters if chapter["id"] == "chest_corners")
+        last = [page for owner, page in corners["steps"] if owner == "chest_base"]
+        self.assertEqual(corners["after"], ["chest"])
+        self.assertEqual([base["manual"][page]["title"] for page in last], ["Right corner cover", "Left corner cover"])
+        self.assertEqual(steps, [page for page in range(len(base["manual"])) if page not in last] + last)
         requested = [base["root_slot"]]  # the first beam travels as the build
-        for index, page in enumerate(base["manual"]):
+        for index, page in ((index, base["manual"][index]) for index in steps):
             places = [slot for action in page["objectives"] for slot in
                       ([action["slot"]] if action["op"] == "seat" else action.get("slots", []))]
             self.assertEqual(places, page["slots"], page["title"])
@@ -91,7 +96,10 @@ class ChestParts(unittest.TestCase):
         design = [sid for page in self.data["order"] if page["sub"] == "base" for sid in page["slots"]]
         self.assertEqual(requested[:len(design)], design)
         self.assertEqual(set(base["milestones"]["ready"]) | {base["root_slot"]}, set(design))
-        self.assertCountEqual(requested, list(base["slots"]))
+        # The cockpit latches itself in at the end of its ride, on its own manual's page.
+        rides = [row for page in data["assemblies"]["cockpit_frame"]["manual"] for row in page["objectives"] if row.get("command") == "ride"]
+        self.assertEqual([row["machine"] for row in rides], ["cockpit_work"])
+        self.assertCountEqual(requested + ["cockpit_frame"], list(base["slots"]))
         fitted = {slot for slot in requested if "accepts" in base["slots"][slot]}
         apart = self.mount_pieces(data) + [piece for ident in data["stands"] for piece in data["assemblies"][ident]["slots"]]
         hub = data["assemblies"]["chest_hub_motor"]

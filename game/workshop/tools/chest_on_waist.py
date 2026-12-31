@@ -65,7 +65,7 @@ def receivers(trial, chest, pelvis):
     belly, flight_page, bolts, plugs = pelvis["manual"][25:29]
     down = dict(machine="armour_drive", owner=BASE, turned="belly_down")
     belly.clear()
-    belly.update(title="Pull the belly down", view="components", slots=[], goal="From a front rope, pull the yellow strap until the belly locks down.",
+    belly.update(title="Pull the belly down", view="components", slots=[], goal="Pull the yellow strap from a front rope until the belly locks down.",
                  objectives=[dict(op="operate", machine="armour_drive", command="belly_down", completed_by=down)],
                  completed_by=down)
     flight_page.update(title="Fly the chest to the waist", goal="Crane the raised chest onto the waist keys.")
