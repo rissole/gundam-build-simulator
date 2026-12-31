@@ -50,6 +50,15 @@ Load **Cockpit screens** (`./play.command -- --stage=cockpit_windows`).
 
 New prompts include Sit, Lower, Turn, Slide, Tighten, Tip, Push, Pull and Screw. New refusals include Finish the floor, Lower the lift, Align the deck, Bolt the side plates, Finish the interior, Plug in both sticks, Latch the door, Clear the track, No clear floor, Step aside, Climb out, Wait for the door, Pin both springs, Fit both eyes, Finish the ride and Finish the cockpit. Finished trays now offer pickup in place of On the rack.
 
+## Chest armour racks, 2027-01-01
+
+No words changed.
+
+| Load | Go to | Judge |
+|---|---|---|
+| ☐ Right front armour (`./play.command -- --stage=front_plates`) | Right front armour · STEP 2 OF 7 · Lower side | Do you find the corner and side plates on the low rack, and have room to take them? |
+| ☐ Chest roof (`./play.command -- --stage=top_roof`) | Chest roof · STEP 3 OF 4 · Roof | Can you roll the floor hoist to the roof plates and bring one out without catching on the racks? |
+
 ## Chest intakes, 2026-12-31
 
 Open player checks. Input tests supply travel between the stock and the hold.
