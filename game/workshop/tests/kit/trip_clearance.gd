@@ -86,6 +86,7 @@ func run() -> void:
 				if not places.has("/".join(slot)):expect(false,"no hoist step "+"/".join(slot))
 	for current_stage in selected:
 		stage=current_stage
+		stages.listed=by_stage.get(stage,[])
 		if stage=="chest_base":check_crane("side_beam_1")
 		var error: String=stages.complete(stage)
 		if not error.is_empty():
