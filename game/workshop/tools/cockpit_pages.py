@@ -10,3 +10,4 @@ STICKS["pillars"] = ("Screw the four pillars into the feet through the cheek.", 
 STICKS["arms"] = ("Tap in the fixed pin. Alternate three washers with two centring arms.", [])
 STICKS["springs"] = ("Hook both springs across the arms.", [('Stretch', 'stretch', 'CH-757')])
 STICKS["yoke"] = ("Set the key in the shaft. Slide on the yoke and tap in the moving pin.", [])
+STICKS["push"] = ("Push the yoke and let go. Watch the arm on the moving pin.", [('Push', 'push', 'CH-758')])
