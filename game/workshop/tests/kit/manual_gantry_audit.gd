@@ -98,7 +98,9 @@ static func run(h) -> void:
 			var clearing=task=="head_crown_to_fixture"
 			if clearing:h.expect(commands.find("workshop_access:upper_close")>=0 and commands.find("workshop_access:upper_close")<commands.find("service_crane:ride_pickup") and not commands.has("workshop_access:upper_open"),row.title+" closes the upper leaves before the pickup")
 			elif delivery>=0:h.expect(commands.find("workshop_access:upper_open")==delivery+(1 if task in ["left_arm","right_arm"] and not ridden else -1),row.title+" opens the upper leaves before the first crossing objective")
-			h.expect(not commands.has("service_crane:go:park") and (clearing or not commands.has("workshop_access:upper_close")),row.title+" neither parks the crane nor closes the upper leaves")
+			# Hand work from the ropes needs the leaves shut, and its slots say so.
+			var shut: bool=page.get("slots",[]).any(func(sid):return str(game.model.slot_definition(row.owner,sid).get("requires_state",{})).contains("upper_closed"))
+			h.expect(not commands.has("service_crane:go:park") and (clearing or shut or not commands.has("workshop_access:upper_close")),row.title+" neither parks the crane nor closes the upper leaves")
 			if returning and delivery<0:
 				h.expect(commands[raise-1]=="workshop_access:upper_open",row.title+" reopens the upper leaves before raising the empty crane")
 			if task in ["left_arm","right_arm"]:
@@ -113,7 +115,9 @@ static func run(h) -> void:
 				var o: Dictionary=page.objectives[index]
 				if o.get("machine")!="workshop_access" or not str(o.command).ends_with("_open"):continue
 				var closed_later=commands.slice(index+1).has("workshop_access:"+str(o.command).replace("_open","_close"))
-				h.expect(closed_later or o.get("completed_by",{}).get("task")==task,row.title+" "+str(o.command)+" names the crane evidence that ends its need")
+				# The chest hangs on until its bolts are in, with the leaves shut: its seat ends the need.
+				var ends: Dictionary=o.get("completed_by",{});var trip: Dictionary=crane.tasks.get(task,{})
+				h.expect(closed_later or ends.get("task")==task or (ends.has("slot") and ends.slot==trip.get("slot") and ends.get("owner")==trip.get("owner")),row.title+" "+str(o.command)+" names the crane evidence that ends its need")
 			if procedure.get("repeat",false):
 				h.expect(Objectives.display_indices(page,procedure).all(func(i):return page.objectives[i].get("machine",page.objectives[i].get("via",{}).get("machine","")) not in ["service_crane","workshop_access"]),row.title+" hides repeated machine controls and retains independent work")
 			pages.append({"owner":row.owner,"page_index":row.page,"title":row.title,"goal":page.goal,"note":page.get("note",{}),"slots":page.slots,"objectives":page.objectives,"rendered_objective_text":texts,"displayed_objective_text":displayed,"procedure":procedure.get("label","") if procedure.get("repeat",false) else ""})

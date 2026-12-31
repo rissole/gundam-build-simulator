@@ -32,7 +32,8 @@ import re
 import subprocess
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -345,13 +346,17 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
         return direct, []
     changed_suites = {Path(p).stem for p in changed if p.startswith(PREFIX + "tests/")}
 
+    @lru_cache(None)
     def names_it(name: str) -> int:
         """How often: the suite about the file comes before one that calls it once."""
         case = cases[name]
         if "--script" not in case.arguments:
             return 0
         text = (PROJECT / case.arguments[case.arguments.index("--script") + 1]).read_text(errors="replace")
-        return sum(len(re.findall(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text))
+        # One pass over the suite, not one per word: a large branch touches thousands of names.
+        called, named = Counter(re.findall(r"\b(\w+)\(", text)), Counter(re.findall(r"\w+", text))
+        return sum((called if word[:1].islower() else named)[word] if re.fullmatch(r"\w+", word)
+                   else len(re.findall(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text)) if word in text else 0
                    for word in words)
 
     ranked = ([n for n in godot if n in changed_suites] + [n for n in godot if n == SMOKE]
@@ -516,6 +521,7 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
     why: dict[str, str] = {}
     pages: set[tuple[str, int]] = set()
     worked: dict[str, set[tuple[str, int]]] = {}
+    loaders: dict[str, str] | None = None  # the scripts and data that can load a model or picture, read once
 
     def work(machines: set[str]) -> set[tuple[str, int]]:
         found = set()
@@ -566,8 +572,10 @@ def affected(changed: list[str], head_src: review_rules.Source, head: review_rul
         elif rel.startswith("assets/") and name.endswith((".glb", ".glb.import", ".png", ".png.import")):
             asset = rel.removesuffix(".import")
             # The scripts and data that load it carry the change to their stages.
-            users = [str(p.relative_to(PROJECT)) for p in list((PROJECT / "scripts").glob("*.gd")) +
-                     list((PROJECT / "assets").glob("*.json")) if asset in (head_src.text(str(p.relative_to(PROJECT))) or "")]
+            if loaders is None:
+                files = [str(p.relative_to(PROJECT)) for p in [*(PROJECT / "scripts").glob("*.gd"), *(PROJECT / "assets").glob("*.json")]]
+                loaders = {file: head_src.text(file) or "" for file in files}
+            users = [file for file, text in loaders.items() if asset in text]
             for user in users:
                 if user.startswith("scripts/") and Path(user).name not in UI_ONLY:
                     machines = set(re.findall(r'equipment_id\s*=\s*"(\w+)"', head_src.text(user) or ""))

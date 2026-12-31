@@ -424,7 +424,8 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		if owner == "@self":owner = def_id
 		# `builds` (build -> definition) lets evidence name one of several copies.
 		owner = str(definitions.get("builds",{}).get(owner,owner))
-		if value.size()!=2 or not definitions.assemblies.has(owner) or not definitions.assemblies.get(owner,{}).get("slots",{}).has(str(value.slot)):found.append(prefix+"unknown completion slot "+owner+"/"+str(value.slot))
+		var words := 1 if str(value.get("refusal","")) != "" else 0
+		if value.size()!=2+words or not definitions.assemblies.has(owner) or not definitions.assemblies.get(owner,{}).get("slots",{}).has(str(value.slot)):found.append(prefix+"unknown completion slot "+owner+"/"+str(value.slot))
 		return
 	if not machines.has(str(value.get("machine",""))):found.append(prefix+"unknown completion machine")
 	# The coil winder's evidence, on the page's own build.
@@ -439,9 +440,10 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		var allowed := ["started","locked","tested","core_door_bench","core_hinge_block_bench"]
 		if value.size()!=2 or not value.state is Dictionary or value.state.size()!=1 or not value.state.keys()[0] in allowed or not value.state.values()[0] is bool:found.append(prefix+"invalid core gate")
 	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","armour_drive","hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","left_hub_drive","left_cup_tools","left_socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames","fuel_plug","axle_nut","engine_head","engine_frame","engine_bed","core_controls"]:
-		# A definition that several builds share can't name one of them: that proof would never be true.
+		# A definition that several builds share can't name one of them: that proof would never be true. A build
+		# of its own can be named from any manual: the belly comes down in the hip's.
 		var builds: Dictionary = definitions.get("builds",{})
-		var own: Array = ["@self"]+builds.keys().filter(func(id):return str(builds[id])==def_id and builds.values().count(builds[id])==1)
+		var own: Array = ["@self"]+builds.keys().filter(func(id):return builds.values().count(builds[id])==1)
 		if value.size()!=3 or not value.get("owner") in own or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
 	elif value.has("state"):
 		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).

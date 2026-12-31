@@ -8870,7 +8870,7 @@
           "title": "Pull the belly down",
           "view": "components",
           "slots": [],
-          "goal": "Pull the belly plates down over the waist until they lock.",
+          "goal": "From a front rope, pull the yellow strap until the belly locks down.",
           "objectives": [
             {
               "op": "operate",
@@ -9170,7 +9170,7 @@
             "chest/service_1",
             "chest/service_2"
           ],
-          "goal": "Plug both service lines into the waist from the outer front ropes.",
+          "goal": "Plug both service lines into the waist from the outer rear ropes.",
           "objectives": [
             {
               "op": "fit",

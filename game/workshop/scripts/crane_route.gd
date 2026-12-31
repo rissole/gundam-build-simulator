@@ -172,7 +172,8 @@ static func upper_crossing(crane, next: float) -> bool:
 	var progress: float=crane.progress
 	var loaded=crane.attached_count()==crane.required_ends
 	# Split at authored corners so even a large physics step cannot shortcut a
-	# dogleg or miss the band between its endpoints.
+	# dogleg or miss the band between its endpoints, and each stretch in eight:
+	# one box round a whole slanting flight meets a band the load never does.
 	var weights: Array[float]=[progress]
 	if not loaded and motion.begins_with("go:"):
 		var count=crane_empty_route(crane,station,raised,motion).size()-1
@@ -184,8 +185,8 @@ static func upper_crossing(crane, next: float) -> bool:
 		var begin=path(crane,station,raised,motion,progress)
 		var end=path(crane,station,raised,motion,next)
 		if not is_equal_approx(begin,end):
-			for index in range(ceili(minf(begin,end)),floori(maxf(begin,end))+1):
-				var weight=lerpf(progress,next,(index-begin)/(end-begin))
+			for index in range(ceili(minf(begin,end)*8.0),floori(maxf(begin,end)*8.0)+1):
+				var weight=lerpf(progress,next,(index/8.0-begin)/(end-begin))
 				if weight>progress and weight<next:
 					weights.append(weight)
 	weights.append(next)
