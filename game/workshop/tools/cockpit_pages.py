@@ -43,3 +43,4 @@ SCREENS["m-works"] = ("Connect the lead and fit the board, fan and top socket.",
 SCREENS["m-bar"] = ("Hook the three tile rails between both feed bars.", [])
 SCREENS["m-strip"] = ("Press a contact strip into each rail.", [])
 SCREENS["m-tile"] = ("Snap in six tiles.", [])
+SCREENS["m-glass"] = ("Fit the sheet, seal, glass and four clips. Test the main screen and send it to the rack.", [('Test', 'light', 'CH-673'), ('Send', 'store', 'CH-686')])
