@@ -17,6 +17,21 @@ const EYE := 1.65
 var panel: Array[Dictionary] = []
 
 func run() -> void:
+	# The foot world has an empty hatch frame. Inspect the actual strapped
+	# load at its pickup, before the rear hardware is added.
+	if test_part("hatch") and not test_part("foot"):
+		summary_label="CRANE_CONTROLS_HATCH"
+		evidence="res://verification/crane-controls-hatch.json"
+		evidence_scope="measured: view of the strapped hatch from the riding platform"
+		if not await start("hatch_frame"):finish();return
+		bind()
+		in_front()
+		expect(stages.supply_hatch("hatch_frame",6).is_empty(),"supply through both recesses")
+		await frames(4)
+		expect(game.model.milestone("hatch_frame","strapped"),"all three plates are aboard")
+		clear_view("hatch_over")
+		finish()
+		return
 	summary_label="CRANE_CONTROLS"
 	evidence="res://verification/crane-controls.json"
 	evidence_scope="measured: the platform controls from the arrival spot on every ridden trip; real keys for the arrival"
@@ -36,7 +51,7 @@ func run() -> void:
 	var stands: Node3D=game.equipment.get_equipment("chest_stands")
 	stands.apply({"version":1,"height":float(stands.data.rise)});Staging.fill(game,"chest_rail");await frames(4)
 	for key in crane.tasks.keys():
-		if key!="hang_ring" and ride.ridden(key) and crane.tasks[key].load_uid not in TRESTLED:clear_view(key)
+		if key not in ["hang_ring","hatch_over"] and ride.ridden(key) and crane.tasks[key].load_uid not in TRESTLED:clear_view(key)
 	# The rail and ring need the same stands. Clear the rail before building the ring.
 	var bed: String=stands.data.builds.chest_rail.bed
 	expect(game.model.transfer_supported_assembly("chest_rail",bed,"crane_rigging").is_empty(),"Lift the rail off the pads")
