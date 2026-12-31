@@ -69,3 +69,4 @@ DOOR["outside"] = ("Fit the outside handle and tighten the end screw. Turn both 
 DOOR["arms"] = ("Press a bush into each hinge arm and bolt all four arms in line.", [])
 DOOR["feet"] = ("Bolt on both spring feet and wind in three screen studs.", [])
 DOOR["skin"] = ("Set the outer skin over the cover and tighten ten screws.", [])
+DOOR["pads"] = ("Fit the eight clips and snap on the four pads. Send the door to the stand.", [('Send', 'store', 'CH-623')])
