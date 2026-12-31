@@ -232,6 +232,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_hinges":
 			_location(errors,"cockpit_frame","station:floor_track")
+		"cockpit_ride":
+			_location(errors,"cockpit_frame","station:floor_track")
 		"cockpit_interior":
 			_location(errors,"cockpit_frame","station:floor_track")
 			_need(errors,model.milestone("cockpit_frame","panels"),"Finish the panels")
@@ -492,6 +494,7 @@ func complete(stage: String) -> String:
 		"cockpit_panels":return supply_cockpit(stage)
 		"cockpit_controls":return supply_cockpit(stage)
 		"cockpit_hinges":return supply_cockpit(stage)
+		"cockpit_ride":return supply_cockpit(stage)
 		"cockpit_interior":return supply_cockpit(stage)
 		"cockpit_floor":return supply_cockpit(stage)
 		"chest_bearing":return _bearing()
@@ -1343,6 +1346,11 @@ func supply_bench(id: String, count := 9999) -> String:
 			_observe(drive,row.command)
 			drive.work(id,row.command)
 			if not drive.made.has(row.command):return "Finish "+row.command
+	if id=="screen_main" and count>=game.runtime.definition(id).manual.size():
+		if game.model.assemblies.chest_base.location=="support:chest_passed":
+			error = game.model.transfer_supported_assembly("chest_base","chest_passed","chest_lift_bed")
+			if error!="":return error
+		supply_chest_height(_equipment("chest_lift"),"down")
 	return ""
 
 func supply_intake(stage: String, count: int = 28) -> String:

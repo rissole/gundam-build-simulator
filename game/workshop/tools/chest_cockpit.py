@@ -347,4 +347,10 @@ def build(chest, chapters, builds, used, base_manual, interior, trip):
         view.update(direction=[.65,.45,-1],context=["CH-511__001","CH-511__002"]+([] if i==0 else plates))
         if i in (1,2,7,8):
             view.update(sources=list(interior["pilot_door"]["slots"]),context=[])
+    steps = []
+    chapters["cockpit_ride"] = ["Cockpit ride", steps]
+    page(TRACK,"Ride the cockpit in","Sit through the side window. Hold S to pull both sticks or W to push. Release to stop. Press E to climb out.",
+         ("ride","CH-734__001","Sit in the seat"))
+    frame["manual"][-1]["diagram_views"][0].update(sources=["CH-734__001","CH-774-A__001","CH-774-A__002"],
+        context=["CH-501__001","CH-501__002","CH-581__001","CH-581__002"])
     return definitions

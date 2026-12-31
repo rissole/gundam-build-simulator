@@ -2,6 +2,7 @@ ROUTINE = (
     'chest_pages_test',
     'cockpit_light_input_test',
     'cockpit_brake_input_test',
+    'cockpit_ride_input_test',
     'cockpit_roll_input_test',
     'cockpit_stud_input_test',
     'cockpit_floor_hold_test',
@@ -232,6 +233,7 @@ ROUTINE_FRAME = (
 STAGED = {
     'cockpit_brake_input_test': 'cockpit_wheels',
     'cockpit_light_input_test': 'cockpit_cage',
+    'cockpit_ride_input_test': 'cockpit_ride',
     'cockpit_roll_input_test': 'cockpit_floor',
     'cockpit_stud_input_test': 'cockpit_floor',
     'cockpit_floor_hold_test': 'cockpit_floor',
@@ -626,6 +628,7 @@ CUE_WALKS = {
     'cue_cockpit_hinges_7': 'cockpit_hinges:7:7',
     'cue_cockpit_hinges_8': 'cockpit_hinges:8:8',
     'cue_cockpit_hinges_9': 'cockpit_hinges:9:9999',
+    'cue_cockpit_ride_1': 'cockpit_ride:1:9999',
     'cue_cockpit_interior_1': 'cockpit_interior:1:1',
     'cue_cockpit_interior_2': 'cockpit_interior:2:2',
     'cue_cockpit_interior_3': 'cockpit_interior:3:3',
