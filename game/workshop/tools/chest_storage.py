@@ -287,6 +287,9 @@ def shelved():
     for family, mm in {"551": -3.7, "842": -6.6}.items():
         rail = poses["CH-"+family]["rail"]
         rail[1] = round(rail[1]+mm/1000, 4)
+    # The lower bar rests on the rail at the back of the sloping flange.
+    from leg_engine_storage import bearing
+    poses["CH-282"]["rail"] = bearing("CH-282", poses["CH-282"], data())
     stand = core_storage.shelved(head, rows, families)
     # The arch foot sets the box depth. At rail height the web sits
     # 16 mm farther forward, so bring the rubber up to the web.
