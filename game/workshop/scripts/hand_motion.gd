@@ -6,6 +6,7 @@ const ROWS := {
 	"lower":{"axis":Vector2.DOWN,"pixels":140.0},
 	"lift":{"axis":Vector2.UP,"pixels":65.0},
 	"push":{"axis":Vector2.UP,"pixels":170.0},
+	"press":{"axis":Vector2.UP,"pixels":125.0,"return":true},
 	"stretch":{"axis":Vector2.RIGHT,"pixels":125.0},
 	"tap":{"axis":Vector2.DOWN,"pixels":55.0},
 	"slow":{"axis":Vector2.UP,"pixels":105.0,"reject_at":24.0,"return":true},
