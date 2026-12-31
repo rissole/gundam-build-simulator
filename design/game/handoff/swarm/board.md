@@ -18,11 +18,12 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | HS11, Astra | `HS1`, `swarm/head-bowl` | Last head packet: pages 70 to 98 made right and green for main; then the head pauses ([HEAD-resume.md](HEAD-resume.md)) |
-| HT1, Astra | `JT1`, `swarm/chest-hatch` | Intakes (28 pages) built, `d3a1d4c14`: drawer inserts' way in, then review and main; then the hatch (29 pages) |
-| Cockpit | branch `swarm/cockpit`, `e37a324a3` | Wheels (12 pages) and floor (14) built, in review (RVK3); then main |
+| HT2, Astra | `JT1`, `swarm/chest-hatch` | The hatch (29 pages). The intakes (28 pages) before it, `85603394a`, are in test on GitHub, then review and main |
+| CK2, Astra | `RV3`, `swarm/cockpit-fixes` | Cockpit wheels and floor (26 pages): the review's four fixes, then main |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK4, Astra | `CP6`, `swarm/chest-dock` | Core dock: cables and cage (1 to 17) built, cables fixed; the cage's two review findings, then rails, shutter and gauge (18 to 28 of 37) |
-| SK1, Astra | `CK1`, `swarm/shoulder-sockets` | Shoulder sockets, pages 13 to 41, then the second side |
+| DK6, Astra | `CP6`, `swarm/chest-dock` | Core dock, pages 1 to 28 built and joined with main (`9b7d69cb1`, in test); the rails' review, pages 29 to 31 and 35 to 37, then the core frame |
+| PK1, Astra | `PK1`, `swarm/page-kit` | Pages from data, each hand movement tested once |
+| SK2, Astra | `CK1`, `swarm/shoulder-sockets` | First shoulder socket, pages 22 to 37 (13 to 21 built) |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
@@ -33,7 +34,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Next into main:** core dock cables and cage, the cockpit's wheels and floor, the head to page 98; in the order they turn green.
 
-**Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, on `HS1` as soon as the head lane ends): one shared table of hand movements, each tested once; pages checked from their data. Until then build packets test only their own pages locally, neighbours on GitHub.
+**Asked for by the user, 31 Dec: pages from data, less testing** (packet PK1, running on `swarm/page-kit`): one shared table of hand movements, each tested once; pages checked from their data. **Rule for every build run since 11:20: on the Mac only the new page's own cases, no test command over five minutes; everything else goes into the run's `ask.txt` and runs on GitHub** (user: "absolutely bogged down by tests").
 
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
