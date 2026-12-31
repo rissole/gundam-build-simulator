@@ -214,6 +214,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 	var far_squared: float = pow(game.SNAP_DISCOVERY_RANGE+FAR_MARGIN,2)
 	_far_call = (_far_call+1)%FAR_CALLS
 	var turn := _far_call
+	var build := _far_call
 	for owner in game.model.assemblies:
 		if not game.interactable_assembly(owner):continue
 		if view != null and not view.component_owner(owner):continue
@@ -224,6 +225,11 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 		if geometry.has_static:
 			var world_bounds: AABB = pose*geometry.bounds
 			nearby = eye.distance_squared_to(eye.clamp(world_bounds.position,world_bounds.end)) <= range_squared
+		# Every moving connection of a far build at once, each build in its turn.
+		build += 1
+		var due: bool = build%FAR_CALLS == 0
+		if not nearby and not due and eye.distance_to(pose.origin) > geometry.get("moving_reach",INF)+game.SNAP_DISCOVERY_RANGE+FAR_MARGIN:continue
+		var moving_reach := 0.0
 		var reach := PackedByteArray()
 		if cull and nearby:reach = _cells_in_view(geometry,pose,eye,-axis)
 		var discovered := -1
@@ -242,7 +248,8 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 				var child_target: String = record.child_target
 				if not child_target.is_empty() and a.slots.get(child_target,"").is_empty():continue
 				turn += 1
-				if record.has("last"):
+				if record.has("last"):moving_reach = maxf(moving_reach,record.last.length())
+				if record.has("last") and not due:
 					var last: Vector3 = pose*record.last
 					if turn%FAR_CALLS != 0 and eye.distance_squared_to(last) > far_squared:continue
 					# Close by, but well off the aim on work the aim ray misses.
@@ -251,6 +258,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 						if discovered == 0:continue
 				point = _moving_point(owner,record,pose)
 				record.last = pose.affine_inverse()*point
+				moving_reach = maxf(moving_reach,record.last.length())
 			else:
 				if cull and reach[record.cell] == 0:
 					aimed = false
@@ -261,6 +269,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
+		geometry.moving_reach = moving_reach
 	return result
 
 ## Open connections that take what the hands, the pocket or the machine that brings it hold,
