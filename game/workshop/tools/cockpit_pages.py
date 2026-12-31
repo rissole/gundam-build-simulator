@@ -66,3 +66,4 @@ DOOR["inside"] = ("Push the inside handle onto the square and tighten the end sc
 DOOR["throw"] = ("Turn the inside handle until both bolts clear the guides. Let go.", [('Turn', 'throw', 'CH-620')])
 DOOR["cover"] = ("Set the cover over the latch and tighten six screws.", [])
 DOOR["outside"] = ("Fit the outside handle and tighten the end screw. Turn both handles together.", [('Turn', 'outside', 'CH-620')])
+DOOR["arms"] = ("Press a bush into each hinge arm and bolt all four arms in line.", [])
