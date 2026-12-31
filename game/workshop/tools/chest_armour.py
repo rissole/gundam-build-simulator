@@ -43,6 +43,7 @@ PAGES = [
     ('l4', 'Fit the upper armour, strap and trim. Lock the cams.', 'Turn', 'CH-918-A'),
     ('t1', 'Set the floor on the middle stand, clamp the walls upright and screw on the roof.', 'Tighten', 'C-12050'),
     ('t2', 'Lay the rubber on the floor and press the sill down.', 'Press', 'CH-919-E'),
+    ('t3', 'Bolt the strikers to the sill and both hinge lugs to the roof.', 'Tighten', 'C-12040'),
 ]
 
 
