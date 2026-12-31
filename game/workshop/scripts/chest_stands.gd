@@ -99,6 +99,10 @@ func _down() -> bool:return height < AT_STOP
 
 ## What must leave the stands before `id` can come onto them, as one reason, or "".
 func _taken(id: String) -> String:
+	if id.begins_with("tie_"):
+		var cockpit: Node = game.equipment.get_equipment("cockpit_work")
+		if cockpit==null or not cockpit.made.has("final_shut"):return "Shut the cockpit door"
+		if id=="tie_left" and not game.model.milestone("chest_base","tie_right_bolted"):return "Bolt the right tie"
 	for other in data.builds:
 		if data.builds[other].name == data.builds[id].name or not _on(other):continue
 		var unfinished := source_error(other)

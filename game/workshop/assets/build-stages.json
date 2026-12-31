@@ -269,6 +269,13 @@
       "you_do": "Clamp the frame to the legs and crane both side plates onto the posts."
     },
     {
+      "id": "chest_lower",
+      "title": "Lower the frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower the frame into the pit."
+    },
+    {
       "id": "chest_hub_motor",
       "title": "Shoulder motor",
       "group": "torso",
@@ -337,6 +344,13 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Connect both leads and lock the plugs."
+    },
+    {
+      "id": "chest_shoulder",
+      "title": "Right shoulder on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Crane the socket onto the beam and bolt the tongue down."
     },
     {
       "id": "screen_1",
@@ -430,6 +444,13 @@
       "you_do": "Connect both leads and lock the plugs."
     },
     {
+      "id": "left_chest_shoulder",
+      "title": "Left shoulder on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Seat, pin and connect the left socket."
+    },
+    {
       "id": "back_right",
       "title": "Right back plate",
       "group": "torso",
@@ -442,6 +463,13 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Clamp the left skins and screw the frame down."
+    },
+    {
+      "id": "chest_backs",
+      "title": "Back plates on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Spread the plates and lower both hooks onto the beam."
     },
     {
       "id": "cockpit_pedals",
@@ -547,6 +575,13 @@
       "group": "torso",
       "modules": ["chest"],
       "you_do": "Fit the window panels and main screen, then shut the door."
+    },
+    {
+      "id": "chest_ties",
+      "title": "Front ties",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and bolt both ties across the cockpit."
     },
     {
       "id": "front_frame",

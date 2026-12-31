@@ -53,6 +53,8 @@ func setup(workshop: Node) -> void:
 				var key_id: String = owner+"."+slot.key_follower
 				followers.get_or_add(key_id,[]).append(sid)
 				game.runtime.mounted_poses[owner+"."+sid] = _follower.bind(key_id,sid)
+			if slot.has("socket_end"):
+				game.runtime.mounted_poses[owner+"."+sid] = _connector.bind(slot.socket_end,sid)
 			if slot.get("wind",{}).is_empty():continue
 			var key := register_thread(owner,sid,slot)
 			game.runtime.mounted_poses[key] = _pose.bind(key)
@@ -133,7 +135,17 @@ func _follower(key: String, sid: String) -> Transform3D:
 	seat.basis.z *= 1.0+extension/.006
 	return seat
 
+# Swing the plug from the end of the dock cable to just below the tongue,
+# then push up. All three meshes share the same pivot and saved stroke.
+func _connector(key: String, sid: String) -> Transform3D:
+	var t: float = home[key]
+	var pivot := Vector3(1.36*places[key].spec.connector-.83,2.75,.54)
+	var turn := Basis(Vector3.RIGHT,PI*.5*minf(t/.8,1))
+	var travel := Vector3(.255*places[key].spec.connector*minf(t/.8,1),.031*maxf(0,(t-.8)/.2),.01*t)
+	return Transform3D(turn,pivot+travel-turn*pivot)*game.runtime.local_slot_pose("chest_base",sid,false)
+
 func _pose(key: String) -> Transform3D:
+	if places[key].spec.has("connector"):return _connector(key,places[key].sid)
 	key = places[key].get("bench",key)
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
 	var seat := _drawn_pose(key) if place.sid in draw_nuts else _end_pose(key)
@@ -200,6 +212,12 @@ func _draw(key: String) -> void:
 	piece.transform = _pose(key)
 	_feed(key,piece)
 	var owner: Node3D = game.runtime.node(places[key].owner)
+	if places[key].spec.has("connector"):
+		for child in owner.get_children():
+			var sid: String = child.get_meta("slot_id","")
+			if child is MeshInstance3D and sid!="" and game.model.slot_definition("chest_base",sid).get("socket_end","")==key:
+				child.transform=_connector(key,sid)
+		_slack(key,piece)
 	for other in ends:
 		if "chest_base."+ends[other].release == key and other != key:
 			var sid: String = other.get_slice(".",1)
@@ -222,6 +240,12 @@ func _open(key: String) -> bool:
 	if key == "chest_base.CH-199-C__001" and game.model.assemblies.chest_base.slots["CH-199-A__001"].is_empty():return false
 	if places[key].spec.has("after_hook") and home[places[key].spec.after_hook]<1.0:return false
 	if home[key] == 1.0 and grip.held != key or not _in(key):return false
+	for before in places[key].spec.get("after_wound",[]):
+		if home[before]<1.0:return false
+	if places[key].spec.has("connector"):
+		for bolt in places[key].spec.after:
+			if home["chest_base."+bolt]<1:return false
+		if game.equipment.get_equipment("service_crane").attached_count()>0:return false
 	if places[key].has("bench"):
 		if home[places[key].bench]<1.0:return false
 		for before in places[key].spec.after:
@@ -390,3 +414,25 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	for key in home:home[key] = float(data.home[key])
 	for key in home:_draw(key)
+
+func _slack(key: String, piece: Node3D) -> void:
+	var sign_x: float = places[key].spec.connector
+	var a := Vector3(1.36*sign_x-.83,2.75,.54)
+	var b := _connector(key,places[key].sid)*Vector3(0,-.011,0)
+	var mid := (a+b)*.5+Vector3.DOWN*sqrt(maxf(0,.04-a.distance_squared_to(b)*.25))
+	for i in 2:
+		var name := "Lead"+str(i)
+		var link := piece.get_node_or_null(name) as MeshInstance3D
+		if link==null:
+			link=MeshInstance3D.new()
+			link.name=name
+			link.mesh=CylinderMesh.new()
+			link.mesh.top_radius=.009
+			link.mesh.bottom_radius=.009
+			link.material_override=game.material(Color("302d29"),.65)
+			piece.add_child(link)
+		link.visible=home[key]>0
+		var start := a if i==0 else mid
+		var end := mid if i==0 else b
+		link.mesh.height=start.distance_to(end)
+		link.transform=piece.transform.affine_inverse()*Transform3D(Basis(Quaternion(Vector3.UP,(end-start).normalized())),(start+end)*.5)

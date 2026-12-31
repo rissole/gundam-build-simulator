@@ -723,6 +723,7 @@ func detach_error(owner: String, milestone: String = "") -> String:
 	var wind: Node = game.equipment.get_equipment("thread_wind")
 	for sid in game.runtime.definition(BASE).milestones[milestone].slice(1):
 		if wind.home[BASE+"."+sid]<1.0:
+			if milestone.ends_with("turn_bolted"):return "Tighten all four bolts"
 			if milestone.ends_with("_bolted"):return "Tighten both bolts"
 			return "Tighten the nuts" if milestone=="hang_ring_pinned" else "Drive the pins"
 	return ""

@@ -1,4 +1,4 @@
-extends WorkshopEquipment
+extends CraneParticipant
 ## Stand S. The web lies arm side up. The front-to-back shaft turns
 ## the fork and its load as one. The plate can also turn on the web.
 const Kit = preload("res://scripts/rig_kit.gd")
@@ -105,6 +105,7 @@ func setup(workshop: Node, prefix := "") -> void:
 	trial.setup(self)
 	fixed = StaticBody3D.new()
 	add_child(fixed)
+	hardware.append(fixed.get_rid())
 	Kit.add(fixed,MODEL,"Pedestal")
 	for pair in [[Vector3(0,-1.04,-.43),Vector3(1.2,.12,1.85)],[Vector3(0,-.46,-1.17),Vector3(.36,1.04,.3)]]:
 		var solid := CollisionShape3D.new()
@@ -215,7 +216,7 @@ func _show() -> void:
 	if not side.is_empty():
 		var turn := Basis(Vector3.UP,PI)
 		frame = turn*frame*turn
-	body.global_transform = Transform3D(frame,CENTER)
+	if game.model.assemblies[ID].location=="support:"+side+"turn_stand":body.global_transform = Transform3D(frame,CENTER)
 	_ball()
 	trial.update(_next(),stroke)
 	_grease(1.0 if _done("prime") else (stroke if _next()=="prime" else 0.0))
@@ -246,6 +247,17 @@ func _ball() -> void:
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	if _done("collar") and game.model.assemblies[ID].location!="support:"+side+"turn_stand":
+		# The locked halves leave with their rack. Their saved supports
+		# still own them, so a restore cannot put them on the flying joint.
+		visible = false
+		fixed.collision_layer = 0
+		trial.rack.collision_layer = 0
+		for id in [trial.A,trial.B]:
+			var half: CollisionObject3D = game.runtime.node(id)
+			half.visible = false
+			half.collision_layer = 0
+		return
 	if trial.hoist==null:trial.hoist = game.equipment.get_equipment("floor_hoist")
 	if trial.hoist!=null and trial.visible and trial.attached():
 		trial.hoist.socket = trial
@@ -275,7 +287,12 @@ func physics(_delta: float) -> void:
 	if present!=visible:
 		visible = present
 		fixed.collision_layer = PhysicsLayers.WORLD if visible else 0
-		if visible:_show()
+		if visible:
+			for id in ([trial.A,trial.B] if _done("collar") else []):
+				var half: CollisionObject3D = game.runtime.node(id)
+				half.visible = true
+				half.collision_layer = PhysicsLayers.LOOSE_PARTS
+			_show()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -599,3 +616,13 @@ func refresh_ghost() -> void:
 	trial_target.show_target(trial.selected(key),trial.target_pose(key))
 	var seated: bool = key in trial.FLOOR and trial.attached() and trial.floor_error(key).is_empty()
 	trial_target.material.set_shader_parameter("glow_color",Color("79ef94") if seated else Color("edc378"))
+
+# The first tenth of the pickup stroke takes the weight with all three
+# eyes engaged. The crane transfers ownership only after this contact.
+func source_error(_uid: String = "") -> String:
+	return "" if _done("collar") else "Lock the plug collar"
+
+func source_contact(value: float, _uid: String = "") -> String:
+	screws.position = Vector3.FORWARD*.32*value
+	moving_solids[screws].transform = fixed.global_transform.affine_inverse()*screws.global_transform
+	return ""
