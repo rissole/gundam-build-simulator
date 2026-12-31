@@ -8091,3 +8091,5 @@ New manual titles, goals and controls
 - Seal and red knob — Screw on the red knob and press the seal into the groove. Pull the knob to test the catch. (Pull · CH-895-B · Red knob)
 
 New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
+
+- Wide rail instruction changed from “Clamp the wide rail on Workbench 4” to “Clamp the wide rail on Workbench 2” to leave the plain wheels on G and H.
