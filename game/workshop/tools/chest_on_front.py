@@ -80,3 +80,35 @@ def build(chest, doc, steps, trip, down, up):
     fly(FRONT, "Onto the rail", "Lift the front by all four threaded eyes. Lower the hooks until the shoes bear.",
         {"eye_"+str(i): [x,1.215,.56] for i,x in enumerate((-.87,.87,-1.49,1.49))},
         [[0,.15,-.30],[0,.15,0],[0,0,0]])
+
+    def hardware(sub, key, title, goal, context, task="", release=False):
+        ids = design[sub,key]
+        actions = []
+        threaded = []
+        for uid in ids:
+            item = items[uid]
+            kind = item["kind"]
+            part = chest["parts"].get(kind)
+            spec = seat(part["title"] if part else kind)
+            spec.update(accepts=kind, pose_source=uid, collision_shapes=[])
+            if part:
+                doc["parts"].setdefault(kind, part)
+            if uid not in doc["sources"]:
+                doc["items"].append(dict(item, location="bin"))
+                doc["sources"][uid] = chest["sources"][uid]
+            slots[uid] = spec
+            fit(actions, uid, kind)
+            if uid.startswith(("H-","N-")):
+                spec["target_offset"] = [0,.015,0]
+                threaded.append(uid)
+            previous[:] = [uid]
+        if release:
+            actions.append(trip(task)[-1])
+        step = page(title, goal, ids, actions, ids, context, task)
+        for uid in threaded:
+            stroke(step, BASE, base, uid, "wind", "Tighten", [0,1,0], .035, .75, .016, [0,.014])
+        return step
+
+    hardware("front", "m2", "Bolts behind the intakes",
+             "Fit four washers and tighten the four M24 bolts through the intake openings.",
+             [s for s in doc["assemblies"][FRONT]["slots"] if s.startswith("CH-903")])
