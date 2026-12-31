@@ -568,7 +568,7 @@
     {"id": "front_frame", "title": "Right front frame", "after": ["hatch_works"],
      "steps": [["chest_front", 0], ["chest_front", 1], ["chest_front", 2], ["chest_front", 3], ["chest_front", 4], ["chest_front", 5]]},
     {"id": "front_plates", "title": "Right front armour", "after": ["front_frame"],
-     "steps": [["chest_front", 6]]},
+     "steps": [["chest_front", 6], ["chest_front", 7]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2], ["core_nose", 0], ["core_nose", 1], ["power_core", 3], ["power_core", 4], ["power_core", 5], ["power_core", 6], ["power_core", 7], ["power_core", 8], ["core_panel_far", 0], ["core_panel_far", 1], ["core_panel_far", 2], ["power_core", 9], ["core_hinge_quarter", 0], ["core_hinge_quarter", 1], ["core_hinge_quarter", 2], ["core_quarter_bottom", 0], ["core_quarter_bottom", 1], ["core_quarter_near", 0], ["core_quarter_near", 1], ["core_quarter_top", 0], ["core_quarter_top", 1], ["power_core", 10], ["core_contact", 0], ["core_contact", 1], ["core_contact", 2], ["core_contact", 3], ["power_core", 11]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["core_shell"],
