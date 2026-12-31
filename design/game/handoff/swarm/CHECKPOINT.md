@@ -11,20 +11,26 @@ head are still blocks; on the branch the chest and the core are the player's own
 
 Shown on that branch, each by its own case or staged run on the Mac:
 
-- Every crane load of every chest stage was judged as it goes, both shoulders included: platform, rider and hanger are clear.
-  The clear sides are in `tools/rider_sides.json`; the layout generator reads them.
+- Every crane load of every chest stage was judged for platform, rider and hanger. **That check missed the lift off the
+  pickup and the load itself:** the game refused to lift or land the intakes, the cockpit door, the collar, the chest top, the
+  hatch and both middle webs. Mended in `6f415ff2b`; the check judges the whole trip now. The left shoulder's lift off is
+  not judged yet (no save). The clear sides are in `tools/rider_sides.json`.
 - **The whole build runs from the first stage to `complete`** on the merged code (45 save groups, 11 minutes, no failure). It is
   a staged run: most hand work is supplied, so it proves the order, the crane trips and the landings, not the player's hands.
 - By real keys and mouse: the belly's pushes, the intakes' pushes, the rear lifting posts, both back plates by hoist, the
   strap that pulls the belly down, both service plugs, the core all the way in, its bolts and plug.
 
-**Not shown:** the affected cases on these saves and an independent review, both running since 21:15 (brief: `RVST-packet.md` on
-the branch), and one full run. Fresh saves: the newest folder in `game/workshop/verification/stage-fixtures/`.
+**Not finished: some pages can't be done by hand yet.** The review (31 December, 21:50: "can't merge as it stands") and the
+manual's own walks found places no player can see or reach. Known: three waist washers and bolts from the ropes, one rail
+washer, two collar bolts, the cockpit hinges' last page. `AC1-packet.md` and `AC2-packet.md` on the branch list every page to
+walk, how, and what is known. AC2 is with Astra (worktree `AC2`, `swarm/chest-pages-b`); the coordinator does AC1's pages in ST1.
+
+**Not shown:** one full run. Fresh saves: the newest folder in `game/workshop/verification/stage-fixtures/`.
 
 ## What to finish, in order
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
-2. Mend what the affected cases and the review find, then **one** full run, and main (batch 70). After any merge regenerate in
+2. Finish AC1 and AC2, merge AC2 into `swarm/chest-ride`, fresh saves, the affected cases, then **one** full run, and main (batch 70). After any merge regenerate in
    this order, with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`.
 3. Then the wider plan on the [board](board.md): second booster engine (`BPI5-handoff.md`), cables from a coil
    ([CABLES-task.md](CABLES-task.md)), head last ([HEAD-resume.md](HEAD-resume.md)).
@@ -40,6 +46,6 @@ the branch), and one full run. Fresh saves: the newest folder in `game/workshop/
 
 ## Limits
 
-Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra is at its 10% reserve and paused until
-6 January, so modelling waits. Questions for the user are in the playtest checklist; the older one is still open: smooth the
+Claude stops at 90% of the week (81% on 31 December, 20:40; resets 4 January). Astra may run to 0%
+(user, 31 December: "I authorise you to completely send astra to 0"); it had 9% at 22:00 and resets on 6 January. Questions for the user are in the playtest checklist; the older one is still open: smooth the
 chest's outer armour as in the approved design?

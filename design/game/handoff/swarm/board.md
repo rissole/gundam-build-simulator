@@ -20,7 +20,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
 | Head | branch `swarm/head-bowl`, `db94dc047` | **Paused** at page 98 of 113, 1 to 69 in main. Pick it up with [HEAD-resume.md](HEAD-resume.md) |
-| Joined chest, coordinator | `ST1`, `swarm/chest-ride` | **Everything of the chest on one branch, on the robot.** It builds from the first stage to the last, staged; now review and affected cases, then one full run, batch 70 |
+| Joined chest, coordinator | `ST1`, `swarm/chest-ride` | **Everything of the chest on one branch, on the robot.** It builds from the first stage to the last, staged. Now the pages a player can't finish by hand (AC1 here, AC2 with Astra), then one full run, batch 70 |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
