@@ -50,3 +50,10 @@ def build(rows, slots, gate, page):
     install("Breakers", "Press each breaker onto the rail under the comb.",
             [[uid] for uid in rows["breakers"]], "bars",
             {uid: ("press", "Press in", [0, 0, -1], .068, 0, .028) for uid in rows["breakers"]})
+
+    lid, low_a, high_a, low_b, high_b = rows["lid"]
+    install("Box lid", "Set the lid over the buttons. Tighten both top screws before the bottom pair.",
+            [[lid], [high_a, high_b], [low_a, low_b]], "breakers", {})
+    slots[lid]["requires_state"] = {"all": [dict(gate[0], refusal=gate[1]), *[
+        dict(machine="thread_wind", state={"wound:"+BASE+"."+uid: True}, refusal="Press the breakers in")
+        for uid in rows["breakers"]]]}
