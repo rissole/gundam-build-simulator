@@ -192,7 +192,7 @@ def build(chest, slots, manual, steps, built, gate, builds, trip):
     chest_core_frame.bench_work(chest, bench, page, definitions)
     steps[chest_core_frame.BENCH_STAGE]=[chest_core_frame.BENCH_TITLE,chapter]
     chapter = []
-    chest_core_frame.mounting(chest, page, definitions, built, trip)
+    chest_core_frame.mounting(chest, bench, page, definitions, built, trip)
     steps[chest_core_frame.MOUNT_STAGE]=[chest_core_frame.MOUNT_TITLE,chapter]
     import chest_on_waist
     chapter = []

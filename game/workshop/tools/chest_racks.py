@@ -252,32 +252,33 @@ def hall(rack, box):
 
 
 def shoulder_row():
-    """C1 returns north from row A. Only low stock below the chest delivery."""
+    """C1 returns north from row A. Only low stock below the chest delivery.
+    The front armour stands against its north end, so all that hands take has its front south of that."""
     rack = "chest_rack_c1"
     out = []
-    for i, number in enumerate(("R-732", "OR-754", "CH-825")):
-        x,y,z = parts()[number]["size"]
-        slot = place(number,rack,"front",[[24.85+i*.77+j*.32,SLOT_BED,4.23+z/2] for j in range(2)],
-                     [0,0,90],"slot")
-        slot["size"] = [y,x,z]
-        out.append(slot)
-    for number, at, angle in [("CH-802-R", [27.61], -90), ("CH-802-L", [28.87], 90),
-                              ("CH-816", [29.85, 30.51], -90)]:
+    for number, at, angle in [("CH-802-R", 27.61, -90), ("CH-802-L", 28.87, 90),
+                              ("CH-816", 29.85, -90)]:
         x, y, z = parts()[number]["size"]
         arm = .40 if z > 1 else .18
-        flat = place(number, rack, "front", [[v, BED, 4.25+y/2] for v in at],
+        flat = place(number, rack, "front", pile(number, at, 4.25+y/2, x),
                      [0, 90, angle], "bearers", bearers=[-arm, arm])
         flat["size"] = [z, x, y]
         out.append(flat)
-    for number, at in [("CH-803", [31.10, 31.43]), ("CH-808", [31.76, 32.09]),
-                       ("CH-827-R", [32.42]), ("CH-827-L", [32.75])]:
+    # On edge from here to row A, each in a slot as wide as it needs.
+    at = 30.2
+    for number in ("CH-803", "R-732", "OR-754", "CH-825", "CH-808", "CH-827-R", "CH-827-L"):
         x, y, z = parts()[number]["size"]
+        ring = number in ("R-732", "OR-754", "CH-825")
         tilt = number == "CH-803"
-        plate = place(number, rack, "front", [[v, SLOT_BED, 4.22+(y if tilt else z)/2] for v in at],
-                      [90, 0, 0] if tilt else AS_BUILT, "slot")
-        if tilt:
-            plate["size"] = [x, z, y]
-        out.append(plate)
+        pitch = .30 if ring else .166
+        count = parts()[number]["count"]
+        slot = place(number, rack, "front", [[at+(j+.5)*pitch, SLOT_BED, 4.23+z/2 if ring else 4.22+(y if tilt else z)/2] for j in range(count)],
+                     [0, 0, 90] if ring else [90, 0, 0] if tilt else AS_BUILT, "slot", pitch=pitch)
+        if ring or tilt:
+            slot["size"] = [y, x, z] if ring else [x, z, y]
+        out.append(slot)
+        at += count*pitch
+    assert at <= RACKS[rack][1] - .05, (rack, at)
     # Stand on the same two bearers as each shoulder plate, behind the plate.
     if "CH-152" in parts():
         out.append(place("CH-152", rack, "back", [[x, BED, 5.065] for x in (27.61, 28.87)],

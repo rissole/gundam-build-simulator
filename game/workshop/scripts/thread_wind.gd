@@ -149,6 +149,8 @@ func _pose(key: String) -> Transform3D:
 	key = places[key].get("bench",key)
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
 	var seat := _drawn_pose(key) if place.sid in draw_nuts else _end_pose(key)
+	# A cable is fed along its line (_feed). It never turns round the chest.
+	if place.spec.has("line"):return seat
 	if places.has(key+"@leg"):
 		var final: Dictionary = places[key+"@leg"].spec
 		var remaining: float = 1.0-home[key+"@leg"]

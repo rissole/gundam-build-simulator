@@ -81,6 +81,9 @@ def build(chest, doc, steps):
         for record in list(doc[key]):
             if record["id"] in OWNERS:
                 other = translate(record)
+                # Both first pieces lie in one drawer. The right side is built first.
+                if record.get("home_shelf"):
+                    other["behind"] = record["id"]
                 if record["id"]=="chest_turn":
                     other.update(home=CENTRE, rotation_degrees=[0,0,90], frame_offset=[1.6875,-14.4,0])
                 doc[key].append(other)
