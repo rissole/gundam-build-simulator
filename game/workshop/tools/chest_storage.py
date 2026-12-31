@@ -52,7 +52,7 @@ WEST_2 = bays_for("P 895-C", "P 895-A", "P 891-A")
 EAST_2 = bays_for("P 335-R", "P 335-L", "P 323-R", "P 323-L", "L 892-A 892-B", "L 892-C 190",
                   "f 982-R 984-R 858 984-L 982-L")
 WEST_3 = bays_for("t 337-B-R", "t 337-B-L", "T 865", "T 879-K", "s 981-R 981-L 343-R",
-                  "s 983-R 983-L 343-L", "k 172 173 171 174 175 176")
+                  "s 983-R 983-L 343-L", "k 172 173 171 174 175 176", "g - - - - - - - -")
 # The finished intakes need two clear levels, away from the cockpit posts.
 EAST_3 = bays_for("f 163 165 153 166 164", "f 157 155 158 167 168")
 BACK_3 = bays_for("L - -", "g 154 336-A 336-B 336-C 337-A 322-A 345-L 345-R")
@@ -77,6 +77,49 @@ FRAME_SLOTS = bays_for("g 349-A 349-B 349-C 331 333 330 349-E 349-F")[0]
 RELOCATED = {n for _, row in EXTRA+[FRAME_SLOTS] for n in row if n} | set(" ".join([
     *DOCK_DRAWERS.values(), FRAME_SMALL, FRAME_MEDIUM, *HATCH_HARDWARE,
     "CH-199 CH-185 CH-187 CH-186 CH-182 CH-188 CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120 CH-170 CH-183 N-10 H-10060 H-12080"]).split())
+
+
+# The remaining cockpit kits share the free drawer fronts and upright slots.
+ADDITIONS = {
+    ('cockpit', 'west', -8.25, 'h'): "CH-663 D-12022 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+    ('cockpit', 'west', -10.65, 'm'): "- - - - - - - - - - - - - - - - - - - CH-751 CH-752 - -",
+    ('cockpit', 'west', -16.25, 'g'): "- - - - CH-601-L - CH-602 -",
+    ('leg_drives', 'west', -11.45, 'L'): "- CH-658",
+    ('leg_drives', 'west', -17.85, 'h'): "CH-756 CH-757 CH-762 CH-763 CH-764 CH-765 CH-766 CH-767 CH-768 CH-769 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - CH-770 CH-773 CH-778-A CH-779-A CH-779-B CH-774-A CH-776 CH-777 CH-775 CH-774-B CH-604 CH-607 CH-639 CH-608 CH-610 CH-611 CH-609 CH-612 CH-613 CH-614",
+    ('leg_drives', 'east', -13.05, 'L'): "CH-683 -",
+    ('leg_drives', 'east', -19.45, 'm'): "CH-758 CH-779-D CH-772 CH-778-B CH-652 CH-665 CH-615 CH-616 CH-617 - - - CH-619 CH-618 CH-640 CH-620 CH-626 CH-627 CH-631 CH-625 CH-624 CH-635 CH-634",
+    ('leg_drives', 'back', 10.575, 'w'): "- - - - - - - CH-623 CH-682 CH-684",
+    ('core_works', 'west', -10.65, 'm'): "- - - - - - - - - - - - - - CH-632 CH-633 CH-636 CH-638 CH-637 CH-653 CH-655 CH-656 CH-674",
+    ('core_works', 'west', -11.45, 'm'): "- - - - - - - - - - - - - - - - - - - CH-662 CH-661 - -",
+    ('core_works', 'back', 6.525, 'm'): "CH-659 CH-660 CH-673 - - - - - - - - - - - - - - CH-664 CH-671 CH-677 CH-675 - -",
+    ('core_shell', 'west', -20.25, 'g'): "CH-603 CH-601-R - - - - - -",
+    ('core_shell', 'east', -13.05, 'f'): "CH-621 CH-666 - CH-654 CH-681",
+    ('core_shell', 'east', -13.85, 'f'): "CH-651 CH-667 - CH-670 CH-669",
+    ('core_shell', 'east', -19.45, 'w'): "- CH-685 - - - CH-779-C - - - -",
+    ('chest', 'east', -17.05, 'h'): "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - P-02012 - - - - - H-08012 - - - - - D-08050 CH-760 OR-016 CH-753 CH-754 CH-761 CH-755",
+}
+BENCH = {n for row in ADDITIONS.values() for n in row.split() if n != "-"}
+RELOCATED.update(BENCH)
+
+
+def bay_key(column):
+    return (column["section"], column["face"], column["x0" if column["face"] == "back" else "z1"], column["type"])
+
+
+def bench_stock(columns):
+    """Fill only vacant places after the other kits have claimed their bins."""
+    by_key = {bay_key(c): c for c in columns}
+    shelves = []
+    for key, numbers in ADDITIONS.items():
+        column = by_key[key]
+        row = [None if n == "-" else n for n in numbers.split()]
+        assert len(row) == len(column["families"])
+        for i, number in enumerate(row):
+            if number:
+                assert not column["families"][i] and not column.get("receives") and str(i) not in column.get("rests", {}), number
+                column["families"][i] = number
+        shelves.append((column["type"], row))
+    return core_storage.shelved(data(), shelves)
 
 
 def plan_with_eye():
@@ -225,7 +268,7 @@ def cockpit():
             kind = row["shelf"]
             z = float(row["front_z"])
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
-            if row["part_no"].lower() in data()["parts"]:
+            if row["part_no"] not in BENCH and row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
     # Keep existing hardware in place. The second cabinet has free fronts.
     drawers = columns[-8.25][1]
@@ -275,7 +318,7 @@ def shoulder_drawers():
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
     moved = {n for _, group in EXTRA for n in group} | {"CH-866","CH-868","CH-987-L","CH-879-D","CH-864-L","CH-864-R","CH-985-L","CH-985-R","CH-986-L","CH-986-R"}
-    live = {piece["part_id"] for piece in data()["items"]} - moved
+    live = {piece["part_id"] for piece in data()["items"]} - moved - BENCH
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
             if row["aisle_side"] != "3E" or row["part_no"] not in live:

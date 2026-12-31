@@ -28,6 +28,7 @@ import chest_cockpit
 import chest_hub
 import chest_intake
 import chest_hatch
+import chest_benches
 import chest_turn
 import chest_cup
 import chest_socket
@@ -454,6 +455,9 @@ def document():
     cockpit = chest_cockpit.build(chest, steps, builds, used, manual, seat_defs | pedal_defs)
     intakes = chest_intake.build(chest, steps, builds)
     hatch = chest_hatch.build(chest, steps, builds, trip)
+    trays = chest_benches.build(chest, steps, builds)
+    used.extend(uid for tray in trays.values() for uid in tray["slots"])
+    cockpit.update(trays)
     used.extend(uid for page in chest["order"] if page["sub"] == "hatch" for uid in page["slots"])
     used.extend(uid for intake in intakes.values() for uid in intake["slots"])
     assert len(used) == len(set(used)), "A piece goes on twice"

@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"dock": None, "coreframe": None, "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None, "intake": None, "hatch": "seal"}
+STOCK = {"dock": None, "coreframe": None, "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None, "sockets": None, "wheels": None, "floor": None, "cage": None, "intake": None, "hatch": "seal", "sticks": "second", "door": "pads", "screens": "m-glass"}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -237,6 +237,8 @@ def pages():
         sub = SUBS[entry[0]]; ids = [g.id for g in sub.pages]; a, b = (ids.index(i) for i in entry[1].split("..")); last = STOCK.get(entry[0], "")
         for i, page in enumerate(sub.pages[a:b + 1], a):
             n = entry[2] if len(entry) > 2 else whole.times(entry[0], sub, page); first = done[entry[0], page.id]; done[entry[0], page.id] += n
+            if entry[0] == "screens" and page.id in ("s-lower", "s-upper"):
+                last = ""
             yield entry[0], page, list(range(first, first + n)), last is None or last != "" and i <= ids.index(last)
 
 
@@ -314,6 +316,7 @@ def write(found, files, gear, game, places):
     where["engine_hardware"] = ENGINE_FILE
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
     # C1 now holds shoulder stock. Stand the thin panels in aisle four.
+    plan.update({"CH-605", "CH-606", "CH-622", "CH-686", "CH-687"})
     plan.difference_update({"CH-552", "CH-557", "CH-559", "CH-573", "CH-574"})
     plan.update({"CH-152", "CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-811", "CH-812", "CH-813", "CH-805", "CH-841", "CH-825", "R-732", "OR-754"})
     for name, mine in game.items():

@@ -100,6 +100,7 @@ ROUTINE = (
     'chest_dock_runs_input_test',  # Front cables under the band.
     'chest_dock_branches_input_test',  # Branches by hand.
     'chest_dock_coils_input_test',  # Cockpit coils by hand.
+    'cockpit_input_test',
     'hatch_seal_input_test',
     'hatch_input_test',
     'intake_input_test',
@@ -329,6 +330,7 @@ STAGED = {
     'chest_dock_front_input_test': 'chest_dock_cables',
     'chest_dock_branches_input_test': 'chest_dock_cables',
     'chest_dock_coils_input_test': 'chest_dock_cables',
+    'cockpit_input_test': 'foot',
     'hatch_seal_input_test': 'hatch_works',
     'hatch_input_test': 'foot',
     'intake_input_test': 'foot',
@@ -467,7 +469,10 @@ INTAKE_CUES = {
     for section, length in (("vanes", 10), ("fan", 14), ("filter", 4))
     for page in range(1, length+1)
 }
+COCKPIT_PAGES = {'stick_1': 22, 'stick_2': 16, 'screen_1': 10, 'screen_2': 7, 'screen_3': 7, 'screen_4': 7, 'screen_main': 9, 'door_springs': 4, 'pilot_door': 22}
 HATCH_WALKS = {
+    **{f"cue_{stage}_{i}": f"{stage}:{i}:{9999 if i == size else i}"
+       for stage, size in COCKPIT_PAGES.items() for i in range(1, size+1)},
     **INTAKE_CUES,
     **{f"cue_hatch_works_{i}": f"hatch_works:{i}:{9999 if i == 10 else i}" for i in range(1, 11)},
     **{f"cue_hatch_frame_{i}": f"hatch_frame:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
@@ -663,6 +668,7 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'cockpit_input_test': ('drag', 'swing', 'light', 'main', 'charge', 'throw', 'flip', 'bearing'),
     'hatch_input_test': ('catch', 'motor', 'planets', 'output'),
     'intake_input_test': ('right_frame', 'right_rails', 'right_vanes', 'right_duct', 'right_rods', 'right_motor', 'right_hub', 'right_fan', 'right_filter', 'left_frame', 'left_rails', 'left_vanes', 'left_duct', 'left_rods', 'left_motor', 'left_hub', 'left_fan', 'left_filter'),
     'chest_walls_hand_input_test': ('tray', 'first', 'plates'),

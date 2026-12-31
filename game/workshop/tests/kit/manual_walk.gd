@@ -35,6 +35,12 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 		await _ticks(3)
 		sync()
 		if _number(current())!=from:faults.append("Wrong hatch page after setup");return
+	if stage in ["stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door"] and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_bench(stage,from-1)
+		if not error.is_empty():faults.append(error);return
+		await _ticks(3)
+		sync()
+		if _number(current())!=from:faults.append("Wrong cockpit page after setup");return
 	if stage.begins_with("intake_") and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_intake(stage,from-1)
 		if not error.is_empty():faults.append(error);return
@@ -408,7 +414,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"hatch_drive","intake_drive","hub_drive","cup_tools","socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive":
+		"hatch_drive","cockpit_bench","intake_drive","hub_drive","cup_tools","socket_fork","mount_latch","seat_work","pedal_bench","cockpit_work","head_hoist","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

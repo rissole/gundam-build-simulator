@@ -8091,3 +8091,202 @@ New manual titles, goals and controls
 - Seal and red knob — Screw on the red knob and press the seal into the groove. Pull the knob to test the catch. (Pull · CH-895-B · Red knob)
 
 New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
+
+## Cockpit bench work · 31 December 2026
+
+Open player checks. The new shelf cards use the catalogue names and part numbers. New refusals include “Finish the test”, “Finish the build”, “Use the bench”, “On the rack” and “Use the crane”.
+
+Load “First pilot stick” with `./play.command -- --stage=stick_1`. Chapter “First pilot stick”.
+
+- STEP 1 OF 22 · First bearing — Does the cheek drawer lead you to stand C as soon as the stage opens?
+- STEP 7 OF 22 · First push — Can you see one arm stay on the fixed pin as the other follows the yoke?
+- STEP 10 OF 22 · Click — Does the return feel like a click at centre?
+- STEP 11 OF 22 · Drag — Does tightening the nut make the yoke noticeably heavier?
+- STEP 16 OF 22 · Full swing — Can you feel the rubber at each end of the swing?
+
+New picker text — Build the centring mechanism and try both stops.
+
+New manual titles, goals and controls
+
+- First bearing — Set the first cheek on stand C. Tap the bearing flush. (Tap · CH-753 · Ball bearing)
+- Pivot shaft — Drop in the pivot shaft and clip the ring behind the bearing.
+- Pillars — Screw the four pillars into the feet through the cheek.
+- Centring arms — Tap in the fixed pin. Alternate three washers with two centring arms.
+- Centring springs — Hook both springs across the arms. (Stretch · CH-757 · Centring spring)
+- Yoke — Set the key in the shaft. Slide on the yoke and tap in the moving pin.
+- First push — Push the yoke and let go. Watch the arm on the moving pin. (Push · CH-758 · Yoke)
+- Stop sleeves — Press a rubber sleeve over each high pillar.
+- Second cheek — Fit the bearing and fasten the second cheek with four screws. (Tighten · H-08020 · M8 × 20 screw)
+- Click — Drop in the ball and spring. Screw in the plug and rock the yoke to the click. (Rock · CH-758 · Yoke)
+- Drag — Stack the ring, disc and spring. Tighten the nut, try the yoke, then loosen the nut. (Tighten · CH-769 · Drag nut / Push · CH-758 · Yoke / Loosen · CH-769 · Drag nut)
+- Angle sensor — Screw the angle sensor to the back of the first cheek.
+- Gear sector — Mesh the sector with the sensor gear and clamp the split hub.
+- Wall plate — Screw the wall plate onto all four feet.
+- Stick tube — Point the bend towards the front of the cockpit and drive the pin through the tube. (Drive · D-08050 · Ø8 × 50 pin)
+- Full swing — Pull the tube to one stop, let go, then push to the other stop. (Pull · CH-773 · Stick tube / Push · CH-773 · Stick tube)
+- Wires — Plug in the unit lead and feed the grip wire through the tube.
+- End covers — Hang both covers by their lips.
+- Top cover — Slide the top over the tube and tighten the four screws.
+- Rubber boot — Stretch the boot over the rim and press the ring home.
+- Trigger — Set the switches, button and trigger in the grip half and pin the trigger. (Squeeze · CH-775 · Trigger)
+- Grip — Close the grip, tighten both screws and send the stick to the rack. (Send · CH-774-B · Left grip half)
+
+Load “Second pilot stick” with `./play.command -- --stage=stick_2`. Chapter “Second pilot stick”.
+
+- STEP 4 OF 16 · Centring mechanism — Can you follow the washer order on the shorter centring page?
+- STEP 11 OF 16 · Stick tube — Can you see which way the second tube bends?
+
+New picker text — Reverse the tube bend for the other wall.
+
+New manual titles, goals and controls
+
+- First bearing — Set the other cheek on stand D and tap in the bearing. (Tap · CH-753 · Ball bearing)
+- Pivot shaft — Drop in the pivot shaft and clip the ring behind the bearing.
+- Pillars — Screw the four pillars into the feet through the cheek.
+- Centring mechanism — Stack the arms and washers, hook both springs and key the yoke.
+- First push — Push the yoke and let go. Watch the arm on the moving pin. (Push · CH-758 · Yoke)
+- Stop sleeves — Press a rubber sleeve over each high pillar.
+- Second cheek — Fit the bearing and screw on the cheek.
+- Click — Fit the ball, spring and plug.
+- Drag — Stack the drag parts and wind on the nut.
+- Sensor and wall plate — Fit the sensor, clamp the sector and screw on the plate.
+- Stick tube — Reverse the tube bend for the other wall and drive in the pin. (Drive · D-08050 · Ø8 × 50 pin)
+- Full swing — Pull the tube to one stop, let go, then push to the other stop. (Pull · CH-773 · Stick tube / Push · CH-773 · Stick tube)
+- Wires — Plug in the unit lead and feed the grip wire through the tube.
+- Covers and boot — Hang the ends, screw on the top and secure the boot.
+- Trigger — Fit the switches, button and trigger pin.
+- Grip — Close the grip, tighten both screws and send the stick to the rack. (Send · CH-774-B · Left grip half)
+
+Load “Side panel 1” with `./play.command -- --stage=screen_1`. Chapter “Side panel 1”.
+
+- STEP 1 OF 10 · Frame and corner keys — Does the long rail offer the frame first when the stage opens?
+- STEP 4 OF 10 · Back plate — Does turning the frame leave the tray accessible?
+- STEP 10 OF 10 · First light — Can you see all ten squares light before they blend?
+
+New picker text — Build a side panel and test the tiles.
+
+New manual titles, goals and controls
+
+- Frame and corner keys — Lay the rails on Workbench 2. Fit the corner keys and tighten all eight screws. (Tighten · H-06012 · M6 × 12 screw)
+- Tongue and buttons — Drive three pins through the tongue and press in both rubber feet.
+- Two quarter-turn latches — Fit the knobs, drag rings, arms and spring rings. Turn a knob a quarter turn. (Turn · CH-655 · Latch knob)
+- Back plate — Fasten the back plate and turn the frame face up. (Turn · CH-658 · Panel back plate)
+- Fan, board and leads — Plug in the leads. Fit the posts, driver board, fan, rubber buttons and sockets.
+- Feed bar and tile rails — Seat the feed bar and hook in all five tile rails.
+- Contact strips — Press a copper strip into each rail.
+- Display tiles — Snap two display tiles onto each rail. (Press · CH-665 · Display tile)
+- Sheet, seal and glass — Lay in the sheet and seal. Close the glass with eight clips.
+- First light — Connect the test cable. Light the screen and send the panel to the rack. (Test · CH-673 · Screen socket / Send · CH-669 · Panel glass)
+
+Load “Side panel 2” with `./play.command -- --stage=screen_2`. Chapter “Side panel 2”.
+
+- STEP 5 OF 7 · Tile grid — Can you follow the shorter tile grid page without losing the next rail?
+
+New picker text — Build and test another side panel.
+
+New manual titles, goals and controls
+
+- Frame and corner keys — Bolt the frame together on Workbench 2.
+- Tongue and latches — Fit the tongue, feet and both latches.
+- Back plate — Fasten the back plate and turn the frame face up. (Turn · CH-658 · Panel back plate)
+- Fan, board and leads — Plug in the leads. Fit the posts, driver board, fan, rubber buttons and sockets.
+- Tile grid — Load the rails with contact strips and tiles on the feed bar.
+- Sheet, seal and glass — Lay in the sheet and seal. Close the glass with eight clips.
+- First light — Connect the test cable. Light the screen and send the panel to the rack. (Test · CH-673 · Screen socket / Send · CH-669 · Panel glass)
+
+Load “Side panel 3” with `./play.command -- --stage=screen_3`. Chapter “Side panel 3”.
+
+- STEP 7 OF 7 · First light — Can you find the test socket without fetching a third cable?
+
+New picker text — Build and test another side panel.
+
+New manual titles, goals and controls
+
+- Frame and corner keys — Bolt the frame together on Workbench 2.
+- Tongue and latches — Fit the tongue, feet and both latches.
+- Back plate — Fasten the back plate and turn the frame face up. (Turn · CH-658 · Panel back plate)
+- Fan, board and leads — Plug in the leads. Fit the posts, driver board, fan, rubber buttons and sockets.
+- Tile grid — Load the rails with contact strips and tiles on the feed bar.
+- Sheet, seal and glass — Lay in the sheet and seal. Close the glass with eight clips.
+- First light — Test the panel at the bench socket and send the panel to the rack. (Test · CH-673 · Screen socket / Send · CH-669 · Panel glass)
+
+Load “Side panel 4” with `./play.command -- --stage=screen_4`. Chapter “Side panel 4”.
+
+- STEP 7 OF 7 · First light — Can you distinguish the fourth panel on the rack?
+
+New picker text — Finish the fourth side panel.
+
+New manual titles, goals and controls
+
+- Frame and corner keys — Bolt the frame together on Workbench 2.
+- Tongue and latches — Fit the tongue, feet and both latches.
+- Back plate — Fasten the back plate and turn the frame face up. (Turn · CH-658 · Panel back plate)
+- Fan, board and leads — Plug in the leads. Fit the posts, driver board, fan, rubber buttons and sockets.
+- Tile grid — Load the rails with contact strips and tiles on the feed bar.
+- Sheet, seal and glass — Lay in the sheet and seal. Close the glass with eight clips.
+- First light — Test the panel at the bench socket and send the panel to the rack. (Test · CH-673 · Screen socket / Send · CH-669 · Panel glass)
+
+Load “Main screen” with `./play.command -- --stage=screen_main`. Chapter “Main screen”.
+
+- STEP 9 OF 9 · First light — Do the six tiles read as one picture after the test?
+
+New picker text — Build and test the door display.
+
+New manual titles, goals and controls
+
+- Main screen's frame — Square the main frame on Workbench 2 and bolt in the keys.
+- One latch — Fit the bottom knob, drag ring, arm and spring ring.
+- Back plate with keyholes — Screw on the back plate with the keyholes and turn the frame over. (Turn · CH-683 · Main back plate)
+- Fan, board and lead — Connect the lead and fit the board, fan and top socket.
+- Three tile rails — Hook the three tile rails between both feed bars.
+- Contact strips — Press a contact strip into each rail.
+- Six tiles — Snap in six tiles.
+- Sheet, seal and glass — Fit the sheet, seal, glass and four clips.
+- First light — Test the main screen and send the screen to the rack. (Test · CH-673 · Screen socket / Send · CH-686 · Main glass)
+
+Load “Door gas springs” with `./play.command -- --stage=door_springs`. Chapter “Door gas springs”.
+
+- STEP 4 OF 4 · Fill with gas — Can you see each rod retract when you charge its valve?
+
+New picker text — Assemble and charge both gas springs.
+
+New manual titles, goals and controls
+
+- Rod and piston — Set both rods on Workbench 3. Tighten the piston nuts and roll on the seals.
+- Tube and cap — Slide the tubes over the pistons and screw in both eye caps.
+- Rod nut — Fit the inner and outer rings and wind on both rod nuts. (Wind · CH-636 · Rod nut)
+- Fill with gas — Fit both valves and rod eyes. Charge each spring and send the pair to the rack. (Charge · CH-638 · Gas valve / Charge · CH-638 · Gas valve / Send · CH-632 · Spring tube)
+
+Load “Cockpit door” with `./play.command -- --stage=pilot_door`. Chapter “Cockpit door”.
+
+- STEP 7 OF 22 · Door seal — Can you pick up the seal by its rim?
+- STEP 16 OF 22 · Throw the bolts — Can you see both bolts slide back when you turn the inside handle?
+- STEP 18 OF 22 · Outside handle — Does the outside handle move with the inside handle?
+- STEP 22 OF 22 · Padding — Does the door stand leave enough room to walk around Workbench 4?
+
+New picker text — Build the frame and try the latch.
+
+New manual titles, goals and controls
+
+- Posts and keys — Clamp the left post on Workbench 4 and tap in all eight rail keys. (Tap · CH-604 · Rail key)
+- Four rails — Slide the end rails and cross rails onto the keys.
+- Second post — Press the right post onto the free ends of the rails. (Press · CH-601-R · Right side post)
+- Cross pins — Drive a cross pin through each rail key. (Drive · D-06030 · Ø6 × 30 pin)
+- Inner sheet — Hang the inner sheet and tighten the ten screws. (Tighten · H-06012 · M6 × 12 screw)
+- Shaft bush — Fit the shaft bush with both seals and the ring nut.
+- Door seal — Press the door seal into the groove all the way round. (Press · CH-606 · Door seal)
+- Bolt guides — Align the four guides and tighten both screws on each.
+- Bolts and springs — Slide in the springs, push blocks and bolts. Pin the blocks to the bolts.
+- Gear case — Locate the gear case on the dowels and tighten four screws.
+- Shaft, key and gear — Slide in the shaft, key the gear and clip on the ring.
+- Two racks — Line up the rack marks with the gear and screw down the lid.
+- Latch rods — Thread a fork onto each rod end and tighten the locknuts.
+- Join the rods — Pin each fork to an eye and secure the four split pins.
+- Inside handle — Push the inside handle onto the square and tighten the end screw.
+- Throw the bolts — Turn the inside handle until both bolts clear the guides. Let go. (Turn · CH-620 · Handle)
+- Latch cover — Set the cover over the latch and tighten six screws.
+- Outside handle — Fit the outside handle and tighten the end screw. Turn both handles together. (Turn · CH-620 · Handle)
+- Hinge arms — Press a bush into each hinge arm and bolt all four arms in line.
+- Spring feet and screen studs — Bolt on both spring feet and wind in three screen studs.
+- Outer skin — Set the outer skin over the cover and tighten ten screws.
+- Padding — Fit the eight clips and snap on the four pads. Send the door to the stand. (Send · CH-623 · Pad)
