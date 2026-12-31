@@ -469,12 +469,8 @@ func complete(stage: String) -> String:
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
 		"chest_dock_rails":return _dock_rails()
-		"chest_dock_power":
-			var error:=supply_rails(9999,"chest_dock_power")
-			return _chest_grown("powered") if error.is_empty() else error
-		"chest_frame_sides":
-			var error:=supply_rails(9999,"chest_frame_sides")
-			return _pass_base_over() if error.is_empty() else error
+		"chest_dock_power":return _finish_rails(stage)
+		"chest_frame_sides":return _finish_rails(stage)
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -493,8 +489,16 @@ func complete(stage: String) -> String:
 		"chest_forks":return _socket_pages(41,44)
 		"chest_plugs":return _socket_pages(44,47)
 		"chest_halves":return _ring_halves()
-		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
-		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
+		"hatch_catch":return supply_hatch(stage)
+		"hatch_opener":return supply_hatch(stage)
+		"hatch_frame":return supply_hatch(stage)
+		"hatch_works":return supply_hatch(stage)
+		"intake_right_vanes":return supply_intake(stage)
+		"intake_right_fan":return supply_intake(stage)
+		"intake_right_filter":return supply_intake(stage)
+		"intake_left_vanes":return supply_intake(stage)
+		"intake_left_fan":return supply_intake(stage)
+		"intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1071,6 +1075,11 @@ func _dock_cage() -> String:
 	if not error.is_empty():return error
 	_equipment("chest_stands").apply({"height":0.0})
 	return _chest_grown("caged")
+
+func _finish_rails(stage: String) -> String:
+	var error:=supply_rails(9999,stage)
+	if not error.is_empty():return error
+	return _pass_base_over() if stage=="chest_frame_sides" else _chest_grown("powered")
 
 func _dock_rails() -> String:
 	var error:=supply_rails(9999)

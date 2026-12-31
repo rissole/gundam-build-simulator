@@ -8054,7 +8054,7 @@ Load “Hatch frame and armour” with `./play.command -- --stage=hatch_frame`. 
 - STEP 5 OF 7 · Three armour plates — Do both straps visibly hold all three plates?
 - STEP 7 OF 7 · Bolts from behind — Can you tell when the crane can release the hatch?
 
-New picker text — Strap the plates and turn the hatch over.
+Picker text updated in HX2 — Strap the plates and turn the hatch over. → Tighten both straps and turn the hatch over.
 
 New manual titles, goals and controls
 
