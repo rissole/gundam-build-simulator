@@ -309,6 +309,9 @@ def armour_rows():
     out = []
 
     def stack(rack, x, z, names, turn=AS_BUILT):
+        # Thin sheets use rubber interleaves. The thicker blocks for
+        # folded plates would leave packing in the thin sheets' lift path.
+        spacer = .003 if "995-L" in names or "919-E" in names else PLY
         base = BED
         for i, short in reversed(list(enumerate(names))):
             number = "CH-" + short
@@ -320,12 +323,12 @@ def armour_rows():
                 stock = [[x+side*.14, base, z] for side in (1, -1)]
             pads = min(.30, w*.3)
             row = place(number, rack, "front", stock, attitude, "bearers", bearers=[-pads, pads],
-                        aside=(i-(len(names)-1)/2)*.24, packing=base > BED)
+                        aside=(i-(len(names)-1)/2)*.24, packing=spacer if base > BED else 0)
             row["size"] = [w, h, d]
             if short in ("902-C", "929"):
                 row["over"] = 1
             out.append(row)
-            base = stock[0][1]+h+PLY
+            base = stock[0][1]+h+spacer
 
     stack("armour_front", 24.46, 3.02, ["908-R", "917-R"])
     stack("armour_front", 26.08, 3.02, ["908-L", "917-L"])
