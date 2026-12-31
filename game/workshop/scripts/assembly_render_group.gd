@@ -141,6 +141,17 @@ func _discard(key: String) -> void:
 		group.proxy.queue_free()
 	groups.erase(key)
 
+# Loading a saved assembly can replace meshes before their queued batch
+# gets a turn. Rebuild the queue from the live frame in that case.
+func _current(key: String) -> bool:
+	if not groups.has(key):return false
+	for piece in groups[key].pieces:
+		if not is_instance_valid(piece) or piece.get_parent()!=frame:
+			_discard(key)
+			refresh()
+			return false
+	return true
+
 func _process(_delta: float) -> void:
 	if task >= 0:
 		if not WorkerThreadPool.is_task_completed(task):return
@@ -148,7 +159,7 @@ func _process(_delta: float) -> void:
 		task = -1
 		# An undo can invalidate an in-flight result. Keep originals until the
 		# replacement corresponds exactly to the current installed pieces.
-		if groups.has(job.key) and groups[job.key].signature == job.signature:
+		if _current(job.key) and groups[job.key].signature == job.signature:
 			var group: Dictionary = groups[job.key]
 			var proxy := MeshInstance3D.new()
 			proxy.name = "RenderBatch"
@@ -162,7 +173,7 @@ func _process(_delta: float) -> void:
 		job = {}
 	while not pending.is_empty():
 		var key: String = pending.pop_front()
-		if not groups.has(key) or is_instance_valid(groups[key].proxy):continue
+		if not _current(key) or is_instance_valid(groups[key].proxy):continue
 		var group: Dictionary = groups[key]
 		var meshes: Array[ImporterMesh] = []
 		var transforms: Array[Transform3D] = []
