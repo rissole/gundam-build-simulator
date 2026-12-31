@@ -27,6 +27,7 @@ PAGES = [
     ('r4', 'Fit the yellow pins and press both rubber strips onto the frame.', 'Press', 'CH-918-D'),
     ('r5', 'Set both hooks on their bronze shoes and tighten the four bolts.', 'Tighten', 'H-16030'),
     ('r5b', 'Drop the sleeve and pin into the outer hook. Clip in the lead, fit both plugs and snap the cover shut.', 'Snap shut', 'CH-906-F'),
+    ('r6', 'Slide the chin under both webs. Turn the yellow cams a quarter turn from inside.', 'Turn', 'CH-918-A'),
 ]
 
 
