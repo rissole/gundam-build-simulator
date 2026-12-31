@@ -23,7 +23,7 @@ All 29 pages passed in 16 headless cue walks. The 240 distinct objectives exclud
 | 82 | Iris and barrel | 13/13 | Pass | — |
 | 83 | Focus slide | 13/13 | Pass | — |
 | 84 | Housing and lamps | 13/13 | Pass | — |
-| 85 | Second camera test | 12/12 | Pass | — |
+| 85 | Second camera test | 12/12 | Pass | Place beside a centred first camera |
 | 86 | Ribs | 4/4 | Pass | Bridge drawers in aisle two |
 | 87 | Camera pads and handles | 8/8 | Pass | — |
 | 88 | Runners | 6/6 | Pass | — |
@@ -44,8 +44,16 @@ All 29 pages passed in 16 headless cue walks. The 240 distinct objectives exclud
 - `504869b52` threads both folded ends around their hoops. Imported triangle intersections reproduced on both sides at 94.9–95.7% for HD-102 and 96.6–98.1% for HD-101. Resampling all six guards at 801 points each from 80% to handoff found no intersections with the previously installed frame or earlier pieces. Steel, automatic feed duration and player stroke endpoints are unchanged.
 - `0412e6ce5` declares both drive names literally. The seven first-eye reference errors cleared. All five page checks, five head parts tests and six targeted runner contracts passed, including split coverage and CI timing projections.
 - The supplied fixtures predate the 362 loose items, new seats and second drive. Scratch copies received the initial stock and the installed second camera root. The original snapshots and player save code received no fixture migration. From the range finder through the Robot finger boundary, stage fixtures passed 33 checks. The skull, bridge and camera recipe batches passed 29, 38 and 17 checks.
+- The first walk of page 85 passed while the final input case failed. The second foot slid along its longest world dimension and over the aisle when the first camera occupied the deck centre. `17f2fe110` searches across the deck. With the first camera centred, the final case passed 26 checks including shelf completion and the first camera staying put. The 12 cues passed again.
+- `1be67e8e3` separates the new cabinet from the aisle six plan. Six stale chest section expectations now name the individual authored bays. The CH-282 rail follows the back of its flange, closing a 9.8 mm gap. Parts hall passed 1,718 checks, layout passed 10 and the geometry review tool passed 27 unit tests.
+- The manual walk, completion, objectives, core parts and head motion suites passed. Both halves of 77 and 78 and the left crossing passed, including a mid-trip reload, hook and load timing, grip availability and shelf advance. Camera transfer, finder lift and fold, and rail entry passed on 93–95.
+- The ordered generators and checks ran with the stand composed through `author_eye.py`. All 15 generator checks in the serial branch review passed. Lettering checked 2,031 cards and 30 signs. The part image check passed for the merged catalogue. The scratch assets matched the checkout.
 - Logs, route sampling and scratch saves are in `$SWARM_SCRATCH/HD7`. The default plan selected the diagnostic `stage_launch` for removed assets and rejected that name. Use named routine checks. The shipped text test flags the unchanged pelvis goal “From a front rope, pull the yellow strap until the belly locks down.” The verb follows the introductory phrase. Keep this separate from the new head text.
+
+## Stage continuity
+
+All six additional walks passed. Existing Head fitting (`head`) covered pages 1–7 and 8–13. `head_sensors` covered all 10 pages. Robot finger (`arm_finger`), the next stage after Sensor bridge, covered pages 1–4, 5–8 and 9–11. The first two stages precede the range finder in the current picker. No robot fitting work was added.
 
 ## Before main
 
-Finish downstream stage walks, input cases and branch checks. Separate rendered review, whole-suite verification and merge belong to the integration lead. No push.
+Resolve the inherited pelvis wording finding with the chest integration. The serial run exceeded the 60-second warning threshold. The slowest case in the first batch was the left guard crossing at 53.7 seconds. Keep the warning open and check timings on CI. The integration run still needs fresh fixtures and the shared suite after the chest lands. No diagnostics, rendered review, player signoff or push.
