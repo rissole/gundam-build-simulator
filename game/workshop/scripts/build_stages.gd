@@ -278,6 +278,18 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_bearing":
 			_location(errors,"chest_turn","support:turn_stand")
 			_need(errors,model.milestone("chest_turn","cup_set"),"Fasten the cup")
+		"hatch_catch","hatch_opener","hatch_frame","hatch_works":
+			_location(errors,"intake_left","station:intake_left_rack")
+			if stage=="hatch_works":_location(errors,"hatch_frame","support:hatch_back")
+		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":
+			var owner := stage.get_slice("_",1)
+			var id := "intake_"+owner
+			var section := stage.get_slice("_",2)
+			_location(errors,id,"loose" if section=="vanes" else "station:bench_2_span")
+			if owner=="left":_location(errors,"intake_right","station:intake_right_rack")
+			if section!="vanes":
+				var test := "try-vanes" if section=="fan" else "try-fan"
+				_need(errors,_equipment("intake_drive").manual_proves({"owner":id,"turned":owner+"_"+test}),"Test the intake")
 		"chest_cup":
 			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
 			_location(errors,"chest_turn","support:turn_stand")
@@ -481,6 +493,8 @@ func complete(stage: String) -> String:
 		"chest_forks":return _socket_pages(41,44)
 		"chest_plugs":return _socket_pages(44,47)
 		"chest_halves":return _ring_halves()
+		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
+		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1275,6 +1289,49 @@ func _bearing() -> String:
 	_observe(stand,"glide")
 	stand.work("chest_turn","glide")
 	return "" if stand._done("glide") else "Push the ball handle"
+
+func supply_hatch(stage: String, count: int = 25) -> String:
+	var drive := _equipment("hatch_drive")
+	var id := "hatch_frame" if stage=="hatch_works" else stage
+	if id!="hatch_frame" and game.model.assemblies[id].location=="loose":
+		var error: String = game.automation.suspend_at_station(id,game.runtime.definition(id).only_station)
+		if not error.is_empty():return error
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	for step in chapter.steps.slice(0,count):
+		for row in step.definition.objectives:
+			match row.op:
+				"fit":_fill(id,row.slots)
+				"seat":
+					var error := _mount_cylinder(row.slot,id,row.slot)
+					if not error.is_empty():return error
+				"operate":
+					if row.machine=="service_crane":
+						if row.command=="ride_land":
+							var error: String = game.model.transfer_supported_assembly(id,"hatch_front","hatch_back")
+							if not error.is_empty():return error
+						continue
+					_observe(drive,row.command)
+					drive.work(id,row.command)
+					if not drive.made.has(row.command):return "Finish "+row.command
+	return ""
+
+func supply_intake(stage: String, count: int = 28) -> String:
+	var id := "intake_"+stage.get_slice("_",1)
+	var drive := _equipment("intake_drive")
+	if stage.ends_with("_vanes"):
+		var error: String = game.automation.suspend_at_station(id,"bench_2_span")
+		if not error.is_empty():return error
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	# Hand movements follow the fittings on each page. Supply the preceding
+	# fittings together, preserving both the slot dependencies and the test.
+	for step in chapter.steps.slice(0,count):
+		if not step.definition.slots.is_empty():_fill(id,step.definition.slots)
+		for row in step.definition.objectives:
+			if row.op!="operate":continue
+			_observe(drive,row.command)
+			drive.work(id,row.command)
+			if not drive.made.has(row.command):return "Finish "+row.command
+	return ""
 
 func _shoulder_joint() -> String:
 	var id := "chest_turn"

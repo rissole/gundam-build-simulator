@@ -146,6 +146,24 @@ class ChestParts(unittest.TestCase):
                     for sid in ([row["slot"]] if row["op"] == "seat" else row.get("slots", []))])
             self.assertCountEqual(pieces, expected)
             apart.extend(pieces)
+        for unit, side in enumerate(("right", "left"), 1):
+            intake = data["assemblies"]["intake_" + side]
+            design = [p for p in self.data["order"] if p["sub"]=="intake" and p["unit"]==[unit]]
+            self.assertEqual(len(intake["manual"]), 28)
+            self.assertEqual(len(intake["slots"]), 150)
+            self.assertEqual([intake["root_slot"]] + [s for p in intake["manual"] for s in p["slots"]],
+                             [s for p in design for s in p["slots"]])
+            apart.extend(intake["slots"])
+        hatch = [p for p in self.data["order"] if p["sub"] == "hatch"]
+        self.assertEqual((len(hatch), sum(len(p["slots"]) for p in hatch)), (25, 162))
+        for owner, pages in (("hatch_catch", hatch[:2]), ("hatch_opener", hatch[2:8]), ("hatch_frame", hatch[8:])):
+            unit = data["assemblies"][owner]
+            self.assertEqual([p["title"] for p in unit["manual"]], [p["title"] for p in pages])
+            parts = [s for s, spec in unit["slots"].items() if "accepts" in spec]
+            self.assertEqual(parts, [s for p in pages for s in p["slots"]])
+            apart.extend(parts)
+        self.assertEqual([s for s, spec in data["assemblies"]["hatch_frame"]["slots"].items()
+                          if "assembly" in spec], ["hatch_catch", "hatch_opener"])
         # The neck's own builds, beside the chest.
         dock_bench = [name for name in ("dock_narrow","dock_wide","dock_nose") if name in data["assemblies"]]
         apart += [piece for ident in ("frame_side_r", "frame_side_l") for piece in data["assemblies"][ident]["slots"]]

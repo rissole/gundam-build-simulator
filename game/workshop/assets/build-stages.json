@@ -283,6 +283,76 @@
       "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
     },
     {
+      "id": "intake_right_vanes",
+      "title": "Right intake vanes",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame on Workbench 2 and work the vanes."
+    },
+    {
+      "id": "intake_right_fan",
+      "title": "Right intake fan",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the duct and spin the fan."
+    },
+    {
+      "id": "intake_right_filter",
+      "title": "Right intake filter",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the guard and filter, then send the intake to the rack."
+    },
+    {
+      "id": "intake_left_vanes",
+      "title": "Left intake vanes",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame on Workbench 2 and work the vanes."
+    },
+    {
+      "id": "intake_left_fan",
+      "title": "Left intake fan",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the duct and spin the fan."
+    },
+    {
+      "id": "intake_left_filter",
+      "title": "Left intake filter",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the guard and filter, then send the intake to the rack."
+    },
+    {
+      "id": "hatch_catch",
+      "title": "Hatch catch",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Pin the hooks and test the springs."
+    },
+    {
+      "id": "hatch_opener",
+      "title": "Hatch opener",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the roller and turn the pinion."
+    },
+    {
+      "id": "hatch_frame",
+      "title": "Hatch frame and armour",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Strap the plates and turn the hatch over."
+    },
+    {
+      "id": "hatch_works",
+      "title": "Hatch mechanisms",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Wind the springs and test the catch."
+    },
+    {
       "id": "chest_bearing",
       "title": "Shoulder bearing",
       "group": "torso",

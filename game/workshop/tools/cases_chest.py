@@ -99,6 +99,9 @@ ROUTINE = (
     'chest_dock_runs_input_test',  # Front cables under the band.
     'chest_dock_branches_input_test',  # Branches by hand.
     'chest_dock_coils_input_test',  # Cockpit coils by hand.
+    'hatch_seal_input_test',
+    'hatch_input_test',
+    'intake_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',
@@ -325,6 +328,9 @@ STAGED = {
     'chest_dock_front_input_test': 'chest_dock_cables',
     'chest_dock_branches_input_test': 'chest_dock_cables',
     'chest_dock_coils_input_test': 'chest_dock_cables',
+    'hatch_seal_input_test': 'hatch_works',
+    'hatch_input_test': 'foot',
+    'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',
     'chest_cup_cable_input_test': 'chest_cup',
@@ -453,6 +459,22 @@ STAGED_FRAME = {
     'chest_lift_input_test': 'foot',
 }
 
+# A fresh workshop and a second one to reload in for each page.
+INTAKE_CUES = {
+    f"cue_intake_{side}_{section}_{page}": f"intake_{side}_{section}:{page}:{9999 if page == length else page}"
+    for side in ("right", "left")
+    for section, length in (("vanes", 10), ("fan", 14), ("filter", 4))
+    for page in range(1, length+1)
+}
+HATCH_WALKS = {
+    **INTAKE_CUES,
+    **{f"cue_hatch_works_{i}": f"hatch_works:{i}:{9999 if i == 10 else i}" for i in range(1, 11)},
+    **{f"cue_hatch_frame_{i}": f"hatch_frame:{i}:{9999 if i == 7 else i}" for i in range(1, 8)},
+    **{f"cue_hatch_opener_{i}": f"hatch_opener:{i}:{9999 if i == 6 else i}" for i in range(1, 7)},
+    **{f"cue_hatch_catch_{i}": f"hatch_catch:{i}:{9999 if i == 2 else i}" for i in range(1, 3)},
+
+
+}
 # A page with several save checks gets a separate case on each side of these objective indices.
 CUE_BREAKS = {
     "cue_cockpit_wheels_1": [6, 11],
@@ -464,6 +486,7 @@ CUE_BREAKS = {
     "cue_cockpit_floor_13": [13],
 }
 CUE_WALKS = {
+    **HATCH_WALKS,
     'cue_chest_frame_sides_1': 'chest_frame_sides:1:1',
     'cue_chest_frame_sides_2': 'chest_frame_sides:2:2',
     'cue_chest_frame_sides_3': 'chest_frame_sides:3:3',
@@ -639,6 +662,8 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'hatch_input_test': ('catch', 'motor', 'planets', 'output'),
+    'intake_input_test': ('right_frame', 'right_rails', 'right_vanes', 'right_duct', 'right_rods', 'right_motor', 'right_hub', 'right_fan', 'right_filter', 'left_frame', 'left_rails', 'left_vanes', 'left_duct', 'left_rods', 'left_motor', 'left_hub', 'left_fan', 'left_filter'),
     'chest_walls_hand_input_test': ('tray', 'first', 'plates'),
     'chest_window_hand_input_test': ('cover', 'spoke', 'window'),
     'chest_foot_hand_input_test': ('key', 'pins', 'strap'),

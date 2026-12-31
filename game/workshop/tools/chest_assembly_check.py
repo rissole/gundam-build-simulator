@@ -343,7 +343,17 @@ class Chest:
             per = len(entry["slots"]) // len(units)
             for at, uid in enumerate(entry["slots"]):
                 lift = where.startswith("lift"); key = "on" if lift else (name, units[at // per] if name == "mounts" else 0, where, gone_by[name, where])
-                jobs.append(dict(kind="piece", page=label, number=number, uid=uid, pool=key, n=len(pools[key]), way=ways.get(uid)))
+                if label == "intake/drawer":
+                    # The loose drawer has its own local neighbours. Once loaded,
+                    # sweep each member against everything already on the cartridge.
+                    tray = ("tray", number)
+                    if at:
+                        jobs.append(dict(kind="piece", page=label, number=number, uid=uid, pool=tray, n=at, way=ways[uid]))
+                    pools[tray].append(s.inst[uid])
+                    jobs.append(dict(kind="carry" if at else "piece", page=label, number=number,
+                                     uid=uid, pool=key, n=len(pools[key])-at, way=ways[entry["slots"][0]]))
+                else:
+                    jobs.append(dict(kind="piece", page=label, number=number, uid=uid, pool=key, n=len(pools[key]), way=ways.get(uid)))
                 pools[key].append(s.inst[uid])
                 if not lift: offs[key].append((page, s.inst[uid]))
         s.left = sorted({f"{k[0]} {p}" for k, v in offs.items() for p, _ in v})      # built off the chest and never brought to it

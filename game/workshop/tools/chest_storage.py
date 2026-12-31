@@ -87,7 +87,7 @@ def plan_with_eye():
     numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
-            row["families"] = [None if f in numbers or f in RELOCATED else f for f in row["families"]]
+            row["families"] = [None if f in numbers or f in RELOCATED or f in INTAKE_HARDWARE + HATCH_HARDWARE else f for f in row["families"]]
     # The camera fills the second cabinet. Keep the displaced cockpit
     # hardware together in the next small drawers in the same aisle.
     hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
@@ -183,6 +183,7 @@ def stocked():
     placed.update(f for _, fs in cockpit()+EAST+BACK for f in fs if f)
     placed.update(f for _, fs in cockpit()+frame_bays()+FRAME_BACK for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
+    placed.update(f for _, row in intake_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
@@ -309,3 +310,31 @@ def shoulder_bays():
     assert rows[-1][1][3] is None
     rows[-1][1][3] = "CH-183"
     return rows
+
+
+HATCH_HARDWARE = ["H-12060", "D-16042", "H-10075", "R-18", "H-06080", "D-06036"]
+INTAKE_HARDWARE = ["P-02016", "H-06030", "H-06060"]
+
+
+def intake_bays():
+    """Aisle four, opposite cockpit stock. Keep the pedal tray's full bay."""
+    def row(kind, parts):
+        values = [None if p == "-" else "CH-"+p for p in parts.split()]
+        if kind == "h":
+            values.extend(INTAKE_HARDWARE)
+        return kind, values + [None]*(len(core_storage.KINDS[kind][1])-len(values))
+
+    return [
+        row("L", ""),
+        row("s", "981-R 981-L 879-B"),
+        row("s", "983-R 983-L 868"),
+        row("f", "982-R 984-R 858 984-L 982-L"),
+        row("s", "987-R 987-L 879-D"),
+        row("s", "989-R 989-L 866"),
+        row("t", "988-R"), row("t", "988-L"),
+        row("f", "990-R 873-R - 873-L 990-L"),
+        row("L", "865 879-K"),
+        row("g", "879-G - 879-H - 879-J"),
+        row("m", "985-R 986-R 864-R 985-L 986-L 864-L 870 872 878-A 879-A"),
+        row("h", "759 852 853 855 857 859 860 861 862-R 862-L 863 867-A 867-B 869 871 874 876 877 878-B 878-C 879-C 879-E 879-L"),
+    ]

@@ -3,6 +3,39 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Chest intakes, 2026-12-31
+
+Open player checks. Input tests supply travel between the stock and the hold.
+
+Load **Right intake vanes** (`./play.command -- --stage=intake_right_vanes`).
+
+- [ ] **Right intake vanes**, **STEP 1 OF 10**, **The ochre frame** at load. Can you find both the bottom rail and the long hold without searching the other benches?
+- [ ] **Right intake vanes**, **STEP 10 OF 10**, **Work the vanes**. Does reversing the drag clearly open and close all three vanes?
+
+Load **Right intake fan** (`./play.command -- --stage=intake_right_fan`).
+
+- [ ] **Right intake fan**, **STEP 2 OF 14**, **Spring catches**. Can you tell which catch the spring belongs to?
+- [ ] **Right intake fan**, **STEP 14 OF 14**, **Spin it**. Can you see the blades run on after you let go?
+
+Load **Right intake filter** (`./play.command -- --stage=intake_right_filter`).
+
+- [ ] **Right intake filter**, **STEP 3 OF 4**, **Filter drawer**. Is the upper edge easy to aim at?
+- [ ] **Right intake filter**, **STEP 4 OF 4**, **Seal**. Does sending the finished intake leave you sure where to find it again?
+
+Load **Left intake vanes** (`./play.command -- --stage=intake_left_vanes`).
+
+- [ ] **Left intake vanes**, **STEP 1 OF 10**, **The ochre frame** at load. Can you identify the mirrored rails?
+- [ ] **Left intake vanes**, **STEP 10 OF 10**, **Work the vanes**. Is the second set quicker to build while keeping each pin distinct?
+
+Load **Left intake fan** (`./play.command -- --stage=intake_left_fan`).
+
+- [ ] **Left intake fan**, **STEP 10 OF 14**, **Hub**. Is the shaft key visible before the hub goes on?
+
+Load **Left intake filter** (`./play.command -- --stage=intake_left_filter`).
+
+- [ ] **Left intake filter**, **STEP 4 OF 4**, **Seal**. After sending the second intake and reloading, can you see both cartridges at the back of aisle four?
+
+New player text includes the six stage titles above, their picker descriptions, page titles and goals in [the intake recipe](../../game/workshop/tools/chest_intake.py), and stock names on the cards. New actions include Slide, Tighten, Screw in, Press, Push, Pull, Wind, Squeeze, Torque, Tap, Clip, Spin, Twist and Send. Refusals include “Finish the intake”, “Use the bench” and “Use the crane”.
 
 ## Cables feel rigid (user, 2026-12-31)
 
@@ -7976,3 +8009,85 @@ New goals in order
 10. Fit the stalk and rubber cap. Roll the plate over and fit the three dark screws.
 
 New picker description “Build both side plates on the floor stands behind the lift.” New station and control text includes “Floor stand”, “Raise the floor stands”, “Hang the ring”, “Pull the gauge out” and “Lift the side plate”.
+## HT2 · Chest hatch · 31 December
+
+Open player checks. The hatch waits face down on the neck trestles after the last step. The four chest installation pages follow when the chest is upright.
+
+### Hatch catch
+
+Load “Hatch catch” with `./play.command -- --stage=hatch_catch`. Chapter “Hatch catch”.
+
+- STEP 1 OF 2 · One shaft, five hubs (on load) — Can you see which hub the next pin locks?
+- STEP 2 OF 2 · Springs and blocks — Can you see both teeth spring back when you release the hook?
+
+New picker text — Pin the hooks and test the springs.
+
+New manual titles, goals and controls
+
+- One shaft, five hubs — Lay the catch shaft on Workbench 2. Slide on the lever, arms and hooks and drive the pins. (Drive · D-06036 · Ø6 × 36 pin)
+- Springs and blocks — Push the springs, bushes and blocks together. Turn a hook and let go. (Turn · CH-881-B · Hook)
+
+### Hatch opener
+
+Load “Hatch opener” with `./play.command -- --stage=hatch_opener`. Chapter “Hatch opener”.
+
+- STEP 2 OF 6 · Planets, three rounds — After the first carrier, can you finish the next two rounds without rereading the goal?
+- STEP 4 OF 6 · Cup and shaft — Can you see the shaft turn while the motor stays still?
+- STEP 6 OF 6 · The pinion — Does the pinion feel like it slips evenly?
+
+New picker text — Build the roller and turn the pinion.
+
+New manual titles, goals and controls
+
+- Motor and ring gear — Set the motor on Workbench 3. Tighten the three ring gear screws. (Tighten · H-06016 · M6 × 16 screw)
+- Planets, three rounds — Fit the motor gear. Drop in three planets and a carrier. Repeat twice, then run the motor. (Test · CH-885-E · Planet carrier)
+- The clutch — Alternate bronze and steel on the hub. Fit the cone spring and wind the nut down. (Wind · CH-886-E · Clutch nut)
+- Cup and shaft — Drive the shaft pin through the cup. Turn the shaft until the clutch slips. (Turn · CH-887-B · Opener shaft)
+- Into the tube — Slide the discs and bushes into the tube and fasten the four screws. (Slide · CH-887-D · Opener tube)
+- The pinion — Key the pinion onto the shaft and clip on the ring. Turn the pinion against the brake. (Turn · CH-889-B · Pinion)
+
+### Hatch frame and armour
+
+Load “Hatch frame and armour” with `./play.command -- --stage=hatch_frame`. Chapter “Hatch frame and armour”.
+
+- STEP 2 OF 7 · Fourteen wedges — Can you follow the next wedge along both posts?
+- STEP 5 OF 7 · Three armour plates — Do both straps visibly hold all three plates?
+- STEP 7 OF 7 · Bolts from behind — Can you tell when the crane can release the hatch?
+
+New picker text — Strap the plates and turn the hatch over.
+
+New manual titles, goals and controls
+
+- Two posts, seven ribs — Lay the seven ribs across the neck trestles and push both posts onto the tongues. (Push · CH-899-L · Side post)
+- Fourteen wedges — Tap the first wedge home. Drive the other thirteen along the posts. (Tap · CH-890-C · Wedge)
+- Two hinge arms — Press in the bushes and bolt both hinge arms from outside. (Tighten · H-12035 · M12 × 35 screw)
+- Rubber sheet — Lay the rubber sheet across the ribs and smooth the sheet flat. (Smooth · CH-891-A · Rubber sheet)
+- Three armour plates — Set the three armour plates down and draw both straps tight. (Strap · CH-892-C · Armour, bottom)
+- Ochre recesses — Press the ochre recesses into the plates. (Press · CH-893-A · Handle recess)
+- Bolts from behind — Turn the hatch over with the crane. Tighten the twelve bolts from behind and release the straps. (Tighten · H-10075 · M10 × 75 screw)
+
+### Hatch mechanisms
+
+Load “Hatch mechanisms” with `./play.command -- --stage=hatch_works`. Chapter “Hatch mechanisms”.
+
+- STEP 5 OF 10 · Try the catch — Can you reach the lower bar from the end of the trestles?
+- STEP 6 OF 10 · Wind the springs — Is the travel of both spring caps clear as the coils close?
+- STEP 8 OF 10 · Switch and lamp — Can you see the green lamp when you press the switch?
+- STEP 10 OF 10 · Seal and red knob — Does pulling the red knob visibly lift both hooks?
+
+New picker text — Wind the springs and test the catch.
+
+New manual titles, goals and controls
+
+- Catch into the frame — Lower the catch arms through the slots and tighten the block bolts with the long wrench. (Tighten · H-12060 · M12 × 60 screw)
+- Two big springs — Lay a spring in each post and push in the guide tubes and caps. (Push · CH-889-E · Spring cap)
+- Rods and swan necks — Slide each rod through its fork and spring. Pin two swan necks to each fork. (Drive · D-16042 · Ø16 × 42 pin)
+- Two bars — Fit both bars from below. Screw the feet onto the top bar. (Screw in · H-06080 · M6 × 80 screw)
+- Try the catch — Pull the lower bar and let go. (Pull · CH-893-B · Handle bar)
+- Wind the springs — Wind the nuts until both forks meet the arms. Lock each pair. (Wind · N-16 · M16 nut)
+- Opener into the frame — Set the roller in the saddles and torque the four bolts. (Torque · H-10075 · M10 × 75 screw)
+- Switch and lamp — Fit the switch and lamp. Plug in the wires and press the switch. (Press · CH-894-A · Shut switch)
+- Back plate — Lay the back plate over the hooks and tighten all ten screws. (Tighten · H-08025 · M8 × 25 screw)
+- Seal and red knob — Screw on the red knob and press the seal into the groove. Pull the knob to test the catch. (Pull · CH-895-B · Red knob)
+
+New refusals — “Finish the catch”, “Finish the opener”, “Finish the fittings”, “Fit the neck first”, “Turn the hatch over”, “Fit both recesses”. New stock cards use the existing part numbers and catalogue names.
