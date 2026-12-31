@@ -108,8 +108,9 @@ def bench_work(chest, bench, page, definitions):
         nuts = page(owner, label+" nuts", "Slip a washer over each rod. Start both nuts and leave them loose.",
                     [[inner,outer],[nut,other]], [long,short], (.35,.3,1))
         for washer in (inner,outer):
+            spec["slots"][washer]["state_refusal"] = "Slide the hooks in"
             spec["slots"][washer]["requires_state"] = {"all":[
-                dict(machine="thread_wind",state={"wound:"+owner+"."+uid:True},refusal="Slide the hooks in")
+                dict(machine="thread_wind",state={"wound:"+owner+"."+uid:True})
                 for uid in (long,short)]}
         for uid in (nut,other):
             stroke(nuts, owner, spec, uid, "wind", "Start", [0,-1,0], .006, .375, .014, [0,.01])
