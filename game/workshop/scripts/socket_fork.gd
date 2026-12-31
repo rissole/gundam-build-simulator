@@ -286,8 +286,12 @@ func controls() -> Array[Dictionary]:
 		if trial.hoist==null:return result
 		var load: Node3D = game.runtime.node(trial.selected(key))
 		var verb := "Hook on" if not trial.attached() else ("Seat" if key.begins_with("draw") else "Unhook")
+		# The casting origin can be hidden inside the seated test ball.
+		# Aim at the free end of the sling once the hook is in place.
+		var at: Vector3 = load.global_position
+		if trial.attached() or trial.floor_error(key).is_empty():at = trial.hoist.hook()
 		result.append(control_entry(load,key,"Test ball" if trial.selected(key)==trial.BALL else "Ring half",.16,
-			{"verb":verb,"on_work":true,"outline":true,"point":load.global_position,
+			{"verb":verb,"on_work":true,"outline":true,"point":at,
 			"allowed":[body,load,trial.hoist.body,trial.rack],"allow_body_hit":true}))
 		return result
 	var node: MeshInstance3D
