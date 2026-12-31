@@ -360,6 +360,13 @@
       "you_do": "Fit the port rings and screw in the feet."
     },
     {
+      "id": "top_roof",
+      "title": "Chest roof",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower the roof and tighten the screws."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
