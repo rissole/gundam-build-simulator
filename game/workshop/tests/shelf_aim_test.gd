@@ -17,7 +17,7 @@ const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hi
 	"core_shell":[343+64+42+65*24,18,364+84+56+65*28],"booster_engines":[840+16*24,24,924+16*28],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
-	"legs":[444,0,476],
+	"legs":[444+2*24,0,476+2*28],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
@@ -68,7 +68,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112+9,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83+3+63,"core_works":70+14+28-2,"core_shell":83+6+113+57-2,"legs":0,"cockpit":69+194+7-1,"chest":125+77+42+5+10+35+10,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14+34}
+		"leg_drives":83+3+63,"core_works":70+14+28-2,"core_shell":83+6+113+57-2,"legs":0,"cockpit":69+194+6-1,"chest":125+77+42+5+10+35+9,"head_stand":161,"fasteners":45,"booster_engines":76+13+26+14+34}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

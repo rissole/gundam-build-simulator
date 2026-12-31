@@ -313,7 +313,7 @@ def halves():
 # Returns on the same chest skids. The cut sheets stand on their thin
 # edge. Horizontal lifts share a pair of bearers in reverse build order.
 ARMOUR_ROWS = {
-    "armour_strips": [-9.10, -5.01, 38.455, 38.85],
+    "armour_strips": [-2.09, 2.0, 38.455, 38.85],
     "armour_backs": [35.18, 38.83, 2.11, 3.26],
     "armour_belly": [-11.65, -9.01, 34.20, 34.98],
     "armour_covers": [35.83, 38.845, 9.86, 10.915],
