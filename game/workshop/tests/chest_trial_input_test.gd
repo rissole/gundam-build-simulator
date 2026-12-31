@@ -12,7 +12,7 @@ func socket_page(stage: String, first: int, index: int) -> void:
 	var page: Dictionary = game.runtime.definition(ID).manual[index]
 	for row in page.objectives:
 		if row.op=="operate":
-			if row.command in drive.WHEEL:await control(row.command)
+			if row.command in drive.WHEEL or row.command=="collar":await control(row.command)
 			else:await stroke(row.command)
 			if not drive._done(row.command):break
 		else:

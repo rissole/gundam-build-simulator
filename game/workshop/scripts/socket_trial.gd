@@ -195,6 +195,7 @@ func hardware(sid: String, at: Transform3D) -> Transform3D:
 	return at
 
 func direction(key: String) -> Vector2:
+	if key=="arm_screws":return Vector2.RIGHT
 	if key=="plug_screws":return Vector2.RIGHT
 	if key=="snap_pins":return Vector2.UP
 	if key=="press_bush":return Vector2.DOWN
@@ -213,6 +214,9 @@ func fastener(sid: String, at: Transform3D, command: String) -> Transform3D:
 	var axis := AssemblyRuntime.vec(game.model.slot_definition(stand.ID,sid).way).normalized()
 	if sid.begins_with("CH-83") or sid.begins_with("CH-840") or sid.begins_with("R-40"):
 		at.origin += axis*.014*left
+		return at
+	if command=="collar":
+		at.basis = Basis(axis,PI*.5*left)*at.basis
 		return at
 	if sid.begins_with("D-"):
 		at.origin += axis*.065*left

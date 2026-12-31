@@ -388,6 +388,8 @@
  "cue_chest_leads": 80.0,
  "chest_plugs_input_test": 80.0,
  "cue_chest_plugs": 80.0,
+ "chest_armplug_input_test": 80.0,
+ "cue_chest_armplug": 80.0,
  "cue_chest_halves": 84.0,
  "cue_chest_halves_second": 84.0,
  "cue_chest_halves_close": 84.0,

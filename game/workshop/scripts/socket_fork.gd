@@ -52,10 +52,12 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"fork_screws":"Tighten the clevis screws",
 	"press_bush":"Press the bushes",
 	"snap_pins":"Snap the spring rings",
-	"plug_screws":"Tighten the plug arm"}
-const PART = {"plug_screws":"H-16060","snap_pins":"R-40","press_bush":"CH-836","fork_screws":"C-12050","clamp_bridge":"CH-834","bridge_screws":"H-16060","foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"plug_screws":"Tighten the plug arm",
+	"arm_screws":"Tighten the bracket",
+	"collar":"Turn the collar"}
+const PART = {"collar":"CH-849","arm_screws":"C-12030","plug_screws":"H-16060","snap_pins":"R-40","press_bush":"CH-836","fork_screws":"C-12050","clamp_bridge":"CH-834","bridge_screws":"H-16060","foot_pin":"D-16080","mallet":"D-16080","shoe_screws":"H-16050","peg_screws":"C-12030","press_cap":"CH-825","bleed":"H-10050","lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"plug_screws":"Tighten","snap_pins":"Snap","press_bush":"Press","fork_screws":"Tighten","bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"collar":"Circle","arm_screws":"Tighten","plug_screws":"Tighten","snap_pins":"Snap","press_bush":"Press","fork_screws":"Tighten","bridge_screws":"Tighten","foot_pin":"Push","mallet":"Strike","shoe_screws":"Tighten","press_cap":"Press","glide":"Push","prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
@@ -336,7 +338,9 @@ func action_error(action: String) -> String:
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
-	if _done("glide") and action not in WHEEL:
+	if action=="collar":
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(PI*.5),0,1)
+	elif _done("glide") and action not in WHEEL:
 		var next: float = RigControls.linear(stroke,motion,trial.direction(action),300.0 if action=="pull" else 180.0)
 		if next<=stroke:return
 		if next<1 and not trial.load_path(action,next):return
