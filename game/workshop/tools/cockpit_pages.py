@@ -38,3 +38,4 @@ SCREENS["glass"] = ("Lay in the sheet and seal. Close the glass with eight clips
 SCREENS["test"] = ("Connect the test cable. Light the screen and send the panel to the rack.", [('Test', 'light', 'CH-673'), ('Send', 'store', 'CH-669')])
 SCREENS["m-frame"] = ("Square the main frame on Workbench 2 and bolt in the keys.", [])
 SCREENS["m-latch"] = ("Fit the bottom knob, drag ring, arm and spring ring.", [])
+SCREENS["m-back"] = ("Screw on the back plate with the keyholes and turn the frame over.", [('Turn', 'flip', 'CH-683')])
