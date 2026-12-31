@@ -117,3 +117,9 @@ def bench_work(chest, bench, page, definitions):
              [[rib],[a,b],[plate],[c,d],[peg]], [ring], (.3,.4,1))
         spec["slots"][rib]["requires_state"] = dict(machine="thread_wind",state={"wound:"+owner+"."+ring:True})
         spec["slots"][rib]["state_refusal"] = "Tighten the ring nut"
+
+    root, a, b, rubber, skin, *screws = rows["s1"]
+    bench(SILL, "Sill", root, "bench_4_span", [0,0,0])
+    page(SILL, "Sill", "Lay the bar across Workbench 4. Fit the pegs, rubber and skin. Roll the sill and screw the skin on from inside.",
+         [[root],[a,b],[rubber],[skin],screws], direction=(.3,.4,-1))
+    definitions[SILL]["milestones"]["ready"].append(root)

@@ -216,6 +216,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,_equipment("dock_gauge").manual_state().withdraw,"Pull the gauge out")
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"loose")
+		"chest_frame_bench":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -428,6 +431,9 @@ func complete(stage: String) -> String:
 			return _chest_grown("powered") if error.is_empty() else error
 		"chest_frame_sides":
 			var error:=supply_rails(9999,"chest_frame_sides")
+			return error
+		"chest_frame_bench":
+			var error:=supply_rails(9999,"chest_frame_bench")
 			return _pass_base_over() if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)

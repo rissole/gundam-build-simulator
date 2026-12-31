@@ -248,6 +248,13 @@
       "you_do": "Build both side plates on the floor stands behind the lift."
     },
     {
+      "id": "chest_frame_bench",
+      "title": "Core frame benches",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the four clamps, both frame halves and the sill."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

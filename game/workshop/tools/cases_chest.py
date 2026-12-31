@@ -386,6 +386,23 @@ STAGED_FRAME = {
 }
 
 CUE_WALKS = {
+    'cue_chest_frame_bench_1': 'chest_frame_bench:1:1',
+    'cue_chest_frame_bench_2': 'chest_frame_bench:2:2',
+    'cue_chest_frame_bench_3': 'chest_frame_bench:3:3',
+    'cue_chest_frame_bench_4': 'chest_frame_bench:4:4',
+    'cue_chest_frame_bench_5': 'chest_frame_bench:5:5',
+    'cue_chest_frame_bench_6': 'chest_frame_bench:6:6',
+    'cue_chest_frame_bench_7': 'chest_frame_bench:7:7',
+    'cue_chest_frame_bench_8': 'chest_frame_bench:8:8',
+    'cue_chest_frame_bench_9': 'chest_frame_bench:9:9',
+    'cue_chest_frame_bench_10': 'chest_frame_bench:10:10',
+    'cue_chest_frame_bench_11': 'chest_frame_bench:11:11',
+    'cue_chest_frame_bench_12': 'chest_frame_bench:12:12',
+    'cue_chest_frame_bench_13': 'chest_frame_bench:13:13',
+    'cue_chest_frame_bench_14': 'chest_frame_bench:14:14',
+    'cue_chest_frame_bench_15': 'chest_frame_bench:15:15',
+    'cue_chest_frame_bench_16': 'chest_frame_bench:16:16',
+    'cue_chest_frame_bench_17': 'chest_frame_bench:17:9999',
     'cue_chest_frame_sides_1': 'chest_frame_sides:1:1',
     'cue_chest_frame_sides_2': 'chest_frame_sides:2:2',
     'cue_chest_frame_sides_3': 'chest_frame_sides:3:3',
