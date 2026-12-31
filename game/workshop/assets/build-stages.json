@@ -717,6 +717,13 @@
       "you_do": "Close both covers over the ribs."
     },
     {
+      "id": "chest_front_on",
+      "title": "Chest front on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower the four hooks onto the front rail."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

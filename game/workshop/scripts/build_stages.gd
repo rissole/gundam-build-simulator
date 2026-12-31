@@ -334,6 +334,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the chest's skeleton.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+		"chest_front_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -530,6 +532,9 @@ func complete(stage: String) -> String:
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":return supply_bench(stage)
+		"chest_front_on":
+			var error:=supply_rails(9999,stage)
+			return _pass_base_over() if error.is_empty() else error
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1121,7 +1126,7 @@ func _cockpit_in() -> String:
 	if error.is_empty():error = game.model.station_to_support("cockpit_frame","floor_track","cockpit_passed")
 	if not error.is_empty():return error
 	game.refresh_assembly_collision("cockpit_frame")
-	return _pass_base_over()
+	return ""
 
 func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 	if stage=="chest_frame_sides" and count>0:
@@ -1139,7 +1144,11 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 				"seat":
 					var error: String
 					if action.has("task"):
-						error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						var at: String = game.model.assemblies[action.slot].location
+						if at.begins_with("station:"):
+							error=game.model.station_to_support(action.slot,at.trim_prefix("station:"),"crane_rigging")
+						else:
+							error=game.model.transfer_supported_assembly(action.slot,at.trim_prefix("support:"),"crane_rigging")
 						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
 						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
 					else:error=_mount_cylinder(action.slot,owner,action.slot)

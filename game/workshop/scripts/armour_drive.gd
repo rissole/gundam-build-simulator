@@ -308,6 +308,10 @@ func work(id: String, key: String) -> void:
 	_lay()
 	game.components.invalidate_candidate_geometry()
 
+func source_error(uid: String = "") -> String:
+	if recipes.has(uid) and _next(uid)!="":return "Finish the armour"
+	return ""
+
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	for id in recipes:
 		if game.model.assemblies[id].slots.has(uid):

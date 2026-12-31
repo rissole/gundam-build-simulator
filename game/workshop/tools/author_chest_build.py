@@ -550,6 +550,8 @@ def document():
                         *[{"id": ident, "definition": ident, "label": whole["title"], "location": "support:" + (whole["rack"] or whole["bed"]), **({"frame_offset": [-c for c in whole["frame"]]} if "frame" in whole else {"base": whole["root"]}),
                            "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in parents.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])], stand, rim, globe, *castings, *chest_neck.parents(), chest_hatch.parent(), *chest_armour.parents(panels)]}
     chest_left.build(chest, doc, steps)
+    import chest_on_front
+    chest_on_front.build(chest, doc, steps, trip, LOWERED, STANDS)
     # Both shoulder trials precede the first web. Keep the two sets of trips together.
     left = [c for c in cranes if c.get("hand")]
     cranes[:] = [c for c in cranes if not c.get("hand")]

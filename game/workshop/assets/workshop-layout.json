@@ -117,6 +117,7 @@
       "hatch_over",
       "panel_ch_922_001",
       "panel_ch_932_a_001",
+      "mount_chest_front",
       "core",
       "wedge_1",
       "wedge_2",
@@ -3579,6 +3580,29 @@
           "lift_through": 2,
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "mount_chest_front": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.65,
+          "deck_y": -3.05,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -3863,7 +3887,8 @@
           "panel_ch_917_l_001_rack",
           "hatch_front",
           "panel_ch_922_001_rack",
-          "panel_ch_932_a_001_rack"
+          "panel_ch_932_a_001_rack",
+          "chest_front_stand"
         ]
       },
       "chest_lift": {
@@ -21108,6 +21133,127 @@
           ]
         ],
         "source_equipment": "chest_stands"
+      },
+      "mount_chest_front": {
+        "title": "Onto the rail",
+        "payload": "assembly",
+        "load_uid": "chest_front",
+        "owner": "chest_base",
+        "slot": "chest_front",
+        "source_support": "chest_front_stand",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "mount_chest_front"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_points": {
+          "eye_0": [
+            -0.87,
+            1.215,
+            0.56
+          ],
+          "eye_1": [
+            0.87,
+            1.215,
+            0.56
+          ],
+          "eye_2": [
+            -1.49,
+            1.215,
+            0.56
+          ],
+          "eye_3": [
+            1.49,
+            1.215,
+            0.56
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            1.57,
+            14.25
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            1.565,
+            8.8
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            1.57,
+            14.25
+          ],
+          [
+            -7.1,
+            5.0,
+            14.25
+          ],
+          [
+            -7.4,
+            5.0,
+            8.5
+          ],
+          [
+            -7.4,
+            1.715,
+            8.5
+          ],
+          [
+            -7.4,
+            1.715,
+            8.8
+          ],
+          [
+            -7.4,
+            1.565,
+            8.8
+          ]
+        ],
+        "source_equipment": "armour_drive"
       }
     },
     "aside": [
@@ -21182,7 +21328,8 @@
       "panel_ch_917_l_001",
       "hatch_over",
       "panel_ch_922_001",
-      "panel_ch_932_a_001"
+      "panel_ch_932_a_001",
+      "mount_chest_front"
     ]
   },
   "foot_carrier": {
