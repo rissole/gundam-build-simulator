@@ -147,7 +147,7 @@ def build(chest, doc, steps, trip, lowered, stands):
     stage, chapter = "chest_ties","Front ties"
     steps[stage] = [chapter,[]]
     prior = ["chest_rail",right]
-    for i,side in enumerate(["Right"]):
+    for i,side in enumerate(["Right","Left"]):
         sign = 1-2*i
         owner = "tie_"+side.lower()
         title = side+" front tie"
