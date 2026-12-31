@@ -34,3 +34,4 @@ SCREENS["works"] = ("Plug in the leads. Fit the posts, driver board, fan, rubber
 SCREENS["bar"] = ("Seat the feed bar and hook in all five tile rails.", [])
 SCREENS["strip"] = ("Press a copper strip into each rail.", [])
 SCREENS["tile"] = ("Snap two display tiles onto each rail.", [('Press', 'snap', 'CH-665')])
+SCREENS["glass"] = ("Lay in the sheet and seal. Close the glass with eight clips.", [])
