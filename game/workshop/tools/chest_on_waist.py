@@ -22,8 +22,12 @@ def build(doc, steps):
     base["facing"]["trials"]["belly_down"] = dict(target="belly_bottom", label="Pull strap", verb="Pull", grip="CH-958",
         grip_at=[0,-.12,.0425],  # the end that shows under the plates
         requires=["belly_top"],
-        after=dict(owner="pelvis", milestone="chest_secured"))
-    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (26, 27, 25, 28)])
+        after=[dict(owner="pelvis", milestone="chest_connected"), dict(owner=BASE, milestone="corners")])
+    # The covers are built before the flight, and hook over the rear waist bolts after it. The pull ends the chest.
+    built = steps["chest_corners"][1]
+    hooked = [page for page in built if page[0] == BASE]
+    built[:] = [page for page in built if page[0] != BASE]
+    steps["chest"] = ("Chest delivery", [["pelvis", n] for n in (26, 27, 28)] + hooked + [["pelvis", 25]])
 
 
 def flight(crane, robot, console, park):

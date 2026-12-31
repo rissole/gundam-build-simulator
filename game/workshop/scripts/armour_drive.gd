@@ -387,7 +387,8 @@ func _ready_for(id: String, key: String) -> bool:
 		if game.model.assemblies[trial.target].location!="support:"+trial.target+"_forks":return false
 		if not game.equipment.get_equipment("service_crane").manual_proves({"task":"lift_"+trial.target,"phase":"released"}):return false
 	if trial.has("released") and not game.equipment.get_equipment("service_crane").manual_proves({"task":trial.released,"phase":"released"}):return false
-	if trial.has("after") and not game.model.milestone(trial.after.owner,trial.after.milestone):return false
+	for first in trial.get("after",[]):
+		if not game.model.milestone(first.owner,first.milestone):return false
 	for sid in trial.requires:
 		if game.model.assemblies[id].slots[sid]=="":return false
 	return true

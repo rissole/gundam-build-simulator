@@ -4,15 +4,15 @@ extends "res://tests/backpack_struts_input_test.gd"
 ## place in the workshop could see them): from the "Chest delivery" stage, both plugs
 ## taken from their drawer, each side's rope clipped into, lowered, the plug aimed at
 ## and fitted by keys and clicks, then the manual opens the next page. Supplied: the
-## crane trips and the waist bolts. First the page between them: the belly's plates, pulled down over the waist
-## from the waist rope in front of them.
+## crane trips, the waist bolts and the corner covers. The belly's plates, pulled down over the waist from the
+## waist rope in front of them, end the chest (user, 2027-01-01): the strap waits for the covers.
 const HIP="pelvis"
 const PAGE="Two service plugs"
 const DOWN="Pull the belly down"
 const KIND="ch-service"
 
 func run() -> void:
-	if await start("chest") and await bolted() and await belly():await services()
+	if await start("chest") and await bolted() and await services() and await covered():await belly()
 	finish_as("CHEST_SERVICES_INPUT")
 
 ## The chest bolted to the waist and the crane home, as the page before leaves it.
@@ -25,13 +25,25 @@ func bolted() -> bool:
 		stages._fill(HIP,game.runtime.definition(HIP).milestones.chest_secured.filter(func(sid):return sid!="chest"))
 		error=stages._park()
 	await frames(4)
-	expect(error.is_empty() and open_page()==DOWN,"supplied: the chest bolted to the waist; the manual asks for the belly: "+error+open_page())
+	expect(error.is_empty() and open_page()==PAGE,"supplied: the chest bolted to the waist; the manual asks for the plugs: "+error+open_page())
+	return error.is_empty()
+
+func strap() -> Array:
+	return game.equipment.get_equipment("armour_drive").controls().filter(func(entry):return entry.action=="belly_down")
+
+func covered() -> bool:
+	expect(strap().is_empty(),"the strap waits while the covers are off")
+	var error:=""
+	for step in game.manual_progress.chapters().filter(func(c):return c.id=="chest")[0].steps:
+		if step.owner=="chest_base" and error.is_empty():error=stages._supply_step(step)
+	await frames(4)
+	expect(error.is_empty() and open_page()==DOWN,"supplied: both corner covers; the manual asks for the belly: "+error+open_page())
 	return error.is_empty()
 
 func belly() -> bool:
 	var drive: Node=game.equipment.get_equipment("armour_drive")
 	if not await clip_in("waist_l_11.9"):return false
-	var found: Array=drive.controls().filter(func(entry):return entry.action=="belly_down")
+	var found: Array=strap()
 	expect(found.size()==1,"one grip, the strap")
 	if found.is_empty():return false
 	var plate: Node3D=game.runtime.node("belly_bottom");var before: float=plate.global_position.y
@@ -41,15 +53,15 @@ func belly() -> bool:
 	await driver.drag(Vector2(0,400),12);await frames(3)
 	expect(plate.global_position.y<before-.1 and not drive.made.has("belly_down"),"the plates come down with the hand: %.2f m"%(before-plate.global_position.y))
 	# Let go halfway, the strap hangs lower: follow it down the rope.
-	missed=await aim(drive.controls().filter(func(entry):return entry.action=="belly_down")[0].point,func():return game.target.get("action","")=="belly_down")
+	missed=await aim(strap()[0].point,func():return game.target.get("action","")=="belly_down")
 	expect(missed.is_empty(),"and the strap is in reach again lower down: "+missed)
 	await driver.drag(Vector2(0,400),12);await frames(3);driver.key(KEY_W,false)
-	expect(drive.made.has("belly_down") and open_page()==PAGE,"down over the waist, and the manual goes on: "+open_page())
+	expect(drive.made.has("belly_down") and open_page()!=DOWN and not open_page().is_empty(),"down over the waist, and the manual goes on: "+open_page())
 	return drive.made.has("belly_down") and await climb_out()
 
 func open_page() -> String:return str(game.manual_progress.tracked().get("title",""))
 
-func services() -> void:
+func services() -> bool:
 	var bin: Node3D=game.bins[KIND]
 	var point: Vector3=game.storage.aim_point(bin)
 	await driver.stage_aim("at the drawer of the plugs",point,Vector3(point.x,.02,point.z)+bin.global_basis.z)
@@ -58,14 +70,15 @@ func services() -> void:
 	expect(game.model.count_at(KIND,"pocket")==2,"two presses of E take both plugs: "+str(game.hud.target_label.text))
 	# The finished shoulders close the front ropes over the plugs. The outer rear ones hang past the waist.
 	for n in 2:
-		if not await clip_in(ROPES[n]):return
+		if not await clip_in(ROPES[n]):return false
 		if n==0:
 			driver.select_kind(KIND);await frames(2)
 			await told_the_way("chest/service_1")
-		if not await plug("chest/service_%d"%(n+1)):return
-		if not await climb_out():return
+		if not await plug("chest/service_%d"%(n+1)):return false
+		if not await climb_out():return false
 	expect(game.model.milestone(HIP,"chest_connected"),"both services are in")
-	expect(open_page()!=PAGE and not open_page().is_empty(),"and the manual goes on: "+open_page())
+	expect(open_page()=="Right corner cover","and the manual goes on: "+open_page())
+	return game.model.milestone(HIP,"chest_connected")
 
 func plug(sid: String) -> bool:
 	driver.select_kind(KIND);await frames(2)

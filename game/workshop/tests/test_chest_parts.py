@@ -71,9 +71,10 @@ class ChestParts(unittest.TestCase):
         chapters = json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]
         steps = [page for chapter in chapters for owner, page in chapter.get("steps", []) if owner == "chest_base"]
         # The corner covers hook over the rear waist bolts, so they come last: once the chest is on the waist.
-        corners = next(chapter for chapter in chapters if chapter["id"] == "chest_corners")
+        corners = next(chapter for chapter in chapters if chapter["id"] == "chest")
         last = [page for owner, page in corners["steps"] if owner == "chest_base"]
-        self.assertEqual(corners["after"], ["chest"])
+        self.assertEqual(corners["after"], ["chest_corners"])
+        self.assertEqual(corners["steps"][-1], ["pelvis", 25])  # the pull ends the chest (user, 2027-01-01)
         self.assertEqual([base["manual"][page]["title"] for page in last], ["Right corner cover", "Left corner cover"])
         self.assertEqual(steps, [page for page in range(len(base["manual"])) if page not in last] + last)
         requested = [base["root_slot"]]  # the first beam travels as the build

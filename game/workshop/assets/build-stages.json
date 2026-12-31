@@ -787,18 +787,18 @@
       "you_do": "Hang the rails, fit both covers and tuck the plates up."
     },
     {
-      "id": "chest",
-      "title": "Chest delivery",
-      "group": "torso",
-      "modules": ["chest"],
-      "you_do": "Deliver the chest, bolt it to the waist and connect services."
-    },
-    {
       "id": "chest_corners",
       "title": "Core frame corners",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Build the covers and hook them over the rear waist bolts."
+      "you_do": "Build the two covers for the back of the waist."
+    },
+    {
+      "id": "chest",
+      "title": "Chest delivery",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Deliver the chest, bolt it on, hook on both corner covers and pull the belly down."
     },
     {
       "id": "core_shell",
