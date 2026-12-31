@@ -51,6 +51,7 @@ PAGES = [
     ('t7', 'Pull the hatch lead through the left wall. Press the socket onto the lead and into the wall.', 'Press', 'CH-919-J'),
     ('f1', 'Lay the neck beams on the flat stand. Fit the front beam, rear bars and four port plates.', 'Slide', 'CH-924'),
     ('f2', 'Clamp both side beams and tighten the sixteen screws.', 'Tighten', 'H-10060'),
+    ('f3', 'Drive a steel ring into each port plate.', 'Drive', 'CH-926'),
 ]
 
 
