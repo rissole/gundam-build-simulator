@@ -28,3 +28,4 @@ STICKS["trigger"] = ("Set the switches, button and trigger in the grip half and 
 STICKS["grip"] = ("Close the grip, tighten both screws and send the stick to the rack.", [('Send', 'store', 'CH-774-B')])
 SCREENS["frame"] = ("Lay the rails on Workbench 2. Fit the corner keys and tighten all eight screws.", [('Tighten', 'screw', 'H-06012')])
 SCREENS["tongue"] = ("Drive three pins through the tongue and press in both rubber feet.", [])
+SCREENS["latch"] = ("Fit the knobs, drag rings, arms and spring rings. Turn a knob a quarter turn.", [('Turn', 'latch', 'CH-655')])
