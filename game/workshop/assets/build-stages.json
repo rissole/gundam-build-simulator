@@ -255,6 +255,13 @@
       "you_do": "Build the four clamps, both frame halves and the sill."
     },
     {
+      "id": "chest_frame_on",
+      "title": "Core frame on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Clamp the frame to the legs and crane both side plates onto the posts."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

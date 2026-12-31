@@ -219,6 +219,9 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_frame_bench":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
+		"chest_frame_on":
+			_location(errors,"chest_base","support:chest_lift_bed")
+			for id in ["frame_side_r","frame_side_l"]:_location(errors,id,"station:"+id+"_pad")
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
@@ -434,6 +437,9 @@ func complete(stage: String) -> String:
 			return error
 		"chest_frame_bench":
 			var error:=supply_rails(9999,"chest_frame_bench")
+			return error
+		"chest_frame_on":
+			var error:=supply_rails(9999,"chest_frame_on")
 			return _pass_base_over() if error.is_empty() else error
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
@@ -1036,7 +1042,12 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 			match action.op:
 				"fit":_fill(owner,action.slots)
 				"seat":
-					var error:=_mount_cylinder(action.slot,owner,action.slot)
+					var error: String
+					if action.has("task"):
+						error=game.model.station_to_support(action.slot,action.slot+"_pad","crane_rigging")
+						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
+						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
+					else:error=_mount_cylinder(action.slot,owner,action.slot)
 					if not error.is_empty():return error
 				"operate":
 					var machine:=_equipment(action.machine)
@@ -1044,7 +1055,7 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 						for key in machine.manual_effect(action):
 							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
 					elif action.machine=="seat_work":machine.work(owner,action.command)
-					elif action.machine=="chest_stands":continue
+					elif action.machine in ["chest_stands","service_crane"]:continue
 					else:machine.supplied_command(action.command)
 		for sid in step.definition.slots:
 			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid

@@ -655,6 +655,9 @@ func refresh_rig() -> void:
 	for i in crane.required_ends:
 		var end: Node3D = crane.end_nodes[crane.END_IDS[i]]
 		var tail: Vector3 = crane.beam.global_position+frame.basis*Vector3(crane.points[i].x,-1.5,0)
+		if crane.config.spec.get("source_station",false):
+			# The tilted pair of pads follows the work as it rolls under the level spreader.
+			tail = cable_position(frame,i)+crane.beam.global_position-crane.default_beam_for_load(frame).origin
 		var nose: Vector3 = tail-frame.basis.z*lerpf(.16,float(crane.config.spec.dock_fork)-.045,extension)
 		if crane.task=="hang_ring" and crane._installed():
 			nose.z+=game.equipment.get_equipment("thread_wind").ring_gap()-.008
@@ -689,8 +692,10 @@ func empty_hook_error() -> String:
 	return "Wait for the fork" if extension>0 else ""
 
 func detach_error(owner: String, milestone: String = "") -> String:
-	if owner!=BASE or not milestone.ends_with("_pinned"):return ""
+	if owner!=BASE or not (milestone.ends_with("_pinned") or milestone.ends_with("_bolted")):return ""
 	var wind: Node = game.equipment.get_equipment("thread_wind")
 	for sid in game.runtime.definition(BASE).milestones[milestone].slice(1):
-		if wind.home[BASE+"."+sid]<1.0:return "Tighten the nuts" if milestone=="hang_ring_pinned" else "Drive the pins"
+		if wind.home[BASE+"."+sid]<1.0:
+			if milestone.ends_with("_bolted"):return "Tighten both bolts"
+			return "Tighten the nuts" if milestone=="hang_ring_pinned" else "Drive the pins"
 	return ""

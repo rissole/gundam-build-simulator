@@ -141,6 +141,12 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	return start_error(uid) if data.builds.has(uid) else Refusal.WRONG_LOAD
 func seat_holds(_uid: String = "") -> bool:return true
 func source_error(uid: String = "") -> String:
+	if uid in ["frame_side_r","frame_side_l"]:
+		if not game.model.milestone(uid,"ready"):return "Finish the side plate"
+		if _at(uid)=="station:"+uid+"_pad":
+			var plate: Basis=game.runtime.node(uid).global_basis
+			if plate.get_rotation_quaternion().angle_to(Quaternion(Vector3.BACK,-PI/2))>.045:return "Roll the plate upright"
+		return ""
 	if uid==DOCK_RING:
 		var wind: Node = game.equipment.get_equipment("thread_wind")
 		for key in wind.home:

@@ -210,3 +210,32 @@ def mounting(chest, page, definitions, built, trip):
     for uid in sleeves:
         wait(uid, [BASE+"."+p for p in posts], "Screw the posts in")
         stroke(step,BASE,base,uid,"press","Press on",[0,0,1],.028,0,.016,[0,.01])
+
+    for i, owner in enumerate(SIDES):
+        side = ("Right","Left")[i]
+        bolts = rows["l6"][i::2]
+        step = page(BASE,side+" side plate on","Roll the "+side.lower()+" plate upright with the skin facing the rear. Crane the slots down over the posts. Tighten both foot bolts before releasing the magnets.",
+                    [[owner],bolts], sleeves if not i else rows["l6"][::2], (.4,.3,1))
+        wait(owner, [BASE+"."+s for s in sleeves], "Fit the sleeves")
+        slots[owner].update(support_required=True,source_supports=["crane_rigging"])
+        flight = trip(owner,owner)
+        release = flight.pop()
+        flight[-1]["requires_state"] = dict(owner=BASE,slot=owner)
+        step["objectives"][:1] = flight
+        for uid in bolts:
+            stroke(step,BASE,base,uid,"wind","Tighten",[0,1,0],.075,.75,.014,[0,.012])
+        step["objectives"].append(release)
+        step["completed_by"]["all"].append(release["completed_by"])
+        built[owner+"_bolted"] = [owner,*bolts]
+
+
+def flights(chest, raised, stands):
+    for i, owner in enumerate(SIDES):
+        root = "CH-335-"+("R","L")[i]+"__001"
+        seat = [round(a+b,5) for a,b in zip(chest["sources"][root]["position"],raised)]
+        yield dict(task=owner,title=("Right","Left")[i]+" side plate",load_uid=owner,
+                   owner="chest_base",slot=owner,held=True,secured=owner+"_bolted",
+                   support=owner+"_pad",payload="assembly",source="chest_stands",station=True,
+                   position=[round(stands[0]+(.787 if not i else -.787),3),1.37,stands[2]],
+                   rotation=[0,0,-90],seat=seat,seat_rotation=[0,0,0],
+                   points={"inner":[-.13,-.13,.02],"outer":[.13,.13,.02]},fork=.72,drop=.065)
