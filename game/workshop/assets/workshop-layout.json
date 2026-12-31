@@ -41328,12 +41328,12 @@
         "position": [
           4.4,
           0,
-          23.4
+          23.05
         ],
         "size": [
           17.2,
           25,
-          1.2
+          1.55
         ]
       },
       "lower_swing_bands": [
@@ -51352,12 +51352,12 @@
         "id": "wing_left_20.6_front_rail_0",
         "parent": "wing_left_20.6",
         "position": [
-          4.0,
+          3.235,
           1.06,
           -0.56
         ],
         "size": [
-          7.960000000000001,
+          6.430000000000001,
           0.08000000000000007,
           0.08000000000000007
         ],
@@ -51382,6 +51382,54 @@
       },
       {
         "id": "wing_left_20.6_front_post_0_1",
+        "parent": "wing_left_20.6",
+        "position": [
+          6.41,
+          0.51,
+          -0.56
+        ],
+        "size": [
+          0.08,
+          1.02,
+          0.08
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_left_20.6_front_rail_1",
+        "parent": "wing_left_20.6",
+        "position": [
+          7.665000000000001,
+          1.06,
+          -0.56
+        ],
+        "size": [
+          0.6299999999999999,
+          0.08000000000000007,
+          0.08000000000000007
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_left_20.6_front_post_1_0",
+        "parent": "wing_left_20.6",
+        "position": [
+          7.390000000000001,
+          0.51,
+          -0.56
+        ],
+        "size": [
+          0.08,
+          1.02,
+          0.08
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_left_20.6_front_post_1_1",
         "parent": "wing_left_20.6",
         "position": [
           7.94,
@@ -51785,6 +51833,54 @@
           0.005,
           0
         ]
+      },
+      {
+        "id": "rope_davit_waist_l_11.9",
+        "parent": "wing_left_20.6",
+        "position": [
+          6.9,
+          1.2,
+          -0.75
+        ],
+        "size": [
+          0.1,
+          0.1,
+          0.4
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "rope_davit_arm_waist_l_11.9",
+        "parent": "wing_left_20.6",
+        "position": [
+          6.625,
+          1.2,
+          -0.5
+        ],
+        "size": [
+          0.65,
+          0.1,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_left_20.6_outer_pier",
+        "parent": "wing_left_20.6",
+        "position": [
+          6.3500000000000005,
+          0.575,
+          -0.5
+        ],
+        "size": [
+          0.1,
+          1.15,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": true
       },
       {
         "id": "wing_left_20.6_mast",
@@ -52659,12 +52755,12 @@
         "id": "wing_right_20.6_rear_rail_0",
         "parent": "wing_right_20.6",
         "position": [
-          4.0,
+          3.235,
           1.06,
           0.56
         ],
         "size": [
-          7.960000000000001,
+          6.430000000000001,
           0.08000000000000007,
           0.08000000000000007
         ],
@@ -52689,6 +52785,54 @@
       },
       {
         "id": "wing_right_20.6_rear_post_0_1",
+        "parent": "wing_right_20.6",
+        "position": [
+          6.41,
+          0.51,
+          0.56
+        ],
+        "size": [
+          0.08,
+          1.02,
+          0.08
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_right_20.6_rear_rail_1",
+        "parent": "wing_right_20.6",
+        "position": [
+          7.665000000000001,
+          1.06,
+          0.56
+        ],
+        "size": [
+          0.6299999999999999,
+          0.08000000000000007,
+          0.08000000000000007
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_right_20.6_rear_post_1_0",
+        "parent": "wing_right_20.6",
+        "position": [
+          7.390000000000001,
+          0.51,
+          0.56
+        ],
+        "size": [
+          0.08,
+          1.02,
+          0.08
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_right_20.6_rear_post_1_1",
         "parent": "wing_right_20.6",
         "position": [
           7.94,
@@ -53092,6 +53236,54 @@
           0.005,
           0
         ]
+      },
+      {
+        "id": "rope_davit_waist_r_14.1",
+        "parent": "wing_right_20.6",
+        "position": [
+          6.9,
+          1.2,
+          0.75
+        ],
+        "size": [
+          0.1,
+          0.1,
+          0.4
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "rope_davit_arm_waist_r_14.1",
+        "parent": "wing_right_20.6",
+        "position": [
+          6.625,
+          1.2,
+          0.5
+        ],
+        "size": [
+          0.65,
+          0.1,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": true
+      },
+      {
+        "id": "wing_right_20.6_outer_pier",
+        "parent": "wing_right_20.6",
+        "position": [
+          6.3500000000000005,
+          0.575,
+          0.5
+        ],
+        "size": [
+          0.1,
+          1.15,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": true
       },
       {
         "id": "wing_right_20.6_mast",
@@ -55844,6 +56036,26 @@
           4.3,
           1.2,
           -0.75
+        ],
+        "edge": "front"
+      },
+      {
+        "id": "waist_l_11.9",
+        "parent": "wing_left_20.6",
+        "anchor": [
+          6.9,
+          1.2,
+          -0.95
+        ],
+        "edge": "front"
+      },
+      {
+        "id": "waist_r_14.1",
+        "parent": "wing_right_20.6",
+        "anchor": [
+          6.9,
+          1.2,
+          0.95
         ],
         "edge": "front"
       },

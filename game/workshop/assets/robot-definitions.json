@@ -6743,7 +6743,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_1": {
           "accepts": "ch-m36-160",
@@ -6756,7 +6764,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_2": {
           "accepts": "ch-w36",
@@ -6764,7 +6780,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_2": {
           "accepts": "ch-m36-160",
@@ -6777,7 +6801,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_3": {
           "accepts": "ch-w36",
@@ -6785,7 +6817,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_3": {
           "accepts": "ch-m36-160",
@@ -6798,7 +6838,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/washer_4": {
           "accepts": "ch-w36",
@@ -6806,7 +6854,15 @@
           "requires": [
             "chest"
           ],
-          "label": "CH-W36 · M36 waist washer"
+          "label": "CH-W36 · M36 waist washer",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/bolt_4": {
           "accepts": "ch-m36-160",
@@ -6819,7 +6875,15 @@
             0,
             0.036,
             0
-          ]
+          ],
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/service_1": {
           "accepts": "ch-service",
@@ -6835,7 +6899,15 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest"
+          "requires_crane_clear": "chest",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         },
         "chest/service_2": {
           "accepts": "ch-service",
@@ -6851,7 +6923,15 @@
             "chest/bolt_4"
           ],
           "label": "CH-100 · Chest service plug",
-          "requires_crane_clear": "chest"
+          "requires_crane_clear": "chest",
+          "requires_state": {
+            "machine": "workshop_access",
+            "state": {
+              "upper_closed": true
+            }
+          },
+          "state_refusal": "Close the upper gantry",
+          "fitting_only": true
         }
       },
       "milestones": {
@@ -8976,7 +9056,7 @@
           "procedure": "upper_delivery"
         },
         {
-          "title": "Retain the chest on the waist",
+          "title": "Four waist bolts",
           "view": "components",
           "slots": [
             "chest/washer_1",
@@ -8988,8 +9068,18 @@
             "chest/washer_4",
             "chest/bolt_4"
           ],
-          "goal": "Bolt the chest to the waist.",
+          "goal": "Close the upper gantry. Fit a washer and bolt at each corner from the ropes. Release the magnets.",
           "objectives": [
+            {
+              "op": "operate",
+              "machine": "workshop_access",
+              "command": "upper_close",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "released"
+              }
+            },
             {
               "op": "fit",
               "slots": [
@@ -9002,12 +9092,19 @@
                 "chest/washer_4",
                 "chest/bolt_4"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "service_crane",
+              "command": "ride_release",
+              "task": "chest",
+              "completed_by": {
+                "machine": "service_crane",
+                "task": "chest",
+                "phase": "released"
+              }
             }
           ],
-          "note": {
-            "at": 0,
-            "text": "Insert the hardware downward from just above the waist flange."
-          },
           "diagram_views": [
             {
               "title": "Waist corner 1",
@@ -9016,16 +9113,8 @@
                 "CH-H36160__001"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9045,16 +9134,8 @@
                 "CH-H36160__002"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9074,16 +9155,8 @@
                 "CH-H36160__003"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9103,16 +9176,8 @@
                 "CH-H36160__004"
               ],
               "context": [
-                "CH-FLANGE__001",
                 "PV-320__001"
               ],
-              "offsets": {
-                "CH-FLANGE__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9137,18 +9202,50 @@
                 "machine": "service_crane",
                 "task": "chest",
                 "phase": "released"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_1"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_1"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_2"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_2"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_3"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_3"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/washer_4"
+              },
+              {
+                "owner": "pelvis",
+                "slot": "chest/bolt_4"
               }
             ]
           }
         },
         {
-          "title": "Connect chest services",
+          "title": "Two service plugs",
           "view": "components",
           "slots": [
             "chest/service_1",
             "chest/service_2"
           ],
-          "goal": "Plug both chest service lines into the waist.",
+          "goal": "Plug both service lines into the waist from the outer front ropes.",
           "objectives": [
             {
               "op": "fit",
@@ -9158,10 +9255,6 @@
               ]
             }
           ],
-          "note": {
-            "at": 0,
-            "text": "Keep both waist lock pins in."
-          },
           "diagram_views": [
             {
               "title": "Chest service coupling",
@@ -9169,16 +9262,8 @@
                 "CH-SERVICE__001"
               ],
               "context": [
-                "PV-C-SERVICE__001",
-                "CH-TAIL__001"
+                "PV-C-SERVICE__001"
               ],
-              "offsets": {
-                "CH-TAIL__001": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,
@@ -9197,16 +9282,8 @@
                 "CH-SERVICE__002"
               ],
               "context": [
-                "PV-C-SERVICE__002",
-                "CH-TAIL__002"
+                "PV-C-SERVICE__002"
               ],
-              "offsets": {
-                "CH-TAIL__002": [
-                  0,
-                  2.1,
-                  0
-                ]
-              },
               "direction": [
                 1,
                 1,

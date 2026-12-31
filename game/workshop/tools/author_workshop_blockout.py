@@ -1115,6 +1115,9 @@ def contract():
         dict(id="front_r_14.1", parent="wing_right_20.6", anchor=[6.9,1.2,-.75], edge="front"),
         dict(id="front_r_15.2", parent="wing_right_20.6", anchor=[5.8,1.2,-.75], edge="front"),
         dict(id="front_r_16.7", parent="wing_right_20.6", anchor=[4.3,1.2,-.75], edge="front"),
+        # Opposite edge of the same folding leaves, 1.70 m ahead of the inner line.
+        dict(id="waist_l_11.9", parent="wing_left_20.6", anchor=[6.9,1.2,-.95], edge="front"),
+        dict(id="waist_r_14.1", parent="wing_right_20.6", anchor=[6.9,1.2,.95], edge="front"),
         dict(id="rear_11.0", parent="", anchor=[11.0,21.8,28.3], edge="rear"),
         dict(id="rear_12.4", parent="", anchor=[12.4,21.8,28.3], edge="rear"),
         dict(id="rear_13.6", parent="", anchor=[13.6,21.8,28.3], edge="rear"),
@@ -1471,9 +1474,9 @@ def contract():
             # Guards keep their historic 8.4 width, but the upper rails sit
             # within the leaf's 1.2 m width (short davits protrude by .15 m).
             sign=1 if left else -1
-            guard_segments(root+("_front" if left else "_rear"),.02,7.98,-sign*(.64 if level==8.4 else .56),0,parent=root)
+            guard_segments(root+("_front" if left else "_rear"),.02,7.98,-sign*(.64 if level==8.4 else .56),0,[6.9] if level==20.6 else [],parent=root)
             if level==20.6:
-                stations=[s for s in data["rope_stations"] if s["parent"]==root]
+                stations=[s for s in data["rope_stations"] if s["parent"]==root and s["anchor"][2]*sign>0]
                 guard_segments(root+"_"+open_edge,.02,7.98,sign*.56,0,[s["anchor"][0] for s in stations],root)
                 for station in stations:
                     x,_,z=station["anchor"]
@@ -1495,6 +1498,12 @@ def contract():
                     # at their shared faces while retaining the support solid.
                     data["solids"][-1]["visual_size"] = [.08,1.19,.08]
                     data["solids"][-1]["visual_offset"] = [0,.005,0]
+                # The gate is on the outside rail. Keep the davit below the diagonal tie.
+                outer = next(s for s in data["rope_stations"] if s["parent"]==root and s["anchor"][2]*sign<0)
+                x,_,z = outer["anchor"]
+                box("rope_davit_"+outer["id"],[x,1.2,-sign*.75],[.10,.10,.40],"yellow",root)
+                box("rope_davit_arm_"+outer["id"],[x-.275,1.2,-sign*.50],[.65,.10,.10],"yellow",root)
+                box(root+"_outer_pier",[x-.55,.575,-sign*.50],[.10,1.15,.10],"yellow",root)
                 box(root+"_mast",[.30,.825,-sign*.50],[.12,1.65,.12],parent=root)
                 tie=group(root+"_tie",parent=root,at=[3.90,1.40,-sign*.50],rotation=[0,0,math.degrees(math.atan2(-.50,7.2))])
                 box(root+"_tie_member",[0,0,0],[math.hypot(7.2,.50),.08,.08],parent=tie)
@@ -1745,8 +1754,8 @@ def gantry_bands(data):
     cz = roots[0][1]
     x0 = min(root[0] for root in roots)-half
     x1 = max(root[0] for root in roots)+half
-    access["upper_band"] = dict(position=[r(x0), 0, r(cz-half)],
-                                size=[r(x1-x0), data["shell"]["size"][1], r(2*half)])
+    access["upper_band"] = dict(position=[r(x0), 0, r(cz-.95)],
+                                size=[r(x1-x0), data["shell"]["size"][1], r(.95+half)])
     swing = [([-9.51, 8.19, -8.02], [19.02, 1.32, 8.93]),
              ([-8.61, 8.19, -5.85], [17.22, .22, 7.66]),
              ([-3.31, 8.19, 3.34], [6.62, 1.80, 1.30])]

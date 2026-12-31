@@ -1993,6 +1993,8 @@ func _chest() -> String:
 	supply_chest_height(_equipment("chest_lift"),"up")
 	var error:=_transfer("chest")
 	if not error.is_empty():return error
+	error=gantry_front("upper",false)
+	if not error.is_empty():return error
 	_fill("pelvis",game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest"))
 	error=_park()
 	if not error.is_empty():return error
