@@ -11,6 +11,7 @@ import cases_head as head
 import cases_legs as legs
 
 ROUTINE = (
+    'hand_motion_test',
     'access_lift_test',
     'assembly_model_test',
     'assembly_render_lifecycle_test',
