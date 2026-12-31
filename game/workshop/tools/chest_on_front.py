@@ -270,3 +270,4 @@ def build(chest, doc, steps, trip, down, up):
                "Push the "+level+" plate onto the studs and lower the plate until the leaves catch. Release the sling.",
                "Push", "CH-951")
     tray("bottom")
+    tuck("bottom")
