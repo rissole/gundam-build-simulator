@@ -1,17 +1,13 @@
 extends "res://tests/core_storage_test.gd"
 ## The chest's largest pieces on the open floor (tools/chest_racks.py): every piece on its
 ## rack with its number on it, offered from a walkway, with room in front for the machine that
-## takes it, and leaving one by one from where it stands.
+## takes it, and leaving one by one from where it stands. chest_rack_ways_test walks there through the whole hall.
 const Limits = preload("res://tests/kit/layout_limits.gd")
 const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
 const BODY := .26 # half as wide as the player stands
-## Known fault, handed over in RD4-handoff.md: the engines' hand rack stands 240 mm before these web plates, and the
-## backs' rack against the roof's. Their racks have to move. A number leaves this list when a player can stand before it.
-const SHUT_IN := ["CH-919-B","CH-902-B","CH-906-H","CH-909-R","CH-909-L","CH-910-R","CH-910-L","CH-911-R","CH-911-L","CH-912-R","CH-912-L"]
-const HOISTED := ["CH-812","CH-813","CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
 
 func run() -> void:
 	setup()
@@ -92,10 +88,10 @@ func run() -> void:
 					game._update_target()
 					if game.target.get("kind","")==place.kind and game.targeting.offered_key==offered:seen += 1
 			if seen>0:break
-		if (seen==0)!=(place.number in SHUT_IN):missed.append("%s: %s '%s', before it %s"%[place.number,game.target.get("kind",""),game.targeting.offered_key,", ".join(shut_by.keys())])
-	expect(missed.is_empty(),"Every number but the %d shut in is offered from clear floor before it: %s"%[SHUT_IN.size(),str(missed)])
+		if seen==0:missed.append("%s: %s '%s', before it %s"%[place.number,game.target.get("kind",""),game.targeting.offered_key,", ".join(shut_by.keys())])
+	expect(missed.is_empty(),"Every number is offered from clear floor before it: "+str(missed))
 	var shut := []
-	for place in data.places.filter(func(p):return p.number in HOISTED):
+	for place in data.places.filter(func(p):return game.model.definitions.parts[p.kind].get("carry","")=="hoist"):
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for at in place.stock:
 			var z0: float = bounds[2]-HOIST_GROUND if place.facing=="front" else bounds[3]+.005

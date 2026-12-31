@@ -161,6 +161,7 @@ ROUTINE = (
     'chest_turn_drum_hoist_input_test',
     'chest_turn_input_test',
     'crane_neck_controls_test',
+    'chest_rack_ways_test',  # In the whole hall: a player walks from the build stand before every number on the chest's racks, and the floor hoist rolls up to every piece it lifts (RD5).
     'chest_racks_test',  # The chest's 39 largest pieces on their floor racks: each on its rack, offered from a walkway, room for the hoist, the pile going down piece by piece (W8).
     'chest_storage_test',  # Aisle 6's new half: every chest part on its shelf taken by real input from the aisle, the machine's ones refused by name (I1).
     'chest_base_cross_input_test',  # The chest base's cross beams flown from the chest rack into the side beams by real input.
