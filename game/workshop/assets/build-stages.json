@@ -318,6 +318,69 @@
       "you_do": "Wind the springs and test the catch."
     },
     {
+      "id": "stick_1",
+      "title": "First pilot stick",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the centring mechanism and try both stops."
+    },
+    {
+      "id": "stick_2",
+      "title": "Second pilot stick",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Reverse the tube bend for the other wall."
+    },
+    {
+      "id": "screen_1",
+      "title": "Side panel 1",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build a side panel and test the tiles."
+    },
+    {
+      "id": "screen_2",
+      "title": "Side panel 2",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test another side panel."
+    },
+    {
+      "id": "screen_3",
+      "title": "Side panel 3",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test another side panel."
+    },
+    {
+      "id": "screen_4",
+      "title": "Side panel 4",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Finish the fourth side panel."
+    },
+    {
+      "id": "screen_main",
+      "title": "Main screen",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test the door display."
+    },
+    {
+      "id": "door_springs",
+      "title": "Door gas springs",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Assemble and charge both gas springs."
+    },
+    {
+      "id": "pilot_door",
+      "title": "Cockpit door",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame and try the latch."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

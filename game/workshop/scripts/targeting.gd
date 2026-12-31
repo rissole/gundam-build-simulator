@@ -96,6 +96,8 @@ func update_target() -> void:
 				# The card and the shelf opening both pick the front piece.
 				if game.builds[id].has("home_forward"):
 					var earlier: String = game.builds[id].get("behind","")
+					var mate: String = game.builds[id].get("behind_slot","")
+					if not mate.is_empty() and game.model.assemblies[earlier].slots[mate].is_empty():continue
 					if earlier.is_empty() or not game.model.bare_piece(earlier):stacks[shelf] = id
 					continue
 				candidates.append({"type":"assembly","build":id,"shelf":shelf,"point":_bin_point(shelf)+game.components.shelf_aside(id),"radius":0.35});continue

@@ -240,6 +240,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":
+			_location(errors,stage,"loose")
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":
 			_location(errors,"intake_left","station:intake_left_rack")
 			if stage=="hatch_works":_location(errors,"hatch_frame","support:hatch_back")
@@ -432,6 +434,7 @@ func complete(stage: String) -> String:
 		"chest_cup":return _finish_cup()
 		"hatch_catch","hatch_opener","hatch_frame","hatch_works":return supply_hatch(stage)
 		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
+		"stick_1","stick_2","screen_1","screen_2","screen_3","screen_4","screen_main","door_springs","pilot_door":return supply_cockpit(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1107,6 +1110,19 @@ func supply_hatch(stage: String, count: int = 25) -> String:
 					_observe(drive,row.command)
 					drive.work(id,row.command)
 					if not drive.made.has(row.command):return "Finish "+row.command
+	return ""
+
+func supply_cockpit(id: String, count := 9999) -> String:
+	var drive := _equipment("cockpit_bench")
+	var error := _on_stand(id)
+	if not error.is_empty():return error
+	for page in game.runtime.definition(id).manual.slice(0,count):
+		if not page.slots.is_empty():_fill(id,page.slots)
+		for row in page.objectives:
+			if row.op!="operate":continue
+			_observe(drive,row.command)
+			drive.work(id,row.command)
+			if not drive.made.has(row.command):return "Finish "+row.command
 	return ""
 
 func supply_intake(stage: String, count: int = 28) -> String:
