@@ -6,7 +6,7 @@ const A = "socket_half_1"
 const B = "socket_half_2"
 const CRANE = {"lower_first":"trial_lower_first","lower_second":"trial_lower_second",
 	"hook_ball":"trial_pull","pull":"trial_pull","slack":"trial_pull"}
-const HOOK = "trial_hook"
+const HOOK = "socket_sling"
 const ROUTES = {
 	"hang_inner":[A,A+"_bed",A+"_peg"],
 	"hang_outer":[B,B+"_bed",B+"_peg"],
@@ -27,7 +27,6 @@ var game: Node
 var handle: MeshInstance3D
 var needle: MeshInstance3D
 var rack_clamp: MeshInstance3D
-var drum: MeshInstance3D
 var cable: Array[MeshInstance3D] = []
 var dial: Label3D
 var rack := StaticBody3D.new()
@@ -68,7 +67,6 @@ func setup(fork: Node) -> void:
 		var tick := box(at+Vector3.UP.rotated(Vector3.BACK,-theta)*.122+Vector3.BACK*.045,
 			Vector3(.006,.016,.006),Color.ORANGE if i==10 else Color.WHITE)
 		tick.rotation.z = -theta
-	drum = box(Vector3.ZERO,Vector3(.32,.18,.19),Color("485664"))
 	needle = box(at,Vector3(.012,.108,.01),Color.ORANGE_RED)
 	dial = Label3D.new()
 	add_child(dial)
@@ -97,41 +95,12 @@ func pose(id: String, place: String) -> Transform3D:
 		return flat
 	return Layout.authored_pose(route.receiver_pose if place.ends_with("_bed") or place=="ball_bowl" else route.source_pose)
 
-func travel(id: String, start: String, end: String, p: float) -> Transform3D:
-	var a := pose(id,start)
-	var b := pose(id,end)
-	if start.ends_with("_rim"):return travel(id,end,start,1-p)
-	if id==BALL:
-		a.basis = Basis(Vector3.BACK,-.17)
-	var offset := Vector3.BACK*(.57 if id==A else -.57) if end.ends_with("_rim") else Vector3.ZERO
-	var high := a
-	high.origin.y = 3.65
-	var over := b
-	over.origin += offset
-	over.origin.y = 3.65
-	if end.ends_with("_peg"):
-		var ahead := b.translated(Vector3.BACK*.62)
-		over.origin.z = ahead.origin.z
-		if p<.16:return a.interpolate_with(high,p/.16)
-		if p<.68:return high.interpolate_with(over,(p-.16)/.52)
-		if p<.86:return over.interpolate_with(ahead,(p-.68)/.18)
-		return ahead.interpolate_with(b,(p-.86)/.14)
-	var near := b.translated(offset+Vector3.UP*.012)
-	var points := [a,high,over,near,b.translated(Vector3.UP*.012),b]
-	var stops := [0.0,.16,.69,.85,.96,1.0]
-	for i in 5:
-		if p<=stops[i+1]:return points[i].interpolate_with(points[i+1],smoothstep(stops[i],stops[i+1],p))
-	return b
-
 func line(i: int, a: Vector3, b: Vector3) -> void:
 	var length := a.distance_to(b)
 	if length<.0001:return
 	var piece := cable[i]
 	piece.visible = true
 	piece.position = (a+b)*.5
-	if length>5:
-		drum.visible = true
-		drum.position = b
 	piece.basis = Basis(Quaternion(Vector3.UP,(b-a)/length)).scaled_local(Vector3(1,length,1))
 
 func load_path(key: String, progress: float) -> bool:
@@ -153,7 +122,6 @@ func update(key: String, p: float) -> void:
 		rack.collision_layer = 0
 		return
 	for piece in cable:piece.visible = false
-	drum.visible = false
 	for t in tray:t.visible = stand._done("slack") and not stand._done("park_pairs")
 	show_rack(key)
 	if stand._done("stow"):
@@ -178,23 +146,7 @@ func update(key: String, p: float) -> void:
 			globe.global_position = CENTRE+Vector3.UP*lerpf(-.002,.005,tension)
 			globe.rotation.z = -.17*(1-tension)
 		return
-	if ROUTES.has(key) and not key.begins_with("sling") and not key.begins_with("lock_"):
-		var trip: Array = ROUTES[key]
-		var at := travel(trip[0],trip[1],trip[2],p)
-		var load: Node3D = game.runtime.node(trip[0])
-		if p>0:load.global_transform = at
-		if trip[0]==BALL:
-			var eye := at*Vector3(0,.723,0)
-			line(0,eye,eye+Vector3.UP*10)
-			return
-		if key.begins_with("hang"):
-			bridle(at)
-			return
-		var hook := at.origin+Vector3.UP*.72
-		for i in 3:
-			var eye: Vector3 = at*AssemblyRuntime.vec(Layout.layout().crane.tasks[trip[0]].magnetic_points.values()[i])
-			line(i,eye,hook)
-		line(3,hook,hook+Vector3.UP*10)
+	if attached() and hoist!=null:pose_load()
 
 func crane_ready(task: String) -> bool:
 	return CRANE.get(stand._next(),"")==task and (stand._can_work() or game.equipment.get_equipment("service_crane").attached_count()>0)
@@ -302,9 +254,9 @@ func bridle(at: Transform3D) -> void:
 		var offset := at.basis.z*(.094 if i else -.094)
 		line(i+1,top+offset,apex+offset)
 	line(3,apex-at.basis.z*.094,apex+at.basis.z*.094)
-	line(4,apex,apex+Vector3.UP*10)
+	line(4,apex,hoist.hook())
 
-func show_rack(key: String) -> void:
+func show_rack(_key: String) -> void:
 	rack.visible = stand._done("upright")
 	rack.collision_layer = PhysicsLayers.WORLD if rack.visible else 0
 	stop.visible = fraction("stop_half")>fraction("retract")
@@ -327,14 +279,6 @@ func show_rack(key: String) -> void:
 		var place: String = game.model.assemblies[id].location.trim_prefix("support:")
 		var load: Node3D = game.runtime.node(id)
 		if place.ends_with("_peg") or place.ends_with("_saddle"):load.global_transform = pose(id,place)
-		if place!=HOOK or key.begins_with("hang"):continue
-		var t := fraction(draw)
-		var at := pose(id,id+"_peg")
-		var dest := pose(id,id+"_saddle")
-		at.origin.z = lerpf(at.origin.z,7.98,smoothstep(0,.32,t))
-		at.origin.z = lerpf(at.origin.z,dest.origin.z,smoothstep(.64,1,t))
-		load.global_transform = at
-		bridle(at)
 
 func keeper(at: Transform3D) -> Transform3D:
 	if not stand._done("sling_outer"):return at
@@ -366,3 +310,142 @@ func target_pose(key: String) -> Transform3D:
 	var target := pose(selected(key),rest)
 	if rest.ends_with("_saddle"):target.origin.x -= rack.position.x
 	return target
+
+# The mobile hoist owns its height, footprint and controls. As for the arm
+# fixtures, the job owns the sling and the supported assembly's location.
+const FLOOR = ["lift_second","lift_first","recover","hang_inner","hang_outer",
+	"sling_outer","sling_inner","draw_outer","draw_inner"]
+var hoist: Node
+
+func attached() -> bool:
+	return not load_id().is_empty()
+
+func load_id() -> String:
+	for id in [A,B,BALL]:
+		if game.model.assemblies[id].location=="support:"+HOOK:return id
+	return ""
+
+func transferring() -> bool:return attached()
+func mass() -> float:return 20.0 if load_id()==BALL else 320.0
+
+func hook_at(id: String, at: Transform3D, vertical: bool) -> Vector3:
+	if id==BALL:return at.origin+Vector3.UP*.86
+	if vertical:return at*Vector3(-.1795,.206,0)+Vector3.UP*.52
+	return at.origin+Vector3.UP*.61
+
+func upright(key: String) -> bool:
+	return stand._done("upright") and not key.begins_with("hang")
+
+func source(key: String) -> Transform3D:
+	var id := selected(key)
+	if key.begins_with("draw"):return pose(id,id+"_peg")
+	var at := pose(id,ROUTES[key][1])
+	if id==BALL:at.basis = Basis(Vector3.BACK,-.17)
+	return at
+
+func aligned(point: Vector3) -> bool:
+	var diff: Vector3 = hoist.hook()-point
+	return Vector2(diff.x,diff.z).length()<.09
+
+func floor_error(key: String) -> String:
+	if not hoist.load_uid.is_empty() or (hoist.carrying_fixture() and hoist.fixture!=self):return "Hook occupied"
+	if game.model.hands_occupied():return "Hands full"
+	var id := selected(key)
+	var pickup := not attached()
+	var goal := source(key) if pickup else target_pose(key)
+	var aim := hook_at(id,goal,upright(key) or not pickup and key.begins_with("hang"))
+	if key.begins_with("draw") and stand.stroke<.64:return "Clear the peg"
+	if not aligned(aim):return "Align the hook"
+	if hoist.height>aim.y+.025:return "Lower the hook"
+	if hoist.height<aim.y-.07:return "Raise the hook"
+	return ""
+
+func hoist_error(action: String) -> String:
+	if stand._next() not in FLOOR:return "Finish the transfer"
+	if action=="pump" and stand._next().begins_with("lift"):
+		var start := source(stand._next())
+		var sign_z := -1.0 if load_id()==A else 1.0
+		if (hoist.hook().z-start.origin.z)*sign_z<.48 and hoist.height>start.origin.y+.625:return "Clear the ball"
+	if action=="pump" and stand._next().begins_with("draw"):return "Draw the half"
+	return ""
+
+func drop_room() -> float:
+	var key: String = stand._next()
+	if key not in FLOOR:return 0.0
+	var aim := hook_at(load_id(),target_pose(key),stand._done("upright"))
+	var near := aligned(aim)
+	if stand._done("upright"):
+		# Pushing onto the horizontal peg starts outboard of its tip.
+		near = absf(hoist.hook().x-aim.x)<.095 and hoist.hook().z>=aim.z-.09 and hoist.hook().z<aim.z+1.4
+	return hoist.height-(aim.y if near else 1.9)
+
+func lower_error() -> String:
+	if stand._next() not in FLOOR:return "Finish the transfer"
+	return "" if floor_error(stand._next()).is_empty() else "Align the hook"
+
+func handle_floor(key: String) -> void:
+	if not attached():
+		hoist.socket = self
+		if not load_path(key,.01):return
+		stand.stroke = .01
+		if key.begins_with("sling"):stand.work(stand.ID,key)
+	else:stand.work(stand.ID,key)
+	stand._show()
+
+func carried(frame: Transform3D, rise: float) -> Transform3D:
+	var id := load_id()
+	var key: String = stand._next()
+	var hook: Vector3 = frame*Vector3(0,hoist.height+rise,-hoist.data.reach)
+	if key not in FLOOR:return pose(id,id+("_saddle" if key.begins_with("lock_") else "_peg"))
+	var at := pose(id,id+"_peg") if upright(key) else source(key)
+	var start := hook_at(id,at,upright(key))
+	var away := Vector2(hook.x-start.x,hook.z-start.z).length()
+	var tilt := maxf(smoothstep(0,.42,hook.y-start.y),smoothstep(.03,.55,away))
+	if key.begins_with("hang"):
+		at = at.interpolate_with(pose(id,id+"_peg"),tilt)
+		var end := pose(id,id+"_peg")
+		start = start.lerp(hook_at(id,end,true),tilt)
+	elif id==BALL:at.basis = Basis(Vector3.BACK,-.17*(1-tilt))
+	at.origin += hook-start
+	return at
+
+func add_load_hulls(hulls: Array, frame: Transform3D, rise: float) -> void:
+	var id := load_id()
+	if id.is_empty():return
+	var at := carried(frame,rise)
+	var size := Vector3(.68,.68,.68) if id==BALL else Vector3(.56,.96,.18)
+	var contacts: Array[RID] = [game.runtime.node(id).get_rid()]
+	var hook: Vector3 = frame*Vector3(0,hoist.height+rise,-hoist.data.reach)
+	# Only the sling load mates with these surfaces. The wheels, mast and
+	# carriage must clear them, including while the rack slides underneath.
+	if absf(hook.x-CENTRE.x)<.38 and absf(hook.z-CENTRE.z)<.86:
+		for owner in [A,B,BALL,stand.ID]:contacts.append(game.runtime.node(owner).get_rid())
+	if stand._done("upright") and absf(hook.x-peg.global_position.x)<.2 and absf(hook.z-peg.global_position.z)<.8:
+		contacts.append(rack.get_rid())
+	if stand._done("upright") and absf(hook.x-stand.CENTER.x)<.38 and absf(hook.z-stand.CENTER.z)<1.1:
+		contacts.append(game.runtime.node(stand.ID).get_rid())
+		for other in [A,B]:
+			if game.model.assemblies[other].location.ends_with("_peg"):contacts.append(game.runtime.node(other).get_rid())
+	hulls.append([size,at,at,contacts])
+
+func pose_load() -> void:
+	var id := load_id()
+	if id.is_empty():return
+	var key: String = stand._next()
+	if key.begins_with("draw") and stand.stroke<.64:
+		# The empty slide can advance only behind a half clear of both pegs.
+		stand.stroke = maxf(stand.stroke,.64*smoothstep(7.91,8.07,hoist.hook().z))
+		show_rack(key)
+	var at := carried(hoist.global_transform,0)
+	if key not in FLOOR:at = pose(id,id+("_saddle" if key.begins_with("lock_") else "_peg"))
+	var load: Node3D = game.runtime.node(id)
+	load.global_transform = at
+	for piece in cable:piece.visible = false
+	if id==BALL:
+		line(0,at*Vector3(0,.723,0),hoist.hook())
+	elif stand._done("upright"):
+		bridle(at)
+	else:
+		for i in 3:
+			var eye: Vector3 = at*AssemblyRuntime.vec(Layout.layout().crane.tasks[id].magnetic_points.values()[i])
+			line(i,eye,hoist.hook())

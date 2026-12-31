@@ -4558,7 +4558,7 @@
 "socket_half_2_rim":{"assemblies":["socket_half_2"],"assembly_ids":["socket_half_2"]},
 "socket_half_2_peg":{"assemblies":["socket_half_2"],"assembly_ids":["socket_half_2"]},
 "socket_half_2_saddle":{"assemblies":["socket_half_2"],"assembly_ids":["socket_half_2"]},
-"trial_hook":{"assemblies":["socket_half_1","socket_half_2","socket_ball"],"assembly_ids":["socket_half_1","socket_half_2","socket_ball"]},
+"socket_sling":{"assemblies":["socket_half_1","socket_half_2","socket_ball"],"assembly_ids":["socket_half_1","socket_half_2","socket_ball"]},
 "cup_rack":{"assemblies":["chest_cup"],"assembly_ids":["chest_cup"]},
 "cup_trestles":{"assemblies":["chest_cup"],"assembly_ids":["chest_cup"]},
 "ball_cradle":{"assemblies":["socket_ball"],"assembly_ids":["socket_ball"]},

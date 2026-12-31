@@ -224,6 +224,10 @@ func _ball() -> void:
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	if trial.hoist==null:trial.hoist = game.equipment.get_equipment("floor_hoist")
+	if trial.hoist!=null and trial.visible and trial.attached():
+		trial.hoist.socket = trial
+		trial.pose_load()
 	if _done("glide") and not trial.visible and game.model.milestone("socket_half_2","ready"):trial.update(_next(),stroke)
 	var powered := _on([LEAD],game.model)
 	if _done("stow") and trial.lamp!=null:trial.lamp.visible = _on(["CH-824__001"],game.model)
@@ -256,6 +260,14 @@ func controls() -> Array[Dictionary]:
 	if not _can_work():return result
 	var key := _next()
 	if key in trial.CRANE:return result
+	if key in trial.FLOOR:
+		if trial.hoist==null:return result
+		var load: Node3D = game.runtime.node(trial.selected(key))
+		var verb := "Hook on" if not trial.attached() else ("Seat" if key.begins_with("draw") else "Unhook")
+		result.append(control_entry(load,key,"Test ball" if trial.selected(key)==trial.BALL else "Ring half",.16,
+			{"verb":verb,"on_work":true,"outline":true,"point":load.global_position,
+			"allowed":[body,load,trial.hoist.body,trial.rack],"allow_body_hit":true}))
+		return result
 	var node: MeshInstance3D
 	var point: Vector3
 	var title := "Hand wheel"
@@ -340,12 +352,18 @@ func action_error(action: String) -> String:
 	if action=="sling_inner" and not _done("lock_deep"):return "Outer half first"
 	if action in ["lock_deep","lock_near"] and _done(action):return "Saddle locked"
 	if not _can_work() or action!=_next():return "Finish the joint"
+	if action in trial.FLOOR:return trial.floor_error(action)
 	if _sweep_blocked(action):return "Path blocked"
 	if recipe.runs.has(action):return Copy.new(game,recipe.runs[action]).shortage(ID)
 	return ""
 
+func request(action: String) -> String:
+	var reason := action_error(action)
+	if reason.is_empty() and action in trial.FLOOR:trial.handle_floor(action)
+	return reason
+
 func drag(action: String, motion: Vector2, reset := false) -> void:
-	if action in trial.CRANE:return
+	if action in trial.CRANE or action in trial.FLOOR:return
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	if action=="collar":
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(PI*.5),0,1)
@@ -406,6 +424,11 @@ func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true
 func manual_proves(condition: Dictionary) -> bool:return condition.get("owner","")==ID and _done(condition.get("turned",""))
 func manual_state() -> Dictionary:return {"made":made}
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","")==_next() and _next() in trial.FLOOR and trial.hoist!=null:
+		var why: String = trial.floor_error(_next())
+		if not why.is_empty():
+			var action := "lower" if why=="Lower the hook" else ("pump" if why=="Raise the hook" else "push")
+			return trial.hoist.way_controls([action])
 	if objective.get("command","")==_next() and _next() in trial.CRANE:return trial.crane_cues()
 	return controls().filter(func(entry):return entry.action==objective.get("command",""))
 
@@ -421,7 +444,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	if data.stroke>0 and data.made==LABELS.size():return bad
 	if (data.made>LABELS.keys().find("glide") or data.made==LABELS.keys().find("glide") and data.stroke>0) :
 		var position_index: int = LABELS.keys().find("recover")
-		var support := "ball_cradle" if data.made>position_index else ("trial_hook" if data.made==position_index and data.stroke>0 else "ball_bowl")
+		var support: String = "ball_cradle" if data.made>position_index else (trial.HOOK if data.made==position_index and data.stroke>0 else "ball_bowl")
 		if model.assemblies.socket_ball.location!="support:"+support:return bad
 	if data.made>LABELS.keys().find("lower_first") or data.made==LABELS.keys().find("lower_first") and data.stroke>0:
 		for half in [trial.A,trial.B]:
@@ -512,7 +535,8 @@ func refresh_ghost() -> void:
 		return
 	var entries := controls()
 	if entries.is_empty():return
-	show_arrows(entries[0].point,trial.direction(key),key=="collar",false)
+	if key in trial.FLOOR:clear_arrows()
+	else:show_arrows(entries[0].point,trial.direction(key),key=="collar",false)
 	if trial.destination(key).is_empty():
 		if trial_target!=null:trial_target.clear()
 		return

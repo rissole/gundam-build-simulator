@@ -13,6 +13,7 @@ func socket_page(stage: String, first: int, index: int) -> void:
 	for row in page.objectives:
 		if row.op=="operate":
 			if row.command in drive.trial.CRANE:await fly(row.command)
+			elif row.command in drive.trial.FLOOR:await floor_trip(row.command)
 			elif row.command in drive.WHEEL or row.command=="collar":await control(row.command)
 			else:await stroke(row.command)
 			if not drive._done(row.command):break
@@ -48,7 +49,7 @@ func stroke(key: String) -> void:
 			expect(drive.validate(drive.capture()).is_empty(),key+" has a valid support")
 			if drive.trial.ROUTES.has(key) or key in ["draw_outer","draw_inner","retract","tray_ring"]:
 				var id: String = drive.trial.selected(key)
-				expect(game.model.assemblies[id].location=="support:trial_hook",key+" stays on the hook")
+				expect(game.model.assemblies[id].location=="support:"+drive.trial.HOOK,key+" stays on the hook")
 			if key in ["lower_first","recover","draw_outer","pull"]:await saves(key+" under load")
 		if drive._done(key):break
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
@@ -131,3 +132,35 @@ func fly(key: String) -> void:
 	if crane._installed():expect(crane.receiver_pose.origin.distance_to(drive.trial.pose(crane.uid,crane.receiver_support).origin)<.0001,"rim centre "+str(crane.receiver_pose.origin)+" "+str(drive.trial.pose(crane.uid,crane.receiver_support).origin))
 	if crane._installed():ride._release()
 	await frames(2)
+
+func park_hook(at: Vector3) -> void:
+	var hoist: Node = drive.trial.hoist
+	var frame := Transform3D(Basis.IDENTITY,Vector3(at.x,0,at.z+hoist.data.reach))
+	hoist._stand(frame)
+	hoist.height = at.y
+	hoist._pose()
+	await frames(2)
+
+func floor_trip(key: String) -> void:
+	var trial: Node = drive.trial
+	var id: String = trial.selected(key)
+	if not trial.attached():
+		await park_hook(trial.hook_at(id,trial.source(key),trial.upright(key)))
+		expect(drive.request(key).is_empty() and trial.attached(),"take "+key)
+		if not trial.attached():return
+		if key.begins_with("sling"):return
+		expect(not drive.action_error(key).is_empty(),"no early release "+key)
+		var high: Vector3 = trial.hoist.hook()
+		high.y = 2.62
+		await park_hook(high)
+	else:
+		var clear: Vector3 = trial.hoist.hook()
+		clear.z = 8.1
+		await park_hook(clear)
+	expect(game.model.assemblies[id].location=="support:"+trial.HOOK and trial.hoist.carrying_fixture(),"hook retains "+key)
+	if key in ["recover","draw_outer"]:await saves(key+" under load")
+	await park_hook(trial.hook_at(id,trial.target_pose(key),drive._done("upright")))
+	var error: String = drive.request(key)
+	expect(error.is_empty() and drive._done(key),"finish "+key+" "+error)
+	expect(trial.attached()==key.begins_with("draw"),"hook through saddle lock "+key)
+	await frames(3)
