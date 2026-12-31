@@ -42,7 +42,7 @@ func setup(workshop: Node) -> void:
 
 func _lay() -> void:
 	var at: String = game.model.assemblies[FRAME].location
-	bearers.visible = at=="support:hatch_front" and game.model.milestone("chest_gear","ready") and game.model.assemblies.chest_neck.parent=="chest_base"
+	bearers.visible = at=="support:hatch_front" and game.model.milestone("chest_gear","ready") and game.model.assemblies.chest_neck.parent=="chest_base" and game.model.assemblies.socket_half_1.location=="support:socket_half_1_saddle"
 	if not at in ["support:hatch_front","support:hatch_back"]:return
 	var body: AnimatableBody3D = game.runtime.node(FRAME)
 	if not is_instance_valid(body):return
