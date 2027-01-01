@@ -153,10 +153,26 @@ func reacquire_error(uid: String = "") -> String:
 
 func _hook() -> String:
 	var crane := _crane()
-	if crane == null or crane.task not in ["bell_neck_1","bell_upper_1","bell_lower_1"]:return ""
+	if crane == null:return ""
+	if crane.task == "bell_over_1":
+		if crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
+		if crane.station=="source" and not crane.raised or crane.ride.phase=="dock":return Refusal.MOVING
+		return ""
+	if crane.task not in ["bell_neck_1","bell_upper_1","bell_lower_1"]:return ""
 	if crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
 	if crane.station=="receiver" and not crane.raised:return Refusal.crane(Refusal.RAISE_CRANE)
 	return ""
+
+func source_error(uid: String = "") -> String:
+	if uid!=ID:return Refusal.WRONG_LOAD
+	if not game.model.milestone(ID,"lipped"):return "Finish the lip"
+	if not fit.active.is_empty() or moving:return Refusal.MOVING
+	return "" if home() else ask("home",HOME)
+
+func lift_error(uid: String = "") -> String:
+	var error := source_error(uid)
+	if not error.is_empty():return error
+	return game.equipment.get_equipment("bell_turnover").pickup_error()
 
 func supplied(owner: String, sid: String) -> void:
 	if owner!=ID or driver==null:return
@@ -170,6 +186,8 @@ func placement_error(owner: String, sid: String) -> String:
 	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty() and sid!=driver.active:return Driver.RELOAD
 	if not stud.active.is_empty() and sid!=stud.active:return stud.error(false)
+	if sid.begins_with("BP-276__"):
+		return "" if game.equipment.get_equipment("bell_turnover").clear_of_bed() else "Lift the frame clear"
 	if not _loaded():return "Land the neck ring"
 	return Refusal.MOVING if moving else _hook()
 

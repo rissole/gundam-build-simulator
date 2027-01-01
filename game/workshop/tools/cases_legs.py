@@ -94,6 +94,7 @@ STAGED = {
     'lower_feeds_input_test': 'left_leg_build',
     'engine_feeds_input_test': 'left_calf',
     'knee_harness_input_test': 'left_leg_build',
+    'cable_run_input_test': 'left_leg_build',
     'thigh_clamps_input_test': 'left_leg_build',
     'line_couplings_input_test': 'left_leg_build',
     'coupling_return_input_test': 'left_leg_build',

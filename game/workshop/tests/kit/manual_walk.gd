@@ -495,6 +495,10 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
+		"bell_bed":
+			m.set_stage(command)
+			return ""
+		"bell_turnover":return await _bell_axis(m,command)
 		"bell_table":
 			if command=="fill":m.flask.supply()
 			return ""
@@ -615,6 +619,25 @@ func _ride(crane: Node, command: String) -> String:
 			await _aboard(ride)
 			return "" if ride.clear() else "the hook is still over the work"
 	return "no way to ride "+command
+
+## Supply each control stop separately. The real pin strokes, interlocks
+## and return stay in bell_turnover_test.
+func _bell_axis(frame: Node, command: String) -> String:
+	var crane: Node = stages._equipment("service_crane")
+	if command=="clear":return await _held(crane,KEY_SPACE,frame.clear_of_bed)
+	if command=="grip":
+		frame.grip = 1.0
+		frame.refresh_rig()
+		return ""
+	if command=="roll":
+		var error := await _held(crane,KEY_SPACE,frame.turn_ready)
+		if not error.is_empty():return error
+	var at: Vector3 = frame.ride.load_frame*frame.pivot
+	frame.set(command,1.0)
+	if command=="slew":frame.notch = 1
+	frame.ride.load_frame = frame._turned(Vector3(frame.roll,frame.slew,frame.rake),at)
+	crane._refresh()
+	return ""
 
 ## The load up on held Space to where it may turn, and over with the button held.
 func _turned_over(frames: Node) -> String:

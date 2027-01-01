@@ -413,6 +413,8 @@ def aisle_furniture(hall):
         "FA-101": [.24, 1.11], "PV-511": [.21, .74],
         "PV-521-L": [.21, 1.30], "PV-521-R": [.21, 1.30],
         "PV-540": [.33, 1.13], "PV-550": [.33, 1.13],
+        # Keep both seals below the 1.95 m cap, with the ribs on their original deck.
+        "BP-276": [.21, 1.05],
     }
     # Widen the rail deck into its neighbour. Keep the rail tips at
     # their authored position and the backs on the original 800 pitch.
@@ -1079,6 +1081,7 @@ def contract():
         chest_stands=chest_stands(),
         floor_hoist=floor_hoist(),
         engine_bed=engine_stands.bed(),
+        bell_bed=bell_lip_storage.bed(),
         engine_cart=engine_stands.cart(),
         engine_rack=engine_stands.rack(),
         engine_hand_rack=engine_stands.hand_rack(),

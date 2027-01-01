@@ -1,4 +1,4 @@
-"""In-memory placement study. Run with python3 -B. No workshop data is written."""
+"""Bell stock and access. Run with python3 -B. No workshop data is written."""
 import json
 import math
 import sys
@@ -92,10 +92,10 @@ def overlay(layout, hip):
     def box(name, at, size, material="steel"):
         w["solids"].append(dict(id=name, parent="", position=at, size=size, solid=True, material=material))
     lip.rack(box)
-    # Retain the actual chamber bed below the folded or deployed cradle.
+    # The live layout reserves both deployed saddles on the chamber bed.
     units = zones.units(layout, hip)
-    units["bell_table"].rects = [zones.rect(lip.TURN[0], lip.TURN[2], 1.724, 1.724)]
-    units["chamber_bed"].add(lip.CRADLES, 2.62)
+    assert w["bell_bed"] == lip.bed()
+    assert lip.CRADLES in units["chamber_bed"].rects
     pads = [s for s in w["solids"] if s["id"].startswith("bell_pad_")]
     for i, pad in enumerate(pads):
         x, _, z = pad["position"]
@@ -113,6 +113,24 @@ def overlay(layout, hip):
         assert not [d for d in distances if zones.CLOSED <= d[0] < zones.WALKWAY], name
         print(name, "nearest", min(distances))
     return units
+
+
+def seal(work, homes):
+    """Compare the playable seal, its single rack and its rail with the stock study."""
+    doc = json.loads((zones.ASSETS/"boosters/bell.json").read_text())
+    family = "BP-276"
+    part = doc["parts"][family.lower()]
+    ring, = part["collision_shapes"]
+    original, = json.loads((zones.ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]["bp-276"]["collision_shapes"]
+    assert original["size"] == [2*ring["radius"], ring["height"], 2*ring["radius"]]
+    assert part["handling"] == lip.HANDLING[family]
+    assert [p["instance_id"] for p in doc["items"] if p["part_id"] == family and p["location"] == "bin"] == ["BP-276__001"]
+    hall = work["parts_hall"]
+    bay, = [c for c in hall["columns"] if family in c["families"]]
+    assert all(bay[k] == homes[family][k] for k in ("x0", "x1", "z0", "z1", "families"))
+    stands = lip.shelved(doc)[family]
+    assert hall["rotations"][family] == stands["rotation"] and hall["rails"][family] == stands["rail"]
+    print("Neck seal bay", bay["families"], "rail", stands["rail"])
 
 
 def hull(x, z, yaw):
@@ -296,6 +314,7 @@ if __name__ == "__main__":
     doc = json.loads((zones.ASSETS/"boosters/rest/booster-rest.json").read_text())
     homes = inventory(doc)
     layout, hip = zones.load()
+    seal(layout["workshop"], homes)
     units = overlay(layout, hip)
     trolley(units)
     bank(layout["workshop"], units)

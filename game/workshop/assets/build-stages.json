@@ -1067,6 +1067,13 @@
       "you_do": "Hook the ribs onto the bell and screw down the lip."
     },
     {
+      "id": "booster_bell_turn",
+      "title": "Bell turnover",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Turn the bell onto the cradle, fit the neck seal and roll the bell."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

@@ -1,4 +1,6 @@
 ROUTINE = (
+    'bell_turnover_test',
+    'bell_seal_test',
     'bell_shield_test',
     'bell_lip_test',
     'bell_fill_test',
@@ -75,6 +77,8 @@ ROUTINE = (
 )
 
 STAGED = {
+    'bell_turnover_test': 'booster_bell_turn',
+    'bell_seal_test': 'booster_bell_turn',
     'bell_shield_test': 'booster_bell_shield',
     'bell_lip_test': 'booster_bell_lip',
     'bell_fill_test': 'booster_bell_fill',
@@ -132,6 +136,7 @@ STAGED = {
 }
 
 CUE_WALKS = {
+    'cue_booster_bell_turn': 'booster_bell_turn',
     'cue_booster_bell_shield': 'booster_bell_shield',
     'cue_booster_bell_lip': 'booster_bell_lip',
     'cue_booster_bell_fill': 'booster_bell_fill',

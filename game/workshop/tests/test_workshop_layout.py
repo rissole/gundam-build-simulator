@@ -101,6 +101,61 @@ class LayoutCheck(unittest.TestCase):
         floor = top + lower["rig_clearance"] + rider["deck_y"] - .03
         self.assertGreater(floor - (workshop["mobile_platform"]["heights"][0] + 1.10), .10)
 
+    def test_bell_turnover(self):
+        from foot_sources import quat_matrix
+        from glb_io import read
+
+        layout, _ = workshop_zones.load()
+        crane = layout["crane"]
+        trip = crane["tasks"]["bell_over_1"]
+        self.assertEqual(trip["source_pose"], crane["tasks"]["bell_neck_1"]["receiver_pose"])
+        self.assertFalse(crane["ride"]["routes"]["bell_over_1"]["seat_holds"])
+        # The neck moves around the fixed pivot during the turn. The next
+        # stroke must start from that pivot, then approach the bed vertically.
+        path = trip["pivot_route"]
+        for p, neck, angles in zip(path, trip["route_positions"], trip["route_rotations"], strict=True):
+            basis = workshop_zones.euler_basis(angles)
+            at = [n+sum(a*b for a,b in zip(row, trip["pivot_local"])) for row,n in zip(basis, neck)]
+            self.assertLess(math.dist(p, at), 1e-6)
+        self.assertEqual(path[1], path[2])
+        self.assertAlmostEqual(path[1][1], trip["up_y"])
+        self.assertTrue(all(p[::2] == path[-1][::2] for p in path[-3:]))
+        # The full 875 mm from trunnion to lip must meet the actual inclined
+        # mouth in the game's pinned bed. Its ancestors are at the workshop origin.
+        bed, _ = read(workshop_zones.ASSETS/"rig-kit/bell-bed.glb")
+        nodes = {n["name"]: n for n in bed["nodes"]}
+        for name in ("Foundation","Lift","Saddle_R","Carriage_R"):
+            self.assertFalse(nodes[name].keys() & {"matrix","rotation","scale","translation"})
+        seat = nodes["Mouth_R"]
+        self.assertLess(math.dist([p-.875*row[1] for p,row in zip(path[-1], basis)], seat["translation"]), 2e-6)
+        for row, expected in zip(basis, quat_matrix(seat["rotation"])):
+            self.assertLess(math.dist(row, expected), 1e-6)
+
+    def test_bell_seal_shelf(self):
+        # Use the installed decks and cap. The nominal L shelf dimensions
+        # give the top deck 60 mm more room than the fitted bay.
+        hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
+        bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
+        bay, = [c for c in hall["columns"] if "BP-276" in c["families"]]
+        levels = bay.get("levels", hall["furniture"]["shelves"][bay["type"]])
+        for family, across, pitch in (("BP-274", 3, .030), ("BP-276", 1, .190)):
+            row = bay["families"].index(family)
+            ceiling = levels[row+1]-.06 if row+1 < len(levels) else 1.95
+            rotation = workshop_zones.euler_basis(hall["rotations"][family])
+            points = {tuple(p) for face in leg_engine_storage.triangles(family, bell) for p in face}
+            drawn = [tuple(sum(a*b for a, b in zip(axis, p)) for axis in rotation) for p in points]
+            width, height, depth = (max(axis)-min(axis) for axis in zip(*drawn))
+            self.assertLess(levels[row]+height, ceiling, family)
+            copies = sum(item["part_id"] == family and item["location"] == "bin" for item in bell["items"])
+            self.assertGreater(copies, 0)
+            if family == "BP-276":
+                self.assertEqual(copies, len(bell["parents"]))
+            rear = hall["furniture"]["forward"].get(family, 0)
+            self.assertLess(width*across+(across-1)*.015, bay["x1"]-bay["x0"]-.01, family)
+            self.assertLess(depth, pitch, family)
+            self.assertGreater(rear-depth/2, -.288, family)
+            self.assertLess(rear+depth/2+pitch*(math.ceil(copies/across)-1), .25, family)
+
     def test_nested_wall_stock(self):
         hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
         bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())

@@ -522,11 +522,21 @@ func hold(owner: String, sid: String, state: String) -> void:
 	var goals: Array=place.placements()
 	var seen:=row(at)
 	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
-	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
+	var ends: Array=game.model.slot_definition(owner,sid).get("cable_ends",[])
+	var lit: bool=goals.any(func(goal):return goal.get("sid","")==sid)
+	if not ends.is_empty():
+		for socket in ends:
+			var plug: MeshInstance3D=game.components.cable.plug(socket)
+			if not goals.any(func(goal):return goal.get("socket")==socket) or not _place_drawn(plug.global_position):lit=false
+	elif game.model.hands_occupied():lit=lit and _place_drawn(game.slot_pose(owner,sid).origin)
+	if lit:seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
 	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
-	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid,{"owner":owner,"sid":sid})
+	if ends.is_empty():
+		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid,{"owner":owner,"sid":sid})
+	for socket in ends:
+		_green(at,state,func(target):return target.get("socket")==socket and target.get("owner")==owner and target.get("sid")==sid,game.components.cable.point(socket),kind+" at "+socket,{"owner":owner,"sid":sid})
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)

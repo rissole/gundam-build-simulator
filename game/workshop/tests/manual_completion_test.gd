@@ -340,7 +340,10 @@ func run() -> void:
 	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.booster_engine_2.location="support:engine_cart_2"
-	game.model.assemblies.booster_bell_1.location="support:bell_table_1"
+	game.model.assemblies.booster_bell_1.location="support:bell_bed_1"
+	var cradle = machine(preload("res://scripts/bell_bed.gd"),"bell_bed")
+	cradle.supply()
+	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover")
 	machine(preload("res://scripts/bell_table.gd"),"bell_table").flask.supply()
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"

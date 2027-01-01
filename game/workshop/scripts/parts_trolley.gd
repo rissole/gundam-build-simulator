@@ -508,6 +508,7 @@ func _store_error(action: String) -> String:
 	if action=="store:build":return Refusal.BY_HAND
 	var uid: String = game.model.held_item()
 	if uid.is_empty():return Refusal.EMPTY_HANDED
+	if preload("res://scripts/cable_run.gd").connected(game,uid):return Refusal.CONNECTED
 	var frame := Engine.get_physics_frames()
 	var key := "%s/%s/%d/%s"%[uid,action,revision,global_position]
 	if _errors_at==frame and _errors.get("key","")==key:return _errors.error

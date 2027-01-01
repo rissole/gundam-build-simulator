@@ -334,6 +334,9 @@ func target_beam() -> Variant:
 	# Once the player has been brought to it: the pickup is the next step's
 	# target. The snap (dock) glides straight onto it, so it stays up through it.
 	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
+	if crane._adapter()!=null:
+		var own: Variant = crane._adapter().raised_target()
+		if own!=null:return own
 	var up: Variant = raised_beam()
 	if up != null:return up
 	return clear_beam() if crane._installed() and not clear() else null
@@ -586,7 +589,9 @@ func action_error(action: String) -> String:
 ## lifting points, where the pickup glide leaves it (user, 2026-12-22).
 func engage_error() -> String:
 	if not docked():return Refusal.RAISE_CRANE if _let_go() else Refusal.LOWER_CRANE
-	return _pickup_error()
+	var error := _pickup_error()
+	if error.is_empty() and crane._adapter()!=null:return crane._adapter().engagement_error()
+	return error
 
 ## The empty spreader sits on the waiting load's lifting points, magnets off.
 func docked() -> bool:
@@ -659,6 +664,10 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 ## else the next one. With no load left, the hook where it is.
 func trip() -> String:
 	if not crane._empty() or crane.still_down():return crane.task
+	# Space starts free flight before the collar clears the receiver.
+	# Reboard that hook until the adapter's lift target is reached.
+	var adapter: CraneParticipant = crane._adapter()
+	if crane.station == "receiver" and adapter != null and adapter.raised_target() != null:return crane.task
 	var turned: String = crane.turned_to()
 	if ridden(turned):return turned
 	if flying() and crane._waiting(crane.task) and crane._ready_error(crane.task).is_empty():return crane.task
@@ -852,7 +861,7 @@ func drive(input: Vector3, delta: float) -> void:
 	var rate_v: float = spec.get("braking",3.0) if is_zero_approx(input.y) else spec.get("acceleration",1.6)*1.5
 	velocity.x = move_toward(velocity.x,target.x,rate_h*dt);velocity.z = move_toward(velocity.z,target.z,rate_h*dt)
 	velocity.y = move_toward(velocity.y,target.y,rate_v*dt)
-	if input.y < 0 and (_try_return(dt) or _try_capture()):return
+	if input.y < 0 and (_try_return(dt) or _try_capture(dt)):return
 	if velocity.is_zero_approx():_refused = {};return
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
@@ -908,6 +917,7 @@ func _blocked(step: Vector3) -> String:
 	var from: Transform3D = crane._beam_pose()
 	var to := from.translated(step)
 	var error := _floor_error(step)
+	if error.is_empty() and crane._adapter()!=null:error = crane._adapter().flight_error(from,to)
 	if error.is_empty():error = _shaft_error(from,step)
 	if not error.is_empty():return error
 	if crane._crane_owned():
@@ -1114,6 +1124,7 @@ func _platform_hit(from: Transform3D, to: Transform3D, past: Array[RID] = []) ->
 	var own: Array[RID] = [body.get_rid()]
 	var ignored: Array[RID] = crane.without_passengers(own)
 	ignored.append_array(past)
+	if not crane._crane_owned() and crane._adapter()!=null:ignored.append_array(crane._adapter().empty_contacts(from,to))
 	if person != null:ignored.append(person.get_rid())
 	if carried != null:Sweep.collect_rids(carried,ignored)
 	if crane._crane_owned() or phase in ["lift","approach"]:
@@ -1156,7 +1167,7 @@ func _try_return(dt: float) -> bool:
 
 ## Empty and lowering inside the pickup zone: glide onto the lifting points.
 ## Loaded and lowering inside the landing zone: glide to the final approach.
-func _try_capture() -> bool:
+func _try_capture(dt := 1.0/60) -> bool:
 	var r := route()
 	if r.is_empty():return false
 	if crane._crane_owned():
@@ -1176,6 +1187,14 @@ func _try_capture() -> bool:
 	if error.is_empty():error = _way_down_error()
 	_bar(error)
 	if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
+	var adapter: CraneParticipant = crane._adapter()
+	if adapter!=null and adapter.dock_height()>0:
+		var offset: Vector3 = crane._beam_pose().origin-_pickup_beam().origin
+		var across := offset.slide(Vector3.UP)
+		if across.length()>.0001:
+			velocity = Vector3.ZERO
+			blocked_reason = _move(-across.limit_length(GLIDE_SPEED*dt))
+			return true
 	glide_from = crane._beam_pose();glide_to = crane._station_beam("source",false)
 	weight = 0;phase = "dock";velocity = Vector3.ZERO
 	return true
@@ -1184,6 +1203,10 @@ func _try_capture() -> bool:
 ## the magnets engage.
 func _pickup_error() -> String:
 	var error: String = crane.why_not(crane.task)
+	var adapter: CraneParticipant = crane._adapter()
+	if error.is_empty() and phase=="fly" and adapter!=null and adapter.dock_height()>0:
+		var offset: Vector3 = crane._beam_pose().origin-_pickup_beam().origin
+		if offset.slide(Vector3.UP).length()>.0001 and offset.y<adapter.dock_height():return Refusal.RAISE_CRANE
 	if error.is_empty() and crane.config.spec.has("source_equipment"):
 		error = crane._source_station().source_error(crane.uid)
 		if error.is_empty():error = crane._source_station().lift_error(crane.uid)
