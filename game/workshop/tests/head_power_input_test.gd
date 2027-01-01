@@ -4,7 +4,26 @@ extends "res://tests/kit/head_hands.gd"
 const Seats = preload("res://scripts/core_parts.gd")
 
 func run() -> void:
-	await section(67,67,"head_power_p3")
+	await section(65,65,"head_power")
+	var book: Node = game.hud.browser
+	var progress = game.manual_progress
+	var pickup = game.manual_placement_guidance
+	var first: Array = pickup.pickup_sources().map(func(source):return source.get("bin",""))
+	expect(progress.tracked().page==65 and "hd-737" in first,"Find the plug shell first")
+	driver.tap(KEY_M)
+	await frames(3)
+	for i in 2:driver.tap(KEY_DOWN)
+	await frames(2)
+	expect(book.visible and book.selected_step().page==67 and progress.status(build,67)=="locked","Read Power ahead")
+	expect(not book.track_button.visible,"Locked Power offers no pin")
+	driver.tap(KEY_ENTER)
+	driver.tap(KEY_M)
+	await frames(3)
+	expect(not book.visible and progress.tracked().page==65 and machine.pending().is_empty(),"Enter leaves Coupling ring active")
+	expect(first==pickup.pickup_sources().map(func(source):return source.get("bin","")),"Keep the coupling ring pickup cue")
+	var setup := Stages.new(game)._supply_stand(65,67)
+	expect(setup.is_empty(),"Prepare the unconnected plug "+setup)
+	await frames(3)
 	var grip: String = machine.strokes.push_neck_plug.contact
 	var ring: String = machine.strokes.couple_neck.contact
 	var shell: Transform3D = machine.pose(grip)

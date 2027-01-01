@@ -34,7 +34,8 @@ not use "quest" or "quest log" in the game; that was only the user's analogy
 - Remove the full-screen browser's **Suggested only** filter, **C** build
   cycling and the nested tree. The manual has two levels: chapter → step.
 - **Tracked step:** the first unfinished step in chapter order unless the
-  player pins another from the manual. Context never switches it. The passive
+  player pins another ready or in-progress step from the manual. A locked
+  page opens for reading and keeps the current step and its cue. Context never switches it. The passive
   carried-part step hint was removed with the 2026-10-26 console cleanup.
   A step begun out of order, by a part of its own or its own crane trip, comes
   first. A machine merely standing as a later step wants begins nothing while an

@@ -61,6 +61,8 @@ These pages end with the crest on the bench. The head on the robot is still a bl
 
 New picker and chapter names, with picker cards
 
+“Track this step” used to appear on locked pages. It now appears only on available work. Reading ahead keeps the current cue.
+
 - **Head power** — “Build the neck plug and power the head.”
 - **Faceplate and mask** — “Build, hang and shut the faceplate and mask.”
 - **Roof and crest** — “Close the roof and build the crest on the bench.”

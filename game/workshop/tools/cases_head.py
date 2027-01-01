@@ -57,7 +57,7 @@ ROUTINE_RANGE = (
 )
 
 STAGED = {
-    "head_power_input_test": "head_power_p3",
+    "head_power_input_test": "head_power",
     "head_face_input_test": "head_face_p8",
     "head_crest_input_test": "head_crest_p4",
     "head_bridge_98_input_test": "head_bridge_p13",
