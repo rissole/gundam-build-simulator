@@ -163,6 +163,9 @@ func run() -> void:
 	commands["bell_bed"] = ["rise","pin","lock","lap"]
 	commands["bell_turnover"] = ["grip","roll","slew","rake","clear"]
 	commands["bell_table"] = ["home","fill","lock_outer","lock_inner"]
+	commands["bell_bed_2"] = ["lock","lap"]
+	commands["bell_turnover_2"] = commands.bell_turnover
+	commands["bell_table_2"] = commands.bell_table+["swap"]
 	commands["engine_bed"] = preload("res://scripts/engine_bed.gd").LABELS.keys()
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()

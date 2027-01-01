@@ -1,8 +1,18 @@
-# BP12 · Clearance of the two bell builds
+# BP13 · Clearance of the two bell builds
 
-Run `python3 -B design/game/workshop-upper-body/bell-interference.py` from the checkout with the generated BP12 layout and BP5 attachment. The calculation reads the layout, registered meshes, model collision nodes and [reserved second set](bell-placement.md). It checks the three ring flights and the first turnover against their sources and projects the same work for the second bell.
+Run `python3 -B design/game/workshop-upper-body/bell-interference.py` from the checkout with the generated BP13 layout and BP5 attachment. The calculation reads the layout, registered meshes, model collision nodes and [stock for both builds](bell-placement.md). It checks all six ring flights and both turnovers against the generated tasks. The first sealed bell stays on its saddle through the second build.
 
 The script reads `models/rigs/bell-turnover`. Use `--rig` to point to another export directory. It prints the GLB and manifest hashes and checks that neither changed during the sweep.
+
+## Second build
+
+The BP13 layout SHA-256 was `bdb050213c1f8231b61712014a11d7589715c64bfacbb527a15358f8f40275a4`. The bed in the game matched the revised source GLB, SHA-256 `ab1564e2980febeecca6797eebf21c964a9bc62d2f7a325144bdd2dbb204097e`. Both generated mouth poses matched the pinned bed. The second build uses the same table support and separate controller, rig and left saddle. The crane calls the new destination “Left cradle”.
+
+The two second-row small loads travel with the rider south over the empty first pads. Keep the platform at the lowered right seal stop. The second neck passes the second upper ring by 68 mm. The second upper ring passes the neck pad by 43 mm. The lower ring rides with the deck to the north and the lowered platform at the table. For Swap the upper and lower stands must be empty after exchange. The two corresponding trips are omitted in play. The clearance study includes the longer hand-built path with both loads flown.
+
+Park the platform east again before lifting. Take the second bell west at pivot height 10 m, line up in Z and descend to (1.027999, 1.668702, 1.994017). The left fork leaves 38.49 mm to the intake stand on both descent and empty withdrawal. The right bell stays clear through the full pickup square, turn, approach and return. The second rider has at least 1.210 m to that parked bell during pickup. Both seals are within 1.308 m on the 1.40 m deck and the sight line clears the rail by at least 265 mm. See [handling](bell-placement.md#handling) for the two walks.
+
+The same run checked 52 earlier and compact trips against the populated skid. Both compact Backpack flights cleared the occupied bed by 9.954 m. These are swept bounds and mesh measurements. No engine, rendered or player checks are implied.
 
 ## First turnover
 

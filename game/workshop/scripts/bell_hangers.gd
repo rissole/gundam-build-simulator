@@ -52,18 +52,18 @@ var halves: Array[Half] = []
 var moving := false
 var _probe := BoxShape3D.new()
 
-func setup() -> void:
+func setup(unit := 1) -> void:
 	for size in EDGES.size():
 		# Reuse one set of meshes at all four tongues for this hoop.
 		var template := _hanger(INNER[size],OUTER[size])
 		for side in 2:
 			var pair := Half.new()
-			pair.slot = "BP-%d__%03d"%[263+size,side+1]
+			pair.slot = "BP-%d__%03d"%[263+size,side+1+(unit-1)*2]
 			pair.name = pair.slot
 			pair.edge = EDGES[size]
 			pair.inner = INNER[size]
-			pair.first_nut = "N-10__BP%03d"%(2*size+1)
-			pair.second_nut = "N-10__BP%03d"%(2*size+2)
+			pair.first_nut = "N-10__BP%03d"%(2*size+1+(unit-1)*6)
+			pair.second_nut = "N-10__BP%03d"%(2*size+2+(unit-1)*6)
 			pair.position.y = -.075
 			pair.rotation.y = -deg_to_rad(105+size*60+side*180)
 			pair.visible = false

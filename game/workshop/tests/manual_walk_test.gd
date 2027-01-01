@@ -180,6 +180,9 @@ func run() -> void:
 	machine(preload("res://scripts/bell_table.gd"),"bell_table").state.home = true
 	machine(preload("res://scripts/bell_bed.gd"),"bell_bed")
 	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover")
+	machine(preload("res://scripts/bell_table.gd"),"bell_table_2").state.home = true
+	machine(preload("res://scripts/bell_bed.gd"),"bell_bed_2")
+	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover_2")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
 			var engine: Dictionary = game.runtime.definition(owner).engine

@@ -495,11 +495,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
-		"bell_bed":
+		"bell_bed","bell_bed_2":
 			m.set_stage(command)
 			return ""
-		"bell_turnover":return await _bell_axis(m,command)
-		"bell_table":
+		"bell_turnover","bell_turnover_2":return await _bell_axis(m,command)
+		"bell_table","bell_table_2":
 			if command=="fill":m.flask.supply()
 			return ""
 		"engine_bed":

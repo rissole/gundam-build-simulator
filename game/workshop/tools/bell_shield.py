@@ -2,7 +2,7 @@
 from author_chamber import minus, vec
 from author_core_parts import about, act, from_quaternion, mul, to_quaternion
 from bell_cooling import segment, offset
-from bell_wall import radial
+from bell_wall import radial, sector_groups
 from bell_lip_storage import HANDLING
 
 STAGE, TITLE = "booster_bell_shield", "Bell heat shield"
@@ -31,11 +31,11 @@ def stud_section(doc, sid, panel, petal, centre):
                 clip_axis=radial(centre+90, 1), clip_range=[-.024, 0], context_padding=.012)
 
 
-def shield(doc, slots, skins, coolant, add, fit):
+def shield(doc, slots, skins, coolant, add, fit, groups, table, repeat):
     outers, inners, studs = skins[:6], skins[6:12], skins[12:]
     assert len(outers) == len(inners) == len(studs)//2 == 6
     fasteners = dict(zip(outers, studs[::2])) | dict(zip(inners, studs[1::2]))
-    context = ["BP-267__001", *coolant]
+    context = [*groups["bp-267"], *coolant]
     for n, (title, goal, petals, half, lo, hi) in enumerate([
             ("Outer petals", "Lower each outer petal. Feed a stud into the driver and turn the black grip.",
              outers, 14.5, -.011, -.0086),
@@ -63,18 +63,19 @@ def shield(doc, slots, skins, coolant, add, fit):
             offsets[sid] = travel
             offsets[screw] = radial(15+k*30, -.18, -.4)
         command = "lock_outer" if n == 0 else "lock_inner"
-        lock = dict(op="operate", machine="bell_table", command=command,
-                    prioritize_when=dict(machine="bell_table", state=dict(stud=True)))
+        lock = dict(op="operate", machine=table, command=command,
+                    prioritize_when=dict(machine=table, state=dict(stud=True)))
+        pairs = sector_groups(pairs, repeat)
         add(title, goal, sum(pairs, []), [*map(fit, pairs), lock], context, offsets,
             fasten_first=fasteners,
-            detail=stud_section(doc, studs[n], f"BP-259__{n+1:03}", petals[0], centre))
+            detail=stud_section(doc, studs[n], groups["bp-259"][n], petals[0], centre))
         context = context + petals
 
 
-def ribs(doc, slots, pieces, shield, add, fit):
+def ribs(doc, slots, pieces, groups, add, fit):
     first = doc["sources"][pieces[0]]
     doc["parts"]["bp-274"]["handling"] = HANDLING["BP-274"]
-    stud_ids = [sid for sid in shield if slots[sid]["accepts"]=="bp-273"]
+    stud_ids = groups["bp-273"]
     offsets = {}
     for i, rib in enumerate(pieces):
         a = 30*i
@@ -84,10 +85,10 @@ def ribs(doc, slots, pieces, shield, add, fit):
                           approach=dict(start=offsets[rib], above=radial(a, .001, -.025),
                                         hook=radial(a, .001, -.004), slide=.30, lower=.47, duration=.55))
     add("Ribs", "Hook each rib under the large hoop and rock the foot over the ring.",
-        pieces, [fit(pieces)], ["BP-267__001", "BP-265__001","BP-265__002"], offsets)
+        pieces, [fit(pieces)], groups["bp-267"]+groups["bp-265"], offsets)
 
 
-def lips(doc, slots, pieces, ribs, add, fit):
+def lips(doc, slots, pieces, ribs, add, fit, ring):
     lips, screws = pieces[:6], pieces[6:]
     first = doc["sources"][lips[0]]
     doc["parts"]["bp-275"]["handling"] = HANDLING["BP-275"]
@@ -123,7 +124,7 @@ def lips(doc, slots, pieces, ribs, add, fit):
         key = sid+"__approach"
         doc["sources"][key] = dict(doc["sources"][sid])
         detail = dict(title="H-08025", sources=[sid, key], offsets={key: [0, -.12, 0]},
-                      context=[lid, "BP-267__001"], direction=radial(axis+90, 1, -.3), up=[0, -1, 0],
+                      context=[lid, ring], direction=radial(axis+90, 1, -.3), up=[0, -1, 0],
                       clip_axis=radial(axis+90, 1), clip_range=[-.034, 0], context_padding=.038)
         add(title, goal, sum(groups, []), list(map(fit, groups)), [*ribs, *lips[:3*n]], offsets, detail=detail,
             fasten_first=fasteners)

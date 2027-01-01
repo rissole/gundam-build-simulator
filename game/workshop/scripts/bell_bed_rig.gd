@@ -21,7 +21,8 @@ var off: Material
 var green: Material
 var bars := []
 var slides := []
-var stops := []
+var stops := {"R":[],"L":[]}
+var remote_side := "R"
 
 func build(game: Node, platform: Node3D) -> void:
 	var scene := (load(Kit.DIR+MODEL+".glb") as PackedScene).instantiate()
@@ -85,10 +86,9 @@ func _solids() -> void:
 				var shoe := _box(spring.to_global(Vector3(-.044,-.04,0)),Vector3(.17,.080,.085))
 				shoe.basis = spring.global_basis
 				slides.append([shoe,shoe.position,half])
-				if side=="R":
-					var stop := BoxShape3D.new()
-					stop.size = Vector3(.09,.14,.25)
-					stops.append({"shape":stop,"transform":spring.global_transform.translated_local(Vector3(-.105,.03,0))})
+				var stop := BoxShape3D.new()
+				stop.size = Vector3(.09,.14,.25)
+				stops[side].append({"shape":stop,"transform":spring.global_transform.translated_local(Vector3(-.105,.03,0))})
 	_box(Vector3(.207,.730,2.90),Vector3(.143,.34,.143))
 	_box(Vector3(2.102,.630,2.886),Vector3(.602,.1,.095))
 
@@ -135,7 +135,7 @@ func pose(side: String, loaded: bool, progress: float, angle: float, rolling: bo
 	var retract := clampf((opening-.15)/.85,0,1)
 	_turn("Catch_"+side,Vector3.RIGHT,OPEN*retract)
 	_shift("Index_"+side,Vector3.RIGHT*.014*clampf(opening/.15,0,1))
-	if side=="R":grip.rotation.x = OPEN*retract
+	if side==remote_side:grip.rotation.x = OPEN*retract
 	for i in 3:
 		var mark := side+str(i)
 		_shift("Spring_"+mark,Vector3.UP*(0.0 if loaded else .002))

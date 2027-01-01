@@ -482,4 +482,7 @@ for source, labels in {**PARTS, **legs.PARTS, **chest.PARTS, **head.PARTS, **cor
 STAGED["crane_controls_hatch_test"] = "hatch_frame"
 STAGED["deep_aisles_input_hoops_test"] = "booster_bell_hoops"
 STAGED["chamber_turnover_rings_test"] = "booster_over"
+STAGED["bell_table_second_test"] = STAGED["bell_ride_second_test"] = "booster_bell_second"
+STAGED["bell_lower_ride_second_test"] = "booster_bell_mouth_second"
+STAGED["bell_turnover_second_test"] = STAGED["bell_seal_second_test"] = "booster_bell_turn_second"
 STAGED["hip_rig_cue_waist_test"] = "hip_waist"

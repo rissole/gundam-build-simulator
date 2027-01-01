@@ -42,7 +42,7 @@ func _needed(build: String) -> Dictionary:
 	var result := {}
 	for sid in slots:
 		if not _allowed(build).is_empty() and sid not in _allowed(build) or slots[sid].has("assembly"):continue
-		if sid in racked and game.model.items[sid].location.begins_with("support:plate_rack_"):continue
+		if sid in racked and game.model.items[sid].location==game.part_defs[sid].location:continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 

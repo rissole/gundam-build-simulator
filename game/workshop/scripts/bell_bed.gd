@@ -8,10 +8,13 @@ const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Target = preload("res://scripts/rig_target.gd")
 const Arrows = preload("res://scripts/way_arrows.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
-const BELL := "booster_bell_1"
-const TRIP := "bell_over_1"
-const BERTH := "support:bell_bed_1"
-const SEAL := "BP-276__001"
+var common: Node
+var suffix := ""
+var side := "R"
+var BELL := "booster_bell_1"
+var TRIP := "bell_over_1"
+var BERTH := "support:bell_bed_1"
+var SEAL := "BP-276__001"
 const LABELS := {"rise":"Raise the cradle","pin":"Pin the crossbars","lock":"Lock the catches","lap":"Turn the bell one lap"}
 const RESULTS := {"rise":"raised","pin":"pinned","lock":"locked","lap":"proved"}
 const RISE_TIME := 4.0
@@ -30,9 +33,9 @@ var catch_progress := 0.0
 var angle := 0.0
 var wrong_way := false
 var raised: bool:
-	get:return height==1.0
+	get:return common.raised if common!=null else height==1.0
 var pinned: bool:
-	get:return pins==1.0
+	get:return common.pinned if common!=null else pins==1.0
 var locked: bool:
 	get:return catch_progress==1.0
 var proved: bool:
@@ -49,40 +52,58 @@ var envelope: CylinderShape3D
 var envelope_at: Transform3D
 var way := ""
 
+func configure_second(shared: Node) -> void:
+	common = shared
+	suffix = "_2"
+	side = "L"
+	BELL = "booster_bell_2"
+	TRIP = "bell_over_2"
+	BERTH = "support:bell_bed_2"
+	SEAL = "BP-276__002"
+
 func setup(workshop: Node, crane: Node) -> void:
 	game = workshop
-	equipment_id = "bell_bed"
+	equipment_id = "bell_bed"+suffix
 	click_operates = false
 	if crane==null or not game.model.assemblies.has(BELL) or not crane.tasks.has(TRIP):return
 	seat = Layout.authored_pose(crane.tasks[TRIP].receiver_pose)
 	ride = crane.ride
-	bed = Rig.new()
-	add_child(bed)
-	bed.build(game,ride.platform)
+	if common==null:
+		bed = Rig.new()
+		add_child(bed)
+		bed.build(game,ride.platform)
+		EquipmentButton.set_hold_handler(bed.parts.RiseCap,_hold.bind("rise"))
+		EquipmentButton.set_hold_handler(bed.grip,_hold_catches)
+	else:bed = common.bed
 	hardware = [bed.body.get_rid()]
-	EquipmentButton.set_hold_handler(bed.parts.RiseCap,_hold.bind("rise"))
-	EquipmentButton.set_hold_handler(bed.grip,_hold.bind("lock"))
 	ghost = Target.new(game.runtime)
 	add_child(ghost)
 	arrows = Arrows.new()
 	add_child(arrows)
 	arrows.setup(game.runtime)
-	bed.pose("L",false,0,0,false)
 	_restore_pose()
 	crane.changed.connect(_follow)
 	_follow()
 
-func _turnover() -> Node:return game.equipment.get_equipment("bell_turnover")
+func _turnover() -> Node:return game.equipment.get_equipment("bell_turnover"+suffix)
+
+func _hold_catches(down: bool, delta: float) -> void:
+	var saddle: Node = self if bed.remote_side=="R" else game.equipment.get_equipment("bell_bed_2")
+	saddle._hold(down,delta,"lock")
 
 func _follow() -> void:
-	bed.remote.visible = ride.crane.task==TRIP and ride.visible
-	if height==0 and not armed and _engines_clear():
+	if common==null:
+		bed.remote.visible = ride.crane.task in [TRIP,"bell_over_2"] and ride.visible
+		bed.remote_side = "L" if ride.crane.task=="bell_over_2" else "R"
+	if common==null and height==0 and not armed and _engines_clear():
 		armed = true
 		bed.press(false,true)
 	var seated := _landed()
-	if active==seated:return
+	if active==seated:
+		if bed.remote_side==side and bed.remote.visible:bed.pose(side,active,catch_progress,angle,false)
+		return
 	active = seated
-	bed.pose("R",active,catch_progress,angle,false)
+	bed.pose(side,active,catch_progress,angle,false)
 
 func _landed(model: AssemblyModel = null) -> bool:
 	var state: AssemblyModel = model if model!=null else game.model
@@ -104,11 +125,11 @@ func receiving_error(uid: String = "", destination: String = "") -> String:
 	if not raised:return ask("rise",LABELS.rise)
 	if not pinned:return ask("pin",LABELS.pin)
 	if ride!=null and ride.carrying() and ride.crane.task==TRIP and not _turnover().oriented():
-		return Refusal.to("bell_turnover",_turnover().next_axis(),"Turn the bell")
+		return Refusal.to("bell_turnover"+suffix,_turnover().next_axis(),"Turn the bell")
 	return ""
 
 func support_secured(uid: String = "", model: AssemblyModel = null, state: Dictionary = {}) -> bool:
-	return uid in ["",BELL] and _landed(model) and state.get("pins",pins)==1.0 and state.get("catch_progress",catch_progress)==1.0
+	return uid in ["",BELL] and _landed(model) and (common!=null or state.get("pins",pins)==1.0) and state.get("catch_progress",catch_progress)==1.0
 
 func retention_error(_uid: String = "") -> String:return "" if support_secured() else ask("lock",LABELS.lock)
 func reacquire_error(_uid: String = "") -> String:return Refusal.FITTED if catch_progress>0.0 else ""
@@ -121,17 +142,17 @@ func _cap() -> Vector3:
 func _grip() -> Vector3:return bed.grip.to_global(Vector3.UP*.052)
 
 func _rim(bearing: int, travel: float = 0.0) -> Vector3:
-	return bed.parts.Mouth_R.global_transform*Vector3(.856,.0465,0).rotated(Vector3.UP,bearing*PITCH+travel)
+	return bed.parts["Mouth_"+side].global_transform*Vector3(.856,.0465,0).rotated(Vector3.UP,bearing*PITCH+travel)
 
 ## Each BP-275 has four hand openings. Take the one at the south face
 ## until the hand is released, then offer the one that just came round.
 func _nearest() -> int:
 	if start>=0:return opening
-	var south: Vector3 = bed.parts.Mouth_R.global_basis.inverse()*Vector3.BACK
+	var south: Vector3 = bed.parts["Mouth_"+side].global_basis.inverse()*Vector3.BACK
 	return posmod(roundi((atan2(-south.z,south.x)-angle)/PITCH),24)
 
 func _lip(index: int) -> Node3D:
-	var sid := "BP-275__%03d"%(1+floori(index/4.0))
+	var sid := "BP-275__%03d"%((1 if side=="R" else 7)+floori(index/4.0))
 	if not is_instance_valid(lips.get(sid)) or lips[sid].is_queued_for_deletion():
 		for part in game.assembly_node(BELL).get_children():
 			if part is MeshInstance3D and not part.is_queued_for_deletion() and str(part.get_meta("slot_id","")).begins_with("BP-275__"):
@@ -142,12 +163,13 @@ func _lip(index: int) -> Node3D:
 func controls() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	if bed==null or (height==0 and not _engines_clear()):return entries
-	entries.append(control_entry(bed.parts.RiseCap,"rise","Cradle",.09,
-		{"point":_cap(),"verb":"Raise","stands":true,"allowed":[bed.body]}))
-	if raised:
+	if common==null:
+		entries.append(control_entry(bed.parts.RiseCap,"rise","Cradle",.09,
+			{"point":_cap(),"verb":"Raise","stands":true,"allowed":[bed.body]}))
+	if common==null and raised:
 		entries.append(control_entry(bed.parts.PullGrabHandle,"pin","Crossbars",.09,
 			{"point":bed.parts.PullHand.global_position,"input":"drag","drag_verb":"Pin","allowed":[bed.body]}))
-	if bed.remote.visible:
+	if bed.remote.visible and ride.crane.task==TRIP:
 		entries.append(control_entry(bed.grip,"lock","Catches",.095,
 			{"point":_grip(),"verb":"Lock","stands":true,"allowed":[ride.body]}))
 	if locked and _landed():
@@ -178,7 +200,7 @@ func action_error(action: String) -> String:
 			if not locked:return ask("lock",LABELS.lock)
 			if not _turnover().clear_of_bed():return Refusal.crane(Refusal.RAISE_CRANE)
 			if not _sealed():return "Fit BP-276"
-			if not game.equipment.get_equipment("bell_table").fit.active.is_empty():return Refusal.MOVING
+			if not game.equipment.get_equipment("bell_table"+suffix).fit.active.is_empty():return Refusal.MOVING
 			var platform: Node = game.equipment.get_equipment("mobile_platform")
 			if platform!=null:
 				if platform.height>platform.spec.heights[0]+.001:return Refusal.machine("mobile platform","Lower the platform")
@@ -193,7 +215,7 @@ func _hold(down: bool, _delta: float, action: String) -> void:
 		moving = false
 		blocked_reason = ""
 		if action=="rise":bed.press(false,true)
-		if action=="lap":bed.pose("R",true,catch_progress,angle,false)
+		if action=="lap":bed.pose(side,true,catch_progress,angle,false)
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or not action_error(action).is_empty():return
@@ -230,7 +252,7 @@ func physics(delta: float) -> void:
 		blocked_reason = Refusal.OTHER_WAY if wrong_way else action_error(action)
 		if blocked_reason.is_empty():_advance(action,delta)
 	if action=="rise":bed.press(moving,true)
-	if action=="lap":bed.pose("R",true,catch_progress,angle,moving)
+	if action=="lap":bed.pose(side,true,catch_progress,angle,moving)
 	if not way.is_empty():refresh_ghost()
 
 func _advance(action: String, delta: float) -> void:
@@ -255,7 +277,7 @@ func _advance(action: String, delta: float) -> void:
 			blocked_reason = _clearance("lock")
 			if blocked_reason.is_empty():
 				catch_progress = move_toward(catch_progress,1.0,delta/.7)
-				bed.pose("R",true,catch_progress,angle,false)
+				bed.pose(side,true,catch_progress,angle,false)
 		"lap":
 			if start<0:return
 			var next := move_toward(angle,want,delta*SPEED)
@@ -272,7 +294,7 @@ func _clearance(action: String) -> String:
 	var ignored: Array[RID] = hardware.duplicate()
 	var shapes: Array
 	if action=="lock":
-		shapes = bed.stops
+		shapes = bed.stops[side]
 		MotionSweep.collect_rids(game.assembly_node(BELL),ignored)
 	else:
 		var bands := [[1.20,1.48],[2.71,2.98]] if action=="rise" else [[1.20,2.98]]
@@ -393,6 +415,7 @@ func refresh_ghost() -> void:
 	if not ready:ghost.material.set_shader_parameter("glow_color",Marker.AMBER)
 
 func capture() -> Dictionary:
+	if common!=null:return {"catch_progress":catch_progress,"turn":angle/TAU}
 	return {"height":height,"span":span,"pins":pins,"catch_progress":catch_progress,"turn":angle/TAU}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -401,17 +424,18 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	for key in capture():
 		if not data.get(key) is float and not data.get(key) is int:return bad
 		if not is_finite(data[key]) or data[key]<0 or data[key]>1:return bad
-	if data.span>0 and data.height<1 or data.pins>0 and data.span<1:return bad
+	if common==null and (data.span>0 and data.height<1 or data.pins>0 and data.span<1):return bad
 	if bed!=null:
-		if _landed(candidate) and data.pins<1:return bad
+		if common==null and data.pins<1 and (_landed(candidate) or (candidate!=null and candidate.assemblies.booster_bell_2.location=="support:bell_bed_2")):return bad
 		if data.catch_progress>0 and not _landed(candidate):return bad
 		if data.turn>0 and (data.catch_progress<1 or not _sealed(candidate)):return bad
 	return []
 
 func apply(data: Dictionary) -> void:
-	height = data.height
-	span = data.span
-	pins = data.pins
+	if common==null:
+		height = data.height
+		span = data.span
+		pins = data.pins
 	catch_progress = data.catch_progress
 	angle = data.turn*TAU
 	_restore_pose()
@@ -427,18 +451,20 @@ func _restore_pose() -> void:
 	envelope = null
 	if bed==null:return
 	active = _landed()
-	bed.deploy(height,span,pins)
-	armed = height>0 or _engines_clear()
-	bed.press(false,armed)
-	bed.pose("R",active,catch_progress,angle,false)
+	if common==null:
+		bed.deploy(height,span,pins)
+		armed = height>0 or _engines_clear()
+		bed.press(false,armed)
+	bed.pose(side,active,catch_progress,angle,false)
 	_place()
 
 ## Stage jumps and manual walks only. Landing belongs to the crane.
 func set_stage(command: String) -> void:
-	height = 1.0
-	if command!="rise":
-		span = 1.0
-		pins = 1.0
+	if common==null:
+		height = 1.0
+		if command!="rise":
+			span = 1.0
+			pins = 1.0
 	if command in ["lock","lap"] and _landed():catch_progress = 1.0
 	if command=="lap" and locked and _sealed():angle = TAU
 	_restore_pose()

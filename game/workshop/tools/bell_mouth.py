@@ -6,9 +6,9 @@ import bell_crane as crane
 STAGE, TITLE = "booster_bell_mouth", "Lower bell ring"
 
 
-def mouth(doc, slots, pieces, hoops, add, fit, trip, moves, move):
+def mouth(doc, slots, pieces, hoops, add, fit, trip, moves, move, owner, table):
     seal, ring, *wedges = pieces
-    assert ring == crane.LOWER and len(wedges) == 12
+    assert len(wedges) == 12
     nuts = [sid for sid in hoops if slots[sid]["accepts"] == "n-10"]
     doc["parts"]["bp-266"]["handling"] = HANDLING["BP-266"]
     slots[seal].update(requires=nuts, render="separate", target_offset=[0, 0, .786], sight_depth=.03,
@@ -23,13 +23,12 @@ def mouth(doc, slots, pieces, hoops, add, fit, trip, moves, move):
         inward[sid] = radial(i*30+15, -1)
     moves["wedges"] = dict(how="tap", pieces=wedges, name="Wedge", far=.12, outs=inward,
                             grip=radial(15, -.023), near=.04, refresh_contact=True)
-    home = dict(op="operate", machine="bell_table", command="home", hide_when_met=True,
-                completed_by=dict(any=[dict(machine="bell_table", state=dict(home=True)),
-                                       dict(owner=crane.BELL, slot=ring)]))
+    home = dict(op="operate", machine=table, command="home", hide_when_met=True,
+                completed_by=dict(any=[dict(machine=table, state=dict(home=True)), dict(owner=owner, slot=ring)]))
     add("Lower ring", "Move the parts trolley clear. Fit the seal from the mobile platform, then land the ring.",
         [seal, ring], [fit([seal]), home, *trip(ring)], hoops,
         {seal: [0, -.30, 0], ring: [0, -.50, 0]}, machine_scope=dict(service_crane=dict(task=crane.TASK[ring])),
-        completed_by=dict(all=[dict(owner=crane.BELL, slot=ring), trip(ring)[-1]["completed_by"]]))
+        completed_by=dict(all=[dict(owner=owner, slot=ring), trip(ring)[-1]["completed_by"]]))
     add("Wedges", "Turn the rim to bring each tongue close. Tap a wedge out through each slot.",
         wedges, [fit(wedges), move("wedges")], [ring],
         {sid: radial(i*30+15, -.12) for i, sid in enumerate(wedges)})
@@ -38,9 +37,9 @@ def mouth(doc, slots, pieces, hoops, add, fit, trip, moves, move):
 FILL_STAGE, FILL_TITLE = "booster_bell_fill", "Bell coolant"
 
 
-def coolant(slots, pieces, mouth, add, fit):
+def coolant(slots, pieces, mouth, add, fit, table):
     inlet, vent, valve = pieces
-    proof = dict(machine="bell_table", state=dict(filled=True))
+    proof = dict(machine=table, state=dict(filled=True))
     for sid in pieces:
         slots[sid].update(render="separate", sight_depth=.02,
                           target_offset=[0, -.03 if sid == valve else -.0125, 0],
@@ -49,7 +48,7 @@ def coolant(slots, pieces, mouth, add, fit):
     slots[valve].update(requires=mouth[2:])
     for sid in (inlet, vent):
         slots[sid].update(requires=[valve], requires_state=proof, state_refusal="Finish filling the bell")
-    pour = dict(op="operate", machine="bell_table", command="fill", completed_by=proof)
+    pour = dict(op="operate", machine=table, command="fill", completed_by=proof)
     add("Coolant", "Fit the relief valve. Hold the flask until the return runs clear, then fit both plugs.",
         [valve, inlet, vent], [fit([valve]), pour, fit([inlet, vent])], mouth[1:],
         {sid: [0, -.10, 0] for sid in pieces})

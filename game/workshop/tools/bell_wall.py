@@ -35,7 +35,29 @@ def profile(first):
     return result
 
 
-def wall(doc, slots, wall, seams, seal, add, fit):
+def sector_groups(pairs, opposite):
+    """Light either side on the repeat build without changing any prerequisite."""
+    if not opposite:
+        return pairs
+    half = len(pairs)//2
+    return [a+b for a, b in zip(pairs[:half], pairs[half:])]
+
+
+def sector_pages(pieces, screws, context, titles, travel, opposite, add, fit):
+    groups = sector_groups([[piece, screw] for piece, screw in zip(pieces, screws)], opposite)
+    per_page = len(groups)//len(titles)
+    offsets = {sid: radial(i*30+15, *motion) for ids, motion in zip((pieces, screws), travel)
+               for i, sid in enumerate(ids)}
+    for n, (title, goal) in enumerate(titles):
+        batch = groups[n*per_page:(n+1)*per_page]
+        shown = sum(batch, [])
+        # A piece on either page may need its fastener before the next pickup.
+        add(title, goal, shown, list(map(fit, batch)), context, {sid: offsets[sid] for sid in shown},
+            fasten_first=dict(zip(pieces, screws)))
+        context = context + shown[::2]
+
+
+def wall(doc, slots, wall, seams, seal, add, fit, repeat):
     panels, screws = wall[:len(seams)], wall[len(seams):]
     assert len(panels) == len(screws) == len(seams) == 12
     for i, (panel, screw, seam) in enumerate(zip(panels, screws, seams)):
@@ -52,16 +74,9 @@ def wall(doc, slots, wall, seams, seal, add, fit):
         shapes = profile(doc["sources"][parts[0]])
         for sid in parts:
             slots[sid]["collision_shapes"] = shapes
-    for n, (title, goal) in enumerate([
+    sector_pages(panels, screws, [seal], [
             ("Wall panels", "Stand each panel in the ring. Feed a screw into the driver over the rim."),
-            ("Close the wall", "Fit the remaining panels and screw down each foot.")]):
-        subset = range(n*6, n*6+6)
-        pairs = [[panels[i], screws[i]] for i in subset]
-        offsets = {panels[i]: radial(i*30+15, .18, -.12) for i in subset}
-        offsets.update({screws[i]: radial(i*30+15, -.16) for i in subset})
-        # The one clip may be holding any of the twelve, including one
-        # whose drawing is on the other page. Its screw frees the clip.
-        add(title, goal, sum(pairs, []), [fit(pair) for pair in pairs], [seal, *panels[:n*6]], offsets,
-            fasten_first=dict(zip(panels, screws)))
+            ("Close the wall", "Fit the remaining panels and screw down each foot.")],
+        ((.18, -.12), (-.16,)), repeat, add, fit)
     add("Seams", "Snap a strip over each pair of folded edges.", seams, [fit(seams)], panels,
         {sid: radial(i*30, .16) for i, sid in enumerate(seams)})

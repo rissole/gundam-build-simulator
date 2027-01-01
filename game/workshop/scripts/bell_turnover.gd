@@ -5,8 +5,10 @@ const Yoke = preload("res://scripts/bell_yoke.gd")
 const Target = preload("res://scripts/rig_target.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Ring = preload("res://scripts/rig_ring.gd")
-const BELL := "booster_bell_1"
-const TRIP := "bell_over_1"
+var suffix := ""
+var berth := "support:bell_bed_1"
+var BELL := "booster_bell_1"
+var TRIP := "bell_over_1"
 const LABELS := {"grip":"Pull the jaw bar","roll":"Roll the bell over","slew":"Select the right cradle","rake":"Turn the rake wheel","clear":"Lift the frame clear"}
 const NAMES := {"grip":"Jaw bar","roll":"Roll pins","slew":"Cradle selector","rake":"Rake wheel"}
 const VERBS := {"grip":"Pull","roll":"Haul","slew":"Select","rake":"Turn"}
@@ -28,9 +30,15 @@ var attached := false
 var opening := false
 var moving := false
 
+func configure_second(_shared: Node) -> void:
+	suffix = "_2"
+	berth = "support:bell_bed_2"
+	BELL = "booster_bell_2"
+	TRIP = "bell_over_2"
+
 func setup(workshop: Node, crane: Node) -> void:
 	game = workshop
-	equipment_id = "bell_turnover"
+	equipment_id = "bell_turnover"+suffix
 	click_operates = false
 	if crane==null or not crane.tasks.has(TRIP) or not game.model.assemblies.has(BELL):return
 	ride = crane.ride
@@ -53,12 +61,12 @@ func _follow() -> void:
 	if attached and ride.crane.attached_count()==0 and (ride.docked() or _landed()):opening = true
 	attached = ride.crane.attached_count()>0
 
-func _landed() -> bool:return game.model.assemblies[BELL].location=="support:bell_bed_1"
+func _landed() -> bool:return game.model.assemblies[BELL].location==berth
 func can_lock() -> bool:
 	return ride!=null and ride.crane.task==TRIP and ride.crane.attached_count()==4 and _landed() and oriented() and ride.crane.motion.is_empty()
 
 func clear_of_bed() -> bool:
-	if not _landed() or not game.equipment.get_equipment("bell_bed").locked:return false
+	if not _landed() or not game.equipment.get_equipment("bell_bed"+suffix).locked:return false
 	if ride==null or ride.crane.task!=TRIP:return true
 	if ride.crane.attached_count()>0 or grip!=0:return false
 	return yoke.global_position.y>=CLEAR-.001 or _aside(ride.crane._beam_pose())
@@ -113,7 +121,7 @@ func refresh_rig() -> void:
 	if yoke==null or ride.crane.task!=TRIP:return
 	var crane: Node = ride.crane
 	var axis: Vector3 = crane.beam.global_position+Vector3.DOWN*ABOVE
-	yoke.pose(axis,_angles(Vector3(roll,slew,rake)),grip,notch,rake)
+	yoke.pose(axis,_angles(Vector3(roll,slew,rake)),grip,notch if stop.x<0 else -notch,rake)
 	for index in crane.required_ends:
 		var id: String = crane.END_IDS[index]
 		var contact: Vector3 = axis+crane.points[index]
@@ -197,7 +205,7 @@ func action_error(action: String) -> String:
 	if _landed() or oriented() or get(action)==1:return "Already there"
 	if ride.crane.attached_count()==0:return Refusal.to("service_crane","ride:magnets","Engage the magnets") if grip==1 else ask("grip",LABELS.grip)
 	if not turn_ready():return Refusal.to("service_crane","ride:operate",Refusal.RAISE_CRANE)
-	if action!=next_axis():return ask(next_axis(),LABELS[next_axis()])
+	if action!=next_axis():return ask(next_axis(),command_label(next_axis()))
 	return ""
 
 func _hold(down: bool, _delta: float, action: String) -> void:
@@ -261,7 +269,9 @@ func physics(delta: float) -> void:
 	ride.crane._refresh()
 
 func manual_commands() -> Array:return LABELS.keys()
-func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
+func command_label(action: String, _task: String = "") -> String:
+	if action=="slew" and suffix=="_2":return "Select the left cradle"
+	return LABELS.get(action,"")
 func manual_effect(objective: Dictionary) -> Dictionary:return {str(objective.command):true}
 func manual_state() -> Dictionary:
 	return {"grip":grip==1,"roll":roll==1,"slew":slew==1,"rake":rake==1,"clear":clear_of_bed()}

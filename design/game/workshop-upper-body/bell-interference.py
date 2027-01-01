@@ -1,4 +1,4 @@
-"""BP12. Read-only sweeps for the active bell layout and exported turnover rig.
+"""BP13. Read-only sweeps for the active bell layout and exported turnover rig.
 
 Run python3 -B design/game/workshop-upper-body/bell-interference.py.
 Boxes are (x0, x1, y0, y1, z0, z1) in world metres. A positive separation is
@@ -242,21 +242,16 @@ def flights(layout, scene, pads, waiting):
     crane = layout["crane"]
     for (unit, family), (uid, shape) in list(pads.items()):
         del pads[unit, family]
-        source = f"{family}__001"
-        spec = bell_crane.geometry(source, rig.SEATS)
-        x, _, z = lip.PADS[unit][family]
-        start = (x, spec["source_pose"]["position"][1], z)
-        end = (lip.TURN[0], spec["receiver_pose"]["position"][1], lip.TURN[2])
-        route = lip.flight(start, end)["route_positions"]
-        ride = crane["ride"]["routes"][bell_crane.TASK[source]]
-        if unit == 1:
-            actual = crane["tasks"][bell_crane.TASK[source]]
-            assert actual["route_positions"] == route
-            assert all(actual[k] == v for k, v in spec.items()), uid
-            assert all(ride[k] == v for k,v in lip.rider(unit, family).items())
-        else:
-            assert rig.SEATS[uid]["position"] == rig.SEATS[source]["position"]
-            ride = dict(ride, **lip.rider(unit, family))
+        task = bell_crane.TASK[uid]
+        spec = crane["tasks"][task]
+        assert spec["source_support"] == bell_crane.RACK[uid]
+        assert spec["owner"] == bell_crane.BELLS[unit]
+        assert all(spec[k] == v for k, v in bell_crane.geometry(uid, rig.SEATS).items()), uid
+        start = spec["source_pose"]["position"]
+        end = spec["receiver_pose"]["position"]
+        route = spec["route_positions"]
+        ride = crane["ride"]["routes"][task]
+        assert all(ride[k] == v for k, v in lip.rider(unit, family).items())
         center, empty, loaded = rigging(spec, ride, spec["source_pose"]["rotation_degrees"])
         loaded.append(("load", move(shape, neg(start))))
         obstacles = scene+list(pads.values())+waiting[:unit-1]
@@ -757,17 +752,17 @@ def equipment(attachment, center, empty, dry, path):
 def check_trip(layout, unit, pivot, axis, stops):
     """Check the actual hold and vertical approach using the drawing's keyed seat."""
     crane = layout["crane"]
-    source = crane["tasks"][bell_crane.TASK[bell_crane.NECK]]["receiver_pose"]
+    source = crane["tasks"][bell_crane.TASK[bell_crane.NECKS[unit]]]["receiver_pose"]
     planned = bell_crane.turnover_geometry(unit, source)
-    if unit == 1:
-        spec = crane["tasks"][bell_crane.OVER]
-        assert all(spec[k] == v for k,v in planned.items())
-        assert spec["source_support"] == bell_crane.TABLE and spec["receiver_support"] == bell_crane.BED
-    assert planned["turn_degrees"] == stops
-    path = planned["pivot_route"]
-    for at, position, angles in zip(path, planned["route_positions"], planned["route_rotations"], strict=True):
+    spec = crane["tasks"][bell_crane.OVERS[unit]]
+    assert all(spec[k] == v for k, v in planned.items())
+    assert spec["source_support"] == bell_crane.TABLE and spec["receiver_support"] == bell_crane.BEDS[unit]
+    assert spec["owner"] == spec["load_uid"] == bell_crane.BELLS[unit]
+    assert spec["turn_degrees"] == stops
+    path = spec["pivot_route"]
+    for at, position, angles in zip(path, spec["route_positions"], spec["route_rotations"], strict=True):
         basis = zones.euler_basis(angles)
-        assert dist(plus(position, rig.kit._mv(basis, planned["pivot_local"])), at) < 1e-6
+        assert dist(plus(position, rig.kit._mv(basis, spec["pivot_local"])), at) < 1e-6
     assert dist(rig.kit._mv(basis, (0,1,0)), axis) < 1e-6
     assert dist(path[-1], pivot) < 1e-6
     assert path[0] == [lip.TURN[0], .950, lip.TURN[2]]
@@ -813,27 +808,27 @@ def operators(work, scene):
             sees(eye, target, scene)
 
 
-def seal_access(layout):
+def seal_access(layout, unit):
     """Check the near side of the open groove from a standing position over the rail."""
     doc = json.loads((zones.ASSETS/"boosters/bell.json").read_text())
-    bell = doc["assemblies"][bell_crane.BELL]
+    bell = doc["assemblies"][bell_crane.BELLS[unit]]
     seal, = [slot for slot in bell["slots"].values() if slot["accepts"] == "bp-276"]
     offset = plus(doc["sources"][seal["pose_source"]]["position"],
                   neg(doc["sources"][bell["frame_source"]]["position"]))
-    seat = layout["crane"]["tasks"][bell_crane.OVER]["receiver_pose"]
+    seat = layout["crane"]["tasks"][bell_crane.OVERS[unit]]["receiver_pose"]
     basis = zones.euler_basis(seat["rotation_degrees"])
     target = plus(seat["position"],rig.kit._mv(basis,plus(offset,seal["target_offset"])))
     raised = plus(target,rig.kit._mv(basis,seal["approach"]["start"]))
     mp = layout["workshop"]["mobile_platform"]
     deck = 1.4
     assert mp["heights"][0] < deck < mp["heights"][1]
-    x,z,_ = lip.STOPS[1]
+    x,z,_ = lip.STOPS[unit]
     eye = (x,deck+1.63,z)
     rail = z+mp["deck_size"][0]/2
     gap = min(eye[1]+(at[1]-eye[1])*(rail-z)/(at[2]-z)-deck-1.10 for at in (target,raised))
     reach = max(dist(eye,at) for at in (target,raised))
     assert reach < 2.35 and gap > MARGIN
-    print(f"Seal from deck {deck:.2f} m: reach {reach:.3f} m, sight above rail {gap*1000:.1f} mm")
+    print(f"Seal {unit} from deck {deck:.2f} m: reach {reach:.3f} m, sight above rail {gap*1000:.1f} mm")
 
 
 def turnover(layout, build, scene, attachment):
@@ -858,6 +853,12 @@ def turnover(layout, build, scene, attachment):
                        ("saddle bases", plan(lip.CRADLES, .62, .48))]
     spec = layout["crane"]["tasks"][bell_crane.OVER]
     ride = layout["crane"]["ride"]["routes"][bell_crane.OVER]
+    # The two attachments share hardware and rider position. Sweep only
+    # once at the table after checking the two generated rig definitions.
+    other = layout["crane"]["tasks"][bell_crane.OVERS[2]]
+    assert all(other[k] == spec[k] for k in ("magnetic_points", "handle_points", "spreader_points",
+                                             "rig_clearance", "source_pose", "park_position"))
+    assert ride == layout["crane"]["ride"]["routes"][bell_crane.OVERS[2]]
     assert ride["side"] == [0,0,1] and ride["offset"] == 2.60 and ride["standing"] == [-.30,0]
     assert not ride["seat_holds"] and ride["pickup_capture"]["height"] >= 1.25
     center, empty, attached = rigging(spec, ride, ZERO)
@@ -908,6 +909,14 @@ def turnover(layout, build, scene, attachment):
         fixed = attached+turning+[("turn sphere", box(ZERO, (2.68,)*3))]
         crossed = [high, (pivot[0],10.,z), above]
         swept = obstacles+waiting
+        if waiting:
+            # Repeat the boarding flight, capture square and descent with
+            # the proved first bell still on its right saddle.
+            attachment.sweep("second approach", [open_pose], waiting, approach)
+            attachment.sweep("second capture", [open_pose], waiting, capture)
+            attachment.sweep("second descent", [open_pose], waiting, [approach[-1],home])
+            sweep("second rider", attached, waiting, approach+[home], broad=False)
+            sweep("second rider", attached, waiting, capture, broad=False)
         target = attachment.data["target_yaw_rake_roll_degrees"][label.title()]
         route = check_trip(layout, len(waiting)+1, pivot, axis, target)
         placed = [attachment.pose(target, i)[0] for i in range(4)]
@@ -955,7 +964,8 @@ if __name__ == "__main__":
     layout, hip = zones.load()
     scene = game_scene(layout, hip)
     operators(layout["workshop"], scene)
-    seal_access(layout)
+    for unit in bell_crane.BELLS:
+        seal_access(layout, unit)
     pads = dict(stock())
     earlier(layout["crane"], [(n,q) for n,q in scene if n.startswith("bell_")]+list(pads.values()))
     mobile(layout["workshop"]["mobile_platform"], scene)
