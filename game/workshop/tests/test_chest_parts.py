@@ -41,15 +41,22 @@ def turned(q, p):
     return [p[k] + q[3] * t[k] + u[k] for k in range(3)]
 
 
-def crossings(faces, p, d=(.5377, .6123, .5796)):
-    """How many faces a line from p goes through: odd inside a closed solid."""
-    count = 0
+def crossings(faces, points, d=(.5377, .6123, .5796)):
+    """Count face crossings per ray. Parallel rays share each face's edges and determinant."""
+    counts = [0] * len(points)
     for a, b, c in faces:
-        e, f, s = ([v[k] - a[k] for k in range(3)] for v in (b, c, p)); h = cross(d, f); det = dot(e, h)
+        e, f = ([v[k] - a[k] for k in range(3)] for v in (b, c))
+        h = cross(d, f)
+        det = dot(e, h)
         if abs(det) < 1e-12: continue
-        g = cross(s, e); u, v = dot(s, h) / det, dot(d, g) / det
-        count += 0 <= u and 0 <= v and u + v <= 1 and dot(f, g) / det > 0
-    return count
+        for i, p in enumerate(points):
+            s = [p[k] - a[k] for k in range(3)]
+            u = dot(s, h) / det
+            if not 0 <= u <= 1: continue
+            g = cross(s, e)
+            v = dot(d, g) / det
+            counts[i] += 0 <= v and u + v <= 1 and dot(f, g) / det > 0
+    return counts
 
 
 class ChestParts(unittest.TestCase):
@@ -493,7 +500,16 @@ class ChestParts(unittest.TestCase):
         from chest_assembly_check import Chest, run
         lengths = {uid for uid, src in self.data["sources"].items() if src.get("line")}
         self.assertEqual(len(lengths), 9)
-        findings, checked = run(Chest(self.data), lambda job: job["uid"] in lengths)
+        # The checker builds triangle trees for every supplied source up front.
+        # Keep the full assembly order through the last cable and all its obstacles.
+        pages = self.data["order"]
+        cable_pages = [i for i, page in enumerate(pages) if lengths.intersection(page["slots"])]
+        # A cable fitted off the lift could have another job when carried onto it later.
+        if cable_pages and all(pages[i]["where"].startswith("lift") for i in cable_pages):
+            pages = pages[:cable_pages[-1] + 1]
+        sources = {uid: self.data["sources"][uid] for page in pages for uid in page["slots"]}
+        chest = Chest(dict(self.data, order=pages, sources=sources))
+        findings, checked = run(chest, lambda job: job["uid"] in lengths)
         self.assertEqual(checked, len(lengths))
         self.assertEqual(findings, [])
 
@@ -530,8 +546,9 @@ class ChestParts(unittest.TestCase):
             low, high = ([f(p[k] for face in faces for p in face) for k in range(3)] for f in (min, max))
             local = [turned([-q[0], -q[1], -q[2], q[3]], [p[k] - at[k] for k in range(3)]) for p in near]
             local = [p for p in local if all(low[k] <= p[k] <= high[k] for k in range(3))]
-            if local: crossed.add(uid)
-            inside = sum(crossings(faces, p) % 2 for p in local)
+            if not local: continue
+            crossed.add(uid)
+            inside = sum(count % 2 for count in crossings(faces, local))
             if inside: shut[uid] = inside
         self.assertEqual(shut, {}, "these stand in the cable's way")
         self.assertLessEqual({"CH-202__001", "CH-211__001", "CH-213__001", "CH-213__002", "CH-214__001", "CH-221__001"}, crossed, "it runs through all of these")
