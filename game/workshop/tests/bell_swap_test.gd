@@ -1,6 +1,7 @@
 extends "res://tests/bell_fittings_test.gd"
 ## From the second seated neck, the whole exchange or the first fitting.
 ## The first bell and each unrelated piece stay exactly where they were.
+const Refusal = preload("res://scripts/refusal.gd")
 const FIRST := "booster_bell_1"
 var table: Node
 var crane: Node
@@ -30,7 +31,53 @@ func run() -> void:
 		expect(game.model.assemblies[FIRST]==prior and game.assembly_node(FIRST).global_transform.is_equal_approx(first_pose),"The first bell stays indexed with the same pieces")
 	finish("BELL_SWAP")
 
+## The bare neck clears a player 90 cm from the axis. The lower ring of
+## the finished bell would pass through the same standing position.
+func too_close() -> void:
+	var feet := centre+Vector3.BACK*.90
+	await aim("beside the bare neck",centre,feet)
+	await aim("inside the future bell rim",table._swap_entry().point,feet)
+	var before: Dictionary = game.model.capture()
+	expect(game.player.is_on_floor() and game.target.get("action")=="swap" and not game.hud.refusal_tag.visible,"Aiming from 90 cm stays quiet "+told())
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(game.hud.refusal_tag.visible and toast()==Refusal.STEP_BACK and game.model.capture()==before and not table.flask.filled,"Step back on E without taking stock "+toast())
+	game.hud.toast_time = 0
+
+## Supply a dropped part held still across the future lower ring. The
+## loose seal must stay available for the cradle. The plate ring is used.
+func loose_stock() -> String:
+	var neck: Vector3 = game.slot_pose(BELL,table.lower_id).origin
+	game.components.collect("bp-276")
+	var seal: WorkshopPart = game.components.held_body
+	expect(seal!=null and table.action_error("swap")==Refusal.HANDS_FULL,"Put the seal down before exchanging")
+	if seal==null:return ""
+	game.components.drop()
+	seal.freeze = true
+	seal.global_transform = Transform3D(Basis.IDENTITY,neck+Vector3.RIGHT*.39)
+	await frames(4)
+	var before: Dictionary = game.model.capture()
+	expect(game.target.get("action")=="swap" and not game.hud.refusal_tag.visible,"The loose seal does not complain on aim")
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(game.hud.refusal_tag.visible and toast()==Refusal.IN_THE_WAY and game.model.capture()==before and not table.flask.filled,"A loose seal in the bell wall stops Swap without a debit "+toast())
+	seal.global_position = neck
+	await frames(3)
+	expect(table.action_error("swap").is_empty(),"The same seal fits inside the open bore")
+	game.components.collect("bp-276",false,seal.uid)
+	game.components.drop(true)
+	game.components.collect("bp-258")
+	var ring: WorkshopPart = game.components.held_body
+	if ring==null:return ""
+	game.components.drop()
+	ring.freeze = true
+	ring.global_transform = Transform3D(Basis.IDENTITY,neck+Vector3.RIGHT*.30)
+	await frames(4)
+	expect(table.action_error("swap").is_empty(),"A loose plate ring paid into the exchange clears the space")
+	return ring.uid
+
 func exchange_neck() -> void:
+	await too_close()
 	var feet := centre+Vector3.BACK*1.2
 	await aim("south of the second neck",centre,feet)
 	var entry: Dictionary = table._swap_entry()
@@ -54,7 +101,9 @@ func exchange_neck() -> void:
 	await frames(3)
 	expect(game.hud.refusal_tag.visible and model.capture()==short,"A shortage explains itself on E and consumes nothing "+toast())
 	expect(model.transfer_supported_item(ring,"crane_rigging",rack).is_empty(),"Restore the same ring to its pad")
+	game.hud.toast_time = 0
 	await frames(4)
+	var loose := await loose_stock()
 	driver.tap(KEY_E)
 	await frames(8)
 	var assembly: Dictionary = model.assemblies[BELL]
@@ -64,6 +113,7 @@ func exchange_neck() -> void:
 	for uid in model.items:
 		if model.items[uid]!=before.items[uid]:used[uid] = true
 	var debits: Array = assembly.history.map(func(row):return row.uid)
+	expect(loose in debits and not game.loose.has(loose),"Consume the exact loose plate ring and remove its body")
 	expect(used.size()==198 and debits.size()==used.size() and debits.all(func(id):return used.has(id)),"One debit per remaining seat and no unrelated changes "+str(used.size()))
 	expect(count-model.count_at("h-08025","bin")==30,"The cooling banks and lip take 30 shared screws")
 	for uid in [ring,table.lower_id]:
