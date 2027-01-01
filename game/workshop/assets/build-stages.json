@@ -1043,7 +1043,7 @@
       "title": "Lower bell ring",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Seal the tube ends, land the lower ring and drive the wedges."
+      "you_do": "Fit the seal over the tubes, land the lower ring and drive the wedges."
     },
     {
       "id": "booster_bell_fill",

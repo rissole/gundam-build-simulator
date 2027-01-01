@@ -157,6 +157,10 @@ func action_error(action: String) -> String:
 	var id := action.get_slice(":",1);var sid := action.get_slice(":",2)
 	if not engines.has(id) or not engines[id].home.has(sid) or not sid in _open(id,_command(id,sid)):return Refusal.FITTED
 	if engines[id].clips.has(sid) and engines[id].clips[sid].home[int(action.get_slice(":",3))] == 1.0:return Refusal.FITTED
+	# A released rim still has to reach its detent, even when blocked.
+	if id.begins_with("booster_bell_"):
+		var table: Node = game.equipment.get_equipment("bell_table")
+		if table!=null and table.moving:return Refusal.MOVING
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func request(action: String) -> String:

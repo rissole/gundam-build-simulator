@@ -10,7 +10,7 @@ Worktree `.claude/worktrees/BProute` on `swarm/BP7`, from `108e4df6d`. Stop befo
 
 ## Lower bell ring
 
-New stage 148 and chapter **Lower bell ring** (`./play.command -- --stage=booster_bell_mouth`). “Seal the tube ends, land the lower ring and drive the wedges.” Opens at STEP 1 OF 2 “Lower ring”. “Lower the seal over the tube ends from the mobile platform. Take the crane and land the ring.” STEP 2 OF 2 “Wedges”. “Turn the rim to bring each tongue close. Tap a wedge out through each slot.” New labels “BP-266 · Lower tube seal”, “BP-267 · Lower ring”, “BP-268 · Wedge”, “Wedge”, “Tap the wedges through”. New refusals “Fit BP-266”, “Return the lower ring to the rack.” and “Tap the wedges through.” Platform question for step 1 — can you see the seal and guide it over the tubes while raising the deck?
+New stage 148 and chapter **Lower bell ring** (`./play.command -- --stage=booster_bell_mouth`). Picker change “Seal the tube ends, land the lower ring and drive the wedges.” → “Fit the seal over the tubes, land the lower ring and drive the wedges.” Opens at STEP 1 OF 2 “Lower ring”. “Lower the seal over the tube ends from the mobile platform. Take the crane and land the ring.” STEP 2 OF 2 “Wedges”. “Turn the rim to bring each tongue close. Tap a wedge out through each slot.” New labels “BP-266 · Lower tube seal”, “BP-267 · Lower ring”, “BP-268 · Wedge”, “Wedge”, “Tap the wedges through”. New refusals “Fit BP-266”, “Return the lower ring to the rack.” and “Tap the wedges through.” Platform question for step 1 — can you see the seal and guide it over the tubes while raising the deck?
 
 Local evidence under `verification/BP7` in `make1.log` (38 stage checks), `pages.log` (11 data checks), `mouth3.log` (30 input checks), `lower1.log` (26 crane checks) and `cue7a.log` (10 objectives with 8 reloads). Timing warnings remain open for the 68 s input and 72 s cue runs. At 1 m I couldn't fit BP-266 from mid-deck. The .8 m deck near the rail worked. Vehicle positions supplied, E and Space for rise while carrying the seal. The cue walk's two candidate platform placements differ from the live deck input. Machine cues use the normal lamps and controls.
 
@@ -58,4 +58,38 @@ The lip section shows the access hole and its buried seat. On the 1 m deck the l
 
 B9–11 checks use the same isolated setup through Lower bell ring with added unopened stock (`append.py`, `stage9`). `make9a.log` passed 33 checks including Backpack delivery access. `pages9c.log` passed 14 page checks. In `pages9b.log` 13 layout and 3 text checks passed. The generator passed `python3 game/workshop/tools/author_bell.py --check`. The pre-fix grip in `skin3.log` stayed amber after aim. Refreshing the target during tool use gave green on aim and passed 37 shield input checks in `skin4.log`.
 
-Before `fasten_first` accepted arrays, starting BP-275__006 lit segment 004 and screws BP094–96 (`lip_before.log`). Now only BP100–102 light, then BP100 and BP102 after fitting the middle screw. `skin4.log` passed 35 lip checks including winding three screws on the final segment. Combined timing warning open (82.46 s). Next run both chapter cue walks, the stable manual checks, and supplied-boundary geometry snapshots.
+Before `fasten_first` accepted arrays, starting BP-275__006 lit segment 004 and screws BP094–96 (`lip_before.log`). Now only BP100–102 light, then BP100 and BP102 after fitting the middle screw. `skin4.log` passed 35 lip checks including winding three screws on the final segment. Combined timing warning open (82.46 s).
+
+## Cues through b11
+
+Local proof against `c201e49d5` in `cue9a.log` (66.3 s) and `cue11a.log` (80.6 s). Timing warnings open. Both walks loaded two saves. The first also touched the opening rib objective. Position counts are green samples against the lit target. The walk supplied the two lock rows after each run of six pairs. The input case used the grip on the first outer and final inner studs.
+
+| Chapter and objective | Fetch or machine | Result |
+| --- | --- | --- |
+| Shield 1.1 | BP-271, BP-273 | 2/2, live outer |
+| Shield 1.2 | BP-271, BP-273 | 2/2 |
+| Shield 1.3 | BP-271, BP-273 | 2/2 |
+| Shield 1.4 | BP-271, BP-273 | 2/2 |
+| Shield 1.5 | BP-271, BP-273 | 2/2 |
+| Shield 1.6 | BP-271, BP-273 | 2/2 |
+| Shield 1.7 | Stud driver | Amber → green, detent, reload |
+| Shield 2.1 | BP-272, BP-273 | 2/2 |
+| Shield 2.2 | BP-272, BP-273 | 2/2 |
+| Shield 2.3 | BP-272, BP-273 | 2/2 |
+| Shield 2.4 | BP-272, BP-273 | 2/2 |
+| Shield 2.5 | BP-272, BP-273 | 2/2 |
+| Shield 2.6 | BP-272, BP-273 | 2/2, live inner |
+| Shield 2.7 | Stud driver | Closed the seam, released ribs |
+| Lip 1.1 | BP-274 | 2/2, actual hook drop |
+| Lip 2.1 | BP-275, H-08025 | 3/3, segment and all three threads clicked |
+| Lip 2.2 | BP-275, H-08025 | 3/3 |
+| Lip 2.3 | BP-275, H-08025 | 3/3 |
+| Lip 3.1 | BP-275, H-08025 | 3/3 |
+| Lip 3.2 | BP-275, H-08025 | 3/3 |
+| Lip 3.3 | BP-275, H-08025 | 3/3, separate early choice verified |
+
+## Review fixes
+
+`67da61e62` names the single lower seal in the picker. A stable routine run passed 107 placement guidance, 616 objective, 1,652 walk and 79 completion assertions in `verification/regressions-20270101T223417.392756Z`. The earlier run had changed page test inputs and was discarded.
+
+The first review caught a strike accepted after letting go of the rim but before reaching the detent. Bell hand tools now refuse while the table turns, including a roller halted by a physical stop. `reverse1.log` passed 36 checks with a 79.7 s warning. A real short drag and a temporary roller stop each refused the mallet request. Clearing the roller let the table return. Three strikes with E drove the wedge and the complete stop reloaded. Next verify the changed geometry on the same inputs.
