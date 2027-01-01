@@ -1,0 +1,608 @@
+"""BP7. Read-only sweeps for the active bell layout and proposed BP5 turnover rig.
+
+Run python3 -B design/game/workshop-upper-body/bell-interference.py.
+Boxes are (x0, x1, y0, y1, z0, z1) in world metres. A positive separation is
+a lower bound. Straight sweeps cover the same volume on the unretained return.
+"""
+from collections import defaultdict
+from copy import deepcopy
+import importlib.util
+import json
+from math import atan2, ceil, cos, degrees, dist, hypot, inf, pi, radians, sin, sqrt, tan
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path[:0] = [str(HERE.parent/"rig-redesign"), str(ROOT/"game/workshop/tools")]
+import bell as rig
+import bell_crane
+import bell_flights
+import chest_racks
+import bell_lip_storage as lip
+import glb_io
+import workshop_zones as zones
+
+
+def script(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+study = script("placement", HERE/"bell-clearance.py")
+drawing = script("drawing", rig.PARTS/"bell.py")
+MARGIN = .001
+ZERO = (0., 0., 0.)
+plus = rig.plus
+records = defaultdict(dict)
+
+
+def neg(q):
+    return tuple(-x for x in q)
+
+
+def box(at, size):
+    return tuple(c+s*d/2 for c, d in zip(at, size) for s in (-1, 1))
+
+
+def span(points):
+    return tuple(x for v in zip(*points) for x in (min(v), max(v)))
+
+
+def move(q, a, b=None):
+    if b is None:
+        b = a
+    return tuple(q[2*i+j]+f(a[i], b[i]) for i in range(3) for j, f in enumerate((min, max)))
+
+
+def plan(rect, h, y=0):
+    a, b, c, d = rect
+    return a, b, y, h, c, d
+
+
+def floor(q):
+    return q[0], q[1], q[4], q[5]
+
+
+def rotate(q, basis):
+    return span(rig.kit._mv(basis, (x, y, z)) for x in q[:2] for y in q[2:4] for z in q[4:])
+
+
+def record(task, item, obstacle, distance, where):
+    if distance < records[task].get(obstacle, (inf,))[0]:
+        records[task][obstacle] = distance, item, tuple(round(v, 4) for v in where)
+
+
+def sweep(task, shapes, scene, path, broad=True):
+    # The top rope tracks the head in plan but always ends at 23 m.
+    for a, b in zip(path, path[1:]):
+        for item, shape in shapes:
+            x0, x1, y0, y1, z0, z1 = move(shape, a, b)
+            if item.endswith("top rope"):
+                y1 = 23.
+            for name, (l, r, bottom, top, near, far) in scene:
+                if broad and (l-x1 > 1 or x0-r > 1 or near-z1 > 1 or z0-far > 1):
+                    continue
+                gap = max(l-x1, x0-r, bottom-y1, y0-top, near-z1, z0-far)-MARGIN
+                if gap < records[task].get(name, (inf,))[0]:
+                    record(task, item, name, gap, a)
+
+
+def game_scene(layout, hip):
+    work = layout["workshop"]
+    # This study overlays both future cradles. The stepped rack and table
+    # are already live. Fail if the overlay would silently move a support.
+    def rack():
+        return {s["id"]: span(zones.world_box(s, work["groups"])) for s in work["solids"]
+                if s["solid"] and s["id"].startswith("bell_")}
+    before = rack()
+    units = study.overlay(layout, hip)
+    after = rack()
+    assert before.keys() == after.keys() and all(dist(before[k], after[k]) < 1e-6 for k in before)
+    assert json.loads((zones.ASSETS/"boosters/bell.json").read_text())["table"] == lip.TURN
+    # Replace the proxies with actual solids. Retain the empty foot rack,
+    # both gantry positions, the full lift shafts and the reserved frame.
+    del units["mobile_platform"]
+    del units["chamber_bed"]
+    for name in ("bell_table", "bell_rack"):
+        del units[name]
+    scene = [(name, plan(q, high, low)) for name, q, low, high in bell_flights.scenery(work, units)
+             if name not in ("service bed and carts", "gantry")]
+    # The gantry bands cover a moving wing, not a solid present throughout
+    # the flight. Use both stationary positions (workshop_access.frames_at).
+    # Keep the rear fold allowance. The front must not move past a cable.
+    for opened in (False, True):
+        groups = deepcopy(work["groups"])
+        for g in groups.values():
+            sign = 1 if g.get("side") == "left" else -1
+            if g.get("joint") == "wing" and opened:
+                g["rotation_degrees"][1] += sign*90
+            if g.get("joint") == "finger" and not opened:
+                g["position"][2] += sign*g["extension"]
+            if g.get("joint") == "gate" and not opened:
+                g["position"][0] += g["stow_x"]
+        for s in work["solids"]:
+            if s["solid"] and s["parent"] and s["parent"] not in ("crane_bridge", "crane_trolley"):
+                scene.append((s["id"], span(zones.world_box(s, groups))))
+    for band in work["access"]["lower_swing_bands"][2:]:
+        scene.append(("rear gantry", span((band["position"], plus(band["position"], band["size"])))))
+    scene.append(("hand trolley", plan(study.TROLLEY, 1.81)))
+    for i, (key, dz) in enumerate((("engine_bed", 0), ("engine_cart", -2.65), ("engine_cart", 0))):
+        data = work[key]
+        at = plus(data["origin"], (0, 0, dz))
+        for q in data["solids"]+data.get("pads", [])+data.get("rests", []):
+            scene.append((key+str(i), move(q, at)))
+        if i:
+            # engine_cart.gd lane width, height and depth per occupied cart.
+            scene.append(("engine"+str(i), move(box((0, 1.45, 0), (1.9, 2.85, 1.5)), at)))
+    for stand in work["parts_hall"]["stands"]:
+        scene.append((stand["id"], plan(zones.rect(stand["x"], stand["z"], stand["w"], stand["d"]), 2.15)))
+    return scene
+
+
+def models(name):
+    data, _ = glb_io.read(zones.ASSETS/(name+".glb"))
+    nodes = {n["name"]: n for n in data["nodes"]}
+
+    def bounds(name):
+        mesh = data["meshes"][nodes[name]["mesh"]]
+        return span(data["accessors"][p["attributes"]["POSITION"]][key]
+                    for p in mesh["primitives"] for key in ("min", "max"))
+    return nodes, bounds
+
+
+hook, mesh = models("crane-hook-platform")
+
+
+def deck(ride):
+    # crane_ride.gd _shape_at, _deck_transform and _configure_route.
+    x, _, z = ride["side"]
+    yaw = zones.euler_basis([0, degrees(atan2(-z, x)), 0])
+    offset, height = ride["offset"], ride["deck_y"]
+    top = ride.get("hook_above", .73)
+    for name, node in hook.items():
+        if not name.startswith("Collision_"):
+            continue
+        p = node["translation"]
+        size = node["scale"].copy()
+        if name != "Collision_HookBlock":
+            p = plus(p, (offset-2.8, height+1.2, 0))
+        else:
+            p = plus(p, (0, top, 0))
+        if name == "Collision_Floor":
+            p = plus(p, (0, (size[1]-.03)/2, 0))
+            size[1] = .03
+        yield name, rotate(box(p, size), yaw)
+    head_x = offset-.75-(mesh("FrontDrop")[1]-mesh("FrontDrop")[0])/2
+    y = hook["Header"]["translation"][1]+top
+    arm = move(mesh("Arm"), plus(hook["Arm"]["translation"], (0, top, 0)))
+    yield "arm", rotate((arm[0], head_x, *arm[2:]), yaw)
+    yield "hanger", rotate(move(mesh("Header"), (head_x, y, 0)), yaw)
+    for name in ("FrontDrop", "BackDrop"):
+        drop = move(mesh(name), plus(hook[name]["translation"], (head_x, y, 0)))
+        yield name, rotate((*drop[:2], height+mesh("Floor")[2], y, *drop[4:]), yaw)
+    # Enclose all seven standing spots at nominal standing height.
+    yield "rider", rotate(box((offset, height+.87, 0), (1.12, 1.74, 1.12)), yaw)
+
+
+def rigging(spec, ride, rotation):
+    basis = zones.euler_basis(rotation)
+    points = [rig.kit._mv(basis, p) for p in spec["magnetic_points"].values()]
+    center = [sum(axis)/len(points) for axis in zip(*points)]
+    center[1] = max(v[1] for v in points)+spec["rig_clearance"]
+    center = list(plus(center, rig.kit._mv(basis, spec.get("rig_center_offset", ZERO))))
+    center[1] = max(center[1], spec.get("rig_min_height", 0))
+    anchors = spec.get("spreader_points", [(x, 0, z) for x, _, z in points])
+    x0, x1, _, _, z0, z1 = span(anchors)
+    bar = box(ZERO, (x1-x0+.28, .18, z1-z0+.34))
+    empty = list(deck(ride))+[("bar", bar), ("top rope", box(ZERO, (.035, 0, .035)))]
+    attached = [(name, move(q, center)) for name, q in empty]
+    norm = rig.kit._mv(basis, spec.get("magnetic_normal", ZERO))
+    for point, anchor in zip(points, anchors):
+        magnet = plus(point, [v*.045 for v in norm])
+        end = plus(point, [v*.09 for v in norm])
+        attached.append(("magnet", box(magnet, (.12, .09, .12))))
+        # A rotated 25 mm square rope section projects at most 35.36 mm.
+        attached.append(("rope", move(box(ZERO, (.036,)*3), end, plus(center, anchor))))
+    return tuple(center), empty, attached
+
+
+def boarding(park, ride, target):
+    x, _, z = park
+    ox, _, oz = ride["side"]
+    beam = plus((x, 0, z), ride["boarding_offset"])
+    start = plus(beam, (-ox*ride["offset"], -ride["deck_y"], -oz*ride["offset"]))
+    # Empty approach in tests/kit/crane_ride_check.gd. Split the first
+    # diagonal into boxes that each contain the entire segment.
+    rise = (start[0], 7.5, start[2])
+    corner = (lip.TURN[0], 7.5, lip.TURN[2])
+    diagonal = [tuple(x+(y-x)*i/100 for x,y in zip(rise, corner)) for i in range(101)]
+    return [start, *diagonal, (-1.35, 7.5, corner[2]), (-1.35, 7.5, target[2]),
+            (target[0], 7.5, target[2]), target]
+
+
+def stock():
+    for unit, row in lip.PADS.items():
+        for family, pad in row.items():
+            uid = f"{family}__{unit:03d}"
+            src = rig.SEATS[uid]
+            # Registered part pose followed by the table half turn.
+            tris = rig.placed(src, str(ROOT/rig.REG["models"][src["model"]]))
+            q = span((x, -y, -z) for tri in tris for x, y, z in tri)
+            at = plus(pad, (0, -q[2], 0))
+            yield (unit, family), (uid, move(q, at))
+
+
+def flights(layout, scene, pads, waiting):
+    crane = layout["crane"]
+    for (unit, family), (uid, shape) in list(pads.items()):
+        del pads[unit, family]
+        source = f"{family}__001"
+        spec = bell_crane.geometry(source, rig.SEATS)
+        x, _, z = lip.PADS[unit][family]
+        start = (x, spec["source_pose"]["position"][1], z)
+        end = (lip.TURN[0], spec["receiver_pose"]["position"][1], lip.TURN[2])
+        route = lip.flight(start, end)["route_positions"]
+        ride = crane["ride"]["routes"][bell_crane.TASK[source]]
+        if unit == 1:
+            actual = crane["tasks"][bell_crane.TASK[source]]
+            assert actual["route_positions"] == route
+            assert all(actual[k] == v for k, v in spec.items()), uid
+            assert all(ride[k] == v for k,v in lip.rider(unit, family).items())
+        else:
+            assert rig.SEATS[uid]["position"] == rig.SEATS[source]["position"]
+            ride = dict(ride, **lip.rider(unit, family))
+        center, empty, loaded = rigging(spec, ride, spec["source_pose"]["rotation_degrees"])
+        loaded.append(("load", move(shape, neg(start))))
+        obstacles = scene+list(pads.values())+waiting[:unit-1]
+        # At b1/b2 the platform can be at parking or the previous cradle.
+        # At b7 it must be down and empty at the turntable.
+        mp = layout["workshop"]["mobile_platform"]
+        if unit == 1 and family != "BP-267":
+            a, _, b = mp["parking"]
+            location = zones.rect(a, b, *mp["size"])
+        else:
+            a, b, _ = lip.STOPS[int(family != "BP-267")]
+            location = zones.rect(a, b, *reversed(mp["size"]))
+        obstacles.append(("basket", plan(location, mp["heights"][0]+1.10)))
+        path = boarding(layout["workshop"]["crane"]["park"], ride, plus(start, center))
+        sweep(uid+" empty", empty, obstacles+[(uid, shape)], path)
+        rest = lip.rest(family, unit)
+        # Only the underside bears on its own pad. Include that pad again
+        # after lift-off. The final table contacts are checked on the meshes.
+        sweep(uid, loaded, [(n, q) for n, q in obstacles if n != rest], route[:2])
+        sweep(uid, loaded, obstacles, route[1:])
+        # Empty vertical withdrawal with the newly placed ring in the scene.
+        target = plus(end, center)
+        sweep(uid+" clear", empty, obstacles+[(uid, move(shape, plus(end, neg(start))))],
+              [target, plus(target, (0, 2.2, 0))])
+
+
+def radial(poly, x=0., y=0.):
+    # Distance from the given centre to the projection of a clipped face.
+    nearest, signs = inf, []
+    for a, b in zip(poly, poly[1:]+poly[:1]):
+        u, v = a[0]-x, a[1]-y
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        scale = dx*dx+dy*dy
+        t = min(1, max(0, -(u*dx+v*dy)/scale)) if scale else 0
+        nearest = min(nearest, hypot(u+t*dx, v+t*dy))
+        signs.append(u*dy-v*dx)
+    if min(signs) > 0 or max(signs) < 0:
+        return 0.
+    return nearest
+
+
+def guide_holes(build):
+    # Clip to the actual tube insertion depth, including the end of the
+    # seal. The axis offsets come from the drilling pattern, not a mesh fit.
+    # A vertical motion sweeps disks of the measured radii inside the holes.
+    axes = [drawing.pol(30*j+a, r)[:2] for j in range(12) for a, r, _ in drawing.foot]
+    tubes = [0.]*len(axes)
+    guides = {f: [inf]*len(axes) for f in ("BP-266", "BP-267")}
+    throat, tongue = inf, 0.
+    for uid, faces in rig.scene(build, {"BP-259", "BP-262", *guides}):
+        family = rig.SEATS[uid]["family"]
+        for face in faces:
+            corners = [(x, -z, -y) for x, y, z in face]
+            if max(v[2] for v in corners) < 1.34499:
+                continue
+            if family == "BP-259":
+                tongue = max(tongue, max((hypot(x, z) for x, z, _ in rig.slab(corners, 2, 1.34749, 2)), default=0.))
+                continue
+            if family == "BP-267":
+                throat = min(throat, radial(corners))
+            if family == "BP-262":
+                # Discard the bearing flange and keep the full swept end.
+                poly = rig.slab(corners, 2, 1.345005, 2)
+                for x, z, _ in poly:
+                    i = min(range(len(axes)), key=lambda j: dist((x, z), axes[j]))
+                    tubes[i] = max(tubes[i], dist((x, z), axes[i]))
+                continue
+            poly = rig.slab(corners, 2, 1.34499, 1.38501)
+            if not poly:
+                continue
+            x0, x1, z0, z1, _, _ = span(poly)
+            for i, (x, z) in enumerate(axes):
+                if x0-.012 < x < x1+.012 and z0-.012 < z < z1+.012:
+                    guides[family][i] = min(guides[family][i], radial(poly, x, z))
+    assert len(axes) == 72 and min(tubes) > .006 and tongue > .75
+    for family, clear in guides.items():
+        assert max(clear) < .012
+        for i, ((x, z), hole, tip) in enumerate(zip(axes, clear, tubes)):
+            record("b7 guides", family+f" hole {i+1}", family+" to tube", hole-tip, (x, z))
+    record("b7 guides", "BP-267", "BP-259 tongue", throat-tongue, lip.TURN)
+
+
+def convex(points):
+    def side(ordered):
+        result = []
+        for p in ordered:
+            while len(result) > 1:
+                a, b = result[-2:]
+                if (b[0]-a[0])*(p[1]-a[1]) > (b[1]-a[1])*(p[0]-a[0]):
+                    break
+                result.pop()
+            result.append(p)
+        return result[:-1]
+    ordered = sorted(set(points))
+    return side(ordered)+side(reversed(ordered))
+
+
+def platform(mp):
+    # mobile_work_platform.gd. The scissors stay inside the deck plan.
+    # Count the rear gate in both states and the visible side control cap.
+    nodes, mesh_bounds = models("mobile-platform")
+    width, length = mp["size"]
+    dx, dz = (v/2 for v in mp["deck_size"])
+    base = [(s*x, z) for s in (-1, 1) for x, z in
+            [(.5, -length/2), (width/2, -dz-.2), (width/2, dz), (dx, length/2)]]
+    for name, data in nodes.items():
+        if name.startswith("Wheel_"):
+            q = box(data["translation"], (.22, .26, .30))
+            base.extend((x, z) for x in q[:2] for z in q[4:])
+    base.extend((x, z) for x in (.64, .808) for z in (.93, 1.17))
+    cage = [(sx*dx, sz*dz) for sx in (-1, 1) for sz in (-1, 1)]
+    key = move(mesh_bounds("Operate"), nodes["Operate"]["translation"])
+    cage.extend((x, z) for x in key[:2] for z in key[4:])
+    # A player at the centre operating the deck, radius .26, height 1.70.
+    return [(convex(base), 0, .96, "chassis"), (convex(cage), mp["heights"][0]-.12,
+            mp["heights"][0]+1.10, "basket"), ([(x, z) for x, z in
+            ((-.26,-.26),(.26,-.26),(.26,.26),(-.26,.26))], mp["heights"][0],
+            mp["heights"][0]+1.74, "operator")]
+
+
+def mobile(mp, scene):
+    scene = scene+[("cradles", plan(lip.CRADLES, 2.62)),
+                   ("bell", plan(zones.rect(lip.TURN[0], lip.TURN[2], 1.724, 1.724), 1.826))]
+    body = platform(mp)
+    x, _, z = mp["parking"]
+    cross = 5.84-.63/tan(radians(12))
+    corner = 2.-1.25/tan(radians(15))
+    path = [(x, z, 0), (x, z, 90), (9.68, z, 90), (9.68, z, 0),
+            (9.68, 5.84, 0), (9.68, 5.84, 12), (9.05, cross, 12), (9.05, cross, 0),
+            (9.05, 2., 0), (9.05, 2., -15), (10.3, corner, -15), (10.3, corner, 0),
+            (10.3, .30, 0), lip.TURNOVER_PARK, *lip.STOPS]
+    # Straight translation sweeps a convex hull exactly. On a turn subtract
+    # half of each corner's maximum travel between samples. Include a full
+    # stop on every corner. Reversing requires the same space and time.
+    elapsed = 0.
+    for a, b in zip(path, path[1:]):
+        move_by = dist(a[:2], b[:2])
+        turn_by = radians(abs(a[2]-b[2]))
+        assert not (move_by and turn_by)
+        assert abs((b[0]-a[0])*cos(radians(a[2]))-(b[1]-a[1])*sin(radians(a[2]))) < 1e-6
+        speed, accel, brake = (pi/3, 4*pi/3, 2*pi) if turn_by else (mp["speed"], 2.4, 4.)
+        stroke = move_by+turn_by
+        ramp = .5/accel+.5/brake
+        peak = min(speed, sqrt(stroke/ramp))
+        elapsed += stroke/peak+peak*ramp
+        for polygon, bottom, top, name in body:
+            radius = max(hypot(*p) for p in polygon)
+            count = ceil(turn_by*radius/.01) if turn_by else 1
+            close = [(k, floor(q)) for k, q in scene if q[3] > bottom-MARGIN and q[2] < top+MARGIN and
+                     q[0] < max(a[0], b[0])+radius+1 and q[1] > min(a[0], b[0])-radius-1 and
+                     q[4] < max(a[1], b[1])+radius+1 and q[5] > min(a[1], b[1])-radius-1]
+            for i in range(count+1):
+                at = tuple(m+(n-m)*i/count for m, n in zip(a, b))
+                c, s = cos(radians(at[2])), sin(radians(at[2]))
+                p = [(at[0]+c*u+s*v, at[1]-s*u+c*v) for u,v in polygon]
+                if move_by:
+                    if i:
+                        break
+                    p = convex(p+[(x+b[0]-a[0], z+b[1]-a[1]) for x, z in p])
+                for key, q in close:
+                    gap = study.separation(p, q)-radius*turn_by/(2*count)-MARGIN
+                    record("platform "+name, name, key, gap, at)
+    # Raise to full height and lower at all three working stops.
+    for x, z, yaw in lip.STOPS:
+        low, high = mp["heights"]
+        cage = box(ZERO, (mp["deck_size"][1], 0, mp["deck_size"][0]))
+        sweep("raise basket", [("cage + operator", (*cage[:2], low-.12, high+1.74, *cage[4:]))],
+              scene, [(x, 0, z)]*2)
+    print(f"Drive to far stop and back {2*elapsed:.2f} s at nominal acceleration and braking")
+
+
+def earlier(crane, stock_scene):
+    defs = json.loads((zones.ASSETS/"robot-definitions.json").read_text())["assemblies"]
+    pieces = json.loads((zones.ASSETS/"robot-content.json").read_text())["sources"]
+    parts = {}
+    for filename in ("chest/chest-parts.json", "boosters/thrust.json"):
+        parts.update(json.loads((zones.ASSETS/filename).read_text())["parts"])
+    families = {k: family for family, keys in chest_racks.TRIPS.items() for k in keys}
+    total = 0
+    for key, spec in crane["tasks"].items():
+        if key.startswith("bell_") or (spec["source_pose"]["position"][2] < 27 and key != "backpack"):
+            continue
+        total += 1
+        task = key if key in ("spine_foot","left_pauldron","right_pauldron","backpack_store","backpack") else "other rear"
+        rotation = spec["source_pose"]["rotation_degrees"]
+        ride = crane["ride"]["routes"][key]
+        center, empty, attached = rigging(spec, ride, rotation)
+        if spec.get("rig_adapter") == "engine_head":
+            hanger = spec["hanger"]
+            assert hanger["kind"] == "plate"
+            pivot = rig.kit._mv(zones.euler_basis(rotation), hanger["pivot"])
+            center = plus(pivot, (0, hanger["above"], 0))
+            # engine_head.gd bridge and chuck plus vertical drops.
+            attached = [(n, move(q, center)) for n,q in empty]
+            attached.append(("plate head", move(box((0, 1.3, 0), (.60, 2.60, .44)), pivot)))
+        elif "dock_fork" in spec:
+            # Include the fork spanning both attachments.
+            points = [rig.kit._mv(zones.euler_basis(rotation), plus(p, (0, 0, h)))
+                      for p in spec["magnetic_points"].values() for h in (0, spec["dock_fork"])]
+            q = span(points)
+            attached.append(("fork", tuple(x+(-.08 if i%2==0 else .08) for i,x in enumerate(q))))
+        if spec["load_uid"] in ("backpack", "left_pauldron", "right_pauldron"):
+            for uid in defs[spec["load_uid"]]["context_sources"]:
+                p = pieces[uid]
+                for shape in p["motion_shapes"]:
+                    q = span(shape["points"]) if "points" in shape else box(shape["position"], shape["size"])
+                    attached.append((uid, move(rotate(q, zones.euler_basis(p["rotation_degrees"])), p["position"])))
+        else:
+            family = families.get(key, spec["load_uid"].split("__")[0])
+            if "socket_half" in key:
+                family = "CH-841"
+            if key.startswith("flange_"):
+                family = "BP-201"
+            for shape in parts[family.lower()]["collision_shapes"]:
+                size = shape.get("size")
+                if shape["type"] == "ring":
+                    width = 2*max(shape["radius"], shape["far"])
+                    size = width, shape["height"], width
+                q = box(shape["position"], size)
+                attached.append((family, rotate(q, zones.euler_basis(rotation))))
+        path = spec["route_positions"]
+        if rotation != spec["receiver_pose"]["rotation_degrees"]:
+            # All changes are pure yaw. The rider and bar keep their
+            # authored side while the lifting centre moves about the load.
+            assert rotation[::2] == spec["receiver_pose"]["rotation_degrees"][::2]
+            swing = hypot(center[0], center[2])
+            turning = []
+            for name, q in attached[len(empty):]:
+                r = hypot(max(abs(q[0]), abs(q[1])), max(abs(q[4]), abs(q[5])))
+                if name in ("rope", "magnet", "plate head"):
+                    reach = max((hypot(x,z) for x,_,z in spec.get("spreader_points", [])), default=0)
+                    r = max(r, swing+reach)+.085
+                turning.append((name, (-r, r, q[2], q[3], -r, r)))
+            drift = (swing, center[1], swing)
+            attached = turning+[(name, move(q, (-swing, center[1], -swing), drift)) for name,q in empty]
+        sweep(task, [(key+" "+n, q) for n,q in attached], stock_scene, path, broad=False)
+    print(f"{total} earlier and compact trips against full skid")
+
+
+def axial_bounds(cloud, axis):
+    # Exact projection of every mesh vertex revolved through a full turn.
+    return tuple(f(h*c+sign*r*sqrt(max(0, 1-c*c)) for r,h in cloud)
+                 for c in axis for f, sign in ((min,-1), (max,1)))
+
+
+def yoke(T):
+    # Bell coordinates in the BP5 carrier, Y north and Z up. Allow 60 mm
+    # square stiles and bearing covers, extending the uprights to the bridge.
+    def world(p):
+        return rig.world(rig.kit._mv(T, p))
+    axis = world((0, 0, 1))
+    yield "open collar", axial_bounds([(.940, -.85), (.940, -.79)], axis)
+    for side in (-1, 1):
+        hub = world((side*1.045, 0, 0))
+        tip = world((side*1.045, 0, -.82))
+        ear = world((side*.91, 0, -.82))
+        post = box(ZERO, (.06,)*3)
+        yield "stile", move(post, hub, tip)
+        yield "gusset", move(post, ear, tip)
+        yield "cheek", move(post, hub, (hub[0], 1.50, hub[2]))
+
+
+def turnover(layout, build, scene):
+    dry, sealed = set(), set()
+    families = {rig.SEATS[uid]["family"] for page in build.values() for uid in page}
+    for uid, mesh_faces in rig.scene(build, families):
+        for x, y, z in {p for tri in mesh_faces for p in tri}:
+            r = hypot(x, z)
+            if not uid.startswith("BP-276"):
+                dry.add((r, y+.655))
+            sealed.add((r, y+1.53+(.006 if uid.startswith("BP-276") else 0)))
+    assert max(hypot(*p) for p in dry) < 1.34
+    rig.withdrawal(build)
+    x, _, z = lip.TURN
+    home = (x, .950, z)
+    high = (x, 10., z)
+    work = layout["workshop"]
+    px, pz, yaw = lip.TURNOVER_PARK
+    mp = work["mobile_platform"]
+    assert yaw == 90
+    obstacles = scene+[("parked platform", plan(zones.rect(px,pz,*reversed(mp["size"])), mp["heights"][0]+1.10)),
+                       ("saddle bases", plan(lip.CRADLES, .62, .48))]
+    # BP5 defines the bridge pads and deck position. Use 1.20 m from
+    # pads to beam so the deck is .60 m above the gimbal pivot.
+    feet = [(u*.7, 1.60, v*.35) for u in (-1,1) for v in (-1,1)]
+    spec = dict(magnetic_points=dict(enumerate(feet)), rig_clearance=1.20)
+    ride = dict(side=(0,0,1), offset=2.6, deck_y=-2.20, boarding_offset=[-.15,.035,2.])
+    center, empty, attached = rigging(spec, ride, ZERO)
+    attached.extend([("bridge", box((0,1.54,0),(1.65,.12,.84))),
+                     ("sector", box((-.55,1.45,2.18),(.65,.65,.22)))])
+    pickup = rig.kit.turned(ZERO,(1,0,0),180)[0]
+    up = attached+list(yoke(pickup))
+    bare = ("dry bell", axial_bounds(dry, (0,-1,0)))
+    # The empty hook comes to the bridge at the table. The frame is
+    # already there. The lower face is in contact only with the table.
+    start = boarding(work["crane"]["park"], ride, plus(home, center))
+    sweep("yoke boarding", empty, obstacles, start[:102]+[plus(home,center)])
+    waiting = []
+    for side, label in ((1,"right"), (-1,"left")):
+        mouth, pivot = rig.cradle(side, sealed)
+        B = rig.kit.BOOSTER[side][0]
+        T = rig.kit._mm(B, rig.kit._mm(rig.rz(0 if side == 1 else 202.5),
+                         rig.kit._mm(rig.kit.BELL[1][0], rig.rz(-90))))
+        axis = rig.world(rig.kit._mv(T, rig.AXIS))
+        assert dist(plus(pivot, [-.875*v for v in axis]), mouth) < 1e-7
+        above = (pivot[0], 10., pivot[2])
+        # Any roll/slew/rake between the keyed frames is enclosed at y10.
+        # The sphere is confined to the turn, the stiles use their real
+        # rotated extents on either vertical leg. Reverse until retained.
+        fixed = attached+[("turn sphere", box(ZERO, (2.68,)*3)),
+                          ("slewing arms", box((0,.75,0), (2.20,1.62,2.20)))]
+        crossed = [high, (pivot[0],10.,z), above]
+        down = attached+list(yoke(T))
+        swept = obstacles+waiting
+        sweep(label+" pickup", up+[bare], swept, [home, high])
+        sweep(label+" roll", fixed, swept, crossed, broad=False)
+        sweep(label+" descent", down+[("turned bell", axial_bounds(dry, axis))], swept, [above, pivot])
+        # The empty frame keeps its inclination until above the seated
+        # bell. BP5.withdrawal bounds its open bore against the load.
+        sweep(label+" empty", down, swept, [pivot, above])
+        seated = (label+" waiting", move(axial_bounds(sealed, axis), mouth))
+        sweep(label+" sealed", [seated], swept, [ZERO,ZERO])
+        waiting.append(seated)
+        sweep(label+" return", fixed, obstacles+waiting, crossed[::-1], broad=False)
+        sweep(label+" home", up, obstacles+waiting, [high,home])
+    return waiting
+
+
+def report():
+    failed = False
+    for task, results in records.items():
+        close = sorted((gap, name, part, where) for name,(gap,part,where) in results.items())
+        for i,(gap, name, part, where) in enumerate(close):
+            if i and gap >= .1:
+                break
+            print(f"{task:20} {gap*1000:8.2f} mm  {part} / {name}  at {where}")
+            failed |= gap <= 0
+    if failed:
+        raise SystemExit("Interference or unresolved bounding volume")
+
+
+if __name__ == "__main__":
+    layout, hip = zones.load()
+    scene = game_scene(layout, hip)
+    pads = dict(stock())
+    earlier(layout["crane"], [(n,q) for n,q in scene if n.startswith("bell_")]+list(pads.values()))
+    mobile(layout["workshop"]["mobile_platform"], scene)
+    build = rig.inventory()
+    guide_holes(build)
+    waiting = turnover(layout, build, scene)
+    flights(layout, scene, pads, waiting)
+    report()

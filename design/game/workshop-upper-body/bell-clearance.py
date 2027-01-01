@@ -266,15 +266,27 @@ def carries(doc, units, homes):
                 if r[1] < min(a[0], b[0])-2 or r[0] > max(a[0], b[0])+2:
                     continue
                 tight = min(tight, (min(zones.gap(q, r) for q in boxes), name, a))
-        # The 1.592 m seal is wider than the rails. Pitch up at the
-        # ramp and hold above them. Test the other five between the rails.
+        # At the ramp, pitch up with the wide seal and hold above both
+        # rails. The other five fit between them. The stationary deck is
+        # down, gate open. Walk west until .40 m east of deck centre.
+        aboard = gate-1.80+.40
+        extension = reach+depth/2
         if f == "BP-266":
             angle = math.radians(48)
             mid = 1.63+reach*math.sin(angle)
-            assert mid-height/2*math.cos(angle)-depth/2 > .45+1.10+.1
-            assert mid+height/2*math.cos(angle)+depth/2+.45 < block.CARRY_CLEAR
+            rail = mid-height/2*math.cos(angle)-depth/2-(.45+1.10)
+            # Include the entire pitch change at the foot of the ramp.
+            extension = math.hypot(reach+depth/2, height/2)
+            assert 1.63-height/2-depth/2 > .45
+            assert 1.63+extension+.45+.025 < block.CARRY_CLEAR
         else:
-            assert width < 1.06
+            # Front control cap projects .875 m ahead of the deck centre.
+            rail = min(.53-width/2, .40+.875-extension)
+        span = max(.26, width/2)
+        crossing = (aboard-extension, gate+1.2+.26, .30-span, .30+span)
+        side = min((zones.gap(crossing, r), name) for name, r in blocks)
+        print(f, "ramp to deck mm", round(1000*min(rail, side[0])))
+        assert min(rail, side[0]) > .04, (f, rail, side)
         length = sum(math.dist(a[:2], b[:2]) for a, b in zip(path, path[1:]))
         print(f, "to ramp approach %.2f m" % length, tight)
         assert tight[0] > .04
