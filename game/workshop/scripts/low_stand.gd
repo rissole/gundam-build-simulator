@@ -5,21 +5,19 @@ extends "res://scripts/rig_builder.gd"
 static var profiles := {}
 
 static func matches(id: String) -> bool:
-	return ("_pauldron_store_" in id or (id.begins_with("head_") and "_store_" in id)) \
-		and ("_post" in id or "_saddle" in id)
+	return "_pauldron_store_" in id and ("_post" in id or "_saddle" in id)
 
 static func member(id: String, size: Vector3) -> ArrayMesh:
 	var post := "_post" in id
-	var flat := id.begins_with("head_baseplate_")
-	var key := [size,post,flat]
+	var key := [size,post]
 	if profiles.has(key):return profiles[key]
 	var b = new()
 	if post:b._leg(size)
-	else:b._seat(size,flat)
+	else:b._seat(size)
 	var full: ArrayMesh=b.baked_mesh()
 	b=new()
 	if post:b._plain_leg(size)
-	else:b._plain_seat(size,flat)
+	else:b._plain_seat(size)
 	full.set_meta("far_profile",b.baked_mesh())
 	full.set_meta("detail_range",12.0)
 	profiles[key]=full
@@ -35,7 +33,7 @@ func _leg(size: Vector3) -> void:
 	_knees(size)
 
 func _knees(size: Vector3) -> void:
-	# Triangular knees under the saddle. Stock is level on all seven
+	# Triangular knees under the saddle. Stock is level on both
 	# stands, so each spherical pad is seated at zero inclination.
 	for s in [-1,1]:
 		gusset("knee",Vector3(s*size.x*.1875,size.y/2,0),Vector3.RIGHT*s,Vector3.DOWN,
@@ -43,13 +41,10 @@ func _knees(size: Vector3) -> void:
 		gusset("knee",Vector3(0,size.y/2,s*size.z*.1875),Vector3.BACK*s,Vector3.DOWN,
 			.30*size.z,.085,.012,"frame","post")
 
-func _seat(size: Vector3, flat: bool) -> void:
-	if flat:
-		_part("stand_head",Vector3.UP*size.y/2,Vector3(size.x/.24,size.y/.070,size.z/.24))
-	else:
-		var scale := Vector3(size.x/.210,size.y/.11,size.z/.210)
-		_part("stand_cup",Vector3.UP*size.y/2,scale)
-		_part("stand_tilt",Vector3.UP*(size.y/2-.050*scale.y),scale)
+func _seat(size: Vector3) -> void:
+	var scale := Vector3(size.x/.210,size.y/.11,size.z/.210)
+	_part("stand_cup",Vector3.UP*size.y/2,scale)
+	_part("stand_tilt",Vector3.UP*(size.y/2-.050*scale.y),scale)
 
 func _plain_leg(size: Vector3) -> void:
 	var base := Vector3.DOWN*size.y/2
@@ -63,11 +58,11 @@ func _plain_leg(size: Vector3) -> void:
 		gusset("web",base+Vector3(0,.028,side*.222*size.z),Vector3.BACK*side,Vector3.UP,
 			.22*size.z,.074,.006,"frame","sole")
 
-func _plain_seat(size: Vector3, flat: bool) -> void:
+func _plain_seat(size: Vector3) -> void:
 	# Preserve the profile from holders.py in millimetres, including the
 	# bright ball visible between the socket and its padded pan.
-	var scale := size/(Vector3(240,70,240) if flat else Vector3(210,110,210))
-	var layers := [[69,15,"frame"],[90,13,"frame"],[120,27,"frame"],[110,15,"pad"]] if flat else [
+	var scale := size/Vector3(210,110,210)
+	var layers := [
 		[66,18,"frame"],[53,29.5,"frame"],[32,27,"metal"],[68,10.5,"frame"],[105,14,"frame"],[97,11,"pad"]]
 	var y := -size.y/2
 	for layer in layers:

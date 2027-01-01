@@ -9,9 +9,14 @@ func setup(workshop: Node) -> void:
 	game.model.changed.connect(_sync)
 	_sync()
 
+# The bench takes the floor space vacated by the chest armour racks.
+# Both covers must be fitted. The manual also waits for the restraints.
+static func available(model: AssemblyModel) -> bool:
+	return model.milestone("chest_base","left_pauldron_closed") and model.milestone("chest_base","right_pauldron_closed")
+
 func _sync() -> void:
-	if not game.model.assemblies.has("chest_base"):return
-	var ready: bool = game.model.milestone("chest_base","head_crown_retained")
+	if not game.model.assemblies.has("head_frame"):return
+	var ready := available(game.model)
 	if base == null:
 		if not ready:return
 		position = game.runtime.node("head_frame").global_position

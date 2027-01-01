@@ -42,6 +42,7 @@ func levelled() -> bool:
 	expect(not latch.lifting(RINGS),"part way they aren't level")
 	await pose_to(stand,Basis.IDENTITY)
 	expect(latch.lifting(RINGS) and work.stands[stand].pose == Basis.IDENTITY and crane._ready_error("rings_over_1").is_empty(),"near enough they catch level, ready for the crane")
+	expect(not latch.busy_reason("build:"+RINGS).is_empty() and not game.model.move_assembly(RINGS,"held").is_empty(),"Level rings wait for the crane, never hand clearance")
 	await kept("the rings caught level")
 	return latch.lifting(RINGS)
 
@@ -49,6 +50,7 @@ func crane_off() -> bool:
 	var stages = preload("res://scripts/build_stages.gd").new(game)
 	var error: String = stages._transfer("rings_over_1")
 	expect(error.is_empty(),"setup: the crane lays them on the flare: "+error)
+	expect(game.model.assemblies[RINGS].parent==FIRST and latch.busy_reason("build:"+RINGS).is_empty(),"The chamber owns the rings and the stand is free")
 	var screw: String = open_screws()[0]
 	expect("magnets" in game.equipment.placement_error(FIRST,screw),"no screw with the magnets on: "+game.equipment.placement_error(FIRST,screw))
 	stages.supply_rig(game.equipment.get_equipment("service_crane"),false)

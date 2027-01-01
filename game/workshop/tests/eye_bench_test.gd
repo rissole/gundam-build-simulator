@@ -22,8 +22,7 @@ func begin() -> void:
 
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("head_sensors"))
-	expect(Stages.new(game).complete("head_sensors").is_empty(),"Finish the crown without a supplied eye start")
+	adopt(await boot_workshop("head_frame"))
 	expect(Stages.new(game).complete("head_frame").is_empty(),"Finish the frame on the stand")
 	expect(Stages.new(game).complete("head_signals").is_empty(),"Finish the box and keepers")
 	await frames(4)

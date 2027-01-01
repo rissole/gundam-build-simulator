@@ -11,7 +11,7 @@ func run() -> void:
 	expect(blocked.is_empty(),"Empty hoist clears the skull at x = -7.5, blocked cm "+str(blocked.slice(0,3)))
 	var limits = preload("res://tests/kit/layout_limits.gd")
 	var plan = limits.measure(limits.obstacles(game))
-	expect(plan.islands<=62 and plan.gaps.size()<=10,"Skull with crown inserts, islands %d gaps %d"%[plan.islands,plan.gaps.size()])
+	expect(plan.islands<=62 and plan.gaps.size()<=10,"Skull on the stand, islands %d gaps %d"%[plan.islands,plan.gaps.size()])
 	finish("HEAD_SKULL_79")
 
 func regrip(cmd: String, action: String) -> bool:

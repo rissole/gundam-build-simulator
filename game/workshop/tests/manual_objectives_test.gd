@@ -517,11 +517,11 @@ func run() -> void:
 	for objective in rear.objectives:
 		if str(objective.get("command",""))=="release:joint_restraints":release_line=Objectives.text(game,"chest_base",objective)
 	expect(release_line=="Left pauldron: Release elbow / wrist restraints","pauldron release, got "+release_line)
-	var head_rig := page_named(definitions.chest_base.manual,"Bring the head baseplate to the heavy module rig")
-	var insert_line := Objectives.text(game,"chest_base",head_rig.objectives[0])
-	expect(insert_line=="Heavy module rig: Press INSERT to fit the head baseplate supports","head inserts, got "+insert_line)
-	var crown := page_named(definitions.chest_base.manual,"Decorative head crown: retain")
-	expect(not crown.objectives.any(func(o):return o.get("machine","")=="service_crane"),"crown retention follows the released crane, got "+str(crown.objectives))
+	var pack_rig := page_named(definitions.chest_base.manual,"Bring the backpack to the heavy module rig")
+	var insert_line := Objectives.text(game,"chest_base",pack_rig.objectives[0])
+	expect(insert_line=="Heavy module rig: Press INSERT to fit the backpack supports","backpack inserts, got "+insert_line)
+	var retained := page_named(definitions.chest_base.manual,"Right pauldron: retain carrier")
+	expect(not retained.objectives.any(func(o):return o.get("machine","")=="service_crane"),"pauldron retention follows the released crane, got "+str(retained.objectives))
 	var prose: Array[String] = []
 	# The chapters as the game reads them: the later loads' pages belong to the built chest.
 	for chapter in preload("res://scripts/manual_progress.gd").new(game)._data.chapters:

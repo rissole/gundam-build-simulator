@@ -122,10 +122,10 @@ func order_gate(game: Node, crane: Node, hip: Gate, foot: Gate) -> void:
 	expect(order[0] is Array and order[0]==HIP_TRIPS+["pelvis","foot_cradle","shin","fork","spar","engine_cradle","upper_engine","lower_engine","inner_cheek","inner_shell","outer_shell","shroud","outer_cheek","rear_inner_plate","rear_outer_plate","front_plate"] and order.slice(1).all(func(step):return step is String),"one group (hip rig trips, hip and first leg), then single steps")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty() and game.model.transfer_supported_assembly("pelvis","crane_rigging","pelvis_gantry").is_empty(),"the hip is on the gantry")
 	hip.source=""
-	hip.also=["head_baseplate"]
+	hip.also=["backpack"]
 	gate(game,"core_guide","power_core");var carrier:=gate(game,"foot_carrier","");carrier.also=["right_foot"]
 	var cassette:=gate(game,"arm_cassette","arm_cassette")
-	expect(crane._ready_error("core").is_empty() and crane._ready_error("head_baseplate_to_fixture").is_empty() and crane._ready_error("cassette").is_empty() and crane._ready_error("right_foot").is_empty(),"later trips whose receivers accept are ready")
+	expect(crane._ready_error("core").is_empty() and crane._ready_error("backpack_store").is_empty() and crane._ready_error("cassette").is_empty() and crane._ready_error("right_foot").is_empty(),"later trips whose receivers accept are ready")
 	expect(crane.next_route()=="shin" and crane._ready_error(crane.next_route()).containsn("foot"),"the shin, waiting for its fitted foot, still holds them back: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
 	hip.also=[];carrier.also=[]
 

@@ -51,8 +51,6 @@ func complete(stage: String) -> String:
 		"left_arm":return await arm("left")
 		"right_arm":return await arm("right")
 		"pauldrons":return await pauldrons()
-		"head":return await head()
-		"head_sensors":return await head_sensors()
 	return stages.complete(stage)
 
 func equipment(id: String) -> Node:return game.equipment.get_equipment(id)
@@ -74,9 +72,7 @@ func board() -> void:
 func trip(task: String) -> String:
 	var started: int=Time.get_ticks_msec()
 	if crane.next_route()!=task:return "next pickup is "+crane.next_route()+", not "+task
-	# Open, the upper leaves fold a wing over the crown's store: the manual
-	# closes them for that one trip.
-	var error: String=stages.gantry_front("upper",task!="head_crown_to_fixture")
+	var error: String=stages.gantry_front("upper",true)
 	for front in crane.tasks[task].get("needs_front",[]):
 		if error.is_empty():error=stages.gantry_front(front,true)
 	if task.ends_with("_arm") and error.is_empty():error=stages.gantry_front("lower",true)
@@ -214,31 +210,6 @@ func pauldrons() -> String:
 		for operation in receiver.spec.operations:
 			error=receiver.request("release:"+operation.id)
 			if not error.is_empty():return side+" "+operation.id+": "+error
-	return park()
-
-func head() -> String:
-	for uid in ["head_baseplate","head_left","head_right","head_top"]:
-		var error: String=stages.command(equipment("module_supports"),"template:"+uid)
-		if error.is_empty():error=await trip(uid+"_to_fixture")
-		if error.is_empty():error=await trip(uid)
-		if not error.is_empty():return error
-		stages._fill(equipment(uid+"_receiver").spec.owner,equipment(uid+"_receiver").spec.retention_slots)
-	return park()
-
-func head_sensors() -> String:
-	for uid in ["head_sensors","head_faceplate","head_mask"]:
-		var receiver=equipment(uid+"_receiver")
-		var error: String=stages._shelf_item(uid)
-		if not error.is_empty():return error
-		for sid in receiver.spec.get("captive_slots",[]):
-			error=receiver.request("fasten:"+sid)
-			if not error.is_empty():return error
-		stages._fill("chest",receiver.spec.retention_slots)
-	var error: String=stages.command(equipment("module_supports"),"template:head_crown")
-	if error.is_empty():error=await trip("head_crown_to_fixture")
-	if error.is_empty():error=await trip("head_crown")
-	if not error.is_empty():return error
-	stages._fill("chest",equipment("head_crown_receiver").spec.retention_slots)
 	return park()
 
 func finish() -> void:

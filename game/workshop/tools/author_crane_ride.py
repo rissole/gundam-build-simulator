@@ -30,9 +30,6 @@ HANDOVERS = {("left_shoulder", "check_brakes"), ("left_shoulder", "transfer_weig
 # Per-trip notes for the ride itself, at the pickup step.
 NOTES = {"pelvis": "Press E on the red Operate cap. "
                    "W/A/S/D move where you look; Space and C raise and lower."}
-# Fronts a trip closes before it starts: the crown's store-to-fixture carry
-# passes where the open upper leaves swing.
-CLOSE_FIRST = {"head_crown_to_fixture": "upper_close"}
 # The core is driven into its dock from the platform: its rope work starts at
 # retention, so the delivery page's rope note moves to the next page.
 NOTE_TO_NEXT_PAGE = {"core"}
@@ -67,8 +64,6 @@ def trip(page):
     fronts = {o["command"]: o for o in objectives if o.get("machine") == FRONTS}
     assert set(fronts) <= {"lower_open", "upper_open"}, (page["title"], fronts)
     out = [o for o in objectives[:pickup] if o.get("machine") != FRONTS]
-    if task in CLOSE_FIRST:
-        out.append(dict(op="operate", machine=FRONTS, command=CLOSE_FIRST[task], completed_by=phase(task, "released")))
     if "lower_open" in fronts:
         out.append(dict(fronts["lower_open"], completed_by=phase(task, "delivered")))
     out += ride_pickup(task)

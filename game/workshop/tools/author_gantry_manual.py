@@ -7,8 +7,7 @@ Storage/fixture and Limb Bay transfers stay outside it. No crane task is changed
 
 CROSSING_TASKS = {
     "pelvis", "chest", "core", "backpack", "left_arm", "right_arm",
-    "left_pauldron", "right_pauldron", "head_baseplate", "head_left",
-    "head_right", "head_top", "head_crown",
+    "left_pauldron", "right_pauldron",
 }
 ARM_TASKS = {"left_arm", "right_arm"}
 
@@ -60,8 +59,7 @@ def bind_fronts(recipes, chapters):
                     insert(page, objectives.index(delivery), front("upper_open"))
             if ret:
                 # Rope work may have closed the leaves since delivery. Reopen
-                # before raising the empty spreader: some head spreaders still
-                # touch the band while rising.
+                # before raising the empty spreader.
                 at = position(objectives, ret)
                 if task in ARM_TASKS:
                     insert(page, at, front("lower_close"))

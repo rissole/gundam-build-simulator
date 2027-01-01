@@ -25,7 +25,7 @@ class Crane extends "res://scripts/service_crane.gd":
 class Gate extends CraneParticipant:
 	var refusal="receiver unavailable"
 	# Only the hip: the crane offers the first load that can go, so this gate
-	# must not accept the chest or head loads it also receives.
+	# must not accept the chest or backpack loads it also receives.
 	func receiving_error(uid: String = "", _support: String = "") -> String:return refusal if uid=="pelvis" else "Not this test's load."
 	func source_error(_uid: String = "") -> String:return ""
 func _initialize() -> void:call_deferred("run")

@@ -293,7 +293,7 @@ func _hose(id: String, points: Array, carried_by: String, bend: float = .045) ->
 ## The slide bed between the rig's feet (fixed), the middle rails, and the
 ## carriage with its pull arm to `handle` (rig coordinates).
 func drawer(bed: Node3D, middle: Node3D, carriage: Node3D, handle: Vector3) -> void:
-	# Short of the backpack insert's crossbeam (0.42) and the crown's posts (-0.48).
+	# Short of the backpack insert's crossbeam (0.42).
 	var z := Vector2(-.45,.395)
 	begin(_node(bed,"SlideBedLook",ORIGIN));_bed(z,handle);finish()
 	begin(_node(middle,"SlideMiddleLook",ORIGIN))

@@ -95,7 +95,7 @@ func keel_rails() -> void:
 	click();await frames(4)
 	expect(at(SHELL) == "station:"+Saddles.RIG and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.RIG]),"a click lays it on the saddles: "+at(SHELL)+" "+toast())
 	expect(supports.action_error("template:"+supports.next_template()) == "Power core first","INSERT, which would fit the backpack's supports next, asks for the core: "+supports.action_error("template:"+supports.next_template()))
-	expect(supports.action_error("template:head_baseplate") == Saddles.RAIL_FIRST and supports.start_error("power_core")==supports.SHELL_FIRST,"no other supports go in under the rail, and the crane waits for the shell: "+supports.action_error("template:head_baseplate"))
+	expect(supports.action_error("template:pelvis") == Saddles.RAIL_FIRST and supports.start_error("power_core")==supports.SHELL_FIRST,"no other supports go in under the rail, and the crane waits for the shell: "+supports.action_error("template:pelvis"))
 	await saved("the bare rail on the saddles")
 	expect(await aim_from_floor("at the rail on the saddles",func():return game.runtime.node(SHELL).global_position,func():return target().get("type","") == "assembly"),"it can be aimed at there "+shown())
 	driver.tap(KEY_E);await frames(3)

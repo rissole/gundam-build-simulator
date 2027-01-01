@@ -17,7 +17,5 @@ func run() -> void:
 			var id: String = "booster_engine_"+unit
 			expect(game.equipment.get_equipment("engine_frame").manual_proves({"owner":id,"turned":"studs"}),"both windows shut on "+id)
 			expect(game.model.assemblies[id].slots.chamber == "booster_chamber_"+unit and game.model.assemblies[id].slots.pump == "booster_pump_"+unit,"matching pump and chamber on "+id)
-		var trips: Array = LATER+crane.tasks.keys().filter(func(key):return key.begins_with("head_"))
-		expect(trips.size() > 10,"%d trips still to come"%trips.size())
-		ends_clear(trips,"finished engine")
+		ends_clear(LATER,"finished engine")
 	finish_as("ENGINE_TRIPS")

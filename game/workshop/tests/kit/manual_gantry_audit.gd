@@ -7,7 +7,7 @@ const Fronts=preload("res://tests/kit/manual_fronts.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
 ## Every load whose lane passes the upper leaves: the robot's modules, and the thigh
 ## plates that go on the docked left leg at the gantry.
-const CROSSINGS=["outer_cheek","rear_inner_plate","rear_outer_plate","front_plate","pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
+const CROSSINGS=["outer_cheek","rear_inner_plate","rear_outer_plate","front_plate","pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron"]
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _guide() -> CraneParticipant:return null # No live receiver motion in a manual fixture.
@@ -93,14 +93,10 @@ static func run(h) -> void:
 			var raise=commands.rfind("service_crane:up")
 			var returning=raise>delivery and page.objectives[raise].get("released",false)
 			var ridden=commands.has("service_crane:ride_pickup")
-			# The crown's fixture trip closes the leaves first: open, they fold a wing
-			# over its store. It never crosses the band (rollout study, 2026-12-19).
-			var clearing=task=="head_crown_to_fixture"
-			if clearing:h.expect(commands.find("workshop_access:upper_close")>=0 and commands.find("workshop_access:upper_close")<commands.find("service_crane:ride_pickup") and not commands.has("workshop_access:upper_open"),row.title+" closes the upper leaves before the pickup")
-			elif delivery>=0:h.expect(commands.find("workshop_access:upper_open")==delivery+(1 if task in ["left_arm","right_arm"] and not ridden else -1),row.title+" opens the upper leaves before the first crossing objective")
+			if delivery>=0:h.expect(commands.find("workshop_access:upper_open")==delivery+(1 if task in ["left_arm","right_arm"] and not ridden else -1),row.title+" opens the upper leaves before the first crossing objective")
 			# Hand work from the ropes needs the leaves shut, and its slots say so.
 			var shut: bool=page.get("slots",[]).any(func(sid):return str(game.model.slot_definition(row.owner,sid).get("requires_state",{})).contains("upper_closed"))
-			h.expect(not commands.has("service_crane:go:park") and (clearing or shut or not commands.has("workshop_access:upper_close")),row.title+" neither parks the crane nor closes the upper leaves")
+			h.expect(not commands.has("service_crane:go:park") and (shut or not commands.has("workshop_access:upper_close")),row.title+" neither parks the crane nor closes the upper leaves")
 			if returning and delivery<0:
 				h.expect(commands[raise-1]=="workshop_access:upper_open",row.title+" reopens the upper leaves before raising the empty crane")
 			if task in ["left_arm","right_arm"]:

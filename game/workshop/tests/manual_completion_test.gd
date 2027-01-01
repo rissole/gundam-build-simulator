@@ -32,7 +32,7 @@ func _page_index(owner: String, title: String) -> int:
 		if str(pages[index].title)==title:return index
 	return -1
 
-## The built chest carries what is fitted to it: the core, the backpack, the arms and the head.
+## The built chest carries what is fitted to it: the core, the backpack, the arms and the pauldrons.
 func on_chest(title: String) -> Dictionary:return evaluate("chest_base",_page_index("chest_base",title))
 
 func run() -> void:
@@ -344,7 +344,7 @@ func run() -> void:
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking
 	foot.path=0.0
-	crane.task="head_crown";crane.station="park";crane.raised=true
+	crane.task="right_pauldron";crane.station="park";crane.raised=true
 	guide.connected=true;guide.bolts.fill(true)
 	var pack=machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")
 	pack.angle=1.0;pack.struts.fill(1.0);pack.latches.fill(true);pack.covers.fill(true)
@@ -376,7 +376,7 @@ func run() -> void:
 			if progress.status(step.owner,step.page)!="done":unfinished.append(str(chapter.id)+" / "+str(step.title)+" "+str(progress.evaluation(step.owner,step.page).ticked))
 	expect(unfinished.is_empty() and progress.complete(),"all chapters complete from retained physical state: "+str(unfinished))
 	front.set_front("upper",1.0);progress.refresh()
-	expect(progress.complete() and on_chest("Decorative head crown: retain").current==-1,"the final crown page is complete with the upper leaves left open")
+	expect(progress.complete() and on_chest("Right pauldron: rear closure").current==-1,"the last pauldron page is complete with the upper leaves left open")
 	front.set_front("upper",0.0);progress.refresh()
 	crane.task="backpack";crane.station="receiver";crane.raised=false
 	crane.endpoints.a.state="attached";crane.endpoints.b.state="attached"
@@ -394,7 +394,7 @@ func run() -> void:
 	expect(on_chest("Close and latch the backpack").current==3,"latched backpack still requires its covers")
 	pack.covers.fill(true)
 	expect(on_chest("Close and latch the backpack").current == -1,"closed covers complete the latched backpack")
-	crane.task="head_crown"
+	crane.task="right_pauldron"
 	pins.locked.left_hip_2=false;progress.refresh()
 	expect(not progress.complete() and progress.status("pelvis",9)!="done" and not progress.evaluation("pelvis",9).ticked[2],"even a late robot state cannot hide an undone cylinder lock")
 	# A page's crane trip and then its hand pieces: the trip done, the crane may go on to the next while the hands work here.

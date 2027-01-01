@@ -126,20 +126,6 @@ func run() -> void:
 
 func operations(entries: Array) -> bool:
 	for entry in entries:
-		# Supplied construction between shots uses the same shelf/retention paths
-		# as stage setup. These operations never animate fake fastener installation.
-		if entry.has("shelf"):
-			var error: String=stage_runner._shelf_item(entry.shelf)
-			if not error.is_empty():die(error);return false
-			continue
-		if entry.has("retain"):
-			var receiver=game.equipment.get_equipment(entry.retain)
-			for sid in receiver.spec.get("captive_slots",[]):
-				var error: String=receiver.request("fasten:"+sid)
-				if not error.is_empty():die(error);return false
-			Stages.Staging.fill(game,receiver.spec.owner,receiver.spec.retention_slots)
-			if not receiver.retained():die("Could not supply retention: "+entry.retain);return false
-			continue
 		if entry.has("rig"):
 			stage_runner.supply_rig(game.equipment.get_equipment("service_crane"),entry.rig)
 			continue

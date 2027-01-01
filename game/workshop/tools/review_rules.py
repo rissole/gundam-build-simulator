@@ -336,7 +336,7 @@ def check_pages(source: Source, content: Content) -> list[Finding]:
 
 # Manual chapters whose id is not their stage's id.
 CHAPTER_STAGES = {"left_foot_frame": "foot", "left_foot_core": "actuator", "left_foot_drives": "foot_drives",
-                  "left_foot_sole": "foot_sole", "pelvis_delivery": "pelvis", "face": "head_sensors"}
+                  "left_foot_sole": "foot_sole", "pelvis_delivery": "pelvis"}
 
 
 def chapter_stage(chapter_id: str) -> str:

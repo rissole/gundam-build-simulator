@@ -11,7 +11,7 @@ const Rack=preload("res://scripts/waiting_rack.gd")
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 ## Stages whose chapters are not named like them.
 const CHAPTERS := {"foot":["left_foot_frame"],"actuator":["left_foot_core"],"foot_drives":["left_foot_drives"],"foot_sole":["left_foot_sole"],
-	"pelvis":["pelvis_delivery"],"head_sensors":["head_sensors","face"]}
+	"pelvis":["pelvis_delivery"]}
 ## Seconds a machine may take to come to its next objective by itself.
 const PATIENCE:=3
 var stages: RefCounted

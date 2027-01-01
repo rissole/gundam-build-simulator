@@ -63,7 +63,12 @@ func _plate_visible(text: String) -> bool:
 func fresh() -> void:
 	await open("")
 	var down: Array = stands().keys().filter(func(support):return not up(support))
-	expect(stands().size() == 24 and "chest_store" not in stands() and "shroud_stand" in stands() and down.is_empty(),"a fresh workshop: all 24 stands are up and solid: %d, not up %s"%[stands().size(),str(down)])
+	var expected := {}
+	for spec in game.leg_layout.layout().crane.tasks.values():
+		var support: String = spec.source_support
+		if support in ["foot_cradle_pad","right_foot_store"]:continue
+		if support.ends_with("_store") or not spec.get("rack_contacts",[]).is_empty():expected[support] = true
+	expect(stands().size()==expected.size() and stands().has_all(expected.keys()) and "chest_store" not in stands() and "shroud_stand" in stands() and down.is_empty(),"Fresh workshop: every crane store and rack is up and solid, %d of %d, not up %s"%[stands().size(),expected.size(),str(down)])
 	ran.append("fresh")
 
 func round_trip() -> void:

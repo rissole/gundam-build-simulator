@@ -1,6 +1,7 @@
 extends "res://scripts/head_drive.gd"
 ## Fixed parent at the neck datum. The bench and the stand share the same
 ## assembly, including during a partial stroke and while restoring a save.
+const Stand = preload("res://scripts/head_stand.gd")
 const Bridge = preload("res://scripts/bridge_motion.gd")
 const Power = preload("res://scripts/head_power.gd")
 const Face = preload("res://scripts/head_face.gd")
@@ -72,7 +73,7 @@ func setup(workshop: Node) -> void:
 	_unpack()
 
 func _on_stand() -> bool:
-	return not strokes.is_empty() and game.model.milestone("chest_base","head_crown_retained")
+	return not strokes.is_empty() and Stand.available(game.model)
 
 func _unpack() -> void:
 	if not _on_stand():return
@@ -845,7 +846,7 @@ func action_error(action: String) -> String:
 	return ""
 
 func placement_error(owner: String, sid: String) -> String:
-	if owner==ID and not _on_stand():return "Fit the crown"
+	if owner==ID and not _on_stand():return "Fit both pauldrons"
 	return super(owner,sid)
 
 func physics(delta: float) -> void:

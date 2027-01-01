@@ -28,11 +28,6 @@ PART_NUMBERS = {
     "PD-REAR": "PD-100-B",
     "PD-M20-LONG": "PD-H20120-A",
     "PD-M20-SHORT": "PD-H20120-B",
-    "HD-FACE": "HD-100",
-    "HD-MASK": "HD-110",
-    "HD-SENSORS": "HD-120",
-    "HD-LOOM": "HD-130",
-    "HD-SERVICE": "HD-140",
     "CH-SERVICE": "CH-100",
     "BP-SERVICE": "BP-100",
     # The power core's screws; its models and piece ids keep the working names.

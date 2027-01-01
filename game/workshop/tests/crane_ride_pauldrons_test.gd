@@ -25,7 +25,7 @@ func past_the_chest_lift() -> bool:
 	var there: AABB=lift.boom.global_transform*MotionSweep.local_bounds(lift.boom.get_child(lift.boom.get_child_count()-1).shape)
 	for solid in lift.boom.get_children():
 		if solid is CollisionShape3D:there=there.merge(solid.global_transform*MotionSweep.local_bounds(solid.shape))
-	var stand: Vector3=ride.load_frame.origin
+	var source: Vector3=ride.load_frame.origin
 	if not await fly_legs([[Vector3(stand.x,HIGH,stand.z),"the rise"],[Vector3(post.x,HIGH,stand.z),"the way west"],[Vector3(post.x,HIGH,17),"the way to the chest lift"],[Vector3(post.x,post.y+.5,17),"the way down beside it"]],"left_pauldron, by the chest lift: "):return false
 	await board()
 	game.player.rotation.y=0
@@ -43,15 +43,18 @@ func past_the_chest_lift() -> bool:
 func run() -> void:
 	if not await start("pauldrons"):finish_as("CRANE_RIDE_PAULDRONS");return
 	bind()
+	var stand: Node = game.equipment.get_equipment("head_stand")
+	var hoist: Node = game.equipment.get_equipment("head_hoist")
 	ends_clear(["left_pauldron","right_pauldron"],"pauldrons",{})
-	for side in [["left",-1.9,["Go over the head baseplate",ROPES]],["right",-4.6,[ROPES]]]:
+	for side in [["left",-1.9],["right",-4.6]]:
 		if not gantry_front("upper",true):break
-		var stand: Vector3=AssemblyRuntime.vec(crane.tasks[side[0]+"_pauldron"].source_pose.position)
-		var by: Array[Vector2]=[Vector2(side[1],stand.z),Vector2(side[1],LANE)]
-		var told: Array[String]=[];told.assign(side[2])
+		var source: Vector3=AssemblyRuntime.vec(crane.tasks[side[0]+"_pauldron"].source_pose.position)
+		var by: Array[Vector2]=[Vector2(side[1],source.z),Vector2(side[1],LANE)]
+		var told: Array[String]=[ROPES]
 		if not await ride_route(side[0]+"_pauldron",NAN,Vector3.ZERO,HIGH,by,told,past_the_chest_lift if side[0]=="left" else Callable()):break
 		var receiver=game.equipment.get_equipment(side[0]+"_pauldron_receiver")
 		stages._fill(receiver.spec.owner,receiver.spec.retention_slots)
+		expect(stand.base == null and hoist.bench == null,"The stand and bench wait for both covers")
 		stages._fill(receiver.spec.owner,receiver.spec.closure_slots)
 		for operation in receiver.spec.operations:
 			var handle: Node3D=receiver.operation_nodes[operation.id].handle
@@ -59,4 +62,10 @@ func run() -> void:
 			var error: String=receiver.request("release:"+operation.id)
 			expect(error.is_empty(),side[0]+" "+operation.id+" lets go: "+error)
 			expect(not handle.visible and not receiver.controls().any(func(entry):return entry.node==handle),side[0]+" "+operation.id+" leaves no handle hanging beside the arm")
+	await frames(2)
+	expect(stand.base != null and stand.base.collision_layer == PhysicsLayers.WORLD and hoist.bench != null and hoist.bench.collision_layer == PhysicsLayers.WORLD,"Both supports are solid after the second pauldron")
+	game.manual_progress.refresh()
+	var next: Dictionary = game.manual_progress.tracked()
+	expect(next.get("owner")=="head_frame" and next.get("page")==0,"The manual opens at Head frame after releasing the restraints: "+str(next.get("title")))
+	expect(game.model.assemblies.head_frame.parent.is_empty(),"The neck stays empty")
 	finish_as("CRANE_RIDE_PAULDRONS")

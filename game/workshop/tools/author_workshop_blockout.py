@@ -165,8 +165,8 @@ HALL_STOCK = {
  "hip": [("L",["PV-120","PV-552-L"],None),("L",["PV-130","PV-552-R"],None),("s",["PV-P60220"],None)],
  "limbs_torso": [("c",["LG-H24100","H-36090",None,"LG-521","LG-155","LG-256","LG-500","LG-505"],"Legs"),("s",["LG-130","LG-135","LG-150"],None),("L",["LG-140","LG-460-B"],None),("s",["LG-513","LG-125","LG-330"],None),("s",["LG-240-L","LG-242-L"],None),
                  ("d",["CH-100","CH-H36160","CH-W36"],"Chest"),("d",["BP-100","BP-K40","BP-K60"],"Backpack"),("d",["BP-P40","BP-P60"],None)],
- "head": [("P",["HD-110"],"Head shells"),("P",["HD-100"],None),("L",["HD-120",None],"Sensors"),
-          ("d",["HD-130","HD-140","HD-M24160"],"Head hardware"),("d",["HD-M10080","HD-M10160","HD-M12100"],None),("d",["HD-M12160","HD-W24"],None)],
+ # Keep the aisle's full backing and the eye rest on its original deck.
+ "head": [("L",[None,None],None)]*2+[("L",[None,"HD-601"],None),("L",[None,None],None),("s",[None]*3,None)],
 }
 # Pauldron and shoulder stock opens the head aisle: they go on before the head,
 # and the limbs aisle's mouth holds the leg armour kit (leg-armour.json hall_modules).
@@ -504,7 +504,7 @@ def parts_hall():
                    "LG-140": [0,0,0], "SH-120": [0,90,0], "SH-130": [0,90,0],
                    "SH-100-A": [0,0,90], "SH-100-B": [0,0,90],
                    "SH-110-L": [90,0,0], "SH-110-R": [90,0,0],
-                   "PD-100-B": [90,0,0], "HD-120": [0,0,0],
+                   "PD-100-B": [90,0,0],
                    "FA-510-A": [0,0,90], "FA-518-A": [0,0,90], "FA-516-A": [0,0,90],
                })
     x = HALL_X0
@@ -615,10 +615,10 @@ def parts_hall():
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
     deck = next(c for c in out["columns"] if c["section"]=="legs" and c["face"]=="west" and c["families"]==[None,None])
     deck["rests"] = {"1":"AR-541"}
-    # The completed eye stands above the sensors in the same aisle as its drawers.
-    sensors = next(c for c in out["columns"] if "HD-120" in c["families"])
-    assert sensors["families"][1] is None
-    sensors["rests"] = {"1": "HD-601"}
+    # An assembled camera rests here, never loose camera stock.
+    eye = next(c for c in out["columns"] if c["families"] == [None,"HD-601"])
+    eye["families"][1] = None
+    eye["rests"] = {"1": "HD-601"}
     opposite = next(c for c in out["columns"] if "PD-100-B" in c["families"])
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
@@ -1075,7 +1075,7 @@ def contract():
                    runway_y=23.4, bridge_y=23.15, runway_span=[-8,38],
                    console=[7.4,0,23.6], console_yaw=195, park=[8.4,20,18],
                    rear_low_x=23.7, rear_well_x=24, rear_cross_bottom=18,
-                   head_transit_bottom=19, pauldron_transit_bottom=18,
+                   pauldron_transit_bottom=18,
                    rear_well_bounds=[22.8,25.2,31.7,34.7],
                    arm_upend_y=9.6, arm_spreader_allowance=1.8, lane=dict(TRANSFER_LANE)),
         access=dict(levels=[8.4,20.6], floor_depth=.2, guard_height=1.1,
@@ -1645,8 +1645,6 @@ def contract():
             entry["visual_offset"]=[0,.004,0]
     from author_pauldrons import stores
     stores(data)
-    from author_head import fixtures
-    fixtures(data)
     return data
 
 
@@ -2261,9 +2259,7 @@ def hip_tasks(layout, data, park):
     # - A socket's hangs in front of it, 2.15 m out, turned 10 degrees in toward
     #   the hip's centreline: at the stand between the rack's loads and the
     #   socket (0.4 m), at the seat in front of the hip, where the rider watches
-    #   the socket slide back into its pocket, 0.2 m clear of the head-left
-    #   store and 0.2 m above the head-top store's end. Behind the load it hung
-    #   over the stored head left side, right side and crown. It boards at the
+    #   the socket slide back into its pocket. It boards at the
     #   console spot the store trips use, 1.16 m nearer the park than the
     #   other rig trips' spot, so the hook, which hangs behind the deck, keeps
     #   the socket spreader out of the closed upper leaves.
@@ -2605,6 +2601,17 @@ def delivery_inputs(layout, data):
     """Project shared workshop coordinates into supported equipment routes."""
     from copy import deepcopy
     from crane_routes import plan, up, at
+    # The layout doubles as input for ride offsets, places and order.
+    # Retire both legs of each old store → rig → neck trip on regeneration.
+    crane = layout["crane"]
+    for load in ("head_baseplate", "head_left", "head_right", "head_top", "head_crown"):
+        for key in (load, load+"_to_fixture"):
+            crane["tasks"].pop(key, None)
+            crane["ride"]["routes"].pop(key, None)
+            if key in crane["order"]:crane["order"].remove(key)
+        crane["places"].pop(load+"_store", None)
+        final = crane["places"]["final_bay"]["supports"]
+        if load+"_receiver" in final:final.remove(load+"_receiver")
     bulky=data["bulky_fixture"]["templates"]
     robot=data["robot"]
     park=[data["crane"]["park"][0],0,data["crane"]["park"][2]]
@@ -2847,8 +2854,6 @@ def delivery_inputs(layout, data):
     from author_pauldrons import routes
     layout["workshop"]=data
     routes(layout)
-    from author_head import routes as head_routes
-    head_routes(layout)
     module_store_rides(layout["crane"]["ride"]["routes"])
     for task in layout["crane"]["tasks"].values():
         if task["owner"]=="chest":task["owner"]=chest_on_waist.BASE
@@ -2877,9 +2882,7 @@ def landing_lamps(layout, on_decks):
         hip_bearing=hip, hip_yaw=hip, hip_lean=hip,
         # The platform hangs north of the stands: the floor before them.
         **{key:[[r(at+x),0,r(bay_z-1.05)] for x in (-.65,.65)] for key,at in (("socket_l",bay_x-1.1),("socket_r",bay_x+1.1))},
-        # East and west of the rig, one foot carries both.
-        **{key:[[r(bay_x+.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in ("backpack_store",)},
-        **{key:[[r(bay_x-.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in layout["crane"]["tasks"] if key.startswith("head_") and key.endswith("_to_fixture")},
+        backpack_store=[[r(bay_x+.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)],
         **{key:[[x,LIFT_BAR["y"],LIFT_BAR["z"]] for x in LIFT_BAR["x"]] for key in ("side_beam_1","side_beam_2","cross_beam_1")},
         # On the floor beside the arm rig and the pallet rest, and on the Foot cradle's floor plate.
         **{key:[[r(LIMB_X-1.21),0,z] for z in (12.77,14.36)] for key in ("cassette","right_arm_store")},
@@ -2897,22 +2900,13 @@ def landing_lamps(layout, on_decks):
 
 
 def module_store_rides(rides):
-    """Rides for the module stores (reorganise 2026-12-22). From a head store
-    the platform hangs west of the load, clear of every other store there, and
-    lands west of the rig. From the rig to the robot, the backpack's and head
-    pieces' platforms hang south of the rig at their old offsets: east of it
-    they hung over the hip gallery's east deck and stalled the pickup. The
-    torso stores keep their rides (east of the core and backpack)."""
-    # Keep the pauldron rider inside C1 to clear the gantry on approach.
-    # The wider baseplate pickup needs its rider outside the rack.
+    """Keep the pauldron riders clear of the gantry on approach.
+    The backpack rider travels east of the store, then south of the
+    heavy module rig to clear the hip gallery's east deck."""
     rides["left_pauldron"].update(offset=2.3)
     rides["right_pauldron"].update(side=[1,0,0],offset=3.65)
-    rides["head_baseplate_to_fixture"].update(offset=6.65)
-    for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
-    for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
-    for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
-    # Clear of the rope exit's floor: farther out the rider's head came through it.
-    rides["head_top"]["offset"]=3.3
+    rides["backpack_store"].update(side=[1,0,0])
+    rides["backpack"].update(side=[0,0,1])
 
 
 def shell_audit(data):
