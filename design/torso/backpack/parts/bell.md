@@ -3,6 +3,8 @@
 The booster engine's 1.7 m wide bell, 200 pieces, 37 part numbers (26 our own, 11 shared), 12 pages, about 32 minutes by the kit's count, 620 kg. Pieces and checks are in [bell.py](bell.py), the list in [bell.csv](bell.csv).
 ![Pulled apart](bell-apart.jpg) ![Half built, finished, and its mouth](bell-together.jpg)
 
+[BP5 installation order](../../../game/handoff/swarm/BP5-interface.md) and [turnover rig](../../../game/rig-redesign/bell.md) give the exact handling sequence, including the second build. The pictures and page counts below group the work by drawing. The game separates long groups, crane operations and hand work.
+
 ## How it works
 A real nozzle's wall is made of tubes, or it would melt. Here twelve curved **panels** make the wall and **72 tubes** run up it between two hollow rings. No fuel pipe crosses the quarter-turn joint at the neck, so the bell is a **closed loop**, filled once: in the four fat tubes of each bank, which lie on the hot wall, the coolant boils and rises to the **upper ring**; it comes back down in the two thin ones, which stand clear of the wall in the cold air.
 Three **hoop bands** hold the wall together against the gas. Copper-coloured **petals** inside take the worst heat. The **neck** screws into the engine on four rollers, and the **lip** is what the player turns it by.
@@ -36,8 +38,19 @@ It is built **mouth up on a low turntable**, standing on its neck: the player tu
 **They can't be the same thing.** The bell is built mouth up on its neck; it waits mouth down, leaning, on three rollers under the rim. The cradle's rollers follow that lean and its feet grip the hip arm. So the only fixture here is the turntable, 1.2 m wide and 75 mm high; page 12 sets the bell on its cradle, where it stays until the engine comes.
 
 ## The second one, and what is ready-made
-The same bell, piece for piece, for either engine. Its pieces lie in order on one tray and page 1 offers the choice: build it, or take the finished one from the store. If built, panels, tubes and petals go in two at a time, on opposite sides.
-**Ready-made** is one thing: the **relief valve** (60 mm), sealed and set by its maker.
+The same bell, piece for piece, for either engine. After the second neck lands, build again or exchange it for a finished unit through the lip. Turn and seal both bells individually. When building again, work round the wall, tubes and petals in opposite pairs.
+Only the **relief valve** comes as a working assembly, sealed and calibrated by its maker. Each tube bank is one brazed part, each hollow lower ring one weldment, the upper ring a single casting and the spring-backed seal one moulding. The player fits every threaded or removable connection.
+
+## Machined seats, January 2027
+
+Use the following dimensions for the contact faces. The schematic solids in [bell.py](bell.py) allow stock for machining and assembly clearance. Keep the original component axes and instance origins. All dimensions here are millimetres.
+
+- BP-261 is 1.5 thick between plate and bank at Z −234.5 and −236.0. Round to 2 only in whole-millimetre inventory sizes.
+- BP-264 lug faces finish at t = 4 and 18 from the split. The other half has the opposite sign. Each hoop half has twelve integral lands behind the hot tubes either side of each bank centre at ±11.25°. Each is 6 wide by 16 along the axis. From small to large the bearing radii at band centre are 611.242, 680.1515 and 731.6785, increasing toward the mouth at 45/133, 0.2278955 and 0.2 per mm. Preserve the 0.58 inward relief on the tube bend at Z −800.
+- BP-267 has 18 integral Ø13 lands at r814. Bore Ø8.4 through each into the ring. Bring the screw seats up 1.5 from Z −1445 to −1446.5 to touch BP-275 without filling the spaces for ribs or wedges. Extend the bearing under BP-274's foot to Z −1445. Its lip end stays in place.
+- BP-276 meets the BP-251 groove floor at Z +214.5. Its fitted model ends at +239.8 with allowance under the engine face at +240. The free spring projects 26 beyond the neck face at +220. Compress to 20 as the gap closes. Apply the deformation only to the seal above the groove.
+
+The left chamber's nine-hole indexing governs the final bell mounting. Use the right bell basis turned 202.5° in the left engine before applying the climb. See the [rig transform](../../../game/rig-redesign/bell.md#engine-transfer) for the order and motion.
 
 ## Not proved, and against the README
 - Not proved: heat, coolant flow, the pressure the soft tube seals hold, the cradle's own shape. A tube bank is one piece: its six tubes are brazed to two bars, as real ones are.
