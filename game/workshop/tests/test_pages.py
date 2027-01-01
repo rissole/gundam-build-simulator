@@ -136,6 +136,11 @@ class PageContracts(unittest.TestCase):
             self.assertCountEqual(slots[seam]["requires"], [screws[i-1], screw])
             for sid in (panel, seam):
                 self.assertTrue(any(shape["type"] == "convex" for shape in slots[sid]["collision_shapes"]))
+        for page in bell["manual"]:
+            if set(panels).intersection(page["slots"]):
+                self.assertEqual(page["fasten_first"], dict(zip(panels, screws)))
+            else:
+                self.assertNotIn("fasten_first", page)
         pairs = [step["slots"] for page in bell["manual"] for step in page["objectives"]
                  if step.get("op") == "fit" and set(step["slots"]).intersection(panels)]
         self.assertEqual(pairs, [[panel, screw] for panel, screw in zip(panels, screws)])

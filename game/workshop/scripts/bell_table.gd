@@ -228,12 +228,11 @@ func refresh_ghost() -> void:
 	Target.show_ready(ghost.material,absf(wrapf(index+offset,-2,2)) < .08)
 
 func capture() -> Dictionary:
-	var data := {"index":index}
-	if driver!=null and driver.feeding:data.driver = driver.capture()
-	return data
+	# The save format compares equipment keys to the idle machine on boot.
+	return {"index":index, "driver":driver.capture() if driver!=null else {}}
 
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if data is Dictionary and data.has("driver"):
+	if data is Dictionary and data.get("driver",{})!={}:
 		if driver==null or not driver.valid(data.driver,_candidate if _candidate!=null else game.model):return ["Invalid panel screw."]
 	if data is Dictionary and (data.get("index") is float or data.get("index") is int):
 		if data.index == floorf(data.index) and data.index >= 0 and data.index < 4:return []

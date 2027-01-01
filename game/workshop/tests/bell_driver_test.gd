@@ -20,6 +20,17 @@ func last_panel() -> void:
 	centre.y = .025
 	var stages := Stages.new(game)
 	var slots: Dictionary = game.runtime.definition(BELL).slots
+	# Start a pair from the second drawing while still on the first one.
+	# Its driver must send empty hands for the screw, never another panel.
+	var other := "BP-259__010"
+	game.manual_progress.pin(BELL,4)
+	stages._fill(BELL,[other])
+	await frames(4)
+	var guide: Node = game.manual_placement_guidance
+	var current: Dictionary = game.manual_progress.tracked()
+	expect(current.get("page")==4 and guide.objective_slots(current)==[slots[other].driver] and guide.batch_slots(current).front().sid==slots[other].driver,"Out of order, the active driver gets the screw cue")
+	expect(not guide.pickup_sources().any(func(source):return source.get("bin","")=="bp-259"),"No second panel while the clamp is occupied")
+	game.manual_progress.unpin()
 	stages._fill(BELL,slots.keys().filter(func(sid):return sid!=PANEL and sid!=SCREW and slots[sid].accepts!="bp-260"))
 	await frames(4)
 	expect(not filled(BELL,PANEL) and not filled(BELL,SCREW) and not filled(BELL,SEAM),"The last sector remains empty")
@@ -57,6 +68,15 @@ func last_panel() -> void:
 	await frames(52)
 	expect(table.index==1 and not table.moving and strip.global_position.distance_to(previous)>.7,"The finished wall turns with the table "+table.blocked_reason)
 	expect(game.model.milestone(BELL,"walled") and game.model.integrity_errors().is_empty(),"The shell holds every fitted piece")
+
+## Stand back far enough to leave a full hand carry outside the flared wall.
+func reach(sid: String, tool := false) -> bool:
+	if sid not in [PANEL,SEAM]:return await super(sid,tool)
+	var point: Vector3 = game.components.slot_point(BELL,sid)
+	var side := (point-centre).slide(Vector3.UP).normalized()
+	await aim("outside the wall",point,centre+side*2.15)
+	expect(aimed("component","sid",sid),"The standing grip reaches "+sid+" "+told())
+	return aimed("component","sid",sid)
 
 func _reload_driver() -> void:
 	game.save.path = path

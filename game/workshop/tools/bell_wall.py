@@ -59,6 +59,9 @@ def wall(doc, slots, wall, seams, seal, add, fit):
         pairs = [[panels[i], screws[i]] for i in subset]
         offsets = {panels[i]: radial(i*30+15, .18, -.12) for i in subset}
         offsets.update({screws[i]: radial(i*30+15, -.16) for i in subset})
-        add(title, goal, sum(pairs, []), [fit(pair) for pair in pairs], [seal, *panels[:n*6]], offsets)
+        # The one clip may be holding any of the twelve, including one
+        # whose drawing is on the other page. Its screw frees the clip.
+        add(title, goal, sum(pairs, []), [fit(pair) for pair in pairs], [seal, *panels[:n*6]], offsets,
+            fasten_first=dict(zip(panels, screws)))
     add("Seams", "Snap a strip over each pair of folded edges.", seams, [fit(seams)], panels,
         {sid: radial(i*30, .16) for i, sid in enumerate(seams)})

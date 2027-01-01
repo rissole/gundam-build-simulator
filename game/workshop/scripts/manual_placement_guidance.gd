@@ -373,8 +373,21 @@ func next_pocket() -> String:
 ## Whether `build` is the one last cued to be moved out of the step's way.
 func moves(build: String) -> bool:return not build.is_empty() and build==_moved
 
+## One clamp can hold any of several interchangeable pieces. If the player
+## starts a different pair, guide its fastener before fetching the next load.
+func _held_fastener(step: Dictionary) -> String:
+	var page: Dictionary = step.definition
+	if not page.has("fasten_first"):return ""
+	var slots: Dictionary = game.model.assemblies[step.owner].slots
+	for piece in page.fasten_first:
+		var sid: String = page.fasten_first[piece]
+		if not slots[piece].is_empty() and slots[sid].is_empty():return sid
+	return ""
+
 ## The connections the tracked step's current objective fills by hand.
 func objective_slots(step: Dictionary) -> Array:
+	var fastener := _held_fastener(step)
+	if not fastener.is_empty():return [fastener]
 	var page: Dictionary = step.definition
 	if not page.has("objectives"):return page.get("slots",[]) if page.get("slots") is Array else []
 	var objective := current_objective(step)
@@ -430,6 +443,10 @@ func _taken_early(step: Dictionary) -> Array[Dictionary]:
 ## walkway's lever, up the stair, before the shelf on the floor).
 func batch_slots(step: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var fastener := _held_fastener(step)
+	if not fastener.is_empty():
+		result.append({"sid":fastener,"objective":0})
+		return result
 	var page: Dictionary = step.definition
 	if not page.has("objectives"):
 		for sid in objective_slots(step):result.append({"sid":str(sid),"objective":0})
