@@ -28,6 +28,8 @@ Empty equipment parks flush or below floor in the two strips beside the bed. Spl
 
 Use Rz Ry Rx about the mouth. A point at radius r, angle a, original table height h in mm starts in Blender mm at (r cos a, r sin a, 1825−h). Put the wheel contact on the lip at h1825. In table mm the folded dog must enter clear of the bore. Raise the upright at r680–710, t ±8. Run the nose to r742, h1735–1751 over the r739–742 strip. Press a vertical-axis roller against the inner wall r738.5. Retract for landing. Keep capture with 1 mm axial float during a full forward lap. Hold pressure and leave the brake on between pulls. Limit rim speed to 35°/s. Re-clamp at index. Before releasing for final engine engagement retract nose and guide inside r710, then fold below tread.
 
+End the jack sleeves at y−.520 to clear the ram shoulders in stow. Withdraw each saddle key below the third channel roof before retraction. Nest the two leaves in side channels and keep the tongue inside r735 below the steel shoe. Mount the catch index pins on the inboard ends in offset bores 26 mm above each shaft. Move each pin 14 mm along its own local X toward the centre before the shaft turns. Use 15% of opening travel for the pin, then the balance for the grip and slides. Reverse to capture.
+
 Both completed bells leave on their own locked saddles under a common spreader. Transfer by (10.575,11.00871,26.57181) and extend feet .59871 below .560 to meet arms at 10.970. Lock pads with later jaws. Each pair of heads must lower independently .200 m on its own axis with feet fixed. After the turn unloads the treads, folded catches must stay within 5 mm of the highest lowered tread.
 
 ## Evidence

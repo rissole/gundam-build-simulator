@@ -43,11 +43,12 @@ def floor():
     rail = Part()
     for half, z in bed.RAIL.items():
         sign = bed.HALF[half]
-        # A 900 mm stroke below a flush pit lid. Expose the last 480 mm.
+        # Leave 30 mm below the stowed ram shoulder. The straight stem
+        # still engages 60 mm of sleeve with the lift fully raised.
         jacks = Part()
         for x in (.31, 4.54):
-            jacks.ring_solid(D, (x, -1.55, z), Y, [(0, .058), (1.49, .058),
-                                                    (1.51, .064), (1.55, .064)], .042, 20)
+            jacks.ring_solid(D, (x, -1.55, z), Y, [(0, .058), (.970, .058),
+                                                    (.990, .064), (1.030, .064)], .042, 20)
             rail.lathe(M, (x, -.580, z), Y, [(0, .039), (.990, .039),
                                             (1.000, .048), (1.042, .048)], 20)
             rail.box(D, (x, .471, z), (.123, .018, .110), .003)
@@ -90,7 +91,9 @@ def floor():
             pos, _, half, _, _ = bed.station(side, i)
             if abs(pos[0]-2.425-bed.SIGN[side]*1.880) > .16:
                 z = bed.CENTRE[half]+bed.HALF[half]*.058
-                keys[half].lathe(A, (pos[0], .523, z), Y, [(0, .015), (.052, .015), (.055, .012)])
+                # Withdraw below the third channel's roof before it
+                # passes over this key. The shoulder clears the foot.
+                keys[half].lathe(A, (pos[0], .523, z), Y, [(0, .0115), (.049, .0115), (.051, .0095)])
     for half, pins in keys.items():
         obj("Keys_"+half, pins, parent=bpy.data.objects["Bar_"+half+"1"])
     controls(root)
@@ -170,7 +173,7 @@ def transom(side, half, head):
         else:
             continue
         # Two cheeks bracket the raised landing key.
-        for offset in (-.027, .027):
+        for offset in (-.0215, .0215):
             p.box(M, (x+offset, .570, z+end*.058), (.018, .020, .030), .001)
     p.ring_solid(M, (foot, .620, z), Y, [(0, .033), (.003, .033),
                                        (.006, .030)], .017, 20)
@@ -206,21 +209,28 @@ def catch_drive(side, south):
     x = 2.425+bed.SIGN[side]*1.000
     p = Part()
     p.box(D, (x, .602, 2.852), (.186, .040, .052), .005)
-    p.box(M, (x, .622, 2.861), (.165, .008, .032), .002)
+    p.box(M, (x, .624, 2.861), (.165, .004, .032), .001)
     # A flexible drive runs over one of the two telescopic ties.
     # Common shaft passes the inboard tie and reaches the rear station.
     # The keyed inner shaft of the telescoping tie carries drive forward.
     d = bed.SIGN[side]
     for dx in (.520, .232, .097):
-        p.box(D, (x+d*dx, .616, 2.860), (.038, .042, .037), .002)
-        p.ring_solid(M, (x+d*dx-.011, .636, 2.861), X, [(0, .013), (.022, .013)], .009, 12)
+        p.box(D, (x+d*dx, .610, 2.860), (.038, .032, .037), .002)
+        p.ring_solid(M, (x+d*dx-.011, .636, 2.861), X, [(0, .013), (.022, .013)], .009, 20)
     for dx in (-.066, .066):
-        p.ring_solid(S, (x+dx-.005, .636, 2.861), X, [(0, .017), (.010, .017)], .013, 12)
+        p.ring_solid(S, (x+dx-.005, .636, 2.861), X, [(0, .017), (.010, .017)], .009, 20)
+    # Put a fixed pin guide and a bored crank lug at the free end,
+    # towards the middle of the bed. Both pin caps face the centre.
+    outward = (-d, 0, 0)
+    p.box(D, (x-d*.095, .634, 2.861), (.018, .040, .019), .001)
+    p.ring_solid(M, (x-d*.086, .662, 2.861), outward, [(0, .010), (.018, .010)], .0057, 20)
     obj("Gear_"+side, p, parent=south)
     p = Part()
-    p.rod(U, (-d*.078, 0, 0), (d*.574, 0, 0), .008, 12)
+    p.rod(U, (-d*.083, 0, 0), (d*.574, 0, 0), .008, 12)
+    p.box(S, (-d*.078, .012, 0), (.010, .014, .012), .001)
+    p.ring_solid(U, (-d*.073, .026, 0), outward, [(0, .010), (.010, .010)], .0057, 20)
     for dx in (.097, .232, .520):
-        p.box(A, (d*dx-.024, 0, .006), (.006, .012, .012), .001)
+        p.box(A, (d*(dx-.020), .009, 0), (.006, .006, .009), .001)
     for dx in (-.052, .052):
         p.box(A, (dx, .025, 0), (.010, .056, .011), .001)
     p.rod(G, (-.066, .052, 0), (.066, .052, 0), .011, 12)
@@ -228,8 +238,9 @@ def catch_drive(side, south):
     lever = obj("Catch_"+side, p, (x, .636, 2.861), south)
     obj("Hand_"+side, at=(0, .052, 0), parent=lever)
     pin = Part()
-    pin.lathe(A, O, X, [(-.008, .006), (.021, .006), (.022, .010), (.028, .010)])
-    obj("Index_"+side, pin, (x+.072, .636, 2.861), south)
+    pin.lathe(A, O, X, [(0, .004), (.001, .005), (.031, .005),
+                        (.032, .010), (.039, .010)], 20)
+    obj("Index_"+side, pin, (x-d*.074, .662, 2.861), south, R(Y, 180 if d > 0 else 0))
 
 
 def dog(mark, carrier, contact):
@@ -237,22 +248,33 @@ def dog(mark, carrier, contact):
     # Two telescoping leaves carry the bearing strip and the guide tire.
     p = Part()
     p.ring_solid(U, (-.014, 0, 0), X, [(0, .006), (.028, .006)], .0042, 12)
-    p.box(S, (-.010, .047, 0), (.012, .094, .016), .001)
+    p.span(S, (-.0135, .005, -.008), (-.007, .0805, .008), .0004)
     p.box(D, (0, .025, 0), (.022, .021, .016), .001)
-    p.box(S, (0, .106, 0), (.028, .006, .016), .001)
-    p.box(S, (-.010, .098, 0), (.008, .012, .016), .001)
+    # The upright has two inward-facing ways. The slide in each way
+    # carries one edge of the central tongue, with room for lap relief.
+    def strip(part, mat, bottom, top, inner, outer, tip=.014):
+        for sign in (-1, 1):
+            part.box(mat, ((tip-.014)/2, (bottom+top)/2, sign*(inner+outer)/2),
+                     (tip+.014, top-bottom, outer-inner))
+
+    strip(p, S, .0805, .0935, .0071, .008)
+    strip(p, S, .0805, .0839, .0062, .0071)
+    strip(p, S, .0901, .0935, .0062, .0071)
     hinge = obj("Dog_"+mark, p, (-.104, -.020, 0), carrier)
     p = Part()
-    p.box(M, (0, .101, 0), (.029, .004, .015))
-    p.box(M, (0, .085, 0), (.028, .005, .014))
-    p.box(M, (-.012, .093, 0), (.004, .013, .014))
+    strip(p, M, .081, .093, .0046, .006)
+    strip(p, M, .084, .090, .006, .0069)
+    strip(p, M, .081, .0844, .0036, .0046)
+    strip(p, M, .0896, .093, .0036, .0046)
     slide = obj("Slide_"+mark, p, (.016, 0, 0), hinge)
     p = Part()
-    p.box(A, (0, .0965, 0), (.028, .005, .016))
+    # Only the steel face reaches the capture plane under the tip.
+    # Stop the tongue and its two runners inside the tyre's outer radius.
+    p.box(A, (0, .097, 0), (.028, .004, .016))
     p.box(A, (.007, .1045, 0), (.014, .011, .016), .0006)
-    p.box(M, (.008, .0945, 0), (.012, .001, .016))
-    p.box(U, (0, .084, 0), (.023, .005, .015))
-    p.box(A, (-.009, .089, 0), (.006, .012, .015))
+    p.box(M, (0, .0945, 0), (.028, .001, .016))
+    p.span(A, (-.014, .082, -.0034), (.006, .094, .0034))
+    strip(p, U, .0845, .0885, .0034, .0044, tip=.006)
     p.rod(M, (.0025, .062, 0), (.0025, .084, 0), .0035, 12)
     shoe = obj("Nose_"+mark, p, (.016, 0, 0), slide)
     p = Part()

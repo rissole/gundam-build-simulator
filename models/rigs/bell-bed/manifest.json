@@ -3,7 +3,7 @@
   "units": "metres",
   "basis": "workshop, X east, Y up, Z south",
   "rest": "Raised, both saddles pinned and loaded, dogs locked, brakes engaged.",
-  "motion": "Add local translations in the rest basis. Postmultiply local rotations. Use fractions of the named states, separately for R and L after landing.",
+  "motion": "Add local translations in the rest basis. Postmultiply local rotations. Use fractions of the named states, separately for R and L after landing. To open, run unlatch over the first 15%, then open over the last 85%. Reverse these phases to close.",
   "nodes": {
     "Foundation": {
       "parent": null,
@@ -741,7 +741,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -777,7 +777,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -804,7 +804,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
@@ -968,7 +968,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -1004,7 +1004,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -1031,7 +1031,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
@@ -1308,7 +1308,7 @@
         0,
         1
       ],
-      "triangles": 352,
+      "triangles": 556,
       "rotate": {
         "state": "open",
         "axis": [
@@ -1394,7 +1394,7 @@
         0,
         1
       ],
-      "triangles": 700,
+      "triangles": 1224,
       "glb_origin": [
         0.0,
         0.0,
@@ -1423,8 +1423,8 @@
     "Index_L": {
       "parent": "Head_LS",
       "local_position": [
-        1.49699998,
-        0.63599998,
+        1.49899995,
+        0.662,
         2.86100006
       ],
       "local_xyzw": [
@@ -1433,17 +1433,17 @@
         0,
         1
       ],
-      "triangles": 92,
+      "triangles": 196,
       "translate": {
-        "open": [
+        "unlatch": [
           0.014,
           0.0,
           0.0
         ]
       },
       "glb_origin": [
-        1.49699998,
-        0.63599998,
+        1.49899995,
+        0.662,
         2.86100006
       ]
     },
@@ -1514,7 +1514,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -1550,7 +1550,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -1577,7 +1577,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
@@ -2073,7 +2073,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -2109,7 +2109,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -2136,7 +2136,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
@@ -2300,7 +2300,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -2336,7 +2336,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -2363,7 +2363,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
@@ -2640,7 +2640,7 @@
         0,
         1
       ],
-      "triangles": 352,
+      "triangles": 556,
       "rotate": {
         "state": "open",
         "axis": [
@@ -2726,7 +2726,7 @@
         0,
         1
       ],
-      "triangles": 700,
+      "triangles": 1224,
       "glb_origin": [
         0.0,
         0.0,
@@ -2755,27 +2755,27 @@
     "Index_R": {
       "parent": "Head_RS",
       "local_position": [
-        3.49699998,
-        0.63599998,
+        3.35100007,
+        0.662,
         2.86100006
       ],
       "local_xyzw": [
         0,
+        1,
         0,
-        0,
-        1
+        7.549790126404332e-08
       ],
-      "triangles": 92,
+      "triangles": 196,
       "translate": {
-        "open": [
+        "unlatch": [
           0.014,
           0.0,
           0.0
         ]
       },
       "glb_origin": [
-        3.49699998,
-        0.63599998,
+        3.35100007,
+        0.662,
         2.86100006
       ]
     },
@@ -2846,7 +2846,7 @@
         0,
         1
       ],
-      "triangles": 272,
+      "triangles": 256,
       "translate": {
         "open": [
           -0.01,
@@ -2882,7 +2882,7 @@
         0,
         1
       ],
-      "triangles": 36,
+      "triangles": 96,
       "translate": {
         "open": [
           -0.016,
@@ -2909,7 +2909,7 @@
         0,
         1
       ],
-      "triangles": 136,
+      "triangles": 148,
       "translate": {
         "open": [
           -0.016,
