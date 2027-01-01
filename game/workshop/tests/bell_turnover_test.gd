@@ -277,10 +277,14 @@ func resume_extraction() -> bool:
 	ride.halt()
 	await driver.aim_at_teleporter()
 	var stopped: Vector3 = ride.hook
-	game.manual_progress.pin("chest",3)
+	# The workshop binds delivery pages to the actual chest build.
+	var first: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="backpack")[0].steps[0]
+	game.manual_progress.pin(first.owner,first.page)
 	await frames(3)
 	var page: Dictionary = game.manual_progress.tracked()
-	expect(ride.rider()==null and page.get("chapter",{}).get("id")=="backpack" and crane.raised and not frame.clear_of_bed() and ride.trip()==TRIP,"A short lift and a later page leave the crane over the saddle")
+	expect(ride.rider()==null and crane.raised and not frame.clear_of_bed(),"On the console pad with the collar still over the bell")
+	expect(page.get("chapter",{}).get("id")=="backpack" and page.index==1,"Track the later delivery before extraction "+page.get("title",""))
+	expect(ride.trip()==TRIP,"The later page cannot release the crane "+ride.trip())
 	var path := "user://bell_extraction_%d.json"%OS.get_process_id()
 	game.save.path = path
 	var saved: String = game.save.save_now()
@@ -291,7 +295,7 @@ func resume_extraction() -> bool:
 	await frames(4)
 	expect(restored and stopped.distance_to(ride.hook)<.001 and ride.trip()==TRIP and not frame.clear_of_bed() and cradle.locked,"The partial extraction survives reload "+saved)
 	if not restored:return false
-	game.manual_progress.pin("chest",3)
+	game.manual_progress.pin(first.owner,first.page)
 	var error := await teleport_to_crane()
 	var aboard: bool = error.is_empty() and ride.rider()==game.player and crane.task==TRIP and ride.hook.distance_to(stopped)<.001 and not frame.clear_of_bed()
 	expect(aboard,"The console reboards this hook without skipping clearance "+crane.task+" "+error)
