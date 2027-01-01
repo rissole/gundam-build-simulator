@@ -314,6 +314,33 @@ class PageContracts(unittest.TestCase):
                 self.assertAlmostEqual(.295-y+slots[sid]["target_offset"][1], 1.825)
         self.assertCountEqual(stages["lipped"], stages["shielded"] + ribs + sum(groups, []))
 
+    def test_bell_turnover(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        build = bell["assemblies"]["booster_bell_1"]
+        slots, stages = build["slots"], build["milestones"]
+        seal, = [sid for sid, spec in slots.items() if spec["accepts"] == "bp-276"]
+        self.assertCountEqual(stages["ready"], stages["lipped"] + [seal])
+        self.assertCountEqual(stages["ready"], slots.keys())
+        self.assertCountEqual([item["instance_id"] for item in bell["items"]], slots.keys())
+        lip_screws = [sid for sid, spec in slots.items()
+                      if any(slots[req]["accepts"] == "bp-275" for req in spec["requires"])]
+        self.assertTrue(lip_screws)
+        self.assertCountEqual(slots[seal]["requires"], lip_screws)
+        self.assertEqual(slots[seal]["requires_state"], {"machine": "bell_turnover", "state": {"clear": True}})
+        self.assertEqual(slots[seal]["render"], "separate")
+        self.assertEqual(slots[seal]["approach"]["start"], [0, .20, 0])
+        self.assertEqual(slots[seal]["approach"]["extension"], .006)
+        ring, = slots[seal]["collision_shapes"]
+        self.assertEqual((ring["type"], ring["bore"], ring["radius"]), ("ring", .415, .437))
+        self.assertEqual(bell["supports"]["bell_bed_1"]["assembly_ids"], ["booster_bell_1"])
+        start = next(i for i, page in enumerate(build["manual"]) if page["title"] == "Bell cradle")
+        pages = build["manual"][start:]
+        self.assertTrue(all(not page["slots"] for page in pages[:-1]))
+        self.assertEqual(pages[-1]["slots"], [seal])
+        self.assertEqual([o.get("command", o["op"]) for page in pages for o in page["objectives"]],
+                         ["home", "rise", "pin", "ride_call", "ride_pickup", "grip", "ride_engage",
+                          "roll", "slew", "rake", "ride_carry", "ride_land", "lock", "ride_release", "clear", "fit", "lap"])
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)

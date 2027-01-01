@@ -33,8 +33,16 @@ func _changed() -> void:
 
 func _pose(sid: String) -> Transform3D:
 	var seat: Transform3D = game.runtime.local_slot_pose(bell,sid,false)
-	if sid!=active:return seat
 	var way: Dictionary = routes[sid]
+	if way.has("extension"):
+		# The free seal projects above the compressed drawing. Scale
+		# along its axis about its lower face, preserving the groove seat.
+		var stroke: float = way.extension
+		var ring: Dictionary = game.model.slot_definition(bell,sid).collision_shapes[0]
+		var base: float = ring.position[1]-ring.height*.5
+		seat.origin -= seat.basis.y*base*stroke/ring.height
+		seat.basis.y *= 1.0+stroke/ring.height
+	if sid!=active:return seat
 	if elapsed>=way.duration:return seat
 	var start := AssemblyRuntime.vec(way.start)
 	if way.has("above"):
