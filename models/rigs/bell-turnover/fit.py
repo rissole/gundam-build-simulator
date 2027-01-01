@@ -183,6 +183,56 @@ def sight(vertices, dest, ignore, eye=EYE):
         assert hit[0] is None, (n, "blocks", dest, hit[0])
 
 
+def loaded_lights(opened, locked):
+    # The GLB registry puts the unrolled nozzle in workshop axes. At
+    # pickup Rx(180) about the bell datum gives Blender (x, z, -y-.655).
+    sys.path.insert(0, str(HERE.parents[2] / "design/game/rig-redesign"))
+    import bell
+    build = bell.inventory()
+    assembled = {page: group for page, group in build.items() if page != "b12"}
+    families = {bell.SEATS[u]["family"] for g in assembled.values() for u in g}
+    upper, count = [], 0
+    for uid, faces in bell.scene(assembled, families):
+        count += 1
+        tri = np.asarray(faces, dtype=float)[:, :, (0, 2, 1)] * [1, 1, -1] - [0, 0, .655]
+        # No point below the lowest probe can occlude a rising ray.
+        upper.append(tri[tri[:, :, 2].max(axis=1) >= .82])
+    assert count == sum(map(len, assembled.values()))
+    points = np.vstack(upper).reshape(-1, 3)
+    load = BVHTree.FromPolygons(points, np.arange(len(points)).reshape(-1, 3),
+                                all_triangles=True)
+    grid = np.mgrid[-16:17, -16:17].reshape(2, -1).T * .0005
+    grid = grid[norm(grid) <= .00784]
+    for i in range(4):
+        n = f"Lens_{i}"
+        centre = rot(0, 180) @ BASE[n][1]
+        d = EYE - centre
+        d /= np.linalg.norm(d)
+        up = np.cross(d, [1, 0, 0])
+        up /= np.linalg.norm(up)
+        right = np.cross(d, up)
+        face = centre + .008*d
+        probes = face + grid @ np.array([up, right])
+        assert probes[:, 2].min() > .82
+        # The disk must really be on the exported front lens cap.
+        cap = opened[n][np.isclose((opened[n]-centre) @ d, .008, atol=TOL)]
+        expect(norm(cap-face), .008)
+        assert len(np.unique(cap, axis=0)) == 16
+        for state, bodies in (("open", opened), ("locked", locked)):
+            obstacles = [load] + [mesh(k, vs) for k, vs in bodies.items() if k != n]
+            for dz in (0., .02):
+                eye = EYE + [0, 0, dz]
+                for point in np.vstack((centre, probes)):
+                    ray = point - eye
+                    length = np.linalg.norm(ray)
+                    for obstacle in obstacles:
+                        assert obstacle.ray_cast(eye, ray, length)[0] is None, (
+                            n, state, dz, point, "seated bell" if obstacle is load else "rig")
+    report(f"With all {count} parts through b11 seated, each of four lens origins and "
+           f"{len(grid)} face points per lamp, including the centre, are clear at both "
+           "eye heights with the jaws open and locked. The far pilot faces past BP-275__005.")
+
+
 def pose_check():
     # Common centre. Test roll, yaw and trim individually, with contacts
     # carried by their own parents. No Euler substitution in world axes.
@@ -199,6 +249,8 @@ def pose_check():
                 shift[0] -= .055
             v[n] = v[n] + rot(2, 90*i)@shift
     home = {n: (vs @ rot(0, 180).T if n in inner else vs) for n, vs in V.items()}
+    locked = {n: (vs @ rot(0, 180).T if n in inner else vs) for n, vs in v.items()}
+    loaded_lights(home, locked)
     sight(home, np.array([0, -.85, .8285]), set())
     for i in range(4):
         n = f"Lens_{i}"
@@ -253,9 +305,11 @@ def hand_check():
     assert np.all(np.diff(drops, axis=0) < 0)
     # Check the whole roll at a one-degree control interval. The point
     # is inside its own black grip, so exclude only that target mesh.
+    fixed = [mesh(n, V[n]) for n in ("Bridge", "Hub")]
     for a in np.linspace(0, travel, 93):
         pts = grips @ rot(1, a).T + hub
         sector = (V["Sector"] - hub) @ rot(1, a).T + hub
+        wheel = mesh("Sector", sector)
         pins = (V["Pins"] - hub) @ rot(1, a).T + hub
         centres = pts[:, (0, 2)]
         closest = np.linalg.norm(pins[:, None, (0, 2)] - centres, axis=2).argmin(1)
@@ -265,8 +319,8 @@ def hand_check():
             for dz in (0., .02):
                 eye = EYE + [0, 0, dz]
                 ray = pt - eye
-                assert blockers.ray_cast(eye, ray, np.linalg.norm(ray))[0] is None
-                sight({"Bridge": V["Bridge"], "Hub": V["Hub"], "Sector": sector}, pt, set(), eye)
+                for obstacle in (*fixed, wheel, blockers):
+                    assert obstacle.ray_cast(eye, ray, np.linalg.norm(ray))[0] is None
     report(f"Rider hub {show([hub])}. Three pins at {', '.join(f'{a:.1f}°' for a in angles)} "
            f"have a 300 mm radius and 100 mm projection. All descend throughout {travel:.5f}° "
            f"of geared travel. At 20°/s load speed a 34° haul takes 1.7 s and moves a hand "

@@ -305,11 +305,14 @@ def housing(p, i):
                 for x0, x1 in ((.881, .897), (.923, .932)):
                     p.span(D, (x0, .0235, -.850), (x1, .065, -.840), .001)
             else:
-                p.span(D, (.881, .0235, -.835), (.932, .112, -.811), .001)
+                # A relieved seat behind the lens keeps the lower edge
+                # of the round face visible from the deck.
+                p.span(D, (.881, .0235, -.829), (.932, .112, -.811), .001)
             p.span(S, (.881, .0235, -.813), (.932, .112, -.790), .001)
             p.span(D, (.882, .083, -.843), (.932, .112, -.811), .002)
             for x in (.883, .931):
-                p.box(S, (x+.001, .054, -.826), (.006, .060, .032), .001)
+                p.span(S, (x-.002, .024, -.842 if s < 0 else -.830),
+                       (x+.004, .084, -.810), .001)
             # The dog passes between the two exposed steel guide lips.
             for z in (-.836, -.821):
                 p.box(M, (.908, .025, z), (.053, .004, .006), .0005)
@@ -335,11 +338,18 @@ def housing(p, i):
                     (.926, -.061+j*.011, -.832), (.929, -.061+j*.011, -.832)], .0012, 6)
     # Pilot on the underside faces up at pickup. Aim it at the eye in
     # unrolled coordinates. A separate lens receives the kit state material.
-    lamp = (.908, .055, -.8355)
+    # At the far contact the seated lip cuts across the line of sight.
+    # Move that pilot onto the outside edge of its cartridge. Maintain
+    # the same 16 mm face, aim and radial limit with a shorter bezel.
+    far = i == 3
+    radius = .928 if far else .908
+    lamp = (radius, .055, -.83825 if far else -.8355)
     target = R(Z, -90*i) @ Vector((0, 2.30, -2.23))
     direction = (target-Vector(lamp)).normalized()
-    p.lathe(D, (.908, .055, -.8315), (0, 0, -1), [(0, .018), (.005, .018)], 16)
-    p.lathe(G, lamp, direction, [(-.010, .013), (.004, .013)], 16)
+    seat = .009 if far else .018
+    p.lathe(D, (radius, .055, -.827), (0, 0, -1), [(0, seat), (.004, seat)], 16)
+    depth, bezel = (.0045, .0108) if far else (.010, .013)
+    p.ring_solid(G, lamp, direction, [(-depth, bezel), (.004, bezel)], .00975, 16)
     lens = Part()
     lens.lathe("red", O, direction, [(.0038, .010), (.006, .010), (.008, .008)], 16)
     rod.box(A, (0, .001, 0), (.008, .008, .0075), .0006)
