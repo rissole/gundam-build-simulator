@@ -17,9 +17,9 @@ Pages 70 to 98 exist only on branch `swarm/head-bowl`, commit `db94dc047` (also 
 | 39 to 49 | Head arms, first part | In main |
 | 50 to 58 | Head arms, top | In main (merge 68) |
 | 59 to 69 | Range finder | In main |
-| 70 to 79 | Head skull | Built; look accepted by the lead from four pictures of the running game; RVH5's findings fixed |
-| 80 to 85 | Second eye | Built, reviewed 1 January (batch 71); look not seen |
-| 86 to 98 | Sensor bridge | Built, the way in is clear of the guards, reviewed 1 January (batch 71); look not seen |
+| 70 to 79 | Head skull | In main; look accepted by the lead from four pictures of the running game; RVH5's findings fixed |
+| 80 to 85 | Second eye | In main, reviewed 1 January; look not seen |
+| 86 to 98 | Sensor bridge | In main, the way in is clear of the guards, reviewed 1 January; look not seen |
 | **99 to 113** | none yet | **Not started: the next work** |
 | after 113 | none yet | **Onto the robot: the user designs it. Don't build it** |
 
@@ -27,7 +27,7 @@ On the robot the head is still a block.
 
 ## Next, in order
 
-1. Pages 70 to 98: in batch 71 ([CHECKPOINT.md](CHECKPOINT.md)). Four pictures of the running game for pages 80 to 98 are still to be made and judged.
+1. Pages 70 to 98 are in main. Four pictures of the running game for pages 80 to 98 are still to be made and judged.
 2. **Pages 99 to 101, power:** coupling ring, neck plug, "Power": three lamps, the fan starts, both eyes turn to the player.
 3. **Pages 102 to 109, the face:** mask, cheeks, faceplate, strap, both hung on their hinges, stop rod, "Shut the face": the eyes become slits, the mask snaps shut.
 4. **Pages 110 to 113, roof and crest:** roof with its two lids, blade cores, skins, yoke.

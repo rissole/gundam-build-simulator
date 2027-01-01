@@ -1,13 +1,13 @@
 # Checkpoint, 1 January 2027
 
 **The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
-the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70).**
+the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70), and so are the second
+engine, head pages 70 to 98 and the chest delivery feedback (batch 71).**
 
-## Start here (1 January, 13:45 AEDT)
+## Start here (1 January, 14:50 AEDT)
 
-**Batch 71 and the chest delivery feedback go to main together**, as `swarm/second-engine` (`swarm/player-feedback` is merged into it).
-If main doesn't have this text yet, the only thing left is the full run of that branch's last commit: green means merge, red means
-`reds.sh RUN DIR PART...`, mend on BE2, run each case on the Mac, push, run again.
+**Batch 71 is on main** (`a2cf28b1c`), with the chest delivery feedback in it. Its full run on GitHub is green: 53077976915 on that same
+commit. Nothing is in flight. Next: item 4 below, and whatever the user finds when playing CD1 to CD6.
 
 - Full run 53070348563 on `47a8cc54b`: three red cases in two of 32 parts, all from CD6's quiet rule, all mended: a finished copy's swap
   says its refusal at a glance again; the chest lift's Down says it when pressed.
@@ -15,14 +15,17 @@ If main doesn't have this text yet, the only thing left is the full run of that 
   correct move (`engine_star_test`, which fails on the old script); either eye goes onto the bridge first (`head_bridge_93_either_test`);
   three goals name their work in order; the second engine's trip says "Finish the first engine" while its last studs are open. Nobody has looked at pictures of these pages.
 - `stage_sequence_test`: 333 checks pass on the Mac in 250 s. GitHub is slower and meets its 360 s limit at stage 95 of 114, so run it on the Mac.
-- **Main** has had no full run since batch 70; its scheduled one covers it.
+- **Main's scheduled full run has never started:** GitHub lists no scheduled run at all, 00:17 UTC on 1 January included. Cause not known.
+  Until it does, start one by hand: `gh workflow run tests.yml --ref main`.
+- The worktrees BE2, HD7, HS1 and ST1 are removed. The arm modeller's renders and the lead's probe scripts, which git ignores, are kept in the
+  main checkout's `game/workshop/verification/kept-2027-01-01/`.
 
 **New: GitHub keeps the staged saves between runs** (user: yes, 1 January). Shown on GitHub with a short chain of five
 saves (run 53046100606): cut off by its limit it kept the four whose jobs had passed, the rerun made the fifth, the next made none. Not yet
 seen with all 49. How it works:
-[TESTING.md](../../../../game/workshop/tests/TESTING.md), "Staged-save fixtures". It comes to main with batch 71. The gain is reruns and
+[TESTING.md](../../../../game/workshop/tests/TESTING.md), "Staged-save fixtures". On main since batch 71. The gain is reruns and
 changes to tests, tools and documents; any change to game code, layout or parts still makes all saves again, 14 to 18 of the 20 minutes.
-If a full run meets the limit again, rerun its failed jobs: it carries on (on main only once batch 71 is there). The limit itself stays (AGENTS.md).
+If a full run meets the limit again, rerun its failed jobs: it carries on. The limit itself stays (AGENTS.md).
 
 The helper scripts (`push.sh`, `reds.sh`, `wait-runs.sh`, `gh-test.sh`, `new-worktree.sh`, `astra-lead.sh`) are kept outside the project
 in `~/.local/share/christmas-swarm/checkpoint-2027-01-01`. Three of them, `astra-*.sh` and `gh-test.sh`, name the old scratch folder: set it first.
@@ -83,9 +86,9 @@ Shown before the merge, each by its own case or staged run on the Mac:
    `chest_beam_fixings_input_test`, out of time: it walked to spots with no view of the part. The hand cases ask a ray first now
    (`kit/bed_input.gd`, `3912025f2`), and all 145 cases that use the helper pass on the Mac. There was no fifth full run; main's own next one
    covers it.
-3. **Batch 71**: the second engine and head pages 70 to 98, with the feedback above. See "Start here". After any merge regenerate in this
+3. **Batch 71, done:** the second engine and head pages 70 to 98, with the feedback above. After any merge regenerate in this
    order with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check:
-   NEW is a fault. `push.sh` takes the worktree's NAME (`push.sh BE2`) and scans for about nine minutes: check the remote commit before a run.
+   NEW is a fault. `push.sh` takes the worktree's NAME and scans for about nine minutes: check the remote commit before a run.
 4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
    ([HEAD-resume.md](HEAD-resume.md)).
 
