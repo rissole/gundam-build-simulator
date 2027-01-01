@@ -18,7 +18,8 @@ RESTS = {number: ["bell_pad_"+number[-3:]] for number in SOURCES}
 # liner, ring and seal on its own panel shelf. Shared hardware stays put.
 AISLE = dict(id="booster_bells", n=9, cx=22.325, x0=20.9, x1=23.75, width=2.85)
 WEST = [("m", ["BP-252", "BP-253", "BP-254"]+[None]*20),
-        ("P", ["BP-255"]), ("P", ["OR-898"]), ("P", ["OR-884"]), ("P", ["BP-259"])]
+        ("P", ["BP-255"]), ("P", ["OR-898"]), ("P", ["OR-884"]), ("P", ["BP-259"]),
+        ("P", ["BP-262"])]
 EAST = [("P", ["OR-1050"]), ("P", ["BP-257"]), ("P", ["BP-258"]), ("P", ["BP-261"]), ("P", ["BP-260"])]
 RUN = dict(id=AISLE["id"], title="Bells", codes="BP", colour=core_storage.COLOUR,
            west=WEST, east=EAST)
@@ -33,7 +34,10 @@ def wall_poses():
     tip = euler_basis([158, 0, 0])
     panel = core_storage.degrees([[sum(a*b for a, b in zip(row, col))
                                   for col in zip(*face)] for row in tip])
-    return {"BP-259": panel, "BP-260": [-9, 0, 0]}
+    # The tube banks follow the same flare. At most 42 mm thick at any
+    # height, they nest four across at 55 mm pitch. All six rows for two
+    # bells need 450 mm of the 560 mm deck with the stop set farther back.
+    return {"BP-259": panel, "BP-260": [-9, 0, 0], "BP-262": panel}
 
 
 def shelved(doc):
