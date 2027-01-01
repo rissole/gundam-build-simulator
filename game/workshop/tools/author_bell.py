@@ -182,7 +182,7 @@ def generate():
         files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
         doc["models"][key] = "res://"+path.relative_to(HERE.parent).as_posix()
     build(doc, *pages, chest["parts"])
-    for name in ("bell-turnover",):
+    for name in ("bell-turnover", "bell-bed"):
         glb = name+".glb"
         files[ASSETS/"rig-kit"/glb] = (ROOT/"models/rigs"/name/glb).read_bytes()
     crane.register(doc)
