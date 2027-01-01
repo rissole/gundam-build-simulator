@@ -64,9 +64,12 @@ func platform_in_the_way() -> void:
 	platform.apply(parked);platform.force_update_transform()
 	await aim_insert()
 	expect(prompt().detail=="Move the mobile platform" and prompt().key.is_empty(),"INSERT names the platform in the way: "+_said(prompt()))
-	var lit: Array=game.equipment.refusal_controls(prompt().detail)
-	expect(lit.size()==1 and lit[0].controller==platform,"and its Operate button is what lights")
+	var guide: Node = game.manual_control_guidance
+	expect(guide.lit_left<=0 and not game.hud.target_refusal.visible,"Looking at INSERT leaves the platform unlit")
 	driver.tap(KEY_E);await frames(3)
+	var lit: Array = game.equipment.refusal_controls(guide.lit_reason)
+	expect(game.hud.toast_label.text=="Move the mobile platform" and guide.lit_left>0 and lit.size()==1 and lit[0].controller==platform,
+		"E names the platform and lights its Operate button")
 	expect(supports.template!="core" and not lid.fitted,"E leaves the inserts as they are")
 	await every_parking_spot(platform,home)
 	platform.apply(home);platform.force_update_transform()

@@ -282,7 +282,10 @@ func _look(kind: String) -> void:
 	game._update_target()
 
 func taken(kind: String) -> void:
+	game.hud.said = ""
 	_look(kind)
+	var withheld: String = game.targeting.refusal
+	expect(game.hud.said.is_empty(),"Looking at "+kind+" gives no error")
 	var before: int = game.model.count_at(kind,"bin")
 	PlayerDriver.new(game).tap(KEY_E)
 	var held = game.components.held_body
@@ -294,9 +297,11 @@ func taken(kind: String) -> void:
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
 			var named: bool = says==("Bring the parts trolley" if machine=="parts trolley" else "Use the "+machine)
 			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and named,"Hands leave %s to the %s: %s"%[kind,machine,says])
-			# Where no machine takes it yet the prompt is its name alone; else it says what to bring. E is silent.
-			var brings: String = "\n"+says if game.model.machine_takes(kind) else ""
-			expect(game.hud.text==game.components.title(kind)+brings and game.hud.said.is_empty(),"The prompt on %s: %s / %s"%[kind,game.hud.text,game.hud.said])
+			# The fixture records the raw caption, before HUD hides the reason.
+			var expected := says if game.model.machine_takes(kind) else ""
+			var name: String = game.hud.text.trim_suffix(withheld).trim_suffix("\n")
+			expect(name==game.components.title(kind) and withheld==expected and game.hud.said==expected,
+				"Name on aim and machine on E for %s: %s / %s"%[kind,name,game.hud.said])
 		"pocket":
 			expect(game.model.count_at(kind,"bin")<before and game.model.pockets.has(kind),"E pockets "+kind)
 			game.model.clear_pocket(game.model.pockets.find(kind))
