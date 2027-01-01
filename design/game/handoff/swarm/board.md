@@ -5,22 +5,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 09:25 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main and game `c43cd5d6b`. Local headless only, no publishing, rendered review or diagnostics. Weekly 62% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 09:50 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main `68172bbd8`, game `c43cd5d6b`. Local headless only, no publishing, rendered review or diagnostics. Weekly 50% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
-| Packet in .claude/worktrees on matching swarm branch from local main | Owner and scope | Finish and wait |
+| Active packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP4 → BPbed | Build Sequence, design/game/rig-redesign/bell-bed* and models/rigs/bell-bed from local main for b12 saddles | BP4 done, `550c8759e` reviewed, 39/39 and four geometry stages passed |
-| BP5 | Build Sequence, bell design and rig documents | `fc13a3b24` approved, independent lifts clear the guide |
-| BPrig in BP5 | Build Sequence, Codex modelling under models/rigs/bell-turnover | `f496e1401` raised the control clear of the rail. In review |
-| BPstock | Workshop, bell_storage.py | `35f01f389` integrated into BP4, original worktree retired. Review stock with BP4 |
-| BPmodels → BPjoin | Modelling then coordinator | `1904388fb` cleared on recheck. Combined branch `swarm/BPjoin` in BPmodels at `31d9b5e9f` |
-| BPlook | Look, design/visual-design only | merged locally in `726c8c93a`. Left cheek and key sit on the wrong side |
-| BProute → BP7 | Workshop, clearance, layout and stock. Integration, game and outputs | `d20fbe0ae` reviewed. BP7 in BProute through coolant `84d67bfd3`, b9–11 in progress |
-| BPhardware → BPframe | Modelling and Build Sequence, then coordinator for offline sources | `cfeea7090` registers 16 and retains nut pairs. Nose and frame joined at `87cf1b62c`. Build Sequence on BPdrive checks gear direction |
-| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `1d6a03f19` rework recovery and storage. Stop for play before expansion |
-| BPnose → BPdrive | Modelling, clean swivel and cross drive under models/boosters only | Nose approved `0ad8038f7`. Drive from `87cf1b62c`. No private history |
+| BPbed in BP4 | Build Sequence, design/game/rig-redesign/bell-bed* and models/rigs/bell-bed | `89a680246` in review, recheck both independent guides |
+| BP12 in BP5 | Integration, game/workshop and all generated files. Workshop, layout source, trips, storage | `8fa2a14f0` with BPbed and BP7 game, stop after first turnover, BP-276 and lap |
+| BP7check in BProute and BP7join in BPmodels | Integration through b11. Coordinator on combined build. Worker on earlier stages in ignored verification only | BP7 `e50157a01`, rig `5081b2aaa` and layout `924c8f4ed` joined at `cced3a7e3`. Review after remaining checks |
+| BPdrive in BPnose and BPframe in BPhardware | Modelling, swivel and cross drive. Build Sequence, fit. Integration, offline register | `668b3eac8` covers 4,113 of 4,243. Recheck grip and approach of BP-423 after rework. No private history |
+| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `07892ba8f` in recheck after recovery and storage fixes. Stop for play before expansion |
 
-**Resources.** BP7 and Cables1 have the Godot slots. Rig review, drive then cradle in Blender. Eight trees. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
+**Resources.** BP7 and BP12 have the Godot slots. BPdrive in Blender. Eight trees. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
 
 **Next.** [BP4](BP4-handoff.md) landed locally, 122 pieces. Continue with [b7–11](#2-backpack), turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
 
