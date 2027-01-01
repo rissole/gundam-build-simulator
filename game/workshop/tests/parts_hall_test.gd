@@ -292,9 +292,11 @@ func stock() -> void:
 	hall_kinds.erase("bp-201")
 	expect(game.model.assemblies.booster_bell_1.location=="support:bell_neck_rack_1" and not game.bins.has("bp-251"),"The bell neck starts on the rear skid")
 	expect(game.model.items["BP-256__001"].location=="support:bell_upper_rack_1" and not game.bins.has("bp-256"),"The upper ring starts beside the neck")
-	for kind in ["bp-259","bp-260"]:
+	for kind in ["bp-259","bp-260","bp-262","bp-263","bp-264","bp-265"]:
 		var pieces: Array = Core.data(Core.BELL).items.filter(func(item):return item.kind==kind)
-		expect(not pieces.is_empty() and pieces.all(func(item):return game.model.items[item.instance_id].location=="bin") and game.bins[kind].get_meta("section")=="booster_bells",kind+" starts on its shelf in the bell aisle")
+		expect(not pieces.is_empty() and pieces.size()==game.model.count_at(kind,"bin")
+			and pieces.all(func(item):return game.model.items[item.instance_id].location=="bin")
+			and game.bins[kind].get_meta("section")=="booster_bells",kind+" starts on its shelf in the bell aisle")
 	hall_kinds.erase("bp-251")
 	hall_kinds.erase("bp-256")
 	var supported := ["501","502","747","578-r","578-l","205","221","731","311","301","206","412"]
@@ -609,9 +611,17 @@ func hardware_stock() -> void:
 	# All sources, including the chest. The supplied lower calf engine
 	# already carries two of the M6 screws and five of the M8 screws.
 	var loose := {"h-06016":58+81-2+4+8,"h-08025":72+32-5+6}
+	# Count the joints on each playable bell independently of drawer stock.
+	# A tube bank takes one M8 screw, a lip segment takes three.
+	var bells := Core.data(Core.BELL)
+	for bell in bells.parents:
+		for slot in bells.assemblies[bell.definition].slots.values():
+			match slot.get("accepts"):
+				"bp-262":loose["h-08025"] += 1
+				"bp-275":loose["h-08025"] += 3
 	for screw in loose:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==loose[screw],"%s includes both engines, pumps, screw rings, chambers, shoulder motors, thrust frame, cameras and chest in the shared drawer: %d"%[screw,total])
+		expect(total==loose[screw],"%s includes both engines, pumps, screw rings, chambers, shoulder motors, thrust frame, cameras, chest and bells in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

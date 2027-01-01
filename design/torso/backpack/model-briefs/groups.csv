@@ -117,7 +117,7 @@ group,order,part_no,name,sub_assembly,first_page,count,size_mm,material,colour,a
 07,6,BP-256,Upper ring,bell,b2,2,1112x1112x107,cast titanium,frame,Bell,
 07,7,BP-257,Tube plate,bell,b2,2,1089x1089x18,titanium,cockpit,Bell,
 07,8,BP-258,Plate ring,bell,b2,2,1099x1099x4,spring steel,steel,Bell,
-07,9,BP-261,Upper tube seal,bell,b2,2,948x948x1,graphite sheet,rubber,Bell,
+07,9,BP-261,Upper tube seal,bell,b2,2,948x948x2,graphite sheet,rubber,Bell,
 07,10,BP-259,Wall panel,bell,b3,24,1261x411x393,titanium sheet,dark,Bell,
 07,11,BP-260,Seam strip,bell,b4,24,1080x345x26,spring steel,steel,Bell,
 07,12,BP-262,Tube bank,bell,b5,24,1149x397x356,titanium tube,frame,Bell,

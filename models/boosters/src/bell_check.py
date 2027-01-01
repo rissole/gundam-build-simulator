@@ -315,7 +315,7 @@ def lines():
 def build():
     # Follow each part's hand or crane approach, in page order, against
     # already fitted parts. The spring ring contracts first and studs have
-    # a separate insertion-and-turn test. Shared stock stays in kit.check.
+    # a separate insertion-and-turn test. See fittings() for shared stock.
     watch={}
     for piece in B.pieces:
         if not piece.pn.startswith('BP-'):
@@ -324,12 +324,7 @@ def build():
             name=f'{piece.pn}__{i:03d}'
             if piece.pn not in ('BP-258','BP-273'):
                 poses=[]
-                # Keep the rib foot 1 mm out as the hook passes the
-                # sloping underside of the hoop. Seat the tip last.
-                way=piece.way
-                if piece.pn=='BP-274':
-                    way=[way[0],(.001,0,-.025),(.001,0,-.004),B.O]
-                for a,b in zip(way,way[1:]):
+                for a,b in zip(piece.way,piece.way[1:]):
                     n=max(4,math.ceil(math.dist(a,b)/.005))
                     for j in range(n):
                         d=tuple(x+(y-x)*j/n for x,y in zip(a,b))
@@ -349,8 +344,9 @@ def seats():
     # Coplanar shoulders can share triangles at a bearing face. Test
     # one 10 micron separation along the seat normal where they do.
     from itertools import combinations
-    planes={(251,255):-.1568,(251,256):-.160,(255,256):-.160,(256,257):-.2165,
-            (257,261):-.2345,(259,268):-1.445,(262,266):-1.345,(266,267):-1.3475}
+    planes={(251,276):.2145,(251,255):-.1568,(251,256):-.160,(255,256):-.160,(256,257):-.2165,
+            (257,261):-.2345,(261,262):-.236,(259,268):-1.445,(262,266):-1.345,(266,267):-1.3475,
+            (267,274):-1.445,(267,275):-1.4465}
     members=sorted(k for k in geo if 251<=int(k[3:6])<=276)
     for a,b in combinations(members,2):
         if not still[a].overlap(still[b]):
@@ -359,7 +355,12 @@ def seats():
         if numbers in planes:
             z=planes[numbers]
             assert all(any(abs(p.z-z)<1.e-6 for p in geo[item][0]) for item in (a,b)),(a,b)
-            shift=up(-.00001)
+            shift=up(.00001 if numbers==(251,276) else -.00001)
+        elif numbers[0]==262 and numbers[1] in (263,264,265):
+            # Back away along the half's insertion path. Both ends
+            # glide nearly tangentially off their bearing lands.
+            angle=B.LUG[numbers[1]-263]+(90 if b.endswith('001') else 270)
+            shift=Matrix.Translation(B.pol(angle,.00001))
         elif numbers==(251,253):
             copy=int(b[-3:])
             shift=Matrix.Translation(B.pol((copy-1)*90,-.00001))
@@ -401,6 +402,139 @@ def access():
     print('54 screw paths, 18 head clearances, 714 samples of the roller track')
 
 
+def fittings():
+    """Compare both registries and fit the same hardware Integration uses.
+
+    Measure actual surface intersections at either end of each joint. The
+    installed screw axis and its effective length come from the shared GLB,
+    independent of the stock instance consumed to fill the slot.
+    """
+    sys.path.insert(0,'game/workshop/tools')
+    from core_passage import placed
+    from glb_io import read
+    reg=json.loads(Path('game/workshop/assets/boosters/rest/booster-rest.json').read_text())
+    pages=[p for p in reg['order'] if p['sub']=='bell']
+    slots={u:[uid for page in pages if page['unit']==u for uid in page['slots']] for u in (1,2)}
+    assert len(set(slots[1]+slots[2]))==len(slots[1])+len(slots[2])
+    nodes={}
+    for model in ('boosters_bell','boosters_small_bell'):
+        doc,_=read(Path(reg['models'][model]))
+        nodes.update({n['name']:n for n in doc['nodes']})
+    hardware={}
+    identity=('model','node','family','seat','position','quaternion')
+    for a,b in zip(slots[1],slots[2],strict=True):
+        u,v=reg['sources'][a],reg['sources'][b]
+        assert all(u[k]==v[k] for k in identity),(a,b)
+        if u['family'].startswith('BP-'):
+            node=nodes[u['node']]
+            assert node['extras']['part_id']==u['family']
+            assert math.dist(u['position'],node['translation'])<1.e-6,a
+            rot=node.get('rotation',[0,0,0,1])
+            assert min(math.dist(u['quaternion'],[s*v for v in rot]) for s in (1,-1))<1.e-6,a
+        if u['family'] not in ('H-08025','W-10','H-10050','N-10'):
+            continue
+        path='res://assets/chest/hardware.glb'
+        if u['family']=='H-08025':
+            path=str(Path(reg['models'][u['model']]).resolve())
+        faces=placed(u,path)
+        vertices=[Vector((x,-z,y)) for face in faces for x,y,z in face]
+        geo[a]=vertices,[tuple(range(j,j+3)) for j in range(0,len(vertices),3)]
+        still[a]=tree(a)
+        hardware.setdefault(u['seat'],[]).append(a)
+    print('Both bell registries:',len(slots[1]),'distinct slots per bell with matching local poses')
+
+    offsets=[]
+    def contact(a,b,point,normal):
+        # Opposed rays through the two fitted surfaces within 1 micron.
+        hits=[]
+        for name,sign in ((a,1),(b,-1)):
+            direction=normal*sign
+            hit=still[name].ray_cast(point+direction*.0002,-direction,.0004)[0]
+            assert hit is not None,(name,point)
+            hits.append((hit-point).dot(normal))
+        offsets.append(abs(hits[0]-hits[1]))
+        assert max(*map(abs,hits),offsets[-1])<.000001,(a,b,point,hits)
+
+    def path(uid,watch,index,length):
+        # The seat distinguishes the bank and lip uses of H-08025.
+        # Rotate each drawing's offsets with its own physical copy.
+        piece=B.SHAPE[reg['sources'][uid]['seat']]
+        q=piece.placed[index]
+        way=[Vector(q.turn(d)) for d in piece.way]
+        assert len(way)>1 and way[-1].length==0 and way[-2].length>0,uid
+        # Move the actual shared mesh at 1 mm intervals as far as a
+        # 10 micron shim before its bearing. Keep preceding hardware.
+        poses=[]
+        for start,end in zip(way,way[1:]):
+            n=math.ceil((end-start).length/.001)
+            poses.extend(Matrix.Translation(start.lerp(end,j/n)) for j in range(n))
+        poses.append(Matrix.Translation(way[-2].normalized()*.00001))
+        travel('Insert',[uid],poses,{k:still[k] for k in watch})
+        # Measure under-head datum to thread tip and the opposite face.
+        axis=way[-2].normalized()
+        bounds=[p.dot(axis) for p in geo[uid][0]]
+        assert abs(max(bounds)-min(bounds)-length)<.000001,(uid,length)
+
+    def ray(a,r,z):
+        return Vector(B.pol(a,r,z))
+
+    vertical=Vector(B.UP)
+    banks=hardware['H-08025@bank']
+    lips=hardware['H-08025@lip']
+    assert len(banks)==12 and len(lips)==18
+    for j,uid in enumerate(banks):
+        a=15+j*30
+        bank=key(262,j+1)
+        for local,shift,radius in B.TUBES:
+            angle=local+30*j
+            # Touch both sides of each of the 72 openings on each bar.
+            for sign in (-1,1):
+                offset=Vector(B.pol(angle+90,sign*(radius+.001)))
+                contact(bank,key(261),ray(angle,B.RT,-.236)+offset,vertical)
+                contact(key(266),bank,ray(angle,B.RB+shift,-1.345)+offset,vertical)
+        for delta in (-11.25,11.25):
+            for i,(z,r) in enumerate(zip(B.HOOPS,(.611242,.6801515,.7316785))):
+                copy=1 if (a+delta-B.LUG[i])%360<180 else 2
+                contact(bank,key(263+i,copy),ray(a+delta,r,z),Vector(B.pol(a+delta,1)))
+        for sign in (-1,1):
+            contact(uid,bank,ray(a,B.RS,-.249)+Vector(B.pol(a+90,sign*.005)),vertical)
+        path(uid,[bank,key(257),key(261),key(259,j+1)],j,.033)
+        for radius in (.81,.82):
+            contact(key(274,j+1),key(267),ray(30*j,radius,-1.445),vertical)
+    for j,uid in enumerate(lips):
+        angle,r=B.liphole[j%3]
+        angle+=60*(j//3)
+        lip=key(275,j//3+1)
+        for sign in (-1,1):
+            side=Vector(B.pol(angle+90,sign*.005))
+            contact(uid,lip,ray(angle,r,-1.456)+side,vertical)
+            contact(lip,key(267),ray(angle,r,-1.4465)+side,vertical)
+        path(uid,[lip,key(267)],j,.033)
+
+    stacks=list(zip(hardware['W-10'],hardware['H-10050'],hardware['N-10'],strict=True))
+    assert len(stacks)==6
+    for j,(washer,bolt,nut) in enumerate(stacks):
+        i=j//2
+        angle=B.LUG[i]+180*(j%2)
+        tangent=Vector(B.pol(angle+90,1))
+        z=B.HOOPS[i]
+        centre=ray(angle,B.W(z)+.0455,z)
+        near,far=key(263+i,1+j%2),key(263+i,2-j%2)
+        for sign in (-1,1):
+            point=centre+vertical*(sign*.006)
+            contact(near,washer,point+tangent*.018,tangent)
+            contact(washer,bolt,point+tangent*.020,tangent)
+            contact(nut,far,point-tangent*.018,tangent)
+        watch=[near,far,key(262,int(angle//30)+1)]
+        path(washer,watch,j,.002)
+        path(bolt,watch+[washer],j,.060)
+        path(nut,watch+[washer,bolt],j,.008)
+        tip=min((v-centre).dot(tangent) for v in geo[bolt][0])
+        assert abs(tip+.030)<.000001,(bolt,tip)
+    print('12 bank, 18 lip and 6 washer/bolt/nut paths. Maximum bearing error',
+          round(max(offsets)*1000,6),'mm at',len(offsets),'probe pairs')
+
+
 def retention():
     # Check the expanded spring ring in the groove. The spring's
     # contraction and the seal's compliance are not rigid insertions.
@@ -411,15 +545,15 @@ def retention():
     assert abs(max(v.z for v in points)+.2347)<1.e-5
     assert tree(spring,up(-.001)).overlap(still[key(256)])
     assert tree(key(257),up(-.001)).overlap(still[spring])
-    # Compressed model. The design allows 0.2 mm at either end.
+    # The compressed seal rests on the groove floor.
     seal=geo[key(276)][0]
     bottom=min(v.z for v in seal)
     top=max(v.z for v in seal)
-    assert abs(top-.2398)<1.e-5 and abs(bottom-.2147)<1.e-5
+    assert abs(top-.2398)<1.e-5 and abs(bottom-.2145)<1.e-5
     for a in range(0,360,15):
         base=Vector(B.pol(a,.426,.24))
         groove=still[key(251)].ray_cast(base,Vector((0,0,-1)))[0]
-        assert groove and abs(bottom-groove.z-.0002)<1.e-5
+        assert groove and abs(bottom-groove.z)<1.e-5
     print('Plate retained in groove, neck seal seated in its 24 sampled sections')
 
 
@@ -438,6 +572,7 @@ if __name__=='__main__':
     build()
     access()
     retention()
+    fittings()
     assert not bad,bad
     source_files(hardware)
     print('PASS bell')

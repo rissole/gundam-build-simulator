@@ -24,6 +24,11 @@ def prepare(ids):
         groove.spec=(*D.solid(groove)[:-1],120)
     if 'BP-267' in ids:
         p=B.SHAPE['BP-267']
+        # The lip clears the wedges and the rib feet by standing on
+        # eighteen 1.5 mm lands on the coolant ring. Drill right through
+        # each land with the original lip screw pattern.
+        p.add.extend(B.post(a+step,rad,-1.4465,-1.444,.0065)
+                     for step in range(0,360,60) for a,rad in B.liphole)
         spots=[B.foot,[(a,rad,.0042) for a,rad in B.liphole[:2]]]
         p.cut[:2]=[B.post(a+b,rad,c.lo[2],c.hi[2],bore)
                    for c,row in zip(p.cut[:2],spots)

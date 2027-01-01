@@ -9,13 +9,16 @@ extends "res://tests/kit/stage_section.gd"
 ## hand part, carried upright: deep_aisles_longest_input_test takes it.
 const TRIPS := {"hip_2":"CH-702-R","foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512","head":"CH-130","booster_engines":"BP-108","booster_bells":"BP-257"}
 const LONGEST := "LG-512"
+const HOOP := "BP-265"
 ## Eyes on the sign over the way out, radians up.
 const UP := .4
 const SLIP := .01
 var driver: PlayerDriver
 
 func run() -> void:
-	if not await start("foot"):finish();return
+	# At the hoop chapter the right foot has already left its stand.
+	var hoops := test_part("hoops") and not test_part("wall")
+	if not await start("booster_bell_hoops" if hoops else "foot"):finish();return
 	driver=PlayerDriver.new(game)
 	var hall: Dictionary=game.leg_layout.layout().workshop.parts_hall
 	expect(hall.deep.map(func(room):return room.aisle)==TRIPS.keys(),"every deep aisle is walked: "+str(hall.deep.map(func(room):return room.aisle)))
@@ -26,8 +29,9 @@ func run() -> void:
 			# The wide plate and the upright panel limit different parts of the turn.
 			if test_part("bells"):await trip(hall,room,TRIPS[room.aisle])
 			if test_part("wall"):await trip(hall,room,"BP-259")
+			if test_part("hoops"):await trip(hall,room,HOOP)
 		else:await trip(hall,room,TRIPS[room.aisle])
-	hall_checks(hall)
+	if not hoops:hall_checks(hall)
 	finish()
 
 ## The aisles this case walks; deep_aisles_longest_input_test has the longest part's.
@@ -36,7 +40,7 @@ func walked() -> Array:
 	var selected: Array=[]
 	for i in 3:
 		if test_part(["west","middle","east"][i]):selected.append_array(aisles.slice(i*aisles.size()/3,(i+1)*aisles.size()/3))
-	if test_part("bells") or test_part("wall"):selected.append("booster_bells")
+	if test_part("bells") or test_part("wall") or test_part("hoops"):selected.append("booster_bells")
 	return selected
 
 func hall_checks(hall: Dictionary) -> void:
@@ -114,7 +118,7 @@ func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	var x: float=(room.x0+room.x1)/2
 	var front:=Vector3(x,.01,hall.hall.z1+.9 if family==LONGEST else room.z1+2.0);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
 	# The passage out of the bell aisle runs between the right arm and foot.
-	if room.aisle=="booster_bells":front.x=21.65
+	if room.aisle=="booster_bells":front.x=21.84 if family==HOOP else 21.65
 	var kind: String=game.storage.by_family[family]
 	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)
 	expect(point.z<room.z1 and point.z>room.z0,family+" has its place in the new half")
@@ -127,6 +131,7 @@ func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	if game.model.held_item().is_empty():return
 	await carry(family,"on to the end wall",end,0.0)
 	await carry(family,"back out",front,UP)
+	if family==HOOP:await turn_hoop()
 	if family==LONGEST:
 		await carry(family,"in again from the front",Vector3(x,0,room.z1-1.5),UP)
 		await carry(family,"out again, looking level",front,0.0)
@@ -139,3 +144,15 @@ func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 		driver.key(KEY_W);await frames(60);driver.key(KEY_W,false);await frames(4)
 		var at: Vector3=game.player.global_position
 		expect(at.x>room.x0 and at.x<room.x1 and at.z>room.z0 and absf(at.y)<.05,"the room holds the player going "+str(way)+": "+str(at))
+
+## Swing the upright arc west at the mouth, between the foot and arm stores.
+func turn_hoop() -> void:
+	var hoop: WorkshopPart = game.components.held_body
+	if not is_instance_valid(hoop):return
+	var worst := slip()
+	for step in range(1,19):
+		driver.look_angles(PI-deg_to_rad(5*step),UP)
+		await frames(2)
+		worst = maxf(worst,slip())
+	expect(worst<SLIP and absf(hoop.global_basis.y.dot(game.camera.global_basis.z))>.99,
+		"The large hoop stays upright in the hands through the exit turn: %.3f off"%worst)
