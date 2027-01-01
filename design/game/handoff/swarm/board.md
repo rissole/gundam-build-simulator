@@ -5,17 +5,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 10:05 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Game on local main `4644e7db9`. Local headless only, no publishing, rendered review or diagnostics. Weekly 46% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 10:24 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main `ff70714ec`, game `4644e7db9`. Local headless only, no publishing, rendered review or diagnostics. Weekly 40% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
 | Active packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BPbed in BP4 | Build Sequence, design/game/rig-redesign/bell-bed* and models/rigs/bell-bed | Recheck `8f8ed93ef` after correcting sleeve, nose, key and pin clashes and yoke axes |
-| BP12 in BP5 | Integration, game/workshop and all generated files. Workshop, layout source, trips, storage | `7d7042b88` with revised bed, stop after first turnover, BP-276 and lap |
+| BPbeam in BPnose | Modelling, specific M26–27 source and exports in models/boosters, affected small_wires. Build Sequence, lines and required order | `d47642818` coil and beam. Check 10 line fittings, caps and prerequisite order before registry. No private history |
+| BP12 in BP5 | Integration, game/workshop, both rigs and handoff | `e161045ed` scopes withdrawal to the ridden hook. Workshop corrects BP-276 shelf height after input. |
 | BPswing in BPmodels | Build Sequence, design/game/rig-redesign/booster-swing*, BPswing-interface and arm drawing only | Offline frame and drive combined `8c693eb06`. Check both bench builds through shut and their retention on the rig |
-| BP13 in BPhardware | Integration, second bell runtime and generated outputs. Workshop, bell_crane, layout sources, storage and route checks. Generator helper, author_bell and page sources | From BP12 `799d44759`, end at both bells rolled on separate saddles after either Swap or manual build |
-| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `07892ba8f` in recheck after recovery and storage fixes. Stop for play before expansion |
+| BP13 in BPhardware | Integration, second bell runtime and outputs. Workshop, bell_crane, layout sources and route checks. Generator helper, author_bell and pages | `d12c91dcd` has 400 pieces. Recheck shared turntable cargo, shelf and extraction, both assembly methods |
+| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `54c76538e` passed both orders. Combined checks on BP12coil in BP4 `142aaa862`. Stop for play before expansion |
 
-**Resources.** Cables1 and BP12 have the Godot slots. Blender free. Eight trees. BPdrive stays offline in BPnose after review of `5fee55647`. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
+**Resources.** BP13 and BP12 have the Godot slots. BPbeam in Blender. Eight trees. BProute idle on BP7check. Look idle after `726c8c93a` until the next appearance decision. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
 
 **Next.** [BP7](BP7-handoff.md) landed locally, 199 pieces. Continue with turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
 
