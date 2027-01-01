@@ -52,6 +52,7 @@ func drive_wedge() -> void:
 	if not await turn_rim() or not await fit_one(WEDGE):return
 	var uid: String = game.model.assemblies[BELL].slots[WEDGE]
 	expect(not table.reacquire_error(LOWER).is_empty(),"The first wedge holds the ring")
+	await brake_rim()
 	if not await reach(WEDGE,true):return
 	tool_cue(WEDGE,game.manual_progress.tracked().page,"wedges")
 	for strike in frame.TAPS:
@@ -98,3 +99,27 @@ func cart_on_path() -> void:
 	driver.key(KEY_W,false)
 	driver.tap(KEY_Q)
 	await frames(3)
+
+## Let go short of the detent and interrupt the return with a physical
+## stop at the roller. Neither state may accept a queued blow.
+func brake_rim() -> void:
+	var near: Vector3 = table.global_position+Vector3(0,1.740-table.HEIGHT,-.803)
+	await aim("at the near rim",near,platform.deck.global_position+Vector3.UP*.025)
+	await driver.drag(Vector2(-41,0))
+	var tap: String = frame._action(BELL,WEDGE)
+	expect(not table.pulling and table.moving and frame.request(tap)==table.Refusal.MOVING and not frame.striking(BELL),
+		"Wait for the released rim to settle before swinging")
+	var stop := StaticBody3D.new()
+	var solid := CollisionShape3D.new()
+	var pin := SphereShape3D.new()
+	pin.radius = .007
+	solid.shape = pin
+	stop.add_child(solid)
+	game.add_child(stop)
+	stop.global_position = game.slot_pose(BELL,"BP-254__001").origin
+	await frames(3)
+	expect(table.blocked_reason==table.Refusal.IN_THE_WAY and frame.request(tap)==table.Refusal.MOVING and not frame.striking(BELL),
+		"The blocked rim cannot take a strike "+table.blocked_reason)
+	stop.free()
+	await frames(20)
+	expect(not table.moving and table.index==1 and frame.action_error(tap).is_empty(),"Release the wedge grip at the detent")
