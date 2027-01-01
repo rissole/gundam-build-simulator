@@ -2,6 +2,7 @@ extends Node3D
 ## Each hoop half hangs from two panel tongues while the player closes the
 ## joints. The arm folds down to travel outside the cooling banks. The whole
 ## fixture rides the platen, with its local +X pointing out from the bell.
+const Refusal = preload("res://scripts/refusal.gd")
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 # Heights from the floor, in metres. The platen is 75 mm above the floor.
 const SILL := 1.740
@@ -19,12 +20,37 @@ class Half extends Node3D:
 	var first_nut: String
 	var second_nut: String
 	var edge: float
+	var inner: float
 	var solids: Array[CollisionShape3D] = []
 	var elapsed := 0.0
 	var goal := 0.0
 
+# Local centres shared by the swept boxes and live colliders.
+class Stroke:
+	var reach: float
+	var length: float
+	var angle: float
+	var hinge: Vector3
+	var shoe: Transform3D
+
+	func _init(pair: Half, t: float) -> void:
+		# Pin, extend, unfold below the flange, lift 12 mm. Reverse to withdraw.
+		reach = .016*(1.0-smoothstep(0.0,PIN,t))
+		var level := lerpf(SILL-.060,pair.edge-.012,smoothstep(PIN,LOWER,t))
+		level += .012*smoothstep(UNFOLD,LIFT,t)
+		length = SILL-level
+		angle = PI*.5*(1.0-smoothstep(LOWER,UNFOLD,t))
+		hinge = Vector3(PIVOT,level-.004,0)
+		shoe = Transform3D(Basis(Vector3.BACK,angle),hinge).translated_local(Vector3((pair.inner+.83)*.5-PIVOT,.004,0))
+
+	func poses(pair: Half, hanger: Node3D) -> Array[Transform3D]:
+		var at := pair.transform*Transform3D(hanger.basis,Vector3(reach,0,0))
+		return [at.translated_local(Vector3(.825,SILL-length*.5,0)),
+			at.translated_local(Vector3(.7895,SILL+.005,0)),at*shoe]
+
 var halves: Array[Half] = []
 var moving := false
+var _probe := BoxShape3D.new()
 
 func setup() -> void:
 	for size in EDGES.size():
@@ -35,6 +61,7 @@ func setup() -> void:
 			pair.slot = "BP-%d__%03d"%[263+size,side+1]
 			pair.name = pair.slot
 			pair.edge = EDGES[size]
+			pair.inner = INNER[size]
 			pair.first_nut = "N-10__BP%03d"%(2*size+1)
 			pair.second_nut = "N-10__BP%03d"%(2*size+2)
 			pair.position.y = -.075
@@ -49,19 +76,15 @@ func setup() -> void:
 				pair.add_child(hanger)
 				# One post, slipper and top bar on each tongue. Their transforms
 				# are local to the deck, so the turntable sweeps them as cargo.
-				var at := pair.transform * hanger.transform
-				var rise: float = SILL-pair.edge
-				_box(pair,at,Vector3(.825,SILL-rise*.5,0),Vector3(.010,rise,.016))
-				_box(pair,at,Vector3(.7895,SILL+.005,0),Vector3(.081,.010,.016))
-				var inner: float = INNER[size]
-				_box(pair,at,Vector3((inner+.83)*.5,pair.edge-.004,0),Vector3(.83-inner,.008,.016))
+				_box(pair,Vector3(.010,.060,.016))
+				_box(pair,Vector3(.081,.010,.016))
+				_box(pair,Vector3(.83-pair.inner,.016,.016))
 
-func _box(pair: Half, at: Transform3D, centre: Vector3, size: Vector3) -> void:
+func _box(pair: Half, size: Vector3) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var body := CollisionShape3D.new()
 	body.shape = shape
-	body.transform = at.translated_local(centre)
 	body.disabled = true
 	get_parent().add_child(body)
 	pair.solids.append(body)
@@ -72,11 +95,18 @@ func capture() -> Dictionary:
 		if pair.elapsed!=pair.goal:strokes[pair.slot] = pair.elapsed
 	return strokes
 
-func valid(strokes: Variant) -> bool:
-	if not strokes is Dictionary:return false
-	for slot in strokes:
-		if not halves.any(func(pair):return pair.slot==slot) or not (strokes[slot] is float or strokes[slot] is int):return false
-		if not (strokes[slot]>=0.0 and strokes[slot]<=LIFT):return false
+func valid(strokes: Variant, assembly: Dictionary) -> bool:
+	if not strokes is Dictionary or assembly.history.is_empty():return false
+	var last: String = assembly.history.back().slot
+	var wanted := []
+	for pair in halves:
+		if last==pair.slot:wanted.append(pair.slot)
+		if last in [pair.first_nut,pair.second_nut] and assembly.slots[pair.first_nut]!="" and assembly.slots[pair.second_nut]!="":
+			wanted.append(pair.slot)
+	if wanted.size()!=strokes.size():return false
+	for slot in wanted:
+		var t: Variant = strokes.get(slot)
+		if not (t is int or t is float) or not (t>=0.0 and t<=LIFT) or t!=strokes[wanted.front()]:return false
 	return true
 
 func apply(slots: Dictionary, pending: String, strokes: Dictionary) -> void:
@@ -109,34 +139,58 @@ func sync(slots: Dictionary, immediate := false) -> void:
 			_pose(pair)
 		if pair.elapsed!=pair.goal:moving = true
 
-func physics(delta: float) -> void:
-	if not moving:return
+func physics(delta: float, bell: Node3D, player: Node3D) -> String:
+	var ignored: Array[RID] = [get_parent().get_rid()]
+	MotionSweep.collect_rids(bell,ignored)
+	# Advance both pairs together. The post tip travels at most 4.3 m/s
+	# and the swinging toe at most 3.1 m/s. Sample below 4 mm of travel.
+	for pair in halves:
+		if pair.elapsed==pair.goal:continue
+		var next := move_toward(pair.elapsed,pair.goal,delta)
+		var steps := maxi(1,ceili(absf(next-pair.elapsed)*4.3/.004))
+		for n in range(1,steps+1):
+			var t := lerpf(pair.elapsed,next,float(n)/steps)
+			var hit := _blocked(pair,Stroke.new(pair,t),ignored)
+			if not hit.is_empty():return Refusal.STEP_BACK if hit.collider==player else Refusal.IN_THE_WAY
 	moving = false
 	for pair in halves:
 		if pair.elapsed==pair.goal:continue
 		pair.elapsed = move_toward(pair.elapsed,pair.goal,delta)
 		_pose(pair)
 		if pair.elapsed!=pair.goal:moving = true
+	return ""
+
+func _blocked(pair: Half, stroke: Stroke, ignored: Array[RID]) -> Dictionary:
+	# Resize a probe only. A blocked descent must leave the post solid at
+	# its previous length, so a player cannot step into the held mechanism.
+	var space := get_world_3d().direct_space_state
+	_probe.size = Vector3(.010,stroke.length,.016)
+	for hanger: Node3D in pair.get_children():
+		var poses := stroke.poses(pair,hanger)
+		for i in poses.size():
+			var shape := _probe if i==0 else pair.solids[3*hanger.get_index()+i].shape
+			var hit := MotionSweep.overlap(space,shape,global_transform*poses[i],PhysicsLayers.ALL,ignored,0.0)
+			if not hit.is_empty():return hit
+	return {}
 
 func _pose(pair: Half) -> void:
-	var t := pair.elapsed
-	pair.visible = t>0.0
-	for solid in pair.solids:solid.disabled = t!=LIFT
+	pair.visible = pair.elapsed>0.0
+	for solid in pair.solids:solid.disabled = not pair.visible
 	if not pair.visible:return
-	# Slide through the slot, extend the rigid post, unfold below the
-	# bottom flange, then take up the last 12 mm. Reverse to withdraw.
-	var approach := .016*(1.0-smoothstep(0.0,PIN,t))
-	var level := lerpf(SILL-.060,pair.edge-.012,smoothstep(PIN,LOWER,t))
-	level += .012*smoothstep(UNFOLD,LIFT,t)
-	var angle := PI*.5*(1.0-smoothstep(LOWER,UNFOLD,t))
+	var stroke := Stroke.new(pair,pair.elapsed)
 	for hanger: Node3D in pair.get_children():
-		hanger.position.x = approach
+		hanger.position.x = stroke.reach
 		var post: Node3D = hanger.get_node("Post")
-		post.scale.y = SILL-level
+		post.scale.y = stroke.length
 		var hinge: Node3D = hanger.get_node("Hinge")
-		hinge.position = Vector3(PIVOT,level-.004,0)
+		hinge.position = stroke.hinge
 		var shoe: Node3D = hinge.get_node("Shoe")
-		shoe.rotation.z = angle
+		shoe.rotation.z = stroke.angle
+		var poses := stroke.poses(pair,hanger)
+		for i in poses.size():
+			var body := pair.solids[3*hanger.get_index()+i]
+			if i==0:body.shape.size = Vector3(.010,stroke.length,.016)
+			body.transform = poses[i]
 
 func _hanger(inner: float, outer: float) -> Node3D:
 	var hanger := Node3D.new()
