@@ -495,6 +495,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
+		"bell_table":
+			if command=="fill":m.flask.supply()
+			return ""
 		"engine_bed":
 			m.supply(command != m.OUT)
 			return ""
