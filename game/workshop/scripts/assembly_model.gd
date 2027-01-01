@@ -489,6 +489,8 @@ func support_error(uid: String, support_id: String) -> String:
 	if assemblies.has(uid):
 		if not support.get("assemblies",[]).has(assemblies[uid].definition) or (support.has("assembly_ids") and not support.assembly_ids.has(uid)):return Refusal.use(Names.inline(Names.work_place(self,uid)))
 	elif items.has(uid):
+		# The lift shelves take whatever hands can carry.
+		if support.get("hands",false) and definitions.parts[items[uid].kind].carry_class in ["hand","two_hand"]:return ""
 		if not support.get("parts",[]).has(items[uid].kind) or (support.has("item_ids") and not support.item_ids.has(uid)):return Refusal.use(Names.inline(Names.handler(self,items[uid].kind)))
 	else:return "Unknown supported component."
 	return ""

@@ -177,7 +177,7 @@ func _check_fittings(world, lifts: Array) -> void:
 				lift.lift_name+" "+entry.action+" retains its own working face")
 			for mesh in [node.mesh,node.mesh.get_meta("far_profile")]:
 				if not _within(mesh,AABB(Vector3(-.12,-.09,-.0275),Vector3(.24,.18,.055))):failures.append(entry.action)
-	var limits := {"clip":Vector3(.12,.18,.12),"recall":Vector3(.10,.10,.10),"end":Vector3(.10,.16,.10),
+	var limits := {"clip":Vector3(.12,.18,.12),"end":Vector3(.10,.16,.10),
 		"gate":Vector3(1,.09,.06),"line":Vector3(.018,1,.018)}
 	for kind in limits:
 		var part := Controls.mesh(kind)
@@ -608,9 +608,8 @@ func _check_distance(game: Node, dressing, lifts: Array) -> void:
 		if not full.has_meta("detail_range") or seen.has(full):continue
 		seen[full]=true
 		_compare_profiles(item[0].name,full,item[2],bad)
-	for kind in ["clip","recall"]:
-		var mesh := preload("res://scripts/control_finish.gd").mesh(kind)
-		_compare_profiles(kind,mesh,mesh.get_meta("far_profile"),bad)
+	var clip := preload("res://scripts/control_finish.gd").mesh("clip")
+	_compare_profiles("clip",clip,clip.get_meta("far_profile"),bad)
 	for lift in lifts:
 		for level in lift.stops:
 			lift.height=level

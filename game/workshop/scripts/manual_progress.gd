@@ -31,8 +31,12 @@ var _slots_of: Dictionary = {}
 var _fitted_page: Dictionary = {}
 var _queued: bool = false
 
+## The parts to fetch before the tracked step (manual_list.gd).
+var list: RefCounted
+
 func _init(workshop: Node) -> void:
 	game = workshop
+	list = preload("res://scripts/manual_list.gd").new(workshop)
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
 	if parsed is Dictionary:_data = parsed
 	if game.model.assemblies.has("chest_base"):
@@ -186,6 +190,7 @@ func reference_title() -> String:
 
 func refresh() -> void:
 	_tracked = null
+	list.changed()
 	if standalone()==null:_rebind()
 	if not pinned.is_empty():pinned.owner = _pinned_owner()
 	var built := chapters()

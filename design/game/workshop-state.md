@@ -11,6 +11,8 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
+- **Chest delivery playtest (user, 2027-01-01):** [CD1 to CD4 and CD6](robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01) are **checked** on `swarm/player-feedback`, **awaiting playtest**: the flap last, unclip anywhere, the lifts carry a load, a [shopping list](manual-plan.md#shopping-lists--2027-01-01) per load of parts, quiet rigs. CD5 waits for the user's design.
+
 - **Equipment studies (2026-12-27).** [Hand cart](rig-redesign/hand_cart.md), [chamber turnover](workshop-upper-body/WB4.md) and [engine cart](rig-redesign/engine_cart.md) cover supported transfers. Check real controls, loads and player access in game.
 
 - **Left leg closures (2026-12-27).** [Rear lug, shroud, bridge and grab rails](handoff/swarm/L7-handoff.md) add a second turnover. HIGH rises to 4.35 m once both side shells are on. [Player checks](robot-workshop-playtest-checklist.md#left-leg-closures-2026-12-27) remain open.

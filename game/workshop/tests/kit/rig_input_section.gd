@@ -47,7 +47,8 @@ func stand_for(machine: Node, action: String) -> Vector3:
 	return Vector3(feet.x,.05,feet.z)
 
 ## Stands the player at the control's stand and aims at it. True when it is
-## the aimed target with its prompt on screen.
+## the aimed target with its prompt on screen, or keeps back why it won't go: the
+## step the manual is on doesn't use this rig (quiet_rigs_input_test).
 func approach(machine: Node, action: String, label: String) -> bool:
 	var entry: Dictionary=control(machine,action)
 	if entry.is_empty():
@@ -57,12 +58,13 @@ func approach(machine: Node, action: String, label: String) -> bool:
 	await frames(1)
 	# look() refreshes the aimed target and its prompt at once.
 	driver.look(control(machine,action).point)
-	var aimed: bool=game.target.get("controller")==machine and game.target.get("action","")==action and game.hud.target_panel.visible and not game.hud.target_label.text.is_empty()
+	var aimed: bool=game.target.get("controller")==machine and game.target.get("action","")==action and (game.hud.target_panel.visible and not game.hud.target_label.text.is_empty() or not game.targeting.hushed.is_empty())
 	expect(aimed,label+": aiming from its stand picks "+action+" with a prompt; got "+str(game.target.get("action",""))+" ["+game.hud.target_label.text.replace("\n"," | ")+"]")
 	return aimed
 
-## The prompt as the player reads it.
+## The prompt as the player reads it, or gets it by pressing a rig the step doesn't use.
 func prompt() -> Dictionary:
+	if not game.targeting.hushed.is_empty():return {"name":"","detail":game.targeting.hushed,"key":"","verb":""}
 	var lines: PackedStringArray=game.hud.target_label.text.split("\n")
 	return {"name":lines[0],"detail":lines[1] if lines.size()>1 else "","key":game.hud.target_key.get_child(0).text if game.hud.target_key.visible else "","verb":game.hud.target_action_label.text if game.hud.target_action.visible else ""}
 

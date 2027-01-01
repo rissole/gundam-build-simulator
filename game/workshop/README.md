@@ -471,7 +471,7 @@ around the sides and rear remains available. Rappel controls use hover tooltips.
 The physical **UPPER GANTRY** panel beside the left lift on its fixed upper
 landing provides **OPEN / CLOSE** through normal E interaction.
 Close the leaves after delivery before using a front rope. Leaf movement waits for
-riders and clipped front ropes; free front ropes stow automatically. Closing also waits for crane cables in the
+riders and clipped front ropes. Closing also waits for crane cables in the
 crossing. Lower access stays independent. The tracked manual cues Close first
 when it is a rope prerequisite.
 
@@ -489,13 +489,11 @@ Boarding automatically uses the normal crouch capsule beneath the davit/boom;
 normal carrying and collision rules remain active.
 
 Normal E interaction, reach, sight and carrying still apply while swinging or
-braced. Land on a floor, then press **Q** to unclip. While hanging with something
-in hand, Q drops it; on a floor Q unclips. After unclipping, Q sets down carried parts.
-Clipping shows the permanent rope status without a duplicate temporary message.
-The rope end stays there for another ascent: aim and E to clip in from below.
-An end shorter than 1.8 m stows on unclip. **Recall rope** at the station reel
-retrieves a free line. A clipped front rider holds upper-gantry movement with
-“Unclip from the front rope before the upper gantry moves”.
+braced. **Q** unclips anywhere: in the air the player falls, with the swing they had.
+While hanging with something in hand, the first Q drops it. After unclipping, Q sets
+down carried parts. The free line runs up into its reel by itself, so every climb starts
+at a walkway station. Clipping shows the permanent rope status without a duplicate
+temporary message. A clipped front rider holds upper-gantry movement with “Unclip the rope”.
 
 Gantry v2 is merged into `main`; the 2026-10-31 recheck sweep passed its rope-access checks
 ([archived playtest section](../../design/game/history/playtest-checklist-archive-20261218.md#gantry-v2-rope-access--2026-10-27)).
@@ -513,7 +511,7 @@ Backpack hinge access remains an open design challenge.
 | E | Stock/refill a pocket, carry a component/assembly, or operate a bay control |
 | 1 2 3 4 5 6 7 8 9 0 | Select one of the ten pockets |
 | Left click | Attach the selected small part, or place the carried component/assembly |
-| Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
+| Q | While clipped to a rope, unclip (hanging with full hands, drop first); otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
 | Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. |
 | Hold Shift while turning | Snap to eighths of a turn |

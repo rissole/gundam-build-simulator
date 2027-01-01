@@ -25,7 +25,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | Click where E is meant / nothing aimed at | Press E / Nothing there |
 | It belongs on another machine or stand | Use the … |
 | Stand, bench or shelf is full | Stand is taken / Bench is taken / No room left |
-| Nothing left to do there | Already fitted / Already there |
+| Nothing left to do there, or at a rig whose builds are all on the robot | Already fitted / Already there |
 | The machine is moving: its own control / another that waits | Still moving / Wait for the … |
 | A handle pushed past its end | Other way |
 | Another control comes first | Open, Close, Raise, Lower, Roll or Drive the … |

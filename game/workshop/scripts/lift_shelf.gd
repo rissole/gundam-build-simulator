@@ -37,9 +37,11 @@ func occupants(model: AssemblyModel = null) -> Array[String]:
 	var m: AssemblyModel = game.model if model == null else model
 	return m.support_occupants(support_ids)
 
+## Places a part takes. A one-hand part too long for its half of the shelf takes both.
 func size_of(uid: String, model: AssemblyModel = null) -> int:
 	var m: AssemblyModel = game.model if model == null else model
-	return 2 if m.definitions.parts[m.items[uid].kind].carry_class == "two_hand" else 1
+	if m.definitions.parts[m.items[uid].kind].carry_class == "two_hand":return 2
+	return 2 if stow_bounds(uid).size.x > float(shelf.places[1])-float(shelf.places[0]) else 1
 
 func capacity_error(uid: String) -> String:
 	if not game.model.items.has(uid) or game.model.items[uid].location != "held":return Refusal.EMPTY_HANDED
@@ -49,13 +51,28 @@ func capacity_error(uid: String) -> String:
 		if not occupant.is_empty():used += size_of(occupant)
 	if used+size_of(uid)>2:return Refusal.NO_ROOM
 	var bound = stow_bounds(uid)
-	var limit = AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
-	if size_of(uid)==2 and (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return Refusal.BY_HAND
+	var limit := _capacity()
+	if bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001:return Refusal.BY_HAND
 	return ""
+
+## The room over the shelf: along it, its depth, upright.
+func _capacity() -> Vector3:return AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
 
 func stow_basis(uid: String) -> Basis:
 	var profile: Dictionary = game.model.definitions.parts[game.model.items[uid].kind].get("handling",{})
-	return Basis.from_euler(AssemblyRuntime.vec(profile.get("shelf_rotation_degrees",[0,0,0]))*PI/180)
+	if profile.has("shelf_rotation_degrees"):return Basis.from_euler(AssemblyRuntime.vec(profile.shelf_rotation_degrees)*PI/180)
+	# Lying down along the shelf: the longest side across the car, the shortest upright. A panel deeper than the
+	# shelf stands on its edge instead.
+	var size: Vector3 = game.source[game.source_uid(uid)].mesh.get_aabb().size
+	var long := size.max_axis_index();var flat := size.min_axis_index()
+	if long==flat:return Basis.IDENTITY
+	var deep := 3-long-flat
+	if size[deep]>_capacity().y+.00001:
+		deep = flat;flat = 3-long-deep
+	var laid := Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO)
+	laid[long] = Vector3.RIGHT;laid[flat] = Vector3.UP
+	laid[deep] = laid[(deep+1)%3].cross(laid[(deep+2)%3])
+	return laid
 
 func stow_bounds(uid: String) -> AABB:
 	var source_bounds: AABB = game.source[game.source_uid(uid)].mesh.get_aabb()
@@ -85,7 +102,12 @@ func _pose_clamps() -> void:
 		var uid = occupants()[index]
 		if uid.is_empty():continue
 		var pose = global_transform.affine_inverse()*_pose(uid,index)
-		for point in game.model.definitions.parts[game.model.items[uid].kind].get("handling",{}).get("shelf_clamps",[]):contacts.append(pose*AssemblyRuntime.vec(point))
+		var points: Array = game.model.definitions.parts[game.model.items[uid].kind].get("handling",{}).get("shelf_clamps",[])
+		for point in points:contacts.append(pose*AssemblyRuntime.vec(point))
+		if not points.is_empty():continue
+		# A jaw on each long side of what has no authored grips.
+		var box: AABB = pose*Transform3D(stow_basis(uid).inverse(),Vector3.ZERO)*stow_bounds(uid)
+		for side in [box.position.z,box.end.z]:contacts.append(Vector3(box.get_center().x,box.get_center().y,side))
 	for i in _clamps.size():
 		var point = contacts[i] if i<contacts.size() else Vector3(-.55 if i<2 else .55,.10,-.12 if i%2==0 else .12)
 		var side = signf(point.z)

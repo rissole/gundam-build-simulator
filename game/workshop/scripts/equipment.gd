@@ -167,6 +167,11 @@ func drop() -> Dictionary:return {"handled":false,"error":""}
 func busy_reason(_subject: String) -> String:return ""
 ## Why a crane may not let go of `owner` yet, before its `milestone` work is complete.
 func detach_error(_owner: String, _milestone: String = "") -> String:return ""
+## The builds this equipment is there for. Once they are all on the robot it asks for nothing more.
+func brings() -> Array:return game.model.support_definitions.get(equipment_id,{}).get("assembly_ids",[])
+func all_fitted() -> bool:
+	var builds := brings()
+	return not builds.is_empty() and builds.all(func(id):return not str(game.model.assemblies.get(id,{}).get("parent","")).is_empty())
 ## Name of a load occupying this gantry front’s swing, or empty when clear.
 func gantry_occupant(_front: String) -> String:return ""
 func travel_error(_carrier_id: String, _from: float, _to: float) -> String:return ""

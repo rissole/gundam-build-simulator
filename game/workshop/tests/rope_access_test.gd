@@ -184,12 +184,12 @@ func check_hoist_frames() -> void:
 			var toward: Vector3=rope.deck_direction(id)
 			var side := Vector3(toward.z,0,-toward.x)
 			var centre: Vector3=rope.gate_point(id)+side*.34+Vector3.UP*.45+toward*.12
-			if not f.clip.global_position.is_equal_approx(centre) or not f.recall.global_position.is_equal_approx(centre+Vector3.UP*.25):errors.append(id)
+			if not f.clip.global_position.is_equal_approx(centre):errors.append(id)
 			if not f.hanger.global_transform.is_equal_approx(f.clip.global_transform) or not f.clip.global_basis.z.is_equal_approx(-toward):errors.append(id)
-			if f.clip.mesh!=Kit.mesh("hoist_clip","hoist_clip") or f.recall.mesh!=Kit.mesh("hoist_recall","hoist_recall"):errors.append(id)
+			if f.clip.mesh!=Kit.mesh("hoist_clip","hoist_clip"):errors.append(id)
 	blockout.apply_frames(access.frames_at(access.values()))
 	rope.physics(0)
-	expect(errors.is_empty(),"Twelve reels, hangers and recall keys keep station poses through the leaf sweep "+str(errors.slice(0,3)))
+	expect(errors.is_empty(),"Twelve reels and hangers keep station poses through the leaf sweep "+str(errors.slice(0,3)))
 
 func check_panel_clearance() -> void:
 	var envelopes: Array[AABB]=[]
@@ -285,17 +285,9 @@ func run() -> void:
 	expect(aim_panel("upper_open") and access.manual_control_entries({"command":"upper_open"}).size()==1,"a held Open keeps offering Open and keeps the manual's Open cue")
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
 	expect(access.channels["20.6"].value==0 and game.hud.message==rope.leaf_refusal() and access.lamp_state("upper")=="red","pressing again while clipped repeats the reason")
-	# Unclipped away from the davit, the rope still hangs and still holds the trip;
-	# one more press stows it and the leaves go.
-	rope.attachment="";access.physics(.1)
-	expect(access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed and aim_panel("upper_open"),"unclipped, the hanging rope still holds the trip and the button still offers Open")
-	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
-	expect(not rope.ropes[FRONT].deployed and access.channels["20.6"].value>0 and access.lamp_state("upper")=="dark","one press stows the free rope and the upper leaves start")
-	rope.attachment="";access.request("upper_close");access.physics(.1)
-	rope.ropes[FRONT]={"deployed":true,"length":6.0};rope.ropes["front_l_10.8"]={"deployed":true,"length":Rope.MIN_LENGTH}
-	expect(access.request("upper_open").is_empty() and not rope.ropes[FRONT].deployed and not rope.ropes["front_l_10.8"].deployed,"Moving the upper gantry stows every free front rope")
-	access.physics(.1)
-	expect(access.blocked_reason.is_empty() and access.channels["20.6"].value>0,"Stowed ropes no longer hold the leaves")
+	# Unclipped, the line runs up by itself and the waiting trip goes.
+	rope.let_go();access.physics(.1)
+	expect(not rope.ropes[FRONT].deployed and access.blocked_reason.is_empty() and access.channels["20.6"].value>0 and access.lamp_state("upper")=="dark","unclipping lets the waiting upper leaves start")
 	access.physics(1)
 	var parked_crane=CraneOccupancy.new();game.add_child(parked_crane);parked_crane.equipment_id="service_crane";game.equipment.register(parked_crane)
 	expect(aim_panel("upper_close"),"Upper Close button is targetable from its fixed landing")
@@ -340,16 +332,12 @@ func run() -> void:
 	# Supplied off-edge pose isolates the movement mode; no automated walking.
 	place(Vector3(9.3,20.6,25.05));await tick()
 	expect(rope.hanging and absf(game.player.position.y-20.6)<.02,"Stepping beyond support locks height without free fall")
-	expect(not rope.unclip().is_empty() and rope.attached(),"Hanging player cannot unclip")
-	key(KEY_Q,true);key(KEY_Q,false)
-	expect(rope.attached() and game.drops==0 and game.hud.message.contains("Stand on a floor"),"Q with empty hands refuses an airborne unclip")
 	game.hands.full=true
+	expect(rope.status_text().contains("Q drop"),"With something in hand the status names Q's drop")
 	key(KEY_Q,true);key(KEY_Q,false)
-	expect(rope.attached() and game.drops==1,"Hanging with something in hand, Q is the hand's drop")
+	expect(rope.attached() and game.drops==1,"Hanging with something in hand, the first Q is the hand's drop")
 	game.hands.full=false;game.drops=0
-	rope.attachment=""
-	expect(rope.action_error("clip:"+FRONT).contains("floor"),"Airborne player cannot clip a station")
-	rope.attachment=FRONT
+	await check_fall()
 
 	key(KEY_C,true);await tick(10);key(KEY_C,false)
 	expect(game.player.position.y<17.7 and game.player.position.y>17.3 and not game.crouched,"Held C accelerates through roughly three metres in its first second")
@@ -378,13 +366,10 @@ func run() -> void:
 	place(landed);await tick()
 
 	key(KEY_Q,true);key(KEY_Q,false)
-	expect(not rope.attached() and rope.ropes[FRONT].deployed and not rope.front_ropes_clear() and game.drops==0,"Q unclips on a floor and leaves a deployed rope interlocking leaves")
+	expect(not rope.attached() and not rope.ropes[FRONT].deployed and rope.front_ropes_clear() and game.drops==0,"Q unclips on a floor and frees the leaves")
 	key(KEY_Q,true);key(KEY_Q,false)
 	expect(game.drops==1,"Q retains normal set-down behavior when not clipped to a rope")
-	place(game.player.position+Vector3(.2,0,0))
-	expect(aim("end:"+FRONT),"Hanging end can be aimed at from below within normal reach")
-	game.hud.message="";game.components.attach_target()
-	expect(rope.attached() and game.hud.message.is_empty(),"Clicking a hanging end also clips without a duplicate temporary toast")
+	hang(landed)
 	key(KEY_SPACE,true);await tick(15);key(KEY_SPACE,false)
 	expect(rope.hanging and game.player.position.y>9.8,"Space ascends from the lower deck")
 	saved=JSON.parse_string(JSON.stringify(rope.capture()));rope.apply(saved)
@@ -397,13 +382,12 @@ func run() -> void:
 	access.request("upper_close");access.request("lower_close")
 	# Return pose supplied; capsule drops onto real walkway without teleport in mode.
 	place(Vector3(9.3,20.6,24.2));await tick();expect(rope.unclip().is_empty(),"Top walkway supports landing and unclipping")
-	expect(not rope.ropes[FRONT].deployed,"An end left within a person's height of its davit stows on unclip")
 	expect(access.request("upper_open").is_empty(),"A pending leaf trip is accepted")
 	access.physics(.1)
-	expect(access.blocked_reason.contains("Step off") and access.channels["20.6"].value==0,"The stowed rope's leaf trip still waits for its unroped rider to leave")
+	expect(access.blocked_reason.contains("Step off") and access.channels["20.6"].value==0,"The free leaf's trip still waits for its unroped rider to leave")
 	place(Vector3(0,0,0));await frames(1)
 	access.physics(1)
-	expect(rope.front_ropes_clear() and not access.moving and access.channels["20.6"].value==1,"Recalled ropes release the pending leaf motion")
+	expect(rope.front_ropes_clear() and not access.moving and access.channels["20.6"].value==1,"The rider gone, the pending leaf motion runs")
 	var closed=Vector3(9.3,21.8,24.75)
 	expect(rope.anchor(FRONT).distance_to(closed)>1,"Station anchor follows a changed leaf transform")
 	expect(not rope.action_error("clip:"+FRONT).is_empty(),"Open leaf never offers rappelling")
@@ -451,6 +435,33 @@ func run() -> void:
 	var passed=checks.all(func(c):return c.passed)
 	print("ROPE_ACCESS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
+
+## Clipped to the front rope at `at`, as if the player had come down to it.
+func hang(at: Vector3) -> void:
+	rope.attachment=FRONT;rope.ropes[FRONT].deployed=true;place(at);rope.physics(0)
+
+## Q lets go in the air (user, 2027-01-01): the player falls with their swing and lands,
+## and the line runs up by itself while the station can already be clipped into again.
+func check_fall() -> void:
+	hang(Vector3(9.3,15,24.75));await tick()
+	rope.swing_velocity=Vector3(1.2,0,0)
+	key(KEY_Q,true);key(KEY_Q,false)
+	expect(not rope.attached() and game.drops==0 and rope.front_ropes_clear(),"Q with empty hands lets go in the air")
+	expect(game.player.velocity.is_equal_approx(Vector3(1.2,0,0)),"The player keeps the swing they had")
+	var end: Node3D=rope.fixtures[FRONT].end;var line: Node3D=rope.fixtures[FRONT].line
+	expect(end.visible and line.visible and end.global_position.y<17,"The free line still shows where the player let go")
+	expect(rope.action_error("clip:"+FRONT).contains("floor"),"A falling player cannot clip a station")
+	var from: float=game.player.position.y;var low: float=end.global_position.y
+	await tick(6,1.0/60)
+	expect(game.player.position.y<from-.05 and end.global_position.y>low+.5,"The player falls while the line runs up")
+	await tick(180,1.0/60)
+	expect(rope.on_floor() and absf(game.player.position.y-8.4)<.04,"The fall ends on the deck below: %.2f"%game.player.position.y)
+	expect(not end.visible and not line.visible and rope.validate(rope.capture(),null,{"player":[]}).is_empty(),"The line is in its reel and the snapshot is valid")
+	# A save from before the lines ran up by themselves.
+	var old: Dictionary=rope.capture();old.ropes[REAR]={"deployed":true,"length":6.0}
+	rope.apply(old)
+	expect(not rope.ropes[REAR].deployed,"An older save's hanging line loads stowed")
+	hang(Vector3(9.3,20.6,25.05));await tick()
 
 ## Real capsule dynamics in free space and against a surface, at supplied poses.
 func check_swing(work: Work) -> void:

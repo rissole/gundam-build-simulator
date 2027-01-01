@@ -162,8 +162,3 @@ def extend(trial, kinds, leg, pelvis, diagram):
     end=next(i for i,p in enumerate(pelvis["manual"]) if p["title"]=="Release the leg rig")
     pelvis["manual"][end:end]=pages
     trial["robot"]["playable_slots"]["pelvis"]=list(slots)
-    # Every shelf accepts the same hand-carried families, with finite capacity
-    # still enforced by the shelf controller. The crane has no role in this work.
-    for name,definition in trial["supports"].items():
-        if "shelf" in name:
-            definition["parts"] += ["pv-stop-half","pv-cylinder","pv-eye-pin"]

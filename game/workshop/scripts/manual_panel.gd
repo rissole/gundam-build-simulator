@@ -300,11 +300,12 @@ func refresh_step_panel() -> void:
 	var step := _tracked_step()
 	manual.visible = shown(step)
 	# A page may have no figure (the movement step: its keys are on the rows).
-	var show_figure := not step.is_empty() and bool(step.definition.get("figure",true))
+	var list: Array = game.manual_progress.list.rows()
+	var show_figure := not step.is_empty() and list.is_empty() and bool(step.definition.get("figure",true))
 	diagram.visible = show_figure
 	if diagram_rule != null:
 		diagram_rule.visible = show_figure
-	var signature := _step_signature(step)+str(game.staging)
+	var signature := _step_signature(step)+str(game.staging)+str(list)
 	if signature == _panel_signature:
 		return
 	_panel_signature = signature
@@ -360,10 +361,14 @@ func _fill_step_panel(step: Dictionary) -> void:
 		body_scroll.visible = false
 		note_row.visible = false
 		return
+	step_number.show()
+	var list: Array = game.manual_progress.list.rows()
+	if not list.is_empty():
+		_fill_list(str(step.chapter.title),list)
+		return
 	var definition: Dictionary = step.definition if step.get("definition") is Dictionary else {}
 	var objectives: Array = definition.get("objectives",[]) if definition.get("objectives") is Array else []
 	var has_objectives := not objectives.is_empty()
-	step_number.show()
 	step_number.text = "STEP %d OF %d"%[int(step.get("index",1)),int(step.get("count",1))]
 	page_title.text = str(step.get("title",""))
 	var goal := str(definition.get("goal","")) if has_objectives or definition.has("cues") else ""
@@ -447,3 +452,39 @@ func _fill_step_panel(step: Dictionary) -> void:
 	var packed: Array = diagram_entries(owner,page_index)
 	var captions: bool = packed[1].any(func(view):return _adds(str(view.title),said))
 	diagram.show_parts(game,packed[0],packed[1],{"captions":captions})
+
+## The parts to fetch before the chapter's next steps (manual_list.gd): a picture and a count of each.
+func _fill_list(title: String, list: Array) -> void:
+	step_number.text = "PARTS"
+	page_title.add_theme_font_size_override("font_size",20)
+	page_title.text = title
+	for node in [goal_label,body_scroll,note_row]:node.visible = false
+	goal_rule.visible = true
+	objective_rows.visible = true
+	var cards := GridContainer.new()
+	cards.name = "PartsList"
+	cards.columns = 5
+	cards.add_theme_constant_override("h_separation",6)
+	cards.add_theme_constant_override("v_separation",8)
+	objective_rows.add_child(cards)
+	for row in list:
+		var all: bool = row.have >= row.need
+		var card := VBoxContainer.new()
+		card.add_theme_constant_override("separation",2)
+		card.set_meta("part",row)
+		var picture := TextureRect.new()
+		picture.texture = game.storage.picture(row.kind)
+		picture.custom_minimum_size = Vector2(66,50)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.modulate.a = .4 if all else 1.0
+		card.add_child(picture)
+		if all:
+			var tick := _tick_box("done")
+			tick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			card.add_child(tick)
+		else:
+			var count: Label = hud.label("%d/%d"%[row.have,row.need],15,hud.tone if row.have > 0 else Color("f6f2e7"))
+			count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			card.add_child(count)
+		cards.add_child(card)

@@ -34,10 +34,11 @@ func roll() -> void:
 	await push(KEY_W,func():return hoist._flat(PLACE-hoist.hook()).length()<.09)
 	expect(hoist._flat(PLACE-hoist.hook()).length()<hoist.BESIDE,"rolled over the block: %.2f m beside"%hoist._flat(PLACE-hoist.hook()).length())
 
-## Aimed at, a control says why it can't act, and the control the reason names glows. Its eyes are amber.
+## Pressed on a step that doesn't use the hoist, a control says why it can't act, and the control the reason names glows. Its eyes are amber.
 func asks(action: String, where: Callable, feet: Vector3, why: String, named: String) -> void:
 	await aim(action,where,feet)
-	expect(shown().contains(why),"it asks: "+shown());await frames(50)
+	driver.tap(KEY_E);await frames(5)
+	expect(told(why),"it asks: "+game.hud.toast_label.text);await frames(50)
 	var lit: Array=game.manual_control_guidance._lit_entries({})
 	expect(lit.size()==1 and lit[0].action==named and lit[0].controller==hoist,"and %s glows: %s"%[named,lit.map(func(entry):return entry.action)])
 	expect(hoist._eyes[0].visible and hoist._eyes[0].material_override==hoist._glow.far,"the block's eyes are amber")

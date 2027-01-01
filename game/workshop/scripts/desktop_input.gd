@@ -36,6 +36,8 @@ func _follow_run() -> void:
 var _turn := ""
 ## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
 var clicking := false
+## While a click or a press of E acts on it: a control whose reason a glance kept back gives that one.
+var pressing := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
 const PULL_SETTLE = .2
@@ -262,7 +264,7 @@ func handle(event: InputEvent) -> void:
 				if fresh_interact and game.target.get("input","")!="drag":_use_target(event.shift_pressed)
 			KEY_Q:
 				var rope = game.equipment.get_equipment("rope_access")
-				# Hanging, Q is the hand's drop; unclipping needs a floor anyway.
+				# Hanging, the first Q drops what the hand holds; the next lets go of the rope.
 				var hanging_full: bool=rope!=null and rope.hanging and game.hands.occupied()
 				if rope!=null and rope.attached() and not hanging_full:
 					var error: String=rope.unclip()
@@ -293,7 +295,7 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
-			clicking = true
+			clicking = true;pressing = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:
 				var stands: Node = game.equipment.get_equipment("work_stands")
@@ -303,7 +305,7 @@ func handle(event: InputEvent) -> void:
 						_sweep = _sweep_target()
 						_last_swept = game.target.get("sid","")
 					game.attach()
-			clicking = false
+			clicking = false;pressing = false
 	if not dragging():zoom_with(event)
 
 ## Zooms if `event` is a wheel, or two fingers scrolling or pinching on a Mac's trackpad, on the
@@ -330,16 +332,20 @@ func _notches(event: InputEventMouseButton) -> float:
 
 ## E at the aimed target: latch a hold control, otherwise interact.
 func _use_target(shift: bool) -> void:
-	# Refusals answer only an action the prompt offered; pressing E at
-	# anything else is silent.
-	game.hud.quiet_errors = game.targeting.offered_key.is_empty()
+	# Refusals answer only an action the prompt offered, or a control whose
+	# reason a glance kept back; pressing E at anything else is silent.
+	var unsaid: String = game.targeting.hushed
+	game.hud.quiet_errors = game.targeting.offered_key.is_empty() and unsaid.is_empty()
+	pressing = true
 	if EquipmentButton.hold_handler(game.target).is_valid():
+		if not unsaid.is_empty():game.hud.toast(unsaid)
 		_held_control = game.targeting.latch_control()
 		# A wheel turns with the view held: mouse motion goes to it while E is down.
 		if not _held_control.is_empty() and game.target.get("input","")=="spin":
 			game.jump_requested = false
 			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E,"prompt":game.target.duplicate()}
 	else:game.interact(shift)
+	pressing = false
 	game.hud.quiet_errors = false
 
 func dragging() -> bool:
@@ -355,6 +361,7 @@ func _begin_drag(event: InputEventMouseButton) -> void:
 	if not error.is_empty():
 		game.hud.toast(error)
 		return
+	if not game.targeting.hushed.is_empty():game.hud.toast(game.targeting.hushed)
 	if event.double_click:
 		_release_interact()
 		target.controller.drag(target.action,Vector2.ZERO,true)

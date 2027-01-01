@@ -478,8 +478,6 @@ def hand_pieces(trial,chest,kinds,diagram,source,page):
         approach_offsets=[[0,.10,-.16],[0,.10,0],[0,0,0]])
     # The structural roof owns the downstream front closure, not a special controller.
     trial["equipment"]["receivers"]["head_top_receiver"]["closure_slots"]=["head_sensors"]
-    for support in trial["supports"]:
-        if support.startswith(("left_shelf_","right_shelf_")):trial["supports"][support]["parts"] += ["hd-sensors","hd-faceplate","hd-mask"]
 
 
 if __name__=="__main__":

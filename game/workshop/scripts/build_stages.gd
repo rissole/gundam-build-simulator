@@ -199,6 +199,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest":
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base","flight"),"Finish the chest")
+			for cover in ["frame_corner_r","frame_corner_l"]:_need(errors,model.milestone(cover,"ready"),"Finish the corner covers")
 			_need(errors,_equipment("chest_lift").manual_state().raised,"Raise the chest lift")
 		"chest_base":
 			for side in ["left","right"]:_leg_secured(errors,side)
@@ -1182,44 +1183,50 @@ func supply_rails(count: int,stage: String="chest_dock_rails") -> String:
 		pads.apply({"height":pads.data.rise})
 	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
 	for step in chapter.steps.slice(0,count):
-		var owner: String=step.owner
-		if game.model.assemblies[owner].location=="loose":
-			var error: String=game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
-			if not error.is_empty():return error
-		for action in step.definition.objectives:
-			match action.op:
-				"fit":_fill(owner,action.slots)
-				"seat":
-					var error: String
-					if action.get("via",{}).get("command")=="pair_backs" or game.model.assemblies[action.slot].parent==owner:continue
-					if action.has("task"):
-						var at: String = game.model.assemblies[action.slot].location
-						if at.begins_with("station:"):
-							error=_carry(action.slot,at.trim_prefix("station:"),"crane_rigging",true)
-						else:
-							error=_carry(action.slot,at.trim_prefix("support:"),"crane_rigging")
-						if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
-						if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
-					else:error=_mount_cylinder(action.slot,owner,action.slot)
-					if not error.is_empty():return error
-				"operate":
-					var machine:=_equipment(action.machine)
-					if action.command=="ride_land" and action.task.begins_with("lift_intake_"):
-						var id: String = action.task.trim_prefix("lift_")
-						var error: String = _carry(id,id+"_rack",id+"_forks",true)
-						if error!="":return error
-						game.runtime.node(id).reparent(game)
-					elif action.machine=="chest_lift":supply_chest_height(machine,action.command)
-					elif action.machine=="armour_drive":machine.work(owner,action.command)
-					elif action.machine=="thread_wind":
-						for key in machine.manual_effect(action):
-							machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
-					elif action.machine=="seat_work":machine.work(owner,action.command)
-					elif action.machine in ["chest_stands","service_crane"]:continue
-					else:machine.supplied_command(action.command)
-		for sid in step.definition.slots:
-			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
-		game.refresh_assembly_collision(owner)
+		var error:=_supply_step(step)
+		if not error.is_empty():return error
+	return ""
+
+## One page's parts and movements, as its objectives name them.
+func _supply_step(step: Dictionary) -> String:
+	var owner: String=step.owner
+	if game.model.assemblies[owner].location=="loose":
+		var error: String=game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
+		if not error.is_empty():return error
+	for action in step.definition.objectives:
+		match action.op:
+			"fit":_fill(owner,action.slots)
+			"seat":
+				var error: String
+				if action.get("via",{}).get("command")=="pair_backs" or game.model.assemblies[action.slot].parent==owner:continue
+				if action.has("task"):
+					var at: String = game.model.assemblies[action.slot].location
+					if at.begins_with("station:"):
+						error=_carry(action.slot,at.trim_prefix("station:"),"crane_rigging",true)
+					else:
+						error=_carry(action.slot,at.trim_prefix("support:"),"crane_rigging")
+					if error.is_empty():error=str(game.model.install_supported(owner,action.slot,action.slot,"crane_rigging").get("error",""))
+					if error.is_empty():game.runtime.mount(owner,action.slot,action.slot)
+				else:error=_mount_cylinder(action.slot,owner,action.slot)
+				if not error.is_empty():return error
+			"operate":
+				var machine:=_equipment(action.machine)
+				if action.command=="ride_land" and action.task.begins_with("lift_intake_"):
+					var id: String = action.task.trim_prefix("lift_")
+					var error: String = _carry(id,id+"_rack",id+"_forks",true)
+					if error!="":return error
+					game.runtime.node(id).reparent(game)
+				elif action.machine=="chest_lift":supply_chest_height(machine,action.command)
+				elif action.machine=="armour_drive":machine.work(owner,action.command)
+				elif action.machine=="thread_wind":
+					for key in machine.manual_effect(action):
+						machine.supplied(key.trim_prefix("wound:").get_slice(".",0),key.get_slice(".",1))
+				elif action.machine=="seat_work":machine.work(owner,action.command)
+				elif action.machine in ["chest_stands","service_crane"]:continue
+				else:machine.supplied_command(action.command)
+	for sid in step.definition.slots:
+		if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
+	game.refresh_assembly_collision(owner)
 	return ""
 
 func _dock_cables() -> String:
@@ -2064,8 +2071,11 @@ func _chest() -> String:
 	_fill("pelvis",game.runtime.definition("pelvis").milestones.chest_secured.filter(func(sid):return sid!="chest"))
 	error=_park()
 	if not error.is_empty():return error
-	_equipment("armour_drive").work("chest_base","belly_down")
 	_fill("pelvis",["chest/service_1","chest/service_2"])
+	for step in game.manual_progress.chapters().filter(func(c):return c.id=="chest")[0].steps:
+		if step.owner=="chest_base":error=_supply_step(step)
+		if not error.is_empty():return error
+	_equipment("armour_drive").work("chest_base","belly_down")
 	return ""
 
 func _core() -> String:

@@ -99,6 +99,10 @@ Two kinds of text are never cut, only shortened:
   obstruction, a failed save or a refused stage start always shows one short
   reason: on the control's prompt while aimed at it, otherwise as a toast.
   Shorten an error to one reason and the next action; never cut it to silence.
+  A glance is no action (user, 2027-01-01, "Why is it yelling at me"): equipment
+  the current step doesn't use shows its reason only when its control is pressed
+  (`manual_control_guidance.gd` `uses()`). One whose builds are all on the robot
+  says "Already fitted", never what it used to wait for.
   Exception (user decision, 2026-10-28): pressing E at a target whose prompt
   offers no E stays silent.
 - **Errors and instructions say what to do, and name it (user, 2026-12-23).**

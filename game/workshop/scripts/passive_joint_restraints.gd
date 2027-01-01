@@ -271,6 +271,7 @@ func required_error(owner: String, milestone: String="") -> String:
 ## A retained joint keeps crane support until its braces lock.
 func detach_error(owner: String, milestone: String = "") -> String:return required_error(owner,milestone)
 
+func brings() -> Array:return game.equipment.get_equipment("leg_rail").brings()
 func busy_reason(subject: String) -> String:
 	if moving and subject in ["rail","source_roll","crane"]:return "Wait for the brace"
 	return ""

@@ -24,8 +24,8 @@ extends Node3D
 
 ## The most connections glowing at once, besides the one aimed at and the one marked.
 const MAX_COMPONENTS = 12
-## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
-const MAX_SOURCES = 8
+## The most pickup sources glowing at once: a shopping list's ten pocket kinds and six hand parts.
+const MAX_SOURCES = 16
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Controller = preload("res://scripts/player_controller.gd")
 const FloorWay = preload("res://scripts/floor_way.gd")
@@ -468,13 +468,37 @@ func _by_hand(objective: Dictionary) -> bool:
 ## Whether the current objective takes the player up and its trip isn't all in hand
 ## yet: the shelves glow, and its control waits.
 func fetching_first() -> bool:
+	if shopping():return true
 	var step: Dictionary = game.manual_progress.tracked()
 	return not step.is_empty() and _climbs(current_objective(step)) and not pickup_sources().is_empty()
 
 ## The objective of the tracked step the player is on now, by the light: while its
 ## parts come first, the one they are for (the manual panel marks its row).
 func leading_objective(current: int) -> int:
-	return int(batch_slots(game.manual_progress.tracked())[0].objective) if fetching_first() else current
+	return int(batch_slots(game.manual_progress.tracked())[0].objective) if fetching_first() and not shopping() else current
+
+## Whether the chapter's shopping list is still being fetched (manual_list.gd).
+func shopping() -> bool:
+	var list = game.manual_progress.get("list")
+	return list != null and not list.missing().is_empty()
+
+## The drawers and shelves with what the list still lacks; with a part of it in the hands, the
+## workbench to put it down by instead of the next one.
+func _list_sources() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var pockets := {}
+	for row in game.manual_progress.list.rows():
+		if row.have >= row.need:continue
+		if _carry(row.kind) == "pocket":pockets[row.kind] = row.need
+		elif not game.model.hands_occupied():found.append_array(_bin_source(row.kind))
+	for kind in _pocket_fetch(pockets,{},{}):found.append_array(_bin_source(kind))
+	if game.model.hands_occupied():
+		# Where the work stands, or will: it may still lie in its drawer.
+		var build: String = game.model.top_level(str(game.manual_progress.tracked().owner))
+		var at := str(game.model.assemblies[build].location)
+		var node = game.stations.get(at.trim_prefix("station:") if at.begins_with("station:") else _free_station(build) if game.builds.has(build) else "")
+		if node is Node3D:found.append({"bench":node.name,"node":node.get_parent(),"point":node.global_position})
+	return found
 
 ## Every place the trip for batch_slots() still fetches from, in trip order
 ## (the hand part first, as it goes in first, then the pocket kinds in the order
@@ -490,6 +514,9 @@ func leading_objective(current: int) -> int:
 ## is {"bin":kind,"node","point"}, {"loose":uid,"node","point"} or
 ## {"pickup":build,"build":build,"point"}.
 func pickup_sources() -> Array[Dictionary]:
+	if shopping():
+		_in_hand = false
+		return _list_sources()
 	var found := _trip()
 	if not game.model.hands_occupied():return found
 	var places := _places()
@@ -636,15 +663,19 @@ func _part_sources(kind: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var trolley = game.equipment.get_equipment("parts_trolley") if game.get("equipment") != null else null
 	if trolley != null and trolley.supplies(kind):return trolley.manual_sources(kind)
-	var bin = game.bins.get(kind)
-	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
-	if bin is Node3D and bin.is_visible_in_tree() and _stocked[kind]:
-		result.append({"bin":kind,"node":bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin,"point":Storage.aim_point(bin)})
+	result.append_array(_bin_source(kind))
 	for uid in game.loose:
 		var body = game.loose[uid]
 		if is_instance_valid(body) and body.is_visible_in_tree() and game.model.items[uid].kind==kind and game.model.items[uid].location=="loose":
 			result.append({"loose":uid,"node":body,"point":body.global_position})
 	return result
+
+## The drawer or shelf of `kind`, while it has any.
+func _bin_source(kind: String) -> Array[Dictionary]:
+	var bin = game.bins.get(kind)
+	if not _keep_stock or not _stocked.has(kind):_stocked[kind] = game.model.count_at(kind,"bin")>0
+	if not bin is Node3D or not bin.is_visible_in_tree() or not _stocked[kind]:return []
+	return [{"bin":kind,"node":bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin,"point":Storage.aim_point(bin)}]
 
 ## Builds of `definitions` (-> the milestone they need) lying loose or on a
 ## stand, unparented, carried by hand and prepared.
@@ -681,7 +712,7 @@ func _nearest(candidates: Array[Dictionary], eye: Vector3, what: String) -> Dict
 
 ## What tells one destination or source from the others.
 func _key(place: Dictionary) -> String:
-	for id in ["sid","bin","loose","trolley","hook","pickup","station","home"]:
+	for id in ["sid","bin","bench","loose","trolley","hook","pickup","station","home"]:
 		if place.has(id):return "%s:%s/%s"%[id,place.get("owner",""),place[id]]
 	return str(place.get("node"))
 
@@ -761,7 +792,8 @@ func update() -> void:
 	# while the same trip still points to stock for the next holes.
 	var selected: String = game.components.selected_uid(game.selected_kind)
 	var can_fit := not selected.is_empty() and not placements().is_empty()
-	if sources.is_empty() or _in_hand or can_fit:
+	if shopping():pass
+	elif sources.is_empty() or _in_hand or can_fit:
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null

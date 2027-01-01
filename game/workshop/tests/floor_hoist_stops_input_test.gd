@@ -82,8 +82,9 @@ func down_refused(why: String) -> void:
 	var button: Callable=func():return chest.pendant.global_transform*chest.RigKit.at("lift_pendant","Down").origin
 	var post: Vector3=chest.to_global(chest.boom.position)*Vector3(1,0,1);var out: Vector3=(chest._rest.origin-chest.boom.position)*Vector3(1,0,1)
 	await aim("down",button,post+out*2.0)
-	expect(shown().contains(why),"the lift's Down says: "+shown())
-	driver.key(KEY_E);await frames(20);driver.key(KEY_E,false)
+	driver.key(KEY_E);await frames(20)
+	expect(told(why),"the lift's Down, pressed, says: "+game.hud.toast_label.text)
+	driver.key(KEY_E,false)
 	expect(chest.height==1.0 and hoist.laid[uid].origin.y>.37,"and stays up")
 
 func hang(at: Vector3) -> void:

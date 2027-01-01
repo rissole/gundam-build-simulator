@@ -959,6 +959,7 @@ func placement_error(owner: String, sid: String) -> String:
 	if not underside and roll_stop()!="0":return _first("Roll the foot upright","roll-")
 	return ""
 
+func brings() -> Array:return _carrier().brings() if _carrier()!=null else []
 func busy_reason(subject: String) -> String:
 	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle"
 	return ""

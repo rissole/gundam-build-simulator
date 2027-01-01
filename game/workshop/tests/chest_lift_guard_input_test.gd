@@ -42,9 +42,9 @@ func point(button: String) -> Vector3:return hoist.pendant.global_transform*hois
 func turned_down(button: String, why: String, what: String) -> void:
 	var stood: float=hoist.height
 	await aim(button)
-	expect(str(game.target.get("action",""))==button.to_lower() and shown().contains(why),what+" is told on the prompt: "+shown())
+	expect(str(game.target.get("action",""))==button.to_lower() and game.targeting.hushed.contains(why) and shown().is_empty(),what+" keeps the button from going: "+game.targeting.hushed)
 	driver.key(KEY_E);await frames(20)
-	expect(hoist.height==stood and not hoist.moving,"and pressing E moves nothing")
+	expect(hoist.height==stood and not hoist.moving and game.hud.toast_label.text.contains(why),"and pressing E moves nothing and says so: "+game.hud.toast_label.text)
 	driver.key(KEY_E,false);await frames(3)
 
 func what_stands_on_it() -> void:

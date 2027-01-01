@@ -250,9 +250,10 @@ and front davit outward bias are preserved without swinging there. Boarding
 uses the existing crouch capsule beneath solid davits/booms, including after
 reload. The rear boom retains its collision-resolved traverse to the walkway.
 Paused/modal input freezes motion; a hanging player never rides a platform.
-**Q** unclips on a floor; while hanging with full hands it drops the hand load.
-Outside rope use Q keeps its normal set-down action. A free
-rope can be clipped from below or recalled at its station. Existing hand carrying,
+**Q** unclips anywhere; while hanging with full hands it drops the hand load first. In the air the
+player falls with the speed of the swing, and the rope runs up to its davit by itself (user,
+2027-01-01). Outside rope use Q keeps its normal set-down action. A rope is clipped at its station on the
+gantry. Existing hand carrying,
 targeting and solid obstruction rules remain active.
 
 Swing tuning (2026-10-30): restoring coefficient **24/9 s⁻²**, scaling effective
@@ -276,8 +277,7 @@ There are no station, recipe or part exceptions. The centre front ropes remain
 uncued for waist washers because their plumb descents stop on the chest shoulders.
 
 Clip-in success keeps the permanent rope HUD and suppresses the duplicate
-temporary status toast, for both station clips and hanging ends, through E or
-click. Errors still use normal feedback; other equipment keeps its status toasts.
+temporary status toast, through E or click. Errors still use normal feedback; other equipment keeps its status toasts.
 
 Free front lines stow automatically when upper-leaf movement is requested; a
 clipped front rider still holds it. Ends shorter than 1.8 m stow on unclip. An
