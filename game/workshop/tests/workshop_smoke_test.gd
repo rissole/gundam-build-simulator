@@ -56,11 +56,17 @@ func run() -> void:
 			if decimal.search(legend):fractions.append(legend)
 	expect(fractions.is_empty(),"whole painted numbers on every world label, plate, card and stencil: "+str(fractions))
 	var gates: Array = game.storage.find_children("AisleSign","MeshInstance3D",true,false)
-	var faces := 0
-	for gate in gates:
-		for label in gate.find_children("*","Label3D",true,false):
-			if label.text.is_valid_int():faces+=1
-	expect(gates.size()==13 and faces==2*gates.size(),"both sides of all thirteen gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
+	var sections: Array = game.storage.hall.sections.filter(func(section):return section.title!=null)
+	var numbers: Array = sections.map(func(section):return str(int(section.n)))
+	var correct := not numbers.is_empty() and gates.size()==numbers.size()
+	for i in mini(gates.size(),numbers.size()):
+		var gate: Node = gates[i]
+		if gate.get_child_count()!=2:correct=false
+		for face in gate.get_children():
+			var labels := face.find_children("*","Label3D",true,false)
+			var digits := labels.filter(func(label):return label.text.is_valid_int())
+			if digits.size()!=1 or digits[0].text!=numbers[i]:correct=false
+	expect(correct,"both faces of each named gate show its aisle number: %d gates, expected %s"%[gates.size(),str(numbers)])
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.

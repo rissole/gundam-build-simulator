@@ -12,7 +12,7 @@ func run() -> void:
 	frame = game.equipment.get_equipment("engine_frame")
 	centre = game.assembly_node(BELL).global_position
 	var stages := Stages.new(game)
-	if await land(stages,"bell_neck_1") and await roller():
+	if await land(stages,"bell_neck_1") and await roller(stages):
 		var neck: Array = game.runtime.definition(BELL).milestones.sealed
 		stages._fill(BELL,neck.slice(0,-2))
 		if await fit_one(neck[-2]) and await fit_one(neck[-1]) and await land(stages,"bell_upper_1"):
@@ -50,11 +50,33 @@ func fit_one(sid: String) -> bool:
 	expect(filled(BELL,sid),"Fit "+sid+" "+toast())
 	return filled(BELL,sid)
 
-func roller() -> bool:
-	var eye := "BP-252__001"
+## Inspect the live cue before touching the piece. Supplying the last eye or
+## the plate dowel would finish the motion as well, skipping the control.
+func tool_cue(sid: String, page: int, command: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	var tracked: Dictionary = game.manual_progress.tracked()
+	var piece: MeshInstance3D = frame._mesh(BELL,sid)
+	var action: String = frame._action(BELL,sid)
+	expect(tracked.get("owner")==BELL and tracked.get("page")==page and guide.machine==frame and guide.objective.get("command")==command,
+		sid+" on its own page asks for "+command)
+	expect(guide.asked_entries().any(func(entry):return entry.node==piece and entry.action==action) and guide.visible_controls.has(piece),
+		sid+" lights the reachable grip")
+	var ghost: Node3D = frame.ghost
+	var seat: Transform3D = game.assembly_node(BELL).global_transform*game.runtime.local_slot_pose(BELL,sid,false)
+	expect(ghost.is_visible_in_tree() and ghost.get_child_count()==1 and ghost.get_child(0).global_transform.is_equal_approx(seat)
+		and not piece.global_transform.is_equal_approx(seat),sid+" shows the seated ghost while the piece still stands proud")
+
+func roller(stages: RefCounted) -> bool:
+	var eyes: Array = game.runtime.definition(BELL).engine.moves.eyes.pieces
+	var eye: String = eyes[0]
+	stages._fill(BELL,eyes.slice(1))
+	await frames(3)
 	if not await fit_one(eye):return false
 	expect(not frame.placement_error(BELL,"BP-255__001").is_empty(),"Press the eye before the sleeve")
 	if not await reach(eye,true):return false
+	expect(eyes.size()==4 and eyes.all(func(sid):return filled(BELL,sid)) and frame._open(BELL,"eyes")==[eye],
+		"All four catch eyes are fitted and only the last needs pressing")
+	tool_cue(eye,1,"eyes")
 	driver.key(KEY_E)
 	await frames(36)
 	driver.key(KEY_E,false)
@@ -83,6 +105,7 @@ func plate() -> void:
 	if not await fit_one(pin):return
 	expect(not frame.placement_error(BELL,lock).is_empty(),"No plate ring before the dowel")
 	if not await reach(pin,true):return
+	tool_cue(pin,3,"plate_pin")
 	for tap in frame.TAPS:
 		driver.tap(KEY_E)
 		await frames(30)

@@ -41,6 +41,12 @@ class LayoutCheck(unittest.TestCase):
             for axis in [0, 2]:
                 centre = (x if axis == 0 else z)
                 self.assertGreaterEqual(min(centre-lo[axis], hi[axis]-centre), shape["size"][axis]/2)
+        # The rear wall holds the chest armour. The loaded skid must leave
+        # room to approach that stock, including before the first pickup.
+        units = workshop_zones.units(layout, hip_data)
+        rear = units["armour_backs"].rects
+        skid = units["bell_rack"].rects
+        self.assertGreater(min(workshop_zones.gap(a, b) for a in rear for b in skid), .70)
         # Reserve a working position on the west of the finished bell for b7.
         platform = workshop_zones.rect(6.10, 2., *workshop["mobile_platform"]["size"])
         for unit in workshop_zones.units(layout, hip_data).values():
