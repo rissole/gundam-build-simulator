@@ -51,22 +51,28 @@ func capacity_error(uid: String) -> String:
 		if not occupant.is_empty():used += size_of(occupant)
 	if used+size_of(uid)>2:return Refusal.NO_ROOM
 	var bound = stow_bounds(uid)
-	var limit = AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
-	if (bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001):return Refusal.BY_HAND
+	var limit := _capacity()
+	if bound.size.x>limit.x+.00001 or bound.size.z>limit.y+.00001 or bound.size.y>limit.z+.00001:return Refusal.BY_HAND
 	return ""
+
+## The room over the shelf: along it, its depth, upright.
+func _capacity() -> Vector3:return AssemblyRuntime.vec(shelf.get("two_hand_capacity",[shelf.size[0],shelf.size[2],1.2]))
 
 func stow_basis(uid: String) -> Basis:
 	var profile: Dictionary = game.model.definitions.parts[game.model.items[uid].kind].get("handling",{})
 	if profile.has("shelf_rotation_degrees"):return Basis.from_euler(AssemblyRuntime.vec(profile.shelf_rotation_degrees)*PI/180)
-	# Lying down along the shelf: the longest side across the car, the shortest upright.
+	# Lying down along the shelf: the longest side across the car, the shortest upright. A panel deeper than the
+	# shelf stands on its edge instead.
 	var size: Vector3 = game.source[game.source_uid(uid)].mesh.get_aabb().size
 	var long := size.max_axis_index();var flat := size.min_axis_index()
 	if long==flat:return Basis.IDENTITY
-	var lying := Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO)
-	lying[long] = Vector3.RIGHT;lying[flat] = Vector3.UP
 	var deep := 3-long-flat
-	lying[deep] = lying[(deep+1)%3].cross(lying[(deep+2)%3])
-	return lying
+	if size[deep]>_capacity().y+.00001:
+		deep = flat;flat = 3-long-deep
+	var laid := Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO)
+	laid[long] = Vector3.RIGHT;laid[flat] = Vector3.UP
+	laid[deep] = laid[(deep+1)%3].cross(laid[(deep+2)%3])
+	return laid
 
 func stow_bounds(uid: String) -> AABB:
 	var source_bounds: AABB = game.source[game.source_uid(uid)].mesh.get_aabb()
