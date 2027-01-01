@@ -464,7 +464,7 @@ STAGED.update({name: group[0] for name, group in TRIPS.items()})
 # Each section gets its own workshop and command line.
 PARTS = {
     'crane_controls_test': ('foot', 'hatch'),
-    'deep_aisles_input_test': ('west', 'middle', 'east', 'bells'),
+    'deep_aisles_input_test': ('west', 'middle', 'east', 'bells', 'wall'),
 }
 
 SECTIONS = {}

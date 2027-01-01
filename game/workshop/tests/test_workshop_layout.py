@@ -10,6 +10,7 @@
 """
 import sys
 import json
+import math
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import workshop_zones  # noqa: E402
 import author_workshop_blockout as blockout  # noqa: E402
 import author_hip_build as hip  # noqa: E402
+import leg_engine_storage  # noqa: E402
 
 
 class LayoutCheck(unittest.TestCase):
@@ -43,6 +45,43 @@ class LayoutCheck(unittest.TestCase):
         platform = workshop_zones.rect(6.10, 2., *workshop["mobile_platform"]["size"])
         for unit in workshop_zones.units(layout, hip_data).values():
             self.assertGreater(min(workshop_zones.gap(platform, q) for q in unit.rects), .05, unit.id)
+
+    def test_nested_wall_stock(self):
+        hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
+        bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
+        aisle, = [a for a in hall["sections"] if a["id"] == "booster_bells"]
+        for family, across in [("BP-259", 3), ("BP-260", 4)]:
+            bay, = [c for c in hall["columns"] if family in c["families"]]
+            self.assertEqual((bay["section"], bay["type"]), (aisle["id"], "P"))
+            copies = sum(item["part_id"] == family for item in bell["items"])
+            self.assertGreater(copies, 0)
+            # Look at the drawn surfaces in the actual rack pose. At each
+            # height a copy must end before the next, even across the folds.
+            basis = workshop_zones.euler_basis(hall["rotations"][family])
+            faces = [[tuple(sum(a*b for a, b in zip(row, v)) for row in basis)
+                      for v in face] for face in leg_engine_storage.triangles(family, bell)]
+            points = set(p for face in faces for p in face)
+            edges = {(a, b) for face in faces for a, b in zip(face, face[1:]+face[:1]) if a[1] < b[1]}
+            # Include the other winding too. Slice extrema between vertex
+            # heights follow straight edges, so checking their ends suffices.
+            edges |= {(b, a) for face in faces for a, b in zip(face, face[1:]+face[:1]) if b[1] < a[1]}
+            pitch = .040
+            for y in {p[1] for p in points}:
+                depths = [p[2] for p in points if p[1] == y]
+                depths.extend(a[2]+(y-a[1])*(b[2]-a[2])/(b[1]-a[1]) for a, b in edges if a[1] < y < b[1])
+                self.assertLess(max(depths)-min(depths)+.010, pitch, family)
+            width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
+            self.assertLess((width+.01)*across, bay["z1"]-bay["z0"]-.05)
+            self.assertLess(height, 1.74)
+            self.assertLess(depth/2+pitch*(math.ceil(copies/across)-1), .25)
+            # An upright hand part turns about the eye, its box centred
+            # on the camera axis. Even a pitched turn fits mid-aisle.
+            part = bell["parts"][family.lower()]
+            w, h, d = part["collision_shapes"][0]["size"]
+            reach = part.get("handling", {}).get("distance", 1.1)
+            radius = math.hypot(w/2, h/2, reach+d/2)
+            self.assertLess(radius, aisle["width"]/2)
+            self.assertLess(1.64+radius, hall["header"][0])
 
     def test_a_new_violation_fails(self):
         layout, hip_data = workshop_zones.load()

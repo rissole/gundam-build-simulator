@@ -3,6 +3,7 @@ extends CraneParticipant
 ## turn to bring another roller to hand. The yellow key marks crane zero.
 const Core = preload("res://scripts/core_parts.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Driver = preload("res://scripts/bell_driver.gd")
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Target = preload("res://scripts/rig_target.gd")
 const ID := "booster_bell_1"
@@ -13,6 +14,7 @@ const HOME := "Turn the table home"
 const QUARTER := PI/2
 const HEIGHT := .075
 var deck: AnimatableBody3D
+var driver: Driver
 var handles: Array[MeshInstance3D] = []
 var key: MeshInstance3D
 var ghost: Target
@@ -70,6 +72,9 @@ func setup(workshop: Node) -> void:
 	key = marker.commit(deck,"Key")
 	ghost = Target.new(game.runtime)
 	add_child(ghost)
+	driver = Driver.new()
+	deck.add_child(driver)
+	driver.setup(game,ID)
 	settle()
 
 func _loaded() -> bool:return game.model.assemblies[ID].location == SEAT
@@ -129,8 +134,13 @@ func _hook() -> String:
 	if crane.station=="receiver" and not crane.raised:return Refusal.crane(Refusal.RAISE_CRANE)
 	return ""
 
-func placement_error(owner: String, _sid: String) -> String:
+func supplied(owner: String, sid: String) -> void:
+	if owner==ID and driver!=null and driver.active==sid:driver.clear()
+
+func placement_error(owner: String, sid: String) -> String:
 	if owner!=ID:return ""
+	if driver.feeding:return Refusal.MOVING
+	if not driver.active.is_empty() and sid!=driver.active:return Driver.RELOAD
 	if not _loaded():return "Land the neck ring"
 	return Refusal.MOVING if moving else _hook()
 
@@ -146,6 +156,8 @@ func controls() -> Array[Dictionary]:
 
 func action_error(_action: String) -> String:
 	if not raised or not _loaded():return "Land the neck ring"
+	if driver.feeding:return Refusal.MOVING
+	if not driver.active.is_empty():return Driver.RELOAD
 	if moving and not pulling and blocked_reason.is_empty():return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	return _hook()
@@ -162,6 +174,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if deck == null or game.paused:return
+	driver.physics(delta)
 	if not raised:
 		if _engine_ready():
 			var query := PhysicsShapeQueryParameters3D.new()
@@ -214,15 +227,21 @@ func refresh_ghost() -> void:
 	ghost.show_node(key,"home",global_transform)
 	Target.show_ready(ghost.material,absf(wrapf(index+offset,-2,2)) < .08)
 
-func capture() -> Dictionary:return {"index":index}
+func capture() -> Dictionary:
+	var data := {"index":index}
+	if driver!=null and driver.feeding:data.driver = driver.capture()
+	return data
 
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if data is Dictionary and data.has("driver"):
+		if driver==null or not driver.valid(data.driver,_candidate if _candidate!=null else game.model):return ["Invalid panel screw."]
 	if data is Dictionary and (data.get("index") is float or data.get("index") is int):
 		if data.index == floorf(data.index) and data.index >= 0 and data.index < 4:return []
 	return ["Invalid turntable position."]
 
 func apply(data: Dictionary) -> void:
 	index = int(data.index)
+	if driver!=null:driver.apply(data.get("driver",{}))
 	pulling = false
 	offset = 0.0
 	want = 0.0

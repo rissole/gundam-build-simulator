@@ -1,4 +1,5 @@
 ROUTINE = (
+    'bell_driver_test',
     'bell_fittings_test',
     'bell_table_test',
     'bell_ride_test',
@@ -67,6 +68,7 @@ ROUTINE = (
 )
 
 STAGED = {
+    'bell_driver_test': 'booster_bell_wall',
     'bell_fittings_test': 'booster_bell',
     'bell_table_test': 'booster_bell',
     'bell_ride_test': 'booster_bell',
@@ -117,6 +119,7 @@ STAGED = {
 
 CUE_WALKS = {
     'cue_booster_bell': 'booster_bell',
+    'cue_booster_bell_wall': 'booster_bell_wall',
     'cue_booster_covers_second': 'booster_covers_second',
     'cue_booster_base_second': 'booster_base_second',
     'cue_booster_engine_pump_second': 'booster_engine_pump_second',

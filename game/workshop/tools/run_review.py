@@ -665,7 +665,11 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
     if aid == "booster_bell_1":
-        return ROUTINE + ("bell_ride_test" if "service_crane" in machines else "bell_table_test")
+        if "booster_bell_wall" in stages:
+            return ROUTINE + "bell_driver_test"
+        if "service_crane" in machines:
+            return ROUTINE + "bell_ride_test" + (" bell_table_test" if "bell_table" in machines else "")
+        return ROUTINE + "bell_fittings_test"
     if aid in ("booster_ring_1", "booster_ring_2"):
         return ROUTINE + ("chamber_carry_test chamber_catch_test" if index == 0 else "chamber_ride_test chamber_wedge_test")
     if aid in ("booster_pump_1", "booster_pump_2"):

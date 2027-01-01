@@ -1018,6 +1018,13 @@
       "you_do": "Build the neck and upper ring of the first bell on the turntable."
     },
     {
+      "id": "booster_bell_wall",
+      "title": "Booster bell wall",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the bell wall and clip the seams together."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

@@ -19,8 +19,14 @@ func run() -> void:
 	driver=PlayerDriver.new(game)
 	var hall: Dictionary=game.leg_layout.layout().workshop.parts_hall
 	expect(hall.deep.map(func(room):return room.aisle)==TRIPS.keys(),"every deep aisle is walked: "+str(hall.deep.map(func(room):return room.aisle)))
+	var selected := walked()
 	for room in hall.deep:
-		if room.aisle in walked():await trip(hall,room,TRIPS[room.aisle])
+		if room.aisle not in selected:continue
+		if room.aisle=="booster_bells":
+			# The wide plate and the upright panel limit different parts of the turn.
+			if test_part("bells"):await trip(hall,room,TRIPS[room.aisle])
+			if test_part("wall"):await trip(hall,room,"BP-259")
+		else:await trip(hall,room,TRIPS[room.aisle])
 	hall_checks(hall)
 	finish()
 
@@ -30,7 +36,7 @@ func walked() -> Array:
 	var selected: Array=[]
 	for i in 3:
 		if test_part(["west","middle","east"][i]):selected.append_array(aisles.slice(i*aisles.size()/3,(i+1)*aisles.size()/3))
-	if test_part("bells"):selected.append("booster_bells")
+	if test_part("bells") or test_part("wall"):selected.append("booster_bells")
 	return selected
 
 func hall_checks(hall: Dictionary) -> void:
@@ -107,7 +113,7 @@ func carry(family: String, way: String, point: Vector3, up: float) -> void:
 func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	var x: float=(room.x0+room.x1)/2
 	var front:=Vector3(x,.01,hall.hall.z1+.9 if family==LONGEST else room.z1+2.0);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
-	# Carry the wide ring down the passage between the right arm and foot.
+	# The passage out of the bell aisle runs between the right arm and foot.
 	if room.aisle=="booster_bells":front.x=21.65
 	var kind: String=game.storage.by_family[family]
 	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)

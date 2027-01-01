@@ -120,6 +120,26 @@ class PageContracts(unittest.TestCase):
         self.assertCountEqual([item["instance_id"] for item in bell["items"]],
                               [sid for build in bell["assemblies"].values() for sid in build["slots"]])
 
+    def test_bell_wall_seams_and_screws(self):
+        bell = self.content.definitions["assemblies"]["booster_bell_1"]
+        slots = bell["slots"]
+        panels = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-259"]
+        seams = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-260"]
+        screws = [slots[panel]["driver"] for panel in panels]
+        self.assertTrue(panels)
+        self.assertEqual(len(seams), len(panels))
+        self.assertEqual(len(screws), len(set(screws)))
+        for i, (panel, screw, seam) in enumerate(zip(panels, screws, seams)):
+            self.assertEqual(slots[screw]["requires"], [panel])
+            self.assertEqual(slots[screw]["accepts"], "h-08016")
+            # Each strip bridges two secured feet, including the closing seam.
+            self.assertCountEqual(slots[seam]["requires"], [screws[i-1], screw])
+            for sid in (panel, seam):
+                self.assertTrue(any(shape["type"] == "convex" for shape in slots[sid]["collision_shapes"]))
+        pairs = [step["slots"] for page in bell["manual"] for step in page["objectives"]
+                 if step.get("op") == "fit" and set(step["slots"]).intersection(panels)]
+        self.assertEqual(pairs, [[panel, screw] for panel, screw in zip(panels, screws)])
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)

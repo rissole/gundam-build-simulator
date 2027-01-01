@@ -2402,9 +2402,9 @@
       "label": "Prepared left pauldron carrier",
       "location": "support:left_pauldron_store",
       "home": [
-        -0.9,
+        0.43,
         1.45,
-        32.75
+        31.8
       ]
     },
     {

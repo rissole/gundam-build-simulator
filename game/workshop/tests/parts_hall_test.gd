@@ -292,6 +292,9 @@ func stock() -> void:
 	hall_kinds.erase("bp-201")
 	expect(game.model.assemblies.booster_bell_1.location=="support:bell_neck_rack_1" and not game.bins.has("bp-251"),"The bell neck starts on the rear skid")
 	expect(game.model.items["BP-256__001"].location=="support:bell_upper_rack_1" and not game.bins.has("bp-256"),"The upper ring starts beside the neck")
+	for kind in ["bp-259","bp-260"]:
+		var pieces: Array = Core.data(Core.BELL).items.filter(func(item):return item.kind==kind)
+		expect(not pieces.is_empty() and pieces.all(func(item):return game.model.items[item.instance_id].location=="bin") and game.bins[kind].get_meta("section")=="booster_bells",kind+" starts on its shelf in the bell aisle")
 	hall_kinds.erase("bp-251")
 	hall_kinds.erase("bp-256")
 	var supported := ["501","502","747","578-r","578-l","205","221","731","311","301","206","412"]
@@ -736,7 +739,7 @@ func rails() -> void:
 			if gap<-.0026 or gap>(.13 if kind in HOLLOW else .005) or bin.to_local(face.origin).y<half.y:wrong.append("%s %s: %.1f mm off, %.0f mm up"%[kind,rail.name,gap*1000,bin.to_local(face.origin).y*1000])
 	expect(seen>40 and wrong.is_empty(),"All %d rails parts lean on are over their decks, touching the part and not in it: %s"%[seen,str(wrong)])
 	var cut := []
-	for family in ["PD-100-A","PV-520","LG-441","LG-455-B","LG-642","BP-151","BP-255","OR-898","OR-884","OR-1050","BP-257","BP-258","BP-261"]:
+	for family in ["PD-100-A","PV-520","LG-441","LG-455-B","LG-642","BP-151","BP-255","OR-898","OR-884","OR-1050","BP-257","BP-258","BP-259","BP-260","BP-261"]:
 		var prop: MeshInstance3D = game.bins[game.storage.by_family[family]].get_node("ShelfPart")
 		var around: AABB = prop.global_transform*prop.mesh.get_aabb()
 		for batch in game.storage.fitting_batches:
