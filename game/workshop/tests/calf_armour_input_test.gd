@@ -127,7 +127,7 @@ func take_from_bin(kind: String, sent_for: bool = true) -> bool:
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
 	if sent_for:expect(glows(kind),"the shelf with %s glows for its page"%kind)
 	driver.look(point);await frames(3)
-	var said: String="%s %s"%[game.hud.target_label.text,game.target]
+	var said: String="%s %s"%[prompt_text(game),game.target]
 	driver.tap(KEY_E);await frames(4)
 	expect(not game.model.held_item().is_empty(),"E takes %s from its place: %s"%[kind,said])
 	return not game.model.held_item().is_empty()

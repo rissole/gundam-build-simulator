@@ -15,7 +15,7 @@ func hidden(step: String, station: String) -> void:
 	var back: Vector3=game.player.global_position
 	await driver.stage_aim(step+": square on, the foot in between",at,Vector3(at.x+1.8,.05,at.z))
 	expect(game.target.get("station","")==station and not game.ghost.visible,step+": with the foot in between, the place stays amber")
-	expect(game.hud.target_panel.visible and game.hud.target_label.text=="Foot cradle\nCan't see from here",step+": the prompt says to step aside ('%s')"%game.hud.target_label.text)
+	expect(not game.hud.target_panel.visible and game.targeting.refusal=="Can't see from here",step+": a look says nothing ('%s')"%game.targeting.refusal)
 	driver.click();await frames(4)
-	expect(game.hud.toast_label.text=="Can't see from here" and not game.held_build().is_empty(),step+": and so does a click ('%s')"%game.hud.toast_label.text)
+	expect(game.hud.toast_label.text=="Can't see from here" and not game.held_build().is_empty(),step+": and a click says why ('%s')"%game.hud.toast_label.text)
 	driver.stage_pose(step+": back on the route",back);await frames(8)

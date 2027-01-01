@@ -27,6 +27,11 @@ static func wait_frames(tree: SceneTree, count: int, physics: bool = true) -> vo
 		if physics:await tree.physics_frame
 		else:await tree.process_frame
 
+## The prompt on screen, with the reason a press on the aimed target would get: a look never draws that
+## (feedback_input_test).
+static func prompt_text(game: Node) -> String:
+	return game.hud.target_label.text if game.hud.target_panel.visible and not game.hud.target_label.text.is_empty() else game.targeting.refusal
+
 static func write_evidence(path: String, report: Dictionary) -> void:
 	var directory = path.get_base_dir()
 	var error = DirAccess.make_dir_recursive_absolute(directory)

@@ -87,7 +87,7 @@ func blocked_in_the_press() -> void:
 	var pad: Node3D=crane.teleporter
 	var machine:=obstacle();await frames(12)
 	driver.look(crane.console_hand.global_position)
-	expect(burns("button")==0 and crane.action_error("ride:teleport")==IN_THE_WAY and game.targeting.offered_key.is_empty(),"refused, the button is dark and its prompt says why: %.2f %s"%[burns("button"),game.hud.target_label.text.replace("\n"," | ")])
+	expect(burns("button")==0 and crane.action_error("ride:teleport")==IN_THE_WAY and game.targeting.offered_key.is_empty(),"refused, the button is dark and its prompt says why: %.2f %s"%[burns("button"),prompt_text(game).replace("\n"," | ")])
 	driver.tap(KEY_E);await frames(6)
 	expect(crane.sending==0 and at_rest() and ride.rider()==null,"E does nothing to it")
 	machine.free();await frames(12)

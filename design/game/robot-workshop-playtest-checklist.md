@@ -14,11 +14,12 @@ Load **Core frame corners** (`./play.command -- --stage=chest_corners`).
 - [ ] **CD4 The shopping list.** Shows as soon as the stage loads, before **STEP 1 OF 8**. Fetch everything that glows, then build. **Judge:** does
   one round of the shelves now feel better than going back for each step?
   - Each chapter opens with pictures and counts of the parts for its next steps, and all their drawers glow. A long chapter asks again when your
-    pockets (10 kinds) or the floor by the bench (6 hand parts) would be full. With a hand part in your hands the workbench glows: press Q there.
-  - Fitting a first part or starting a machine's trip ends the list, so it never stops you. Parts the crane, hoist or trolley brings aren't on it.
+    pockets (10 kinds) would be full.
+  - **Changed after your answer (2027-01-01, "why are they lying on the floor beside it? ... undo it"):** the list asks only for parts that go in
+    your pockets. It used to ask for up to six hand parts as well, which ended up on the floor, by a workbench too. Those are fetched one at
+    a time with their step again, so some of the walking back and forth returns.
+  - Fitting a first part or starting a machine's trip ends the list, so it never stops you.
   - With your pockets full, a drawer on the list takes the place of a stack the list doesn't need.
-  - Question, on a rig (load **Left-foot frame**, `./play.command -- --stage=foot`, as soon as it loads): there is no bench, so the arrow leads to the
-    work and up to six parts lie on the floor there. Are they in your way?
   - Nobody has looked at the list on a screen yet: picture size and the row of five are first guesses.
   - New text: "PARTS", in place of "STEP 1 OF 8".
 
@@ -26,7 +27,7 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
 
 - [ ] **CD1 The flap comes last.** Go to **STEP 6 OF 6**, "Pull the belly down". **Judge:** does the chest now end well?
   - The two corner covers are built in Core frame corners before the chest flies, and hooked on in steps 4 and 5; the plugs come before them.
-  - Still open: the covers are as dull as before. Fewer steps, or a better movement for hooking them on?
+  - Settled (user, 2027-01-01, "no, earlier is fine"): the covers stay as they are, no fewer steps and no new movement.
   - Text: "Build the two covers for the back of the waist." and "Deliver the chest, bolt it on, hook on both corner covers and pull the belly
     down." on the stage cards (reworded for the new order).
 - [ ] **CD2 Unclip anywhere.** Clip in at the rear ropes for the service plugs, **STEP 3 OF 6**, and press Q in the air. **Judge:** is the fall
@@ -39,9 +40,11 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
     fits on it (117 of 1,036 kinds are too big: "Carry by hand"). And a part leaning on the shelf held the lift; now it rides along.
 - [ ] **CD6 Quiet rigs.** As soon as the stage loads, walk past the empty leg and foot rigs and look at their controls. **Judge:** is anything still
   yelling at you?
-  - Only machines the current step uses, or that are moving or held up, give a reason at a glance. Any other control answers when you press it.
+  - **Widened after your answer (2027-01-01):** looking at anything never shows or lights an error, neither a drawer, a part, a place for a part
+    nor a control. Press E or click and the red banner says why. A drawer or a machine that the step uses still shows its name; a place that
+    won't take the part shows nothing, only no green. While you hold a control, its prompt may still say why it stopped.
+  - Changed with it: E now answers at a place too, where it used to stay silent.
   - A rig whose builds are all on the robot says "Already fitted" (before: "Close the left leg clamps", "Use the foot rig" and others).
-  - Question: with your hands full, every drawer you look at still says "Hands full". Should those go quiet too?
 - [ ] **CD5 Going up and down to the second floor is boring.** The user finds the lift to the upper gantry tedious because the trip comes so
   often. **No decision: the user wants to design a faster way up. Don't build one yet.** CD4 may save some trips.
 

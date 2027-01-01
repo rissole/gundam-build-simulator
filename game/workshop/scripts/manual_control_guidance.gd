@@ -157,8 +157,8 @@ func asked_entries() -> Array:
 	asked.append_array(_performing_entries())
 	return asked if not asked.is_empty() else game.equipment.refusal_controls(machine.manual_refusal(objective))
 
-## Whether the work at hand needs the machine of the control `entry`, so that a glance at it may say what it
-## waits for. Any other says so only when it is pressed (user, 2027-01-01, at an empty leg rig long after the
+## Whether the work at hand needs the machine of the control `entry`, so that a look at it shows its
+## name while it refuses. Any other shows nothing until it is pressed (user, 2027-01-01, at an empty leg rig long after the
 ## legs: "Why is it yelling at me").
 func uses(entry: Dictionary) -> bool:
 	var equipment: Object = entry.get("controller")
@@ -210,7 +210,7 @@ func heed(reason: String) -> void:
 	lit_reason = reason
 	lit_left = LIT_SECONDS
 
-## The aimed prompt's refusal, every frame it shows.
+## The refusal on the prompt of a control in hand, every frame it shows.
 func read(reason: String) -> void:
 	var frame := Engine.get_process_frames()
 	if reason != _reading or frame > _read_frame+1:_read_for = 0.0

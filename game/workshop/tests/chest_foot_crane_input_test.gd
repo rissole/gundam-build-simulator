@@ -83,7 +83,7 @@ func fasten(sid: String) -> void:
 		driver.look(point);await frames(4)
 		seen=game.target.get("type","")=="component" and game.target.get("sid","")==sid and game.automation.access_error().is_empty()
 		if seen:break
-		var said: String=game.hud.target_label.text
+		var said: String=prompt_text(game)
 		if not told.has(said):told.append(said)
 	expect(seen,"%s is in sight and in reach: %s"%[sid,told])
 	if not seen:return

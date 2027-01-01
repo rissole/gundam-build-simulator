@@ -85,7 +85,7 @@ func keel_rails() -> void:
 	expect(at(SHELL) == "held","E takes it "+toast()+" "+game.automation.access_error()+" "+str(target()).left(400))
 	# Taken before INSERT is pressed (review 2026-12-26: nothing was lit then).
 	expect(insert_lit(),"with the rail in hand already, INSERT still glows")
-	expect(await aim_saddles() and shown() == "Heavy module rig\n"+Saddles.INSERT_FIRST,"the saddles send its bearer to INSERT: "+shown().replace("\n"," | "))
+	expect(await aim_saddles() and shown() == Saddles.INSERT_FIRST,"a click at the saddles would send its bearer to INSERT: "+shown().replace("\n"," | "))
 	await insert()
 	expect(supports.template == "core" and at(SHELL) == "held","E at INSERT fits the core supports, the rail still in hand: "+shown())
 	var lit := await cue()

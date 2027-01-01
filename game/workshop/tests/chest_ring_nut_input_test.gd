@@ -40,7 +40,7 @@ func run() -> void:
 		await driver.stage_aim("the nut from below",threads._spot(name),feet);await frames(3)
 		driver.look(threads._spot(name));await frames(2)
 		if game.target.get("action","")=="wind:"+name and game.targeting.offered_key=="Hold E":from.append(feet)
-	expect(from.size()>=4,"crouched, it is offered from %d of %d stands on the floor round it: %s"%[from.size(),stands.size(),game.hud.target_label.text])
+	expect(from.size()>=4,"crouched, it is offered from %d of %d stands on the floor round it: %s"%[from.size(),stands.size(),prompt_text(game)])
 	print("offered from ",from.map(func(feet):return (feet-seat).snapped(Vector3.ONE*.01)))
 	if from.is_empty():finish_as(named());return
 	await looked_at(name,from[from.size()/2])
@@ -70,7 +70,7 @@ func answers(name: String, stands: Array, how: String, word: String) -> void:
 	var guide: Node=game.manual_control_guidance;var silent: Array=[];var dark: Array=[];var said: Array=[]
 	for i in range(0,stands.size(),5):
 		await looked_at(name,stands[i]);await frames(20)
-		var line: String="Hold E" if game.targeting.offered_key=="Hold E" else game.hud.target_label.text.get_slice("\n",1)
+		var line: String="Hold E" if game.targeting.offered_key=="Hold E" else game.targeting.refusal
 		if line.is_empty():silent.append(stands[i])
 		elif not said.has(line):said.append(line)
 		# In hand's reach and aimed at, its outline is the pickup's.

@@ -102,7 +102,7 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 				if tick>=(1 if settle_ticks<=3 else 2) and (game.target.get("sid","")==sid or tick>=9):break
 			if game.crouched!=low:said["crouched %s"%game.crouched]=true;continue
 			if game.target.get("sid","")!=sid:said["aim: "+str(game.target.get("sid","none"))]=true;continue
-			said[str(game.hud.target_label.text)]=true
+			said[prompt_text(game)]=true
 			driver.click();await rest(1)
 			if filled(sid):break
 		if low:driver.tap(KEY_C);await frames(2)
@@ -118,7 +118,7 @@ func crouch_prompts(sid: String, spots: Array) -> void:
 	for feet in spots:
 		driver.stage_pose(sid,feet);await rest(1)
 		driver.look(game.components.slot_point(LEG,sid));await frames(4)
-		if game.target.get("sid","")==sid:said[str(game.hud.target_label.text).get_slice("\n",1)]=true
+		if game.target.get("sid","")==sid:said[game.targeting.refusal]=true
 	print("CROUCH_CUE ",sid," ",said.keys())
 	expect(not said.has("Get closer"),sid+" asks a standing player to crouch: "+str(said.keys()))
 
@@ -333,7 +333,7 @@ func latch(id: String, shut: bool, turns: int = 16) -> bool:
 		if game.target.get("controller")!=latches or game.target.get("action","")!=id:said[str(game.target.get("type","none"))+" "+str(game.target.get("sid",game.target.get("action","")))]=true;continue
 		if not game.targeting.access(game.targeting.target_receivers()).is_empty():said["blocked"]=true;continue
 		stood+=1
-		said[str(game.hud.target_label.text)]=true
+		said[prompt_text(game)]=true
 		if latches.shut[id]!=shut:
 			driver.tap(KEY_E);await frames(3)
 			if latches.shut[id]==shut:

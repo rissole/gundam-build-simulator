@@ -11,7 +11,7 @@ var path:="user://chest_lift_guard_%d.json"%OS.get_process_id()
 
 func at(x: float, z: float) -> Vector3:return hoist.global_position+Vector3(x,0,z)
 func feet() -> Vector3:return game.player.global_position-hoist.global_position
-func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return prompt_text(game)+(" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else "")
 func lamps(colour: Material) -> bool:return hoist._lamps.all(func(lamp):return lamp.material_override==colour)
 
 func run() -> void:
@@ -42,7 +42,7 @@ func point(button: String) -> Vector3:return hoist.pendant.global_transform*hois
 func turned_down(button: String, why: String, what: String) -> void:
 	var stood: float=hoist.height
 	await aim(button)
-	expect(str(game.target.get("action",""))==button.to_lower() and game.targeting.hushed.contains(why) and shown().is_empty(),what+" keeps the button from going: "+game.targeting.hushed)
+	expect(str(game.target.get("action",""))==button.to_lower() and game.targeting.refusal.contains(why) and not game.hud.target_panel.visible,what+" keeps the button from going: "+game.targeting.refusal)
 	driver.key(KEY_E);await frames(20)
 	expect(hoist.height==stood and not hoist.moving and game.hud.toast_label.text.contains(why),"and pressing E moves nothing and says so: "+game.hud.toast_label.text)
 	driver.key(KEY_E,false);await frames(3)

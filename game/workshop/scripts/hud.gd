@@ -33,7 +33,7 @@ var target_key: PanelContainer
 ## What the aimed work on a workbench offers beside its own prompt (offer_work()).
 var work_row: HBoxContainer
 var target_action_label: Label
-## Why the aimed thing would refuse, beside the same small icon as the red banner.
+## Why the control in the player's hold stops, beside the same small icon as the red banner.
 var target_refusal: HBoxContainer
 var target_refusal_label: Label
 var target_anchor: Vector2
@@ -310,10 +310,12 @@ func show_grip(point: Vector2) -> void:
 func present_target(text: String, action_key: String = "", action_label: String = "", screen_point: Vector2 = Vector2(-1,-1), valid: bool = false) -> void:
 	target_label.text = text
 	target_action_label.text = action_label
-	target_panel.visible = not game.desktop_input.world_blocked() and (not text.is_empty() or not action_label.is_empty())
-	if not target_panel.visible:return
 	var reason: String = "" if valid else game.targeting.refusal
 	var title := text.trim_suffix(reason).trim_suffix("\n")
+	# The text keeps the reason; it is drawn only while the player works the control.
+	if not game.targeting.acting:reason = ""
+	target_panel.visible = not game.desktop_input.world_blocked() and not (title+reason+action_label).is_empty()
+	if not target_panel.visible:return
 	target_label.visible = not title.is_empty()
 	target_label.visible_characters = title.length()
 	target_refusal.visible = not reason.is_empty()
@@ -488,17 +490,16 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 			return true
 	return browser.visible
 
-## A refused press shows its reason on the red banner, and shakes it. A click acts on the thing
-## aimed at, so its reason is the one the prompt already shows, if any; a press for something
+## A refused press shows its reason on the red banner, and shakes it. A click or E acts on the thing
+## aimed at, so its reason is the one a look kept back, if any; a press for something
 ## else, Q's drop, gives its own. A success stands in the quiet panel, and leaves a reason
 ## nobody pressed for where it is.
 func toast(text: String, success: bool = false) -> void:
 	if not success:
 		if quiet_errors:return
-		var prompted: bool = game.desktop_input.clicking and target_panel.visible and target_refusal.visible
-		var unsaid: bool = game.desktop_input.pressing and not game.targeting.hushed.is_empty()
-		var reason: String = game.targeting.hushed if unsaid else (target_refusal_label.text if prompted else _led(text))
-		var sent: Dictionary = game.targeting.hushed_way if unsaid else (game.targeting.refusal_way if prompted else Refusal.way(reason))
+		var unsaid: bool = game.desktop_input.pressing and not game.targeting.refusal.is_empty()
+		var reason: String = game.targeting.refusal if unsaid else _led(text)
+		var sent: Dictionary = game.targeting.refusal_way if unsaid else Refusal.way(reason)
 		var up := RefusalTag.seconds(reason,false)
 		if _told.get("text","") == reason:
 			_told.left = maxf(_told.left,up)

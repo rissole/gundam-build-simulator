@@ -37,7 +37,7 @@ func refusals() -> void:
 	expect(await aim_at(first),"an H-24060 hole is aimed at")
 	await frames(40)
 	expect(not tag().visible,"aiming at what will refuse raises no tag")
-	expect(game.hud.target_refusal.visible and game.hud.target_refusal_label.text==shown() and not game.hud.target_label.visible and not game.hud.target_action.visible,"the prompt gives the reason beside the icon, in place of the action: "+game.hud.target_refusal_label.text)
+	expect(not game.hud.target_panel.visible and not shown().is_empty(),"and no prompt, for: "+shown())
 	driver.click();await frames(1,false)
 	expect(tag().visible and tag().label.text==shown() and not game.hud.quiet_panel.visible,"the refused click raises the tag with the reason: "+tag().label.text)
 	expect(tag().shaking(),"it shakes")
@@ -52,9 +52,9 @@ func refusals() -> void:
 	expect(tag().shaking() and game.hud.root.find_children("RefusalTag*","",false,false).size()==1,"clicked again it shakes again, still one tag")
 	await frames(110)
 	expect(not tag().visible,"it goes by itself")
-	# E where the prompt offers no E stays silent.
+	# Any press is answered, E too (user, 2027-01-01).
 	driver.tap(KEY_E);await frames(2,false)
-	expect(not tag().visible,"E that the prompt doesn't offer is silent")
+	expect(tag().visible and tag().label.text==shown(),"E there says it as well: "+tag().label.text)
 	# A success after a refused press takes the tag's place.
 	driver.click();await frames(1,false)
 	game.hud.toast("Done",true);await frames(2,false)
@@ -110,7 +110,7 @@ func aim_bin(kind: String) -> bool:
 	driver.look(point);await frames(3)
 	return game.target.get("type","")=="bin" and game.target.get("kind","")==kind
 
-## A refused click says what the prompt already shows, whatever the click itself would say.
+## A refused press says what the look kept back, whatever the click itself would say.
 func same_words() -> void:
 	# Too far off a hole to fit its screw.
 	driver.select_kind("h-24060")
@@ -132,8 +132,9 @@ func same_words() -> void:
 	var met:=0
 	for kind in kinds:
 		if met==3:break
-		if not await aim_bin(kind) or not game.hud.target_refusal.visible:continue
-		met+=1;await one_reason("hands full at "+kind)
+		if not await aim_bin(kind) or game.targeting.refusal!="Hands full":continue
+		met+=1;expect(game.hud.target_panel.visible and not game.hud.target_action.visible,"full hands at "+kind+": its name alone")
+		await one_reason("hands full at "+kind)
 	expect(met==3,"three shelves refuse full hands")
 	await caught()
 	driver.tap(KEY_Q);await frames(4)
@@ -142,10 +143,13 @@ func same_words() -> void:
 
 func one_reason(when: String) -> void:
 	game.hud.toast_time=0.0;await frames(2)
-	var said: String=game.hud.target_refusal_label.text
-	expect(game.hud.target_refusal.visible and not said.is_empty(),when+", the prompt refuses: "+said)
+	var said: String=game.targeting.refusal
+	expect(not game.hud.target_refusal.is_visible_in_tree() and not tag().visible and not said.is_empty(),when+", a look says nothing of: "+said)
 	driver.click();await frames(1,false)
-	expect(tag().visible and tag().shaking() and tag().label.text==said,when+", the click's tag says the same: "+tag().label.text)
+	expect(tag().visible and tag().shaking() and tag().label.text==said,when+", the click's tag does: "+tag().label.text)
+	game.hud.toast_time=0.0;await frames(2)
+	driver.tap(KEY_E);await frames(1,false)
+	expect(tag().visible and tag().label.text==said,when+", and so does E's: "+tag().label.text)
 	game.hud.toast_time=0.0
 
 ## The carried part catches (supplied: a wall where it is held), and comes free.

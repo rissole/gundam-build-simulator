@@ -23,7 +23,7 @@ class Game extends Fixture:
 	var jump_requested = false
 	var target = {}
 	var hud = Hud.new()
-	var targeting = {"offered_key":"E","hushed":"","hushed_way":""}
+	var targeting = {"offered_key":"E","refusal":"","refusal_way":{}}
 	var desktop_input = preload("res://scripts/desktop_input.gd").new(self)
 	var player_controller = preload("res://scripts/player_controller.gd").new(self)
 	func interact(_shift):target.controller.request(target.action)

@@ -71,7 +71,7 @@ func clip_in(id: String) -> bool:
 	driver.stage_pose("behind the rope's gate",Vector3(gate.x,deck+.02,gate.z)+back*.9);await frames(6)
 	driver.look(rope.fixtures[id].clip.global_position);await frames(3)
 	driver.tap(KEY_E);await frames(3)
-	expect(rope.attachment==id,"E clips in to "+id+": "+str(game.hud.target_label.text))
+	expect(rope.attachment==id,"E clips in to "+id+": "+prompt_text(game))
 	if rope.attachment!=id:return false
 	driver.look_angles(atan2(back.x,back.z));driver.key(KEY_W);await until(func():return rope.horizontal(game.player.global_position-rope.anchor(id)).length()<=.05,200);driver.key(KEY_W,false)
 	var out: float=rope.horizontal(game.player.global_position-rope.anchor(id)).length()
@@ -139,5 +139,5 @@ func fit(sid: String) -> bool:
 	if not missed.is_empty():return false
 	driver.click();await frames(4);driver.key(KEY_W,false)
 	var on: bool=not str(game.model.assemblies[OWNER].slots[sid]).is_empty()
-	expect(on,"a click fits "+sid+": "+str(game.hud.target_label.text))
+	expect(on,"a click fits "+sid+": "+prompt_text(game))
 	return on

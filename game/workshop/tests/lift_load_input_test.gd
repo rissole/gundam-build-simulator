@@ -65,7 +65,7 @@ func put(kind: String, way: String) -> String:
 	for tick in 90:
 		await frames(1)
 		if tick>20 and game.loose.has(uid) and game.loose[uid].freeze:break
-	if way=="on the shelf":expect(uid in shelf.occupants(),"a click puts %s on the shelf: %s"%[kind,game.hud.target_label.text.replace("\n"," | ")])
+	if way=="on the shelf":expect(uid in shelf.occupants(),"a click puts %s on the shelf: %s"%[kind,prompt_text(game).replace("\n"," | ")])
 	else:expect(game.loose.has(uid),kind+" is let go "+way)
 	return uid
 
@@ -95,7 +95,7 @@ func taken(uid: String) -> void:
 	driver.stage_pose("in the car",lift.deck.global_position+Vector3(0,.02,.35));await frames(5)
 	driver.look(shelf.cargo[uid].global_transform*game.source[game.source_uid(uid)].mesh.get_aabb().get_center());await frames(4)
 	driver.tap(KEY_E);await frames(4)
-	expect(game.model.held_item()==uid,"E takes it off the shelf again: "+game.hud.target_label.text.replace("\n"," | "))
+	expect(game.model.held_item()==uid,"E takes it off the shelf again: "+prompt_text(game).replace("\n"," | "))
 
 func clear(uid: String) -> void:
 	if game.model.held_item()==uid:game.components.drop(true)

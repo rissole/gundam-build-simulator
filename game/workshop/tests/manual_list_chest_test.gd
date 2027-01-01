@@ -1,6 +1,6 @@
 extends "res://tests/kit/stage_section.gd"
 ## The shopping list met in the middle of things (manual_list.gd; review, 2027-01-01): every pocket full of leftovers,
-## and a crane trip begun while it is open. What a machine or a captive seat holds isn't ticked as fetched.
+## and a crane trip begun while it is open.
 const LEFTOVERS := ["bp-service","bp-strut-keeper","bp-hinge-keeper","bp-strut-pin","bp-hinge-pin","pd-bolt-long","pd-bolt-short","sh-bolt","sh-pin","h-12030"]
 var list: RefCounted
 
@@ -18,7 +18,7 @@ func run() -> void:
 
 func shop() -> void:
 	list.on=true;game.manual_progress.refresh();game.manual_progress.updated.emit();await frames(6)
-func lit() -> Array:return game.manual_placement_guidance.sources.map(func(source):return source.get("bin",source.get("bench","")))
+func lit() -> Array:return game.manual_placement_guidance.sources.map(func(source):return source.get("bin",""))
 func header() -> String:return game.hud.step_panel.step_number.text
 func controls() -> int:return game.manual_control_guidance._cued.size()
 
@@ -31,8 +31,6 @@ func full_pockets() -> void:
 		game.components.collect(lit()[0]);presses+=1;await frames(4)
 	expect(presses==kinds.size() and kinds.all(func(kind):return game.model.pockets.has(kind)),"one press a drawer, and none puts back another on the list: %d for %d"%[presses,kinds.size()])
 	expect(header().begins_with("STEP 1 OF") and controls()>0,"then the first step shows and its control glows: %s, %d"%[header(),controls()])
-	var captive: Array=game.model.items.values().filter(func(item):return str(item.location).begins_with("support:captive"))
-	expect(captive.size()>0 and captive.all(func(item):return not list._fetched(str(item.location))),"%d parts in captive seats aren't the player's"%captive.size())
 
 func trip_begun() -> void:
 	game.model.clear_pocket();await shop()

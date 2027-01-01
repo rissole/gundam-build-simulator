@@ -177,8 +177,8 @@ func fitted(sid: String, title: String, like: Array) -> String:
 	expect(false,title+", "+sid+": its place is in sight and in reach from in front of the bench: "+"; ".join(tried))
 	return ""
 
-## From the bench's ends no roll shows some hidden places: the prompt says to step along it, a click
-## turns nothing and says the same, and the arrow is on the floor where one does. From there the
+## From the bench's ends no roll shows some hidden places: a click turns nothing
+## and says to step along it, and the arrow is on the floor where one does. From there the
 ## place is in sight, or holding R brings it round.
 func from_the_end(sid: String) -> void:
 	var hidden: Vector3=game.components.slot_point(BUILD,sid)
@@ -187,9 +187,12 @@ func from_the_end(sid: String) -> void:
 			var from: String="%s from %.1f, %.1f"%[sid,end-game.stations[SPAN].global_position.x,z]
 			await driver.stage_aim("at the end of "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(end,0,z))
 			await driver.frames(8)
-			var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
+			var said: String=game.targeting.refusal
 			if not said.contains("Step along the bench"):
 				expect(not said.contains("Wrong side") or not stands.offer().is_empty(),from+": \"Wrong side\" is only said where a turn helps: "+said)
+				if said=="Wrong side":
+					driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false);await driver.frames(1)
+					expect(game.hud.toast_label.text==said,from+": with Hold R on the prompt a click says so: "+game.hud.toast_label.text)
 				continue
 			ends+=1
 			var pose: Basis=stands.stands[SPAN].pose

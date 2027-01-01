@@ -94,7 +94,7 @@ func seat_from_deck(sid: String) -> bool:
 		if filled(sid):
 			if low:driver.tap(KEY_C);await frames(13)
 			return true
-	expect(false,sid+" can be fitted from the front deck: "+str(game.hud.target_label.text))
+	expect(false,sid+" can be fitted from the front deck: "+prompt_text(game))
 	return false
 
 ## The player opened the lower gantry again: the brackets' own deck hangs down, so the page lights Close first.
@@ -110,7 +110,7 @@ func shut_again(sid: String) -> bool:
 func told_to_crouch(sid: String, feet: Vector3, point: Vector3) -> void:
 	if game.crouched:driver.tap(KEY_C);await frames(14)
 	driver.look(point);await frames(4)
-	var said: String=str(game.hud.target_label.text).get_slice("\n",1) if game.target.get("sid","")==sid else ""
+	var said: String=game.targeting.refusal if game.target.get("sid","")==sid else ""
 	var reached: bool=game.camera.global_position.distance_to(point)<=float(game.REACH)
 	print("CROUCH_CUE ",sid," standing at ",feet.snappedf(.01)," in reach ",reached," says '",said,"'")
 	expect(said!="Get closer" and (said=="Crouch" or reached or game.target.get("sid","")!=sid),sid+" asks a standing player to crouch: "+said)

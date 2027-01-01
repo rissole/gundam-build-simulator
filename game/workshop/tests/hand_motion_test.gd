@@ -20,12 +20,12 @@ class Bench extends Node3D:
 	var bodies := {}
 	var started := true
 	var paused := false
-	var hushed := ""
+	var refusal := ""
 	var automated_test := true
 	var jump_requested := false
 	var quiet_errors := false
 	var offered_key := "E"
-	var refusal := ""
+	var said := ""
 	var denied := false
 	var running := false
 	func _physics_process(delta):
@@ -36,13 +36,13 @@ class Bench extends Node3D:
 	func aim_score(_point,_radius):return 0.0
 	func press_error():return target.controller.action_error(target.action)
 	func handle_manual_browser_input(_event):return false
-	func toast(reason):refusal = reason
+	func toast(reason):said = reason
 	func refresh():pass
 	func _update_target():pass
 	func send(event):desktop_input.handle(event)
 	func latch_control():
 		return {"node":target.node,"handler":target.node.get_meta("hold_handler")}
-	func interact(_shift):refusal = target.controller.request(target.action)
+	func interact(_shift):said = target.controller.request(target.action)
 	func aim(control,action,input):
 		target = {"type":"equipment","input":input,"controller":control,"action":action,
 			"node":control,"point":Vector3.ZERO,"radius":.05}
@@ -102,7 +102,7 @@ func run():
 			"click":
 				b.denied = true
 				driver.tap(KEY_E)
-				expect(not b.refusal.is_empty() and seat.done.is_empty(),action+" refused with full hands")
+				expect(not b.said.is_empty() and seat.done.is_empty(),action+" refused with full hands")
 				b.denied = false
 				driver.tap(KEY_E)
 		var save := seat.capture()
@@ -129,9 +129,9 @@ func stroke(seat,action):
 	var full: Vector2 = {"lift":Vector2.UP*65,"lower":Vector2.DOWN*140,"stretch":Vector2.RIGHT*125,
 		"tap":Vector2.DOWN*55,"push":Vector2.UP*170,"slow":Vector2.UP*105,"jerk":Vector2.UP*24}[action]
 	b.denied = true
-	b.refusal = ""
+	b.said = ""
 	driver.click()
-	expect(not b.desktop_input.dragging() and not b.refusal.is_empty(),action+" refused before capture")
+	expect(not b.desktop_input.dragging() and not b.said.is_empty(),action+" refused before capture")
 	b.denied = false
 	driver.click()
 	b.motion(full*.1)

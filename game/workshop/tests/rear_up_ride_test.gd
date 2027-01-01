@@ -190,7 +190,7 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 		if check_fit_cues:expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+" turns green before the click")
 		driver.click();await frames(2)
 		if filled(sid):return true
-	expect(false,"%s goes in from where the player walked to: %s %s"%[sid,game.player.global_position,str(game.hud.target_label.text)])
+	expect(false,"%s goes in from where the player walked to: %s %s"%[sid,game.player.global_position,prompt_text(game)])
 	return false
 
 ## Clear places to stand within reach of a connection, 0.1 m apart, on the floor the player is on.

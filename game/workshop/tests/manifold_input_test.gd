@@ -55,7 +55,7 @@ func pocketed(kind: String, count: int = 1) -> bool:
 	driver.stage_pose(kind,Vector3(point.x,.01,point.z)+bin.global_basis.z*1.25);await frames(2)
 	driver.look(point);await frames(3)
 	driver.tap(KEY_E);await frames(4)
-	expect(game.model.count_at(kind,"pocket")==count,"E takes %s from its drawer into the pocket: %s"%[kind,game.hud.target_label.text])
+	expect(game.model.count_at(kind,"pocket")==count,"E takes %s from its drawer into the pocket: %s"%[kind,prompt_text(game)])
 	return game.model.count_at(kind,"pocket")==count
 
 ## An end of a pipe, hose or lead joined by hand (or taken off again), from the nearest places on

@@ -113,7 +113,7 @@ page is in two ranges or none.
 
 The walks, and every case that loads a save, start with the chapter's shopping list switched off
 (`manual_list.gd` `on`, set in `tests/kit/harness.gd`), so they prove the steps and not what a player sees
-when a chapter opens. `manual_list_test` (every chapter's loads, one fetched by real input at a bench),
+when a chapter opens. `manual_list_test` (every chapter's loads, one fetched by real input),
 `manual_list_foot_test` (work on a rig) and `manual_list_chest_test` (pockets full of leftovers, a crane trip begun)
 turn it on.
 

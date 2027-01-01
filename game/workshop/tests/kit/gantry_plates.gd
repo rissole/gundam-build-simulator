@@ -32,7 +32,7 @@ func fit(sid: String, settle_ticks: int) -> bool:
 		driver.stage_pose(sid,feet);await frames(1)
 		driver.look(game.components.slot_point(LEG,sid));await frames(settle_ticks)
 		if game.target.get("sid","")!=sid:said["aim: "+str(game.target.get("sid","none"))]=true;continue
-		said[str(game.hud.target_label.text)]=true
+		said[prompt_text(game)]=true
 		driver.click();await frames(2)
 		if filled(sid):return true
 	expect(false,"%s fits from the deck (%d places tried): %s"%[sid,tried,str(said.keys())])

@@ -118,7 +118,7 @@ func hands_full(label: String) -> void:
 	# Read the prompt after _process has seen the new hand state.
 	var error: String = game.model.carry_item(uid)
 	await frames(2,false)
-	expect(error.is_empty() and "Hands full" in game.hud.target_label.text.split("\n"),"%s: with %s in the hands it says so: %s %s"%[label,uid,game.hud.target_label.text.split("\n"),error])
+	expect(error.is_empty() and "Hands full" in prompt_text(game).split("\n"),"%s: with %s in the hands it says so: %s %s"%[label,uid,prompt_text(game).split("\n"),error])
 	expect(guide.asked_entries().is_empty(),label+": and isn't lit: "+str(guide.visible_controls))
 	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("home","") == uid),label+": its shelf is: "+str(game.manual_placement_guidance.placements()))
 	game.model.release_item("bin")

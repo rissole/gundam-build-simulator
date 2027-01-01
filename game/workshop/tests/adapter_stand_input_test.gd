@@ -21,7 +21,7 @@ func hung() -> void:
 	if goals.is_empty():return
 	var id: String=goals[0].station;var at: Vector3=game.stations[id].global_position
 	driver.stage_pose("at the lit stand",Vector3(at.x,.02,at.z+1.3));await frames(4);driver.look(at);await frames(6)
-	expect(game.target.get("type","")=="prep" and game.targeting.access().is_empty(),"the lit stand takes it: %s"%game.hud.target_label.text)
+	expect(game.target.get("type","")=="prep" and game.targeting.access().is_empty(),"the lit stand takes it: %s"%prompt_text(game))
 	driver.click();await frames(6)
 	expect(game.model.assemblies[ID].location=="station:"+id,"a click hangs it there: "+game.model.assemblies[ID].location)
 	stages._fill(ID);await frames(2)

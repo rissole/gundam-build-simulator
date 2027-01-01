@@ -37,7 +37,7 @@ func finish(name: String) -> void:
 	quit(1 if failed else 0)
 
 ## The prompt and the toast as the player reads them.
-func shown() -> String:return game.hud.target_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return prompt_text(game)
 func toast() -> String:return game.hud.toast_label.text if game.hud.toast_time > 0 else ""
 
 func target() -> Dictionary:return game.automation.refresh_target()

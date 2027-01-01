@@ -1,7 +1,7 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## With both legs on the robot and the chest next, the empty leg and foot rigs say nothing when looked at
 ## (user, 2027-01-01: "Why is it yelling at me"). Pressing one still gets a short answer, which no longer
-## asks for the leg or the foot. A rig that the step uses speaks at a glance: leg_rig_dock_input_test.
+## asks for the leg or the foot. A rig that the step uses shows its name: leg_rig_dock_input_test.
 
 func run() -> void:
 	if not await begin("chest"):finish("QUIET_RIGS_INPUT");return
@@ -14,7 +14,7 @@ func quiet(machine: Node, action: String) -> void:
 	driver.stage_pose(label,stand_for(machine,action));await frames(1)
 	driver.look(control(machine,action).point);await frames(30)
 	expect(game.target.get("controller")==machine and game.target.get("action","")==action,label+" is aimed at: "+str(game.target.get("action","")))
-	expect(not game.targeting.hushed.is_empty() and not game.hud.target_panel.visible,label+" says nothing at a glance: "+game.hud.target_label.text.replace("\n"," | "))
+	expect(not game.targeting.refusal.is_empty() and not game.hud.target_panel.visible,label+" says nothing at a glance: "+game.hud.target_label.text.replace("\n"," | "))
 	expect(game.manual_control_guidance.lit_left<=0.0 and not game.hud.refusal_tag.visible,label+" lights nothing and raises no tag")
 	var before: Dictionary=machine.capture()
 	for press in ["E","a click"]:

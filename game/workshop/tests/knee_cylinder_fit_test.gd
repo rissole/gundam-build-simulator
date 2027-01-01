@@ -114,7 +114,7 @@ func fitted_by_hand(side: String) -> bool:
 	var before: String="%s %s"%[game.target.get("type",""),game.automation.access_error()]
 	expect(game.target.get("mount","")==hung and game.automation.access_error().is_empty(),side+": its brackets take it from the walkway at LOW: "+before)
 	driver.click();await frames(4)
-	expect(str(game.model.assemblies[LEG].slots[hung])==build,side+": a click drops it in: "+str(game.hud.target_label.text))
+	expect(str(game.model.assemblies[LEG].slots[hung])==build,side+": a click drops it in: "+prompt_text(game))
 	if not filled(hung):return false
 	var held: String="Pin the knee cylinder"
 	expect(rail.action_error("roll-")==held and rail.action_error("lift-")==held,side+": unpinned, it holds the leg where it is: "+rail.action_error("roll-"))

@@ -26,7 +26,7 @@ func at_pedal() -> void:
 	driver.stage_pose("before the pedal",Vector3(-7.1,.05,13.55));await frames(2)
 	driver.look(stands.controls()[0].point);await frames(2);game.automation.refresh_target()
 
-func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text+" "+str(game.target.get("detail",""))
+func shown() -> String:return prompt_text(game)+" / "+game.hud.target_action_label.text+" "+str(game.target.get("detail",""))
 
 func pedal() -> void:
 	driver.tap(KEY_E);await frames(3)

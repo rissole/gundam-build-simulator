@@ -49,7 +49,7 @@ func racked() -> void:
 		expect((box.get_center()*Vector3(1,0,1)+Vector3.UP*box.position.y).distance_to(place)<.003 and body.is_visible_in_tree(),"a beam lies on its bearers: %s, its place is %s"%[box,place])
 		var stands: Transform3D=body.global_transform
 		await driver.stage_aim("in the walkway before the rack",box.get_center()+Vector3.UP*.04,Vector3(-9.3,.05,place.z+.3))
-		var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
+		var said: String=prompt_text(game)
 		expect(game.target.get("load")==body and said.contains("Use the crane"),"aimed at, it says how it goes: "+said.replace("\n"," / "))
 		driver.tap(KEY_E);await frames(3)
 		expect(body.global_transform.is_equal_approx(stands) and not game.model.hands_occupied(),"and hands leave it there")
@@ -156,7 +156,7 @@ func stays_put() -> void:
 	var button: Vector3=hoist.pendant.global_transform*hoist.RigKit.at("lift_pendant","Down").origin
 	await driver.stage_aim("in front of the lift's pendant",button,post+(hoist._rest.origin-hoist.boom.position)*Vector3(1,0,1)*2.0)
 	driver.look(button);await frames(3)
-	expect(str(game.target.get("action",""))=="down" and not game.hud.target_panel.visible,"Down is quiet while the crane brings the beams: "+game.hud.target_label.text)
+	expect(str(game.target.get("action",""))=="down" and not game.hud.target_panel.visible,"Down is quiet while the crane brings the beams: "+prompt_text(game))
 	driver.key(KEY_E);await frames(20)
 	expect(game.hud.toast_label.text.contains(FULL),"pressed, it says what it waits for: "+game.hud.toast_label.text)
 	driver.key(KEY_E,false);await frames(2)

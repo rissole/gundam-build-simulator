@@ -19,7 +19,7 @@ func dropped_in() -> void:
 	for side in [Vector3(-1.3,0,0),Vector3(1.3,0,0),Vector3(0,0,-1.3)]:
 		driver.stage_pose("beside the keel",Vector3(seat.x,.02,seat.z)+side);await frames(4);driver.look(seat);await frames(6)
 		if game.target.get("sid","")=="manifold" and game.targeting.access().is_empty():stood+=1
-		else:print("SAID ",side," ",game.hud.target_label.text)
+		else:print("SAID ",side," ",prompt_text(game))
 	expect(stood==3,"it goes in from both sides of the slide and from its end: %d of 3"%stood)
 	driver.click();await frames(6)
 	expect(not str(game.model.assemblies.keel.slots.manifold).is_empty(),"a click drops it in: "+game.hud.toast_label.text)

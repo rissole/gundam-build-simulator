@@ -74,7 +74,7 @@ func nut_on() -> bool:
 	var point: Vector3 = game.components.slot_point(AXLE,spec.screws[0])
 	await aim("by the axle block, at a screw's place",point,Vector3(point.x,.025,FRONT+.6))
 	click();await frames(3)
-	var reason: String = game.hud.target_refusal_label.text if game.hud.target_refusal.is_visible_in_tree() else toast()
+	var reason: String = toast()
 	expect(not filled(AXLE,spec.screws[0]) and reason == machine.UNSPUN,"the nut first: "+reason)
 	return true
 

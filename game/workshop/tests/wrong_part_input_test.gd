@@ -7,7 +7,7 @@ extends "res://tests/kit/rig_input_section.gd"
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 var jig: Node
 
-func shown() -> String:return game.hud.target_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return prompt_text(game)
 func toast() -> String:return game.hud.toast_label.text if game.hud.toast_time>0 else ""
 func card(kind: String) -> StyleBoxFlat:
 	for slot in game.hud.action_slots:
@@ -63,7 +63,7 @@ func run() -> void:
 	jig=game.equipment.get_equipment("foot_jig")
 	# The roll ring waits on the core prop, which waits on the ankle pins.
 	await aim_ring()
-	expect(game.targeting.hushed=="Pin both ankle drives" and shown().is_empty(),"the roll ring, not in use yet, keeps back what can be done now, not the core prop ("+game.targeting.hushed+")")
+	expect(game.targeting.refusal=="Pin both ankle drives" and not game.hud.target_panel.visible,"the roll ring, not in use yet, keeps back what can be done now, not the core prop ("+game.targeting.refusal+")")
 	for step in [func():return stages._foot_fill("forefoot",["H01","H02"]),func():return stages.jog(jig,"carriage-"),func():return stages._foot_fill("foot",["H04"])]:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	stages._fill("foot",["FA-210__001","FA-213__001"])
@@ -125,8 +125,8 @@ func run() -> void:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	await frames(4)
 	await aim_ring()
-	expect(game.targeting.hushed=="Lower the core prop","with the drives pinned the roll ring would ask for the core prop ("+game.targeting.hushed+")")
-	expect(game.equipment.controls_at(game.targeting.hushed_way).map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
+	expect(game.targeting.refusal=="Lower the core prop","with the drives pinned the roll ring would ask for the core prop ("+game.targeting.refusal+")")
+	expect(game.equipment.controls_at(game.targeting.refusal_way).map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
 	await lit_control()
 	finish("WRONG_PART_INPUT")
 
@@ -136,11 +136,11 @@ func heel_cover() -> void:
 	game.components.collect("fa-402");await frames(4)
 	driver.stage_pose("heel cover",stands("foot","FA-402__001")[0]);await frames(2)
 	driver.look(game.components.slot_point("foot","FA-402__001"));await frames(4)
-	expect(shown().ends_with("\nPin both ankle drives"),"the heel cover names what can be done now, not the rear clamps ("+shown()+")")
+	expect(shown()=="Pin both ankle drives","the heel cover names what can be done now, not the rear clamps ("+shown()+")")
 	game.components.drop(true);await frames(2)
 
 ## The prop down, a sole carrier in hand waits on the roll ring, which this page
-## never cues: the ring glows for a few seconds once the refusal is read.
+## never cues: the ring glows for a few seconds once a click is refused, never for a look.
 func lit_control() -> void:
 	var error: String=stages.jog(jig,"prop-");expect(error.is_empty(),"supplied: "+error)
 	var guidance: Node=game.manual_control_guidance
@@ -150,9 +150,11 @@ func lit_control() -> void:
 		driver.stage_pose("sole carrier",feet);await frames(1)
 		driver.look(game.components.slot_point("foot","FA-300__001"));await frames(2)
 		if shown().contains("Roll the foot"):break
-	expect(shown().ends_with("\nRoll the foot sideways") and guidance.lit_left<=0,"the sole carrier waits on the roll ring; a glance lights nothing ("+shown()+")")
+	expect(shown()=="Roll the foot sideways","the sole carrier waits on the roll ring ("+shown()+")")
 	await frames(40)
-	expect(guidance.lit_left>0,"once read, it lights a control")
+	expect(guidance.lit_left<=0 and not game.hud.target_panel.visible,"a look, however long, says and lights nothing")
+	driver.click();await frames(2)
+	expect(guidance.lit_left>0 and toast()=="Roll the foot sideways","a refused click says it and lights a control: "+toast())
 	# Turned toward the ring but not onto it: it glows, then stops by itself.
 	driver.look(handle.point+Vector3(0,.9,0));await frames(2)
 	expect(guidance.visible_controls.has(handle.node),"the roll ring glows as the player looks round")

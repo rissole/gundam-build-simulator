@@ -253,8 +253,8 @@ func movement() -> String:
 	return "walk %s, jump %s, crouch %s, zoom %s (rows %s)" % [room.walked,room.jumped,room.crouched,room.zoomed,str(ticked)]
 
 func observe(what: String) -> void:
-	# A detail line with no action offered is a refusal; with an action it is information.
-	var refusal: String = game.hud.target_label.text.get_slice("\n",1) if game.hud.target_panel.visible and game.hud.target_label.text.contains("\n") and not game.hud.target_action.visible else ""
+	# Drawn only while the player works the control.
+	var refusal: String = game.hud.target_refusal_label.text if game.hud.target_refusal.is_visible_in_tree() else ""
 	if not refusal.is_empty():refusals.append({"t":snappedf(sim(),.1),"text":refusal,"where":"prompt","beat":current.get("name","")})
 	say("  %s\n    target: %s\n    prompt: %s\n    panel:  %s\n    cue:    %s" % [what,_target(),prompt(),panel(),cue()])
 	if game.hud.browser.visible:say("    book:   "+book())

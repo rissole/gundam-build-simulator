@@ -703,7 +703,10 @@ func _prompt(id: String, held: bool) -> void:
 	var hides: bool = not held and not id.is_empty() and not offer().is_empty()
 	# Only the part in hand's own prompt makes way: with empty hands E still lifts the work.
 	var alone: bool = hides and _in_hand() and game.target.get("type","") in ["component","mount","equipment"]
-	if alone:game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
+	if alone:
+		game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
+		# A press says what that prompt is for, not what the place would ask for otherwise.
+		game.targeting.refusal = Refusal.WRONG_SIDE;game.targeting.refusal_way = {}
 	var free: bool = game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible
 	game.hud.offer_work(not held and not alone and not id.is_empty() and (hides or free))
 

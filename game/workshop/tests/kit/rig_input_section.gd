@@ -58,13 +58,13 @@ func approach(machine: Node, action: String, label: String) -> bool:
 	await frames(1)
 	# look() refreshes the aimed target and its prompt at once.
 	driver.look(control(machine,action).point)
-	var aimed: bool=game.target.get("controller")==machine and game.target.get("action","")==action and (game.hud.target_panel.visible and not game.hud.target_label.text.is_empty() or not game.targeting.hushed.is_empty())
+	var aimed: bool=game.target.get("controller")==machine and game.target.get("action","")==action and (game.hud.target_panel.visible and not game.hud.target_label.text.is_empty() or not game.targeting.refusal.is_empty())
 	expect(aimed,label+": aiming from its stand picks "+action+" with a prompt; got "+str(game.target.get("action",""))+" ["+game.hud.target_label.text.replace("\n"," | ")+"]")
 	return aimed
 
 ## The prompt as the player reads it, or gets it by pressing a rig the step doesn't use.
 func prompt() -> Dictionary:
-	if not game.targeting.hushed.is_empty():return {"name":"","detail":game.targeting.hushed,"key":"","verb":""}
+	if not game.hud.target_panel.visible:return {"name":"","detail":game.targeting.refusal,"key":"","verb":""}
 	var lines: PackedStringArray=game.hud.target_label.text.split("\n")
 	return {"name":lines[0],"detail":lines[1] if lines.size()>1 else "","key":game.hud.target_key.get_child(0).text if game.hud.target_key.visible else "","verb":game.hud.target_action_label.text if game.hud.target_action.visible else ""}
 

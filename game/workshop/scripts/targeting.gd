@@ -24,13 +24,12 @@ var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
 ## failure only for an action its prompt offered.
 var offered_key := ""
-## Why the visible prompt's action would be refused, or "" (hud.gd draws it).
+## What a press on the aimed target would be refused with, or "". A look never says it, only the press
+## (user, 2027-01-01); while the player has hold of the control (`acting`) the prompt does (hud.gd).
 var refusal := ""
 ## The control that reason sends the player to (refusal.gd way()).
 var refusal_way: Dictionary = {}
-## The same of a control the work at hand doesn't need: shown only once it is pressed.
-var hushed := ""
-var hushed_way: Dictionary = {}
+var acting := false
 # One update_target pass: model and equipment state stay unchanged while it
 # scores, so discovery hits and connection checks are shared across candidates.
 var _discovery_hits: Dictionary = {}
@@ -63,7 +62,7 @@ func update_target() -> void:
 	if in_hand.has("kit") and is_instance_valid(in_hand.kit):
 		game.target = in_hand.kit.entry_for(str(in_hand.kit_id))
 		if not game.target.is_empty():
-			present_target("")
+			present_target("",false,true)
 			update_ghost("")
 			return
 	# A captured gesture still owns the prompt when the moving grip
@@ -72,7 +71,7 @@ func update_target() -> void:
 	var captured: Dictionary = drag.get("prompt",{})
 	if captured.get("type")=="equipment" and is_instance_valid(captured.get("controller")) and is_instance_valid(captured.get("node")):
 		game.target = captured
-		present_target("",true)
+		present_target("",true,true)
 		update_ghost("")
 		return
 	game.target = {}
@@ -279,7 +278,7 @@ func update_target() -> void:
 	# always recheck access, and incompatible parts never run a placement sweep.
 	var access_error = access(target_receivers(),game.target.type == "prep" or snap_candidate_valid(game.target,_valid_memo)) if not game.target.is_empty() else ""
 	_valid_memo = {}
-	present_target(access_error)
+	present_target(access_error,false,not in_hand.is_empty() and in_hand.get("node") == game.target.get("node"))
 	update_ghost(access_error)
 
 ## Whether a place isn't what the manual is at on that build now. Empty hands get no word from it: only a part
@@ -765,9 +764,9 @@ func _present_outline(pickup: Node3D = null) -> void:
 	elif obstacle != null:game.interaction_outline.focus(obstacle)
 	else:game.interaction_outline.clear()
 
-func present_target(access_error: String, captured := false) -> void:
+func present_target(access_error: String, captured := false, held := false) -> void:
 	var access_way := Refusal.way(access_error)
-	offered_key = "";refusal = "";refusal_way = {};hushed = "";hushed_way = {}
+	offered_key = "";refusal = "";refusal_way = {};acting = held
 	if game.target.is_empty() or game.paused:
 		game.hud.present_target("")
 		_present_outline()
@@ -864,21 +863,23 @@ func present_target(access_error: String, captured := false) -> void:
 	if is_instance_valid(game.interaction_outline):
 		# Contours advertise collection, not every available keyboard action.
 		_present_outline(target_object() if usable and pickup_target else null)
-	# The green geometry is the successful attachment affordance. Only explain
-	# failures here; collection still needs its small keyboard action prompt.
+	# The green geometry is the successful attachment affordance; collection
+	# still needs its small keyboard action prompt.
 	if usable and action_key.is_empty():
 		game.hud.present_target("")
 		return
 	if not usable and not detail.is_empty():
 		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
 		detail = crouch_first(detail)
-		if not captured and _elsewhere():
-			# What a rig would ask for is out of date once its builds are on the robot.
-			var over: bool = game.target.controller is WorkshopEquipment and game.target.controller.all_fitted()
-			hushed = Refusal.FITTED if over else detail;hushed_way = Refusal.way(hushed)
+		var elsewhere := not held and _elsewhere()
+		# What a rig would ask for is out of date once its builds are on the robot.
+		if elsewhere and game.target.controller is WorkshopEquipment and game.target.controller.all_fitted():detail = Refusal.FITTED
+		if held:_heed(detail)
+		# A name helps at a drawer or a machine the step uses. A place that won't take the part shows no green.
+		elif elsewhere or game.target.type in ["component","mount","prep"]:
+			refusal = detail;refusal_way = Refusal.way(detail)
 			game.hud.present_target("")
 			return
-		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
 	refusal = "" if usable else detail

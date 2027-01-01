@@ -78,7 +78,7 @@ func holes_answer() -> void:
 		for feet in stands:
 			driver.stage_pose(sid,feet);await frames(1)
 			driver.look(game.components.slot_point(LEG,sid));await frames(2)
-			var text: String=game.hud.target_label.text
+			var text: String=prompt_text(game)
 			if text=="Wrong part" and game.target.get("sid","")==sid:told+=1
 			else:said[text]=true
 		print("HOLE %s answers from %d of %d places"%[sid,told,stands.size()])

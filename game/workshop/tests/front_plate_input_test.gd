@@ -50,7 +50,7 @@ func low_hole(sid: String) -> void:
 	driver.look(point);await frames(2)
 	var feet: Vector3=game.player.global_position
 	var here:=func():return game.target.get("owner","")==LEG and game.target.get("sid","")==sid
-	expect(game.player.is_on_floor() and absf(feet.y-8.4)<.03 and absf(feet.z-24.4)<.06 and not game.crouched and here.call() and game.hud.target_panel.visible and game.targeting.refusal=="Crouch",sid+" standing at "+str(feet)+": "+str(game.hud.target_label.text))
+	expect(game.player.is_on_floor() and absf(feet.y-8.4)<.03 and absf(feet.z-24.4)<.06 and not game.crouched and here.call() and not game.hud.target_panel.visible and game.targeting.refusal=="Crouch",sid+" standing at "+str(feet)+": "+prompt_text(game))
 	driver.tap(KEY_C);await frames(16);driver.look(point);await frames(3)
 	expect(game.crouched and here.call() and game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+" green crouched at the edge")
 	driver.tap(KEY_C);await frames(16)

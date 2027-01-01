@@ -87,7 +87,7 @@ func to_pendant(button: String) -> void:
 func button_point(button: String) -> Vector3:
 	return lift.pendant.global_transform*lift.RigKit.at("lift_pendant",button).origin
 
-func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return prompt_text(game)+(" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else "")
 
 func lamps_lit() -> bool:return lift._lamps.all(func(lamp):return lamp.material_override == lift._lit)
 
@@ -189,7 +189,7 @@ func all_round_taken() -> void:
 		return crate)
 	await driver.frames(4)
 	await to_ladder()
-	expect(game.targeting.hushed=="Move the parts trolley","with no free floor round the pit it would name the trolley: "+game.targeting.hushed)
+	expect(game.targeting.refusal=="Move the parts trolley","with no free floor round the pit it would name the trolley: "+game.targeting.refusal)
 	driver.tap(KEY_E)
 	await driver.frames(5)
 	expect(feet().y < -1.5,"and the player stays in the pit")

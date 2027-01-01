@@ -56,23 +56,18 @@ not use "quest" or "quest log" in the game; that was only the user's analogy
 
 ## Shopping lists — 2027-01-01
 
-Before the first step of a chapter, the step panel shows every part that the next steps take: a picture and a
-count ("2/4") for each, nothing else. All their drawers and shelves glow at once. With everything fetched, the
-panel turns to the first step.
+Before the first step of a chapter, the step panel shows every pocket part that the next steps take: a picture and a
+count ("2/4") for each, nothing else. All their drawers glow at once. With everything fetched, the panel turns to the
+first step.
 
-- **One load at a time.** The pockets hold 10 kinds, 20 of each. Counted in the game, the median chapter takes 6
-  pocket kinds and 9 hand parts, the largest 65 kinds. So a list covers the next whole steps that fit the pockets and
-  six hand parts (`manual_list.gd`), and a long chapter opens another list where the last one ends.
-- **Ticked once the player has it:** in a pocket or the hands, put down, or riding a lift's shelf or the parts
-  trolley. A part that a machine or a captive seat holds belongs to other work. No new saved state, and nothing to
-  tick by hand.
+- **Pocket parts only (user, 2027-01-01, "why are they lying on the floor beside it? ... undo it").** The first version
+  also listed up to six hand parts, to be put down by the work. They landed on the floor, at a rig and in front of a
+  workbench alike. What the hands carry is fetched with its step, one at a time. Don't list it again without a place
+  off the floor for it.
+- **One load at a time.** The pockets hold 10 kinds, 20 of each. A list covers the next whole steps that fit them
+  (`manual_list.gd`), and a long chapter opens another list where the last one ends.
+- **Ticked once it is in a pocket.** No new saved state, and nothing to tick by hand.
 - **Full pockets make room.** Taking a listed kind puts back a stack the list doesn't ask for, never one it does.
-- **Hand parts go down by the work.** With one in the hands the arrow leads to the workbench, or on a rig or the robot
-  to the part's own place; Q puts it down there, and the step later lights it where it lies. The list stays until the
-  last one is down, unless the open step takes that one now.
-- **Nothing in a machine's way.** Away from a workbench, hand parts are listed only up to the first step that moves a
-  machine; later ones are fetched with their step. Pocket parts are listed all the same.
-- **Too big to carry stays off the list:** what the crane, the floor hoist or the trolley brings keeps its own step.
 - **Never a gate.** Fitting a first part or starting a machine's trip ends the list, and the steps light their own
   parts as before; after the trip a list may open for what follows. Where only one step takes parts there is no list.
 

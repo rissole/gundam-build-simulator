@@ -11,7 +11,7 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
-- **Chest delivery playtest (user, 2027-01-01):** [CD1 to CD4 and CD6](robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01) are **built and checked**, **awaiting playtest**: the flap last, unclip anywhere, the lifts carry a load, a [shopping list](manual-plan.md#shopping-lists--2027-01-01) per load of parts, quiet rigs. CD5 waits for the user's design.
+- **Chest delivery playtest (user, 2027-01-01):** [CD1 to CD4 and CD6](robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01) are **built and checked**, **awaiting playtest**: the flap last, unclip anywhere, the lifts carry a load, a [shopping list](manual-plan.md#shopping-lists--2027-01-01) per load of pocket parts, and no error before a press. CD5 waits for the user's design.
 
 - **Equipment studies (2026-12-27).** [Hand cart](rig-redesign/hand_cart.md), [chamber turnover](workshop-upper-body/WB4.md) and [engine cart](rig-redesign/engine_cart.md) cover supported transfers. Check real controls, loads and player access in game.
 

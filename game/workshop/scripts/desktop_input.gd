@@ -34,9 +34,7 @@ func _follow_run() -> void:
 	game.components.attach()
 
 var _turn := ""
-## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
-var clicking := false
-## While a click or a press of E acts on it: a control whose reason a glance kept back gives that one.
+## While a click or a press of E acts on the thing aimed at: a refusal gives the reason a look kept back (hud.gd toast()).
 var pressing := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
@@ -295,7 +293,7 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
-			clicking = true;pressing = true
+			pressing = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:
 				var stands: Node = game.equipment.get_equipment("work_stands")
@@ -305,7 +303,7 @@ func handle(event: InputEvent) -> void:
 						_sweep = _sweep_target()
 						_last_swept = game.target.get("sid","")
 					game.attach()
-			clicking = false;pressing = false
+			pressing = false
 	if not dragging():zoom_with(event)
 
 ## Zooms if `event` is a wheel, or two fingers scrolling or pinching on a Mac's trackpad, on the
@@ -332,9 +330,9 @@ func _notches(event: InputEventMouseButton) -> float:
 
 ## E at the aimed target: latch a hold control, otherwise interact.
 func _use_target(shift: bool) -> void:
-	# Refusals answer only an action the prompt offered, or a control whose
-	# reason a glance kept back; pressing E at anything else is silent.
-	var unsaid: String = game.targeting.hushed
+	# Refusals answer an action the prompt offered, or a target whose
+	# reason a look kept back; pressing E at anything else is silent.
+	var unsaid: String = game.targeting.refusal
 	game.hud.quiet_errors = game.targeting.offered_key.is_empty() and unsaid.is_empty()
 	pressing = true
 	if EquipmentButton.hold_handler(game.target).is_valid():
@@ -361,7 +359,7 @@ func _begin_drag(event: InputEventMouseButton) -> void:
 	if not error.is_empty():
 		game.hud.toast(error)
 		return
-	if not game.targeting.hushed.is_empty():game.hud.toast(game.targeting.hushed)
+	if not game.targeting.refusal.is_empty():game.hud.toast(game.targeting.refusal)
 	if event.double_click:
 		_release_interact()
 		target.controller.drag(target.action,Vector2.ZERO,true)

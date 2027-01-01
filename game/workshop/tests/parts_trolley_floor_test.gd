@@ -145,7 +145,7 @@ func reach() -> void:
 		# The top deck hides the lower one from this near: C, as under any bench.
 		if entry.at=="low":driver.tap(KEY_C);await frames(20)
 		driver.look(trolley.to_global(trolley._box_of(entry).get_center()));await frames(4)
-		expect(aimed("take:"+entry.uids[0]) and game.targeting.offered_key=="E","turned round at the bench, E takes the %s off the %s: %s"%[entry.kind,entry.at,game.hud.target_label.text.replace("\\n"," | ")])
+		expect(aimed("take:"+entry.uids[0]) and game.targeting.offered_key=="E","turned round at the bench, E takes the %s off the %s: %s"%[entry.kind,entry.at,prompt_text(game).replace("\\n"," | ")])
 		if entry.at=="low":driver.tap(KEY_C);await frames(20)
 	expect(game.player.global_position.distance_to(feet)<.01,"without a step")
 

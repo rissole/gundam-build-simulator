@@ -57,7 +57,7 @@ func stood(at: Vector3, back: Vector3, high: float) -> void:
 func asks(sid: String, feet: Vector3) -> String:
 	var point: Vector3=game.components.slot_point(BASE,sid)
 	await driver.stage_aim("the place of "+sid,point,feet);await frames(3)
-	return game.hud.target_label.text if game.hud.target_panel.visible and game.target.get("sid","")==sid else "nothing: "+shown()
+	return prompt_text(game) if game.target.get("sid","")==sid else "nothing: "+shown()
 
 func bring(sid: String, last: bool) -> bool:
 	uid="";var lit: Dictionary=await cue()

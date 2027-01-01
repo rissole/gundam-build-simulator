@@ -17,7 +17,7 @@ func run() -> void:
 	var grip=controls[0]
 	await driver.stage_aim("wheel",grip.point,Vector3(-.975,.05,3.68))
 	await frames(6)
-	expect(game.target.get("action")=="cup_up" and game.manual_control_guidance.objective.get("command")=="cup_up","wheel aimed and lit "+game.hud.target_label.text)
+	expect(game.target.get("action")=="cup_up" and game.manual_control_guidance.objective.get("command")=="cup_up","wheel aimed and lit "+prompt_text(game))
 	driver.click()
 	await frames(2)
 	for i in 16:

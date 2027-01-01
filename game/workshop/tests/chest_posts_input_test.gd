@@ -51,7 +51,7 @@ func screwed(uid: String, after: Array, first: bool) -> void:
 	for feet in stands:
 		await driver.stage_aim("the post from the floor",threads._spot(key(uid)),feet);await frames(3)
 		if game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="Hold E":from.append(feet)
-	expect(from.size()>=6,"%s is offered from %d of %d stands on the floor round it: %s"%[uid,from.size(),stands.size(),game.hud.target_label.text])
+	expect(from.size()>=6,"%s is offered from %d of %d stands on the floor round it: %s"%[uid,from.size(),stands.size(),prompt_text(game)])
 	if from.is_empty():return
 	await driver.stage_aim("the post from the floor",threads._spot(key(uid)),from[from.size()/2]);game.camera.rotate_object_local(Vector3.UP,.25);game.automation.refresh_target();await frames(3)
 	expect(game.target.get("controller")!=threads and game.manual_control_guidance.visible_controls.has(piece),"looked past, it glows")
@@ -98,16 +98,16 @@ func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 func led(uid: String) -> void:
 	var guide: Node=game.manual_control_guidance;var post: Vector3=threads._on(key(uid),0.0);var down:=down_there
 	var turned := func() -> bool:return game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="Hold E"
-	# Standing or, asked to by the prompt, crouched. Which side of it they look at is only known once they stand there.
+	# Standing or, asked to by a press, crouched. Which side of it they look at is only known once they stand there.
 	var offered := func(at: Vector3) -> void:
 		for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
 		await frames(30)
 		if not turned.call():
-			expect(game.hud.target_label.text.ends_with("Crouch"),"there the prompt asks to crouch: "+game.hud.target_label.text)
+			expect(game.targeting.refusal=="Crouch","there a press would ask to crouch: "+game.targeting.refusal)
 			driver.tap(KEY_C);await frames(20)
 			for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
 			await frames(4)
-		expect(turned.call(),"and from there it is offered: "+game.hud.target_label.text)
+		expect(turned.call(),"and from there it is offered: "+prompt_text(game))
 		if game.crouched:driver.tap(KEY_C);await frames(20)
 	await offered.call(down+Vector3.UP*.05)
 	var hidden:=0;var middle: Vector3=threads._piece(key(uid)).global_position*Vector3(1,0,1)

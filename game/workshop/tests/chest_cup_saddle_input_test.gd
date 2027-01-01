@@ -103,5 +103,5 @@ func fasten(sid: String) -> bool:
 		driver.click()
 		await frames(4)
 		if not game.model.assemblies[JOINT].slots[sid].is_empty():return true
-	expect(false,"could not fit "+sid+" at "+str(point)+" "+game.hud.target_label.text)
+	expect(false,"could not fit "+sid+" at "+str(point)+" "+prompt_text(game))
 	return false

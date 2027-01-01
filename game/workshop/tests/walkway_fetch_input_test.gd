@@ -54,7 +54,7 @@ func followed(sid: String, sides: Array, notch: int) -> bool:
 		if found.is_empty():break
 		var kind: String=found[0].bin;var had:=carried_now(kind)
 		await fetched(kind)
-		if carried_now(kind)==had:expect(false,"E at the lit shelf takes the %s: %s"%[kind,game.hud.target_label.text]);return false
+		if carried_now(kind)==had:expect(false,"E at the lit shelf takes the %s: %s"%[kind,prompt_text(game)]);return false
 	expect(not game.model.held_item().is_empty() and game.model.items[game.model.held_item()].kind==accepts(sid),"%s: it is in the hands"%sid)
 	for side in sides:
 		lit=lights()

@@ -1,7 +1,7 @@
 extends "res://tests/kit/stage_section.gd"
 ## The parts a chapter opens with (manual_list.gd; user, 2027-01-01: "so much back and forth"). Every load of
 ## every chapter fits the pockets and has a drawer for each part. Then one chapter's list by real input: pictures
-## and counts on the panel, all its drawers lit, a hand part brought to its bench, and the first step once all is fetched.
+## and counts on the panel, all its drawers lit, and the first step once all is fetched; what the hands carry waits for its step.
 var driver: RefCounted
 var list: RefCounted
 
@@ -25,53 +25,35 @@ func loads() -> void:
 	for row in game.manual_progress._order:
 		var load: Array=list._load(row)
 		if load.is_empty() or load[0].page!=row.page or load[0].owner!=row.owner:continue
-		var pockets:={};var hands:=0
+		var pockets:={}
 		var need: Dictionary=list._need(load)
 		for kind in need:
-			if list._pocket(kind):pockets[kind]=int(need[kind])
-			else:hands+=int(need[kind])
+			pockets[kind]=int(need[kind])
 			parts+=int(need[kind])
-			if not game.bins.has(kind) or game.storage.picture(kind)==null or int(stock.get(kind,0))<int(need[kind]):wrong["%s: %s"%[row.chapter.id,kind]]=true
+			if not game.bins.has(kind) or game.storage.picture(kind)==null or int(stock.get(kind,0))<int(need[kind]) or game.model.definitions.parts[kind].carry_class!="pocket":wrong["%s: %s"%[row.chapter.id,kind]]=true
 		count+=1
-		if load.size()>1 and (pockets.size()>10 or hands>list.HANDS or pockets.values().any(func(n):return n>20)):wrong["%s step %d: %s, %d by hand"%[row.chapter.id,row.index,pockets,hands]]=true
+		if load.size()>1 and (pockets.size()>10 or pockets.values().any(func(n):return n>20)):wrong["%s step %d: %s"%[row.chapter.id,row.index,pockets]]=true
 	expect(count>150 and parts>3000 and wrong.is_empty(),"%d loads with %d parts, each fits one fetch: %s"%[count,parts,str(wrong.keys().slice(0,6))])
 
-func glowing() -> Array:return game.manual_placement_guidance.sources.map(func(source):return source.get("bin",source.get("bench","")))
+func glowing() -> Array:return game.manual_placement_guidance.sources.map(func(source):return source.get("bin",""))
 
 func fetch() -> void:
 	var rows: Array=list.rows()
-	expect(rows.size()>3 and panel()!=null and panel().get_child_count()==rows.size() and game.hud.step_panel.step_number.text=="PARTS","the chapter opens with a picture of each part: %d"%rows.size())
+	expect(rows.size()>1 and panel()!=null and panel().get_child_count()==rows.size() and game.hud.step_panel.step_number.text=="PARTS","the chapter opens with a picture of each part: %d"%rows.size())
 	expect(not game.hud.step_panel.diagram.visible and not game.hud.step_panel.goal_label.visible,"and no step beside them")
 	expect(rows.all(func(row):return row.kind in glowing()),"every drawer on the list glows: %s of %s"%[glowing(),rows.map(func(row):return row.kind)])
 	expect(game.manual_control_guidance.visible_controls.is_empty(),"no control glows yet")
-	var small: Dictionary=rows.filter(func(row):return list._pocket(row.kind))[0]
+	var small: Dictionary=rows[0]
 	await take(small.kind)
 	expect(row_of(small.kind).have>0,"E at a lit drawer counts on the list: %s"%[row_of(small.kind)])
 	for row in rows:
-		if list._pocket(row.kind):
-			while game.model.count_at(row.kind,"pocket")<row.need:
-				if int(game.model.stock_pocket(row.kind).get("taken",0))<=0:break
-	await frames(4)
-	var bulky: Array=list.rows().filter(func(row):return row.have<row.need)
-	expect(bulky.size()>0 and glowing()==bulky.map(func(row):return row.kind),"with the pockets full of the rest, only the hand parts glow: %s"%[glowing()])
-	var first: String=bulky[0].kind
-	await take(first)
-	expect(not game.model.held_item().is_empty() and row_of(first).have==1,"one in the hands counts: %s"%[row_of(first)])
-	var lit: Array=game.manual_placement_guidance.sources
-	var bench: Node3D=lit[0].node if lit.size()==1 and lit[0].has("bench") else null
-	expect(bench!=null,"and the workbench for the work glows instead: %s"%[glowing()])
-	if bench!=null:
-		driver.stage_pose("at the bench",bench.global_position+Vector3(0,.05,1.6));driver.look(bench.global_position+Vector3(0,.4,0));await frames(5)
-	driver.tap(KEY_Q);await frames(60)
-	expect(game.model.held_item().is_empty() and row_of(first).have==1,"put down there, it still counts: %s"%[row_of(first)])
-	for row in list.rows():
-		for n in row.need-row.have:
-			game.components.collect(row.kind);game.components.drop();await frames(2)
+		while game.model.count_at(row.kind,"pocket")<row.need:
+			if int(game.model.stock_pocket(row.kind).get("taken",0))<=0:break
 	await frames(5)
 	expect(list.rows().is_empty() and panel()==null and game.hud.step_panel.step_number.text.begins_with("STEP 1 OF"),"all fetched, the first step shows: %s %s"%[game.hud.step_panel.step_number.text,list.rows().filter(func(row):return row.have<row.need)])
 	expect(not game.manual_placement_guidance.placements().is_empty() or not game.manual_placement_guidance.pickup_sources().is_empty(),"and lights its work")
 	# Never a gate: back to an empty pocket, then a first part fitted ends the list.
-	game.model.clear_pocket(game.model.pockets.find(rows.filter(func(row):return list._pocket(row.kind))[-1].kind))
+	game.model.clear_pocket(game.model.pockets.find(rows[-1].kind))
 	await frames(4)
 	expect(not list.rows().is_empty(),"a part put back is on the list again")
 	var step: Dictionary=game.manual_progress.tracked()

@@ -52,7 +52,7 @@ func stopped() -> void:
 	expect(names.has("machine"),"a build held by a machine was met: "+str(names.keys()))
 	await driver.aim_at_teleporter()
 	await frames(6)
-	expect(game.target.get("action","")=="ride:teleport","the console is aimed at: "+str(game.target.get("action",game.hud.target_label.text)))
+	expect(game.target.get("action","")=="ride:teleport","the console is aimed at: "+str(game.target.get("action",prompt_text(game))))
 	await driver.press_teleporter();await frames(3)
 	if not await press(carrier,"kit:up","the crane gone","Raise"):return
 	await travel(1600,func():return not carrier.moving)

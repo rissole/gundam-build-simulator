@@ -5,7 +5,7 @@ extends "res://tests/kit/rig_input_section.gd"
 var hoist: Node3D
 var uid := ""
 
-func shown() -> String:return game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
+func shown() -> String:return prompt_text(game)+(" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else "")
 func behind() -> Vector3:return hoist.to_global(Vector3(0,0,1.15))
 
 ## Every frame while a key or the mouse moves the machine.
@@ -16,7 +16,7 @@ func ticks(count: int) -> void:
 
 ## Whether the player was told `text`: on the prompt or as a toast.
 func told(text: String) -> bool:
-	return (game.hud.toast_time>0 and game.hud.toast_label.text==text) or (game.hud.target_panel.visible and game.hud.target_label.text.contains(text))
+	return (game.hud.toast_time>0 and game.hud.toast_label.text==text) or prompt_text(game).contains(text)
 
 func aim(action: String, where: Callable, feet: Vector3) -> bool:
 	await driver.stage_aim(action,where.call(),feet);await frames(4)

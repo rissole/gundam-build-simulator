@@ -82,13 +82,12 @@ face, HUD prompt, toast, status line, step panel), it must pass all of these:
    a zone, bay, aisle or machine name, a part number, or a button verb. One to
    three words. No sentences, instructions, key bindings, capacities, counts the
    stock already shows, or live status prose. Show state with lamps and colour.
-4. **Prompts are a name plus one action.** Add a detail line only when the action
-   is refused, as one short reason. Never restate success or describe the
-   object.
+4. **Prompts are a name plus one action.** A refused action leaves the name alone;
+   its reason comes with the press. Never restate success or describe the object.
 5. **Toasts only for events with no visible result,** such as errors and saves.
 
-When a refusal needs explaining, say it on the control's own prompt when the
-player aims at it, not on a permanent sign or checklist. When unsure, ship
+When a refusal needs explaining, say it when the player presses, not on a
+permanent sign or checklist. When unsure, ship
 without the label and record the question in the playtest checklist. Don't
 compensate with more text. Cutting text is in scope for any task that touches
 that UI.
@@ -97,14 +96,15 @@ Two kinds of text are never cut, only shortened:
 
 - **Errors always show text.** A refused action, a machine held by an
   obstruction, a failed save or a refused stage start always shows one short
-  reason: on the control's prompt while aimed at it, otherwise as a toast.
+  reason, on the red banner.
   Shorten an error to one reason and the next action; never cut it to silence.
-  A glance is no action (user, 2027-01-01, "Why is it yelling at me"): equipment
-  the current step doesn't use shows its reason only when its control is pressed
-  (`manual_control_guidance.gd` `uses()`). One whose builds are all on the robot
-  says "Already fitted", never what it used to wait for.
-  Exception (user decision, 2026-10-28): pressing E at a target whose prompt
-  offers no E stays silent.
+- **No error without an action (user, 2027-01-01,** "Why is it yelling at me", then
+  "I'm not really sure there is any case an error should appear" before one**).**
+  Looking at a drawer, a part, a place or a machine never shows or lights a reason;
+  E or a click on it does (`targeting.gd` `refusal`). This replaces the 2026-10-28
+  rule that E stays silent where the prompt offers none. While the player holds a
+  control, its prompt may say why it stopped. A machine whose builds are all on the
+  robot says "Already fitted", never what it used to wait for.
 - **Errors and instructions say what to do, and name it (user, 2026-12-23).**
   Each one carries the verb the player should act on and names the part or
   machine: "Open the toe clamp to take off the forefoot frame.", not "The foot

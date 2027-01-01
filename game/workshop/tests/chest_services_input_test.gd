@@ -86,7 +86,7 @@ func services() -> bool:
 	await driver.stage_aim("at the drawer of the plugs",point,Vector3(point.x,.02,point.z)+bin.global_basis.z)
 	expect(game.manual_placement_guidance.sources.any(func(found):return found.get("bin","")==KIND),"their drawer glows")
 	for n in 2:driver.tap(KEY_E);await frames(2)
-	expect(game.model.count_at(KIND,"pocket")==2,"two presses of E take both plugs: "+str(game.hud.target_label.text))
+	expect(game.model.count_at(KIND,"pocket")==2,"two presses of E take both plugs: "+prompt_text(game))
 	# The finished shoulders close the front ropes over the plugs. The outer rear ones hang past the waist.
 	for n in 2:
 		if not await clip_in(ROPES[n]):return false
@@ -107,14 +107,14 @@ func plug(sid: String) -> bool:
 	if not missed.is_empty():return false
 	driver.click();await frames(4);driver.key(KEY_W,false)
 	var on: bool=not str(game.model.assemblies[HIP].slots[sid]).is_empty()
-	expect(on,"a click fits "+sid+": "+str(game.hud.target_label.text))
+	expect(on,"a click fits "+sid+": "+prompt_text(game))
 	return on
 
-## Too high to see the plug's seat, the prompt says which way to go, and that way does show it.
+## Too high to see the plug's seat, a click says which way to go, and that way does show it.
 func told_the_way(sid: String) -> void:
 	var point: Vector3=game.components.slot_point(HIP,sid)
 	await hang_at(point,1.0);driver.look(point);await frames(4)
-	var said: String=game.hud.target_label.text.replace("\n"," | ")
-	expect(game.target.get("sid","")==sid and "Go lower" in said,"from above the prompt sends the player down: "+said)
+	var said: String=game.targeting.refusal
+	expect(game.target.get("sid","")==sid and "Go lower" in said,"from above a click sends the player down: "+said)
 	await hang_at(point,.3);driver.look(point);await frames(4)
-	expect(not "Go lower" in game.hud.target_label.text and game.camera.global_position.y>point.y-1.0,"and lower down it shows: %s, %.2f m above"%[game.hud.target_label.text.replace("\n"," | "),game.camera.global_position.y-point.y])
+	expect(game.targeting.refusal!="Go lower" and game.camera.global_position.y>point.y-1.0,"and lower down it shows: %s, %.2f m above"%[game.targeting.refusal,game.camera.global_position.y-point.y])
