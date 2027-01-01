@@ -8,6 +8,7 @@ const WEDGE := "BP-268__001"
 func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("booster_bell_mouth"))
+	await cart_on_path()
 	await work_at_rim(.45)
 	if await seal() and await land(Stages.new(game),"bell_lower_1"):
 		await drive_wedge()
@@ -71,3 +72,29 @@ func drive_wedge() -> void:
 		"Ring, wedge, detent and driven state reload together "+error)
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
+
+## The shared held-control refusal names the cart blocking the western
+## approach to the actual north working stop.
+func cart_on_path() -> void:
+	var trolley: Node = game.equipment.get_equipment("parts_trolley")
+	var lift: Node = game.equipment.get_equipment("mobile_platform")
+	lift.apply(lift.capture().merged({"position":[11.2,0,.30],"yaw":PI/2,"height":.45},true))
+	await frames(3)
+	await aim("at Operate on the approach to the bell",lift.operate_button.global_position,lift.deck.global_position+Vector3.UP*.025)
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(lift.drive_controls.is_open and lift.blocked_reason.is_empty(),"No refusal before driving")
+	driver.key(KEY_W)
+	for tick in 90:
+		if not lift.blocked_reason.is_empty():break
+		await frames(1)
+	var reason := "Move the parts trolley"
+	expect(lift.blocked_reason==reason and lift.drive_controls.hint.text.begins_with(reason) and trolley.position==trolley.HOME,
+		"The platform stops for the trolley and names it "+lift.blocked_reason)
+	var stood: Vector3 = lift.global_position
+	trolley.apply(trolley.capture().merged({"at":[6.1,-2.6,-PI/2]},true))
+	await frames(30)
+	expect(lift.global_position.x<stood.x-.15 and lift.blocked_reason.is_empty(),"Drive on once the parts trolley is clear")
+	driver.key(KEY_W,false)
+	driver.tap(KEY_Q)
+	await frames(3)

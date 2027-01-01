@@ -383,7 +383,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"power_core","support:core_saddles")
 			_need(errors,model.milestone("power_core","ready"),"Fit the lifting pads")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","booster_covers","booster_bell","booster_bell_wall","booster_bell_tubes","booster_bell_hoops","booster_bell_mouth","booster_bell_fill","backpack":
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","booster_covers","booster_bell","booster_bell_wall","booster_bell_tubes","booster_bell_hoops","booster_bell_mouth","booster_bell_fill","booster_bell_shield","booster_bell_lip","backpack":
 			var both := bell or stage in ENGINE_STAGES
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or both
 			for id in BOOSTER_CHAMBERS:
@@ -425,7 +425,7 @@ func stage_errors(stage: String) -> Array[String]:
 					var frame = _equipment("engine_frame")
 					_need(errors,model.milestone(engine,"ready") and frame.manual_proves({"owner":engine,"turned":"studs"}),"Finish the covers on the booster engine.")
 					_location(errors,engine,"support:engine_cart_2")
-					if stage not in ["booster_bell_fill","backpack"]:
+					if stage not in ["booster_bell_fill","booster_bell_shield","booster_bell_lip","backpack"]:
 						_need(errors,model.items["BP-267__001"].location=="support:bell_lower_rack_1","Return the lower ring to the rack.")
 					if stage=="booster_bell":
 						_location(errors,"booster_bell_1","support:bell_neck_rack_1")
@@ -437,12 +437,16 @@ func stage_errors(stage: String) -> Array[String]:
 							_need(errors,model.milestone("booster_bell_1","walled"),"Clip the bell seams together.")
 						if stage not in ["booster_bell_wall","booster_bell_tubes"]:
 							_need(errors,model.milestone("booster_bell_1","tubed"),"Screw down the tube banks.")
-						if stage in ["booster_bell_mouth","booster_bell_fill","backpack"]:
+						if stage in ["booster_bell_mouth","booster_bell_fill","booster_bell_shield","booster_bell_lip","backpack"]:
 							_need(errors,model.milestone("booster_bell_1","hooped"),"Bolt the hoops shut.")
-						if stage in ["booster_bell_fill","backpack"]:
+						if stage in ["booster_bell_fill","booster_bell_shield","booster_bell_lip","backpack"]:
 							_need(errors,model.milestone("booster_bell_1","wedged") and frame.manual_proves({"owner":"booster_bell_1","turned":"wedges"}),"Tap the wedges through.")
-						if stage=="backpack":
+						if stage in ["booster_bell_shield","booster_bell_lip","backpack"]:
 							_need(errors,model.milestone("booster_bell_1","closed") and _equipment("bell_table").flask.filled,"Fill the bell and close both ports.")
+						if stage in ["booster_bell_lip","backpack"]:
+							_need(errors,model.milestone("booster_bell_1","shielded") and _equipment("bell_table").stud.active.is_empty(),"Lock the petal studs.")
+						if stage=="backpack":
+							_need(errors,model.milestone("booster_bell_1","lipped"),"Screw down the bell lip.")
 			elif stage=="booster_beams":_need(errors,model.milestone(engine,"axled_2"),"Screw both axles onto the joint flange.")
 			elif stage=="booster_base":_need(errors,model.milestone(engine,"rear"),"Finish the rear socket on the thrust frame.")
 			elif stage=="booster_engine_pump":_need(errors,model.milestone(engine,"bracketed"),"Finish the pump brackets on the thrust frame.")
@@ -627,6 +631,8 @@ func complete(stage: String) -> String:
 			_fill("booster_bell_1",["BP-270__001"])
 			_equipment("bell_table").flask.supply()
 			return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.closed)
+		"booster_bell_shield":return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.shielded)
+		"booster_bell_lip":return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.lipped)
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")

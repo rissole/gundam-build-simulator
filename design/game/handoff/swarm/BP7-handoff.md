@@ -6,7 +6,7 @@ Worktree `.claude/worktrees/BProute` on `swarm/BP7`, from `108e4df6d`. Stop befo
 
 - b7 adds the lower seal, ring on a skid, four lift points and twelve separate wedges. The table, crane routes and other two landings share one datum at (7, .075, 2.10). Turn from the floor or the seated ring. The mallet drives each wedge outwards in three taps.
 - Evidence under `game/workshop/verification/BP7/`. Local staging uses an isolated copy of BP4’s supplied Booster bell fixture with only the added unfitted stock and empty slots from bell.json (`setup.py`). The previous legs, chest and engines are supplied. No player save, rendered inspection or player feedback. Re-run the verified local branch via the coordinator’s CI and fresh review before merging.
-- B7 is checked. Both earlier rides passed again at the relocated table (52 checks in 60.4 s in `ride1.log`, timing warning open). The six ring flights passed the load and interference study in `interference.log`. Next b8, b9 and b10–11. Work from `game/workshop/tools/{author_bell,bell_mouth,bell_crane}.py` and `scripts/bell_table.gd`. Regenerate the bell and layout, inventory images and lettering together.
+- B7 is checked. Both earlier rides passed again at the relocated table (52 checks in 60.4 s in `ride1.log`, timing warning open). The six ring flights passed the load and interference study in `interference.log`. Work from `game/workshop/tools/{author_bell,bell_mouth,bell_crane}.py` and `scripts/bell_table.gd`. Regenerate the bell and layout, inventory images and lettering together.
 
 ## Lower bell ring
 
@@ -39,4 +39,23 @@ New stage 149 and chapter **Bell coolant** (`./play.command -- --stage=booster_b
 | 1.2 fill | Rim grip then flask, amber port | Green from the north deck, tip 60°, stop and restore both heads, clear return after 4 s, release |
 | 1.3 plugs | BP-269 lit | 2 green, both threads driven at opposite stops |
 
-`make8b.log` passed 19 setup checks from the supplied mouth boundary. `pages8.log` passed 12 data checks. `fill2.log` passed 42 input checks. `cue8a.log` covered three objectives and two restores. The first setup caught early access to the mobile deck before registration, fixed by resolving at use. The rig still uses normal sight and reach. Next b9–11 and the held trolley stop.
+`make8b.log` passed 19 setup checks from the supplied mouth boundary. `pages8.log` passed 12 data checks. `fill2.log` passed 42 input checks. `cue8a.log` covered three objectives and two restores. The first setup caught early access to the mobile deck before registration, fixed by resolving at use. The rig still uses normal sight and reach.
+
+## Bell heat shield
+
+At `84d67bfd3` the loop was playable. The held trolley stop then passed 33 checks in `cart1.log` (65.2 s warning). Only driving into the cart showed “Move the parts trolley”. A supplied relocation to the waiting position let the same held drive resume.
+
+New stage 150 and chapter **Bell heat shield** (`./play.command -- --stage=booster_bell_shield`). “Line the bell with overlapping petals and turn their studs.” Opens at STEP 1 OF 2 “Outer petals”. “Lower each outer petal. Feed a stud into the driver and turn the black grip.” STEP 2 OF 2 “Inner petals”. “Overlap each pair of outer petals. Fit and turn the studs.” New “BP-271 · Outer petal”, “BP-272 · Inner petal”, “BP-273 · Quarter-turn stud”, “BP-273”, “Stud driver”, “Turn”, “Feed the stud”, “Turn the stud”, “Invalid petal stud.” and “Lock the petal studs.” Can you find the black grip once the stud enters the socket?
+
+North deck at .75 m, copper raised past the rail before aiming down. A 1 m deck could refuse an upright carry. Missing stud refused on click. Ears travelled upright to the boss. A partial drag saved the fitted stud by UID. The grip completed the turn after reload. The 11/0 seam waited on both neighbours. The chapter uses an optional priority condition on the grip row while the tool holds a stud. The manual’s second view shows both positions of the same stud in section.
+
+## Bell lip
+
+New stage 151 and chapter **Bell lip** (`./play.command -- --stage=booster_bell_lip`). “Hook the ribs onto the bell and screw down the lip.” Opens at STEP 1 OF 3 “Ribs”. “Hook each rib under the large hoop and rock the foot over the ring.” STEP 2 OF 3 “Lip segments”. “Lower each segment over two ribs. Drive three screws through the access holes.” STEP 3 OF 3 “Finish the lip”. “Fit the remaining segments and tighten each screw.” New “BP-274 · Rib”, “BP-275 · Lip segment”, “H-08025” and “Screw down the bell lip.” Can you identify all three openings on a segment after driving the middle screw?
+
+The lip section shows the access hole and its buried seat. On the 1 m deck the last rib maintained 1 mm relief. A two-hand segment dropped onto the ribs, the three screws seated individually and the finished bell could still turn. Stage 152 **Backpack delivery** follows. Its loads remain compact.
+
+
+B9–11 checks use the same isolated setup through Lower bell ring with added unopened stock (`append.py`, `stage9`). `make9a.log` passed 33 checks including Backpack delivery access. `pages9c.log` passed 14 page checks. In `pages9b.log` 13 layout and 3 text checks passed. The generator passed `python3 game/workshop/tools/author_bell.py --check`. The pre-fix grip in `skin3.log` stayed amber after aim. Refreshing the target during tool use gave green on aim and passed 37 shield input checks in `skin4.log`.
+
+Before `fasten_first` accepted arrays, starting BP-275__006 lit segment 004 and screws BP094–96 (`lip_before.log`). Now only BP100–102 light, then BP100 and BP102 after fitting the middle screw. `skin4.log` passed 35 lip checks including winding three screws on the final segment. Combined timing warning open (82.46 s). Next run both chapter cue walks, the stable manual checks, and supplied-boundary geometry snapshots.

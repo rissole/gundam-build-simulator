@@ -1,5 +1,6 @@
 """Production page and stage contracts. No Godot boot or supplied progress."""
 import json
+import math
 from pathlib import Path
 import sys
 import unittest
@@ -139,7 +140,7 @@ class PageContracts(unittest.TestCase):
         for page in bell["manual"]:
             if set(panels).intersection(page["slots"]):
                 self.assertEqual(page["fasten_first"], dict(zip(panels, screws)))
-            elif not any(slots[sid]["accepts"] == "bp-262" for sid in page["slots"]):
+            elif not any(slots[sid]["accepts"] in {"bp-262", "bp-271", "bp-272", "bp-275"} for sid in page["slots"]):
                 self.assertNotIn("fasten_first", page)
         pairs = [step["slots"] for page in bell["manual"] for step in page["objectives"]
                  if step.get("op") == "fit" and set(step["slots"]).intersection(panels)]
@@ -151,7 +152,7 @@ class PageContracts(unittest.TestCase):
         slots = assembly["slots"]
         seams = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-260"]
         banks = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-262"]
-        screws = [sid for sid, slot in slots.items() if slot["accepts"] == "h-08025"]
+        screws = [sid for sid in assembly["milestones"]["tubed"] if slots[sid]["accepts"] == "h-08025"]
         self.assertEqual(len(banks), len(seams))
         self.assertEqual(len(banks), len(screws))
         for bank, screw in zip(banks, screws):
@@ -237,6 +238,81 @@ class PageContracts(unittest.TestCase):
             self.assertEqual(slots[sid]["requires"], [valve])
             self.assertEqual(slots[sid]["requires_state"], proof["completed_by"])
         self.assertCountEqual(stages["closed"], stages["wedged"] + plugs + [valve])
+
+    def test_bell_shield(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        build = bell["assemblies"]["booster_bell_1"]
+        slots, stages = build["slots"], build["milestones"]
+        petals = {spec["stud"]: sid for sid, spec in slots.items() if "stud" in spec}
+        studs = [sid for sid in slots if slots[sid]["accepts"] == "bp-273"]
+        plugs = [sid for sid in stages["closed"] if slots[sid]["accepts"] == "bp-269"]
+        self.assertCountEqual(petals, studs)
+        self.assertCountEqual(stages["shielded"], [*stages["closed"], *petals.values(), *studs])
+        for index, sid in enumerate(studs):
+            petal = petals[sid]
+            self.assertEqual(slots[sid]["requires"], [petal])
+            spec = slots[petal]
+            self.assertEqual(spec["accepts"], "bp-272" if index%2 else "bp-271")
+            before = [studs[index-1], studs[(index+1)%len(studs)]] if index%2 else plugs
+            self.assertCountEqual(spec["requires"], before)
+            x, y, z = bell["sources"][sid]["position"]
+            a, b, c = spec["outward"]
+            self.assertAlmostEqual(a*z-c*x, 0, delta=.0012)
+            self.assertAlmostEqual(a*x+c*z, .624, delta=.001)
+            self.assertAlmostEqual(y, -.700)
+            dx, dy, dz = spec["approach"]["start"]
+            self.assertAlmostEqual(dy, -.4)
+            self.assertAlmostEqual(a*dx+c*dz, 0 if index%2 else -.012, delta=.00001)
+        for n, name in enumerate(("outer", "inner")):
+            self.assertEqual(stages[name+"_locked"], studs[n::2])
+            page, = [page for page in build["manual"] if studs[n] in page["slots"]]
+            self.assertEqual(page["fasten_first"], {v: k for k, v in petals.items()})
+            detail = page["diagram_views"][1]
+            self.assertEqual(detail["title"], "BP-273")
+            self.assertTrue(set(detail["sources"]) <= bell["sources"].keys())
+            *pairs, lock = page["objectives"]
+            self.assertEqual([p["slots"] for p in pairs], [[petals[sid], sid] for sid in studs[n::2]])
+            self.assertEqual(lock["command"], "lock_"+name)
+            self.assertEqual(lock["prioritize_when"], {"machine": "bell_table", "state": {"stud": True}})
+
+    def test_bell_lip(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        build = bell["assemblies"]["booster_bell_1"]
+        slots, stages = build["slots"], build["milestones"]
+        studs = [sid for sid, spec in slots.items() if spec["accepts"] == "bp-273"]
+        ribs = [sid for sid, spec in slots.items() if spec["accepts"] == "bp-274"]
+        lips = [sid for sid, spec in slots.items() if spec["accepts"] == "bp-275"]
+        self.assertEqual(len(ribs), len(studs))
+        self.assertEqual(len(ribs), 2*len(lips))
+        for sid in ribs:
+            self.assertCountEqual(slots[sid]["requires"], studs)
+            for key, expected in (("start", (.12, -.025)), ("above", (.001, -.025)), ("hook", (.001, -.004))):
+                x, y, z = slots[sid]["approach"][key]
+                self.assertAlmostEqual(math.hypot(x, z), expected[0], delta=.000001)
+                self.assertAlmostEqual(y, expected[1])
+        groups = [row["slots"] for page in build["manual"] for row in page["objectives"]
+                  if row.get("slots") and row["slots"][0] in lips]
+        self.assertEqual([g[0] for g in groups], lips)
+        for page in build["manual"]:
+            if not set(lips).intersection(page["slots"]):
+                continue
+            self.assertEqual(page["fasten_first"], {g[0]: g[1:] for g in groups})
+            detail = page["diagram_views"][1]
+            self.assertEqual(detail["title"], "H-08025")
+            self.assertTrue(set(detail["sources"]) <= bell["sources"].keys())
+        for i, (lid, *screws) in enumerate(groups):
+            self.assertEqual(len(screws), 3)
+            self.assertCountEqual(slots[lid]["requires"], ribs)
+            for k, sid in enumerate(screws):
+                self.assertEqual(slots[sid]["requires"], [lid])
+                self.assertEqual(slots[sid]["accepts"], "h-08025")
+                self.assertEqual(bell["sources"][sid]["model"], "engine_hardware")
+                x, y, z = bell["sources"][sid]["position"]
+                angle = math.radians(7.5 + 15*k + 60*i)
+                self.assertAlmostEqual(x, .814*math.cos(angle), delta=.000001)
+                self.assertAlmostEqual(z, -.814*math.sin(angle), delta=.000001)
+                self.assertAlmostEqual(.295-y+slots[sid]["target_offset"][1], 1.825)
+        self.assertCountEqual(stages["lipped"], stages["shielded"] + ribs + sum(groups, []))
 
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
