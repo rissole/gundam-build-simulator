@@ -18,7 +18,7 @@ full = chest.full
 import made as M
 chest.full = full
 O, S, C = M.O, M.S, M.C
-from batch_shapes import prepare, wired, finish_exposed
+from batch_shapes import prepare, wired, finish_exposed, bell_seats
 from batch_sets import SETS, LIMIT, GROWN, GIVES
 
 
@@ -103,7 +103,10 @@ def shape(r, o):
     elif how and how[0] == 'wave': wave(r, o, *how[1:])
     elif k in ('303', '304', '568', '587'): finish_exposed(r, o)
     elif how[:2] == '= ': M.formed(r, o)
-    else: plain(r, o, how)
+    else:
+        plain(r, o, how)
+        if k in ('264', '274', '276'):
+            bell_seats(r, o)
 
 
 if __name__ == '__main__':
