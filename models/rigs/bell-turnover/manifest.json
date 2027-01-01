@@ -124,7 +124,7 @@
         0,
         1
       ],
-      "triangles": 2676
+      "triangles": 2512
     },
     "Collar": {
       "parent": "Roll",
@@ -270,8 +270,8 @@
       "parent": "Pins",
       "glb_origin": [
         -0.2616215,
-        1.5326912,
-        1.948
+        2.1326911,
+        1.778
       ],
       "local_position": [
         0.2883785,
@@ -289,8 +289,8 @@
       "parent": "Pins",
       "glb_origin": [
         -0.3416025,
-        1.665802,
-        1.948
+        2.2658019,
+        1.778
       ],
       "local_position": [
         0.2083975,
@@ -308,12 +308,12 @@
       "parent": "Pins",
       "glb_origin": [
         -0.4774234,
-        1.7410887,
-        1.948
+        2.3410888,
+        1.778
       ],
       "local_position": [
         0.0725766,
-        0.2910887,
+        0.2910888,
         0.068
       ],
       "local_xyzw": [
@@ -327,13 +327,13 @@
       "parent": "Bridge",
       "glb_origin": [
         -0.55,
-        1.45,
-        1.88
+        2.05,
+        1.71
       ],
       "local_position": [
         -0.55,
-        1.45,
-        1.88
+        2.05,
+        1.71
       ],
       "local_xyzw": [
         0,
@@ -341,7 +341,7 @@
         0,
         1
       ],
-      "triangles": 956
+      "triangles": 1528
     },
     "Lens_0": {
       "parent": "Collar",
@@ -893,8 +893,8 @@
       "parent": "Sector",
       "glb_origin": [
         -0.55,
-        1.45,
-        1.88
+        2.05,
+        1.71
       ],
       "local_position": [
         0.0,
@@ -1011,8 +1011,8 @@
       "parent": "Hub",
       "glb_origin": [
         -0.55,
-        1.45,
-        1.88
+        2.05,
+        1.71
       ],
       "local_position": [
         0.0,

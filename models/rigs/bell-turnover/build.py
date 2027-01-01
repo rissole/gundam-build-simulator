@@ -24,7 +24,7 @@ kit.OUT = HERE
 T, R = kit.move, kit.rot
 O, X, Y, Z = (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)
 S, D, M, A, G, B = "slate", "deep_slate", "steel", "yellow", "graphite", "rubber"
-HUB = (-.55, -1.88, 1.45)
+HUB = (-.55, -1.71, 2.05)
 HANDS = (16, 46, 76)
 DOG = (.91075, -.034, -.8285)
 
@@ -34,6 +34,13 @@ class Part(kit.Part):
     def __init__(self):
         super().__init__()
         self.stack[0] = kit.C4I
+
+    def prism(self, mat, outline, axis, lo, hi, bevel=0):
+        # Profiles in this file always list the two remaining axes in XYZ
+        # order. The kit expects its X-normal sections in Z,Y order.
+        if axis == "x":
+            outline = [(z, y) for y, z in outline]
+        super().prism(mat, outline, axis, lo, hi, bevel)
 
     def bolts(self, centre, axis, r, count, size=.009, phase=0):
         n, u, v = kit.basis(axis)
@@ -99,12 +106,8 @@ def bridge():
                     fixed.sweep(M, [(.48, .079, 1.558), (.659, .079, 1.558)], .002)
     # The rider's gearbox hangs on a dedicated strut off the stationary
     # bridge. Centre and both drop pads stay free.
-    fixed.prism(S, [(-.740, -.394), (-.660, -.394), (-.502, -1.740),
-                    (-.502, -1.791), (-.597, -1.791)], 'z', 1.515, 1.581, .005)
-    for x in (-.721, -.686):
-        fixed.sweep(B, [(x, -.389, 1.533), (x+.137, -1.69, 1.529),
-                        (x+.137, -1.743, 1.498), (x+.137, -1.76, 1.47)], .006, 8)
-    fixed.box(D, (-.55, -1.772, 1.485), (.109, .093, .129), .006)
+    fixed.prism(S, [(-.740, -.394), (-.660, -.394), (-.502, -1.558),
+                    (-.502, -1.645), (-.597, -1.645)], 'z', 1.515, 1.581, .005)
     root = node("Bridge", fixed)
     for i, (x, y) in enumerate(((-.7, -.35), (.7, -.35), (.7, .35), (-.7, .35))):
         node(f"Magnet_{i}", parent=root, m=T(x, y, 1.60))
@@ -142,10 +145,32 @@ def bridge():
     return node("Slew", slew, root)
 
 
+def support(fixed):
+    # Raise the spindle on a haunched seat inside the deck's vertical path.
+    # This keeps both pin arcs and the complete support off the inboard rail.
+    fixed.prism(D, [(-1.644, 1.560), (-1.550, 1.560), (-1.534, 1.837),
+                    (-1.566, 2.065), (-1.644, 2.065)], 'x', -.587, -.513, .005)
+    for x in (-.581, -.529):
+        fixed.prism(S, [(-1.577, 1.569), (-1.295, 1.569), (-1.295, 1.603),
+                        (-1.553, 1.901)], 'x', x-.009, x+.009, .003)
+    for z in (1.619, 1.812):
+        fixed.box(S, (-.55, -1.642, z), (.089, .013, .044), .003)
+        for x in (-.577, -.523):
+            fixed.bolt((x, -1.648, z), (0, -1, 0), .007, .005)
+    for x in (-.721, -.686):
+        fixed.sweep(B, [(x, -.389, 1.548), (x+.127, -1.32, 1.558),
+                        (x+.136, -1.375, 1.614), (x+.139, -1.520, 1.785),
+                        (x+.139, -1.526, 1.859), (x+.139, -1.514, 1.942),
+                        (x+.139, -1.573, 2.013)], .006, 8)
+    fixed.box(D, (-.55, -1.602, 2.027), (.109, .093, .129), .006)
+
+
 def control(root):
     # The same sector, spoke, tie and grip construction as kit.tip_ring.
     # Gear ratio 2:1. Shorter radius, exact pitch and full-size hand grips.
     mount = Part()
+    with mount.frame(T(*(-Vector(HUB)))):
+        support(mount)
     mount.lathe(D, O, Y, [(.004, .063), (.013, .082), (.084, .082),
                            (.091, .073), (.105, .073)], 32)
     mount.ring_solid(M, O, Y, [(0, .046), (.009, .046)], .026, 24)

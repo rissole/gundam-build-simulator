@@ -5,7 +5,7 @@ and run this file with Blender's -P option. Also run the separate receiver
 calculation listed in fit.md against the checkout supplying the nozzle.
 """
 import json
-from math import cos, pi, radians, sin
+from math import atan, cos, degrees, pi, radians, sin
 from pathlib import Path
 import sys
 
@@ -174,12 +174,12 @@ def jaw_check(i, wall):
     return radial, overlap, key_gap
 
 
-def sight(vertices, dest, ignore):
-    direction = dest - EYE
+def sight(vertices, dest, ignore, eye=EYE):
+    direction = dest - eye
     for n, vs in vertices.items():
         if n in ignore:
             continue
-        hit = mesh(n, vs).ray_cast(EYE, direction, np.linalg.norm(direction)-.0001)
+        hit = mesh(n, vs).ray_cast(eye, direction, np.linalg.norm(direction)-.0001)
         assert hit[0] is None, (n, "blocks", dest, hit[0])
 
 
@@ -237,16 +237,17 @@ def pose_check():
 
 def hand_check():
     hub = BASE["Hub"][1]
-    expect(hub, [-.55, -1.88, 1.45])
+    expect(hub, [-.55, -1.71, 2.05])
     expect(hub[1] - V["Pins"][:, 1].min(), .10)
     grips = np.array([BASE[f"Hand_{i}"][1] - hub for i in range(1, 4)])
     expect(norm(grips[:, [0, 2]]), .30)
     angles = np.degrees(np.arctan2(grips[:, 2], grips[:, 0]))
     expect(np.radians(np.diff(angles)), radians(30.))
-    drops = []
+    drops, samples = [], []
     travel = (180 - min(p[2] for p in POSE.values())) / 2
     for a in np.linspace(0, travel, 93):
         points = grips @ rot(1, a).T + hub
+        samples.append(points)
         drops.append(points[:, 2])
         assert points[:, 0].max() < -.24
     assert np.all(np.diff(drops, axis=0) < 0)
@@ -255,12 +256,83 @@ def hand_check():
     for a in np.linspace(0, travel, 93):
         pts = grips @ rot(1, a).T + hub
         sector = (V["Sector"] - hub) @ rot(1, a).T + hub
-        for pt in pts:
-            sight({"Bridge": V["Bridge"], "Hub": V["Hub"], "Sector": sector}, pt, set())
+        pins = (V["Pins"] - hub) @ rot(1, a).T + hub
+        centres = pts[:, (0, 2)]
+        closest = np.linalg.norm(pins[:, None, (0, 2)] - centres, axis=2).argmin(1)
+        for i, pt in enumerate(pts):
+            other = TRIS["Pins"][(closest[TRIS["Pins"]] != i).all(axis=1)]
+            blockers = BVHTree.FromPolygons(pins, other, all_triangles=True)
+            for dz in (0., .02):
+                eye = EYE + [0, 0, dz]
+                ray = pt - eye
+                assert blockers.ray_cast(eye, ray, np.linalg.norm(ray))[0] is None
+                sight({"Bridge": V["Bridge"], "Hub": V["Hub"], "Sector": sector}, pt, set(), eye)
     report(f"Rider hub {show([hub])}. Three pins at {', '.join(f'{a:.1f}°' for a in angles)} "
            f"have a 300 mm radius and 100 mm projection. All descend throughout {travel:.5f}° "
            f"of geared travel. At 20°/s load speed a 34° haul takes 1.7 s and moves a hand "
-           f"{300*radians(17):.2f} mm. All 279 eye rays clear the bridge, hub and sector.")
+           f"{300*radians(17):.2f} mm. All 558 eye rays clear the bridge, hub, sector and other grips.")
+    rail_check(np.vstack(samples))
+
+
+def rail_check(points):
+    # The south deck has to pass the attachment vertically, in both
+    # directions. Test projections of entire triangles, independent of
+    # the height at which the unloaded deck starts. No shared rail changes.
+    front = min(vs[:, 1].min() for vs in V.values())
+    rail_gap = 1.84 + front
+    floor_gap = 1.85 + front
+    assert rail_gap > .0299 and floor_gap > .0399
+    # Rotation of the sector does not change depth. Its whole swept
+    # interval stays west of the near lip and east of the west hanger.
+    post_gap = 99.
+    for n, vs in V.items():
+        triangles = vs[TRIS[n]]
+        near = triangles[triangles[:, :, 1].min(axis=1) <= -1.77]
+        if len(near):
+            assert n in ("Pins",), n
+            post_gap = min(post_gap, .68 - abs(near[:, :, 0]).max())
+    # Bound the intervening motion too. The 20 mm grip heads never
+    # rotate past 76 degrees from horizontal on either side of the arc.
+    post_gap = min(post_gap, .68 - (.55 - .30*cos(radians(76)) + .020))
+    assert post_gap > .182
+    assert norm(V["Slew"][:, :2]).max() < 1.47
+    # The .85 m collar drop must have long vertical cheeks, and both
+    # the fixed suspension forks have to reach the gimbal trunnions.
+    assert V["Roll"][:, 2].min() < -.790 and abs(V["Roll"][:, 1]).max() < .111
+    assert V["Hub"][:, 2].min() > 1.5
+    for sign in (-1, 1):
+        fork = V["Slew"]
+        assert ((abs(fork[:, 0]) > .245) & (sign*fork[:, 1] > 1.33)
+                & (fork[:, 2] < .08)).any()
+    headroom = 3.22 - V["Sector"][:, 2].max()
+    assert headroom > .84
+    # Camera3D uses 75 vertical degrees. Check a square crop and the
+    # normal landscape image from 22 degrees west and 18 degrees down.
+    camera = rot(2, 22) @ rot(0, -18)
+    angles, reach, above = [], [], []
+    throat = np.array([0., -.85, .8285])
+    for dz in (0., .02):
+        eye = EYE + [0, 0, dz]
+        rays = np.vstack((points, throat)) - eye
+        projected = rays @ camera
+        assert projected[:, 1].min() > .035
+        tangent = abs(projected[:, (0, 2)] / projected[:, 1:2])
+        angles.append(degrees(atan(tangent.max())))
+        reach.append(norm(rays[:-1]).max())
+        # Inboard rail collider is taller than the physical rail.
+        z_at_rail = eye[2] + rays[:, 2] * (-1.84 - eye[1])/rays[:, 1]
+        above.append(z_at_rail.min() - 1.72)
+        assert rays[:, 1].min() > .46
+    assert max(angles) < 37.5 and max(reach) < 2.35 and min(above) > .06
+    report(f"The bell-only support keeps the shared rail. Minimum plan clearances at pickup "
+           f"or on empty return are {1000*rail_gap:.1f} mm to the rail collider, "
+           f"{1000*floor_gap:.1f} mm to the deck and over {int(1000*post_gap)} mm laterally "
+           f"to a hanger where the depth overlaps. Header clearance {1000*headroom:.1f} mm.")
+    report(f"From the standing eye and 20 mm above it, the furthest grip is {max(reach):.3f} m "
+           f"away against 2.35 m reach. Grip and pickup throat rays clear the top of the rail "
+           f"collider by at least {1000*min(above):.1f} mm. Looking 22° west of north and 18° "
+           f"down keeps both in a 75° square view at a maximum projected half-angle of "
+           f"{max(angles):.2f}°. These are geometric projections, without the HUD.")
 
 
 def bearings():
@@ -349,10 +421,6 @@ def checks():
            f"The hanging forks and bridge are outside this rotating assembly.")
     bearings()
     hand_check()
-    report("The shared crane deck needs a separate fit check. BP7layout reports that "
-           "`Collision_Rail_Inboard` spans workshop X ±0.76, Y 0.60–1.72 and Z 1.84–1.96 at "
-           "the specified rider offset. It overlaps the hub and the hand plane at Z 1.948. "
-           "Resolve the local rail and collision shape before connecting the control in play.")
     pose_check()
 
 
