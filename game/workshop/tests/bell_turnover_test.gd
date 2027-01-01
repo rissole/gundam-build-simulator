@@ -37,6 +37,8 @@ func cue(action: String) -> void:
 # A player can arrive from the last lip screw at any quarter turn.
 # Supply that index on the north deck and use the real remaining pull.
 func home_table(table: Node) -> bool:
+	var trolley: Node = game.equipment.get_equipment("parts_trolley")
+	trolley.apply(trolley.capture().merged({"at":[6.1,-2.6,-PI/2]},true))
 	var mobile: Node = game.equipment.get_equipment("mobile_platform")
 	var parked: Dictionary = mobile.capture()
 	mobile.apply(parked.merged({"position":[table.global_position.x,0,.30],"yaw":PI/2,"height":1.0},true))
@@ -248,7 +250,7 @@ func land_bell() -> void:
 	expect(cradle.blocked_reason.is_empty() and cradle.motion_obstruction.is_empty() and not game.hud.refusal_tag.visible,"Looking at the obstructed grip stays quiet")
 	driver.key(KEY_E)
 	await frames(7)
-	expect(not cradle.blocked_reason.is_empty() and cradle.catch_progress==0 and cradle.ghost.material.get_shader_parameter("glow_color")==Marker.AMBER,"A blocked catch holds the seat on all four magnets")
+	expect(not cradle.blocked_reason.is_empty() and game.hud.refusal_tag.visible and cradle.catch_progress==0 and cradle.ghost.material.get_shader_parameter("glow_color")==Marker.AMBER,"A blocked catch holds the seat on all four magnets")
 	driver.key(KEY_E,false)
 	await frames(2)
 	driver.look(ride.magnets_cap.global_position)
