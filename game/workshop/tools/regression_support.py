@@ -294,6 +294,21 @@ class StageFixtures:
         boundaries = [stage for stage in missing if stage not in bases]
         boundaries += [base for base in dict.fromkeys(bases[r] for r in recipes)
                        if base not in boundaries and not self.ready(base)]
+        # A later crane trip test starts at the beginning of its group.
+        # When a booster walk passes that boundary, declare one extra save
+        # so the same setup job proves it and a failed job's trim drops it.
+        # Never rewind past a cached boundary or handover to get it.
+        from test_inventory import TRIP_GROUPS
+        for group in TRIP_GROUPS:
+            first = group[0]
+            if not first.startswith("booster_") or first in boundaries:
+                continue
+            for stage in group:
+                if stage in boundaries:
+                    boundaries.append(first)
+                    break
+                if stage in FIXTURE_HANDOVERS or self.ready(stage):
+                    break
         # From the last job back, so that each asks the one before for its handover.
         result = []
         for handover, name in reversed(FIXTURE_HANDOVERS.items()):
