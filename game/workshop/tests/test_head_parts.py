@@ -29,7 +29,7 @@ class HeadParts(unittest.TestCase):
     def setUpClass(cls):
         cls.rest = load(REST / "head-rest.json")
         cls.eye = load(REST.parent / "head-parts.json")
-        cls.doc = dict(cls.rest, stand=cls.eye["stand"])
+        cls.doc = dict(cls.rest, stand=cls.eye["stand"], motions=cls.eye["motions"])
         cls.doc["order"] = cls.eye["order"]+cls.rest["order"]
         for field in ("parts", "sources", "ways", "shared_kinds"):
             cls.doc[field] = cls.rest[field] | cls.eye[field]
@@ -107,16 +107,35 @@ class HeadParts(unittest.TestCase):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
     def test_model_files(self):
-        self.assertEqual(len(self.eye["sources"]), 291+139+37+42+60+85+152+96+139+127+40+2)
-        self.assertEqual(len(self.eye["items"]), 291+139+37+42+60+85+152+96+139+127)
-        self.assertFalse({i["instance_id"] for i in self.eye["items"]} & {u for p in self.eye["stand"] for u in p["slots"]})
+        # Every designed build page is live. The temporary pin and stud
+        # trials borrow their final pieces without adding inventory.
+        self.assertFalse(self.rest["order"])
+        build = [uid for page in self.eye["order"] for uid in page["slots"]]
+        stand = [uid for page in self.eye["stand"] for uid in page["slots"]]
+        parked = [uid for page in self.rest["parked"] for uid in page["slots"]]
+        self.assertCountEqual(self.eye["sources"], build + stand)
+        self.assertCountEqual(self.rest["sources"], parked)
+        self.assertCountEqual([item["instance_id"] for item in self.eye["items"]], build)
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+6+43-3+28+31+35)
+        kinds = {item["kind"] for item in self.eye["items"]}
+        self.assertEqual(self.eye["parts"].keys(), kinds - set(self.eye["shared_kinds"].values()))
+        for item in self.eye["items"]:
+            self.assertEqual(item["source_id"], item["instance_id"])
+            number = self.eye["sources"][item["source_id"]]["family"]
+            self.assertEqual(item["kind"], self.eye["shared_kinds"].get(number, number.lower()))
+            self.assertEqual(item["part_id"], PART_NUMBERS.get(number, number))
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest
         self.assertNotIn("items", d)
         self.assertIn("assets/head/rest/*", (GAME/"export_presets.cfg").read_text())
+
+    def test_final_stand_pages_follow_the_drawing(self):
+        frame = load(REST.parent / "eye-build.json")["assemblies"]["head_frame"]
+        for reference, page in zip(self.eye["order"][98:], frame["manual"][65:], strict=True):
+            self.assertEqual(page["title"], reference["title"])
+            self.assertCountEqual(page["slots"], reference["slots"], page["title"])
+        self.assertCountEqual(frame["milestones"]["ready"], frame["slots"])
 
     def check_models(self, d, folder):
         self.assertEqual({GAME/path[6:] for path in d["models"].values()}, set(folder.glob("*.glb")))
@@ -139,7 +158,12 @@ class HeadParts(unittest.TestCase):
         d = self.doc
         motions = d["motions"]
         self.assertEqual(d["robot_y"], 15.40)
-        for key in ("faceplate", "mask"):
+        # Both halves use the same screw families. Follow the installation
+        # page, so each screw swings with just the half it fastens.
+        for key, pages in (("faceplate", {"door", "strap", "hangf"}), ("mask", {"mask", "cheeks", "hangm"})):
+            fitted = [uid for page in d["order"] if page["sub"] == "face" and page["page"] in pages
+                      for uid in page["slots"]]
+            self.assertCountEqual(motions[key]["sources"], fitted)
             self.assertEqual(motions[key]["pivot"], [.77, 0, -.47])
             self.assertEqual(motions[key]["limits"], [-95, 0])
         self.assertEqual(motions["finder"]["pivot"], [0, .83, -.60])

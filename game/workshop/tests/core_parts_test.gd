@@ -7,9 +7,8 @@ const Core = preload("res://scripts/core_parts.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 const Content = preload("res://scripts/workshop_content.gd")
 const SEAT = .0005
-# The faceplate pin and lid stud have meshes here, but are stocked on later pages.
+# The early latch and lid trials borrow these two pieces before final assembly.
 const TRIAL_PARTS = ["HD-303__HD_face_1_002", "HD-208__HD_bowl_1_001"]
-const HEAD_SOURCES = 85+291+37+42+60+152+96+139+127+40+2
 
 func _initialize() -> void:call_deferred("run")
 
@@ -114,17 +113,19 @@ func head_models(stock: Dictionary) -> void:
 	expect(not Core._data.has(Core.HEAD_REST) and not Core._models.keys().any(func(glb):return glb.contains("/head/rest/")), "stock loading leaves the head data and models unopened")
 	var eye: Dictionary = Core.data(Core.EYE)
 	for uid in TRIAL_PARTS:
-		expect(eye.sources.has(uid) and not eye.items.any(func(item):return item.instance_id==uid),"Borrow a model without duplicating stock for "+uid)
+		expect(eye.sources.has(uid) and eye.items.filter(func(item):return item.instance_id==uid).size()==1,"One stock item for trial and installation of "+uid)
 	var doc: Dictionary = Core.data(Core.HEAD_REST)
 	var wrong := []
-	var second := camera_copies(doc)
+	var expected := []
+	for page in eye.order+eye.stand:expected.append_array(page.slots)
+	expect(expected.size()==eye.sources.size() and expected.all(func(uid):return stock.has(uid)), "Every build and stand source is live")
+	expect(doc.order.is_empty() and doc.missing.is_empty() and doc.sources.keys()==["HD-413__HD_crest_1_001"],"Only the crest nut is parked")
 	for uid in doc.sources:
 		var record: Dictionary = doc.sources[uid]
 		var model: Dictionary = Core.model(record.model,Core.HEAD_REST)[record.node]
 		var mesh: Mesh = Core.mesh(uid)
 		var pose: Transform3D = model.pose
 		pose.origin.y -= doc.robot_y
-		if uid in second:pose.origin.x -= .60
 		var seat := Core.seat(uid)
 		if stock.has(uid) or seat.origin.distance_to(pose.origin)>SEAT or not seat.basis.is_equal_approx(pose.basis):wrong.append("seat "+uid)
 		if mesh == null or mesh.get_surface_count()==0 or model.pieces.size()!=1:
@@ -139,8 +140,7 @@ func head_models(stock: Dictionary) -> void:
 		for i in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i)
 			if mat == null or not Finish.FINISHES.has(mat.resource_name) or mat != Finish.material(mat.resource_name):wrong.append("finish "+uid)
-	expect(eye.sources.size()==139+HEAD_SOURCES and doc.sources.size()+doc.missing.size()==1183-HEAD_SOURCES and wrong.is_empty(),"head mesh, finish, size and stand seat for every modelled slot: "+str(wrong.slice(0,12)))
-	expect(doc.missing.keys().all(func(uid):return Core.file(uid).is_empty()),"unmodelled head slots have no drawable source")
+	expect(wrong.is_empty(),"Parked crest nut mesh, finish, size and seat: "+str(wrong))
 
 ## Hardware seats from the actual mating pieces and the dimensions of the
 ## clamp (design/torso/backpack/parts/band.py). Axes here are P, A, -Q.

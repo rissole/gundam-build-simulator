@@ -793,7 +793,13 @@
      "steps": [["head_second", 0], ["head_second", 1], ["head_second", 2], ["head_second", 3], ["head_second", 4], ["head_second", 5]]},
     {"id": "head_bridge", "title": "Sensor bridge", "after": ["head_second"],
      "steps": [["head_frame", 52], ["head_frame", 53], ["head_frame", 54], ["head_frame", 55], ["head_frame", 56], ["head_frame", 57], ["head_frame", 58], ["head_frame", 59], ["head_frame", 60], ["head_frame", 61], ["head_frame", 62], ["head_frame", 63], ["head_frame", 64]]},
-    {"id": "arm_finger", "title": "Robot finger", "after": ["head_bridge"],
+    {"id": "head_power", "title": "Head power", "after": ["head_bridge"],
+     "steps": [["head_frame", 65], ["head_frame", 66], ["head_frame", 67]]},
+    {"id": "head_face", "title": "Faceplate and mask", "after": ["head_power"],
+     "steps": [["head_frame", 68], ["head_frame", 69], ["head_frame", 70], ["head_frame", 71], ["head_frame", 72], ["head_frame", 73], ["head_frame", 74], ["head_frame", 75]]},
+    {"id": "head_crest", "title": "Roof and crest", "after": ["head_face"],
+     "steps": [["head_frame", 76], ["head_frame", 77], ["head_frame", 78], ["head_frame", 79]]},
+    {"id": "arm_finger", "title": "Robot finger", "after": ["head_crest"],
      "steps": [["arm_finger", 0], ["arm_finger", 1], ["arm_finger", 2], ["arm_finger", 3], ["arm_finger", 4], ["arm_finger", 5], ["arm_finger", 6], ["arm_finger", 7], ["arm_finger", 8], ["arm_finger", 9], ["arm_finger", 10]]}
   ],
   "procedures": {

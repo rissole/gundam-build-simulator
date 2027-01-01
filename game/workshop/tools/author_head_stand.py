@@ -39,11 +39,11 @@ GOALS = {
 }
 
 
-def cable_shapes(origin):
+def cable_shapes(origin, neck=False):
     # Keep the space between bends open for the socket, clamps and clips.
     sys.path.insert(0, str(ROOT/"design/head/parts"))
-    from wiring import PATH2, CORE
-    points = [(x, z-15.40, -y) for x, y, z in PATH2]
+    from wiring import PATH1, PATH2, CORE
+    points = [(x, z-15.40, -y) for x, y, z in (PATH1 if neck else PATH2)]
     for a, b in zip(points, points[1:]):
         x, y, z = (q-p for p, q in zip(a, b))
         pitch = math.degrees(math.atan2(z, math.hypot(x, y)))
@@ -333,5 +333,7 @@ def build(stock):
                       slots=slots, manual=manual)
     import author_bridge
     author_bridge.build(stock, definition, homes, rows)
+    import author_head_finish
+    author_head_finish.build(stock, definition, homes, rows)
     parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.728,.75,3.508])
     return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})

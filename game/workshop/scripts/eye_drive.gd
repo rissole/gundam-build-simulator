@@ -21,6 +21,10 @@ const DURATION := 3.4
 var pitch := 0.0
 var lit := false
 var last_motion := Vector3.INF
+var swivel := {}
+var cable: MeshInstance3D
+var worm: MeshInstance3D
+var settled := 0.0
 
 func _init() -> void:
 	build_id = ID
@@ -150,6 +154,12 @@ func is_running() -> bool:return running
 func physics(delta: float) -> void:
 	if game.paused or triggers.is_empty():return
 	if not _on_stand():
+		if game.model.assemblies[ID].parent=="head_frame":
+			var hoist: Node = game.equipment.get_equipment("head_hoist")
+			if hoist and hoist.made.has("couple_neck"):
+				_follow(delta)
+				return
+			gaze = 0
 		if lit:
 			_dark()
 			show_motion()
@@ -224,6 +234,8 @@ func apply(data: Dictionary) -> void:
 
 func _dark() -> void:
 	lit = false
+	swivel.clear()
+	settled = 0
 	last_motion = Vector3.INF
 	if not is_instance_valid(light):return
 	light.hide()
@@ -234,13 +246,42 @@ func _dark() -> void:
 		var leaf := _mesh(sid)
 		if leaf!=null:leaf.material_override = null
 
-func _track(delta: float) -> void:
+func _track(delta: float, mounted := false) -> void:
 	var body: Node3D = game.runtime.node(ID)
 	var target: Vector3 = body.to_local(game.camera.global_position)-AXIS
 	var yaw := atan2(-target.x,-target.z)
 	var rise := atan2(target.y,Vector2(target.x,target.z).length())
 	gaze = move_toward(gaze,clampf(yaw,-PI/6,PI/6),delta*1.8)
-	pitch = move_toward(pitch,clampf(rise,-PI/6,PI/6),delta*1.8)
+	pitch = 0.0 if mounted else move_toward(pitch,clampf(rise,-PI/6,PI/6),delta*1.8)
+
+# Once the foot is pinned to the bridge only the turntable can follow
+# the player. Cache the neutral poses instead of rebuilding the entire
+# head's compound collision for every frame of the sweep.
+func _follow(delta: float) -> void:
+	if not lit or not is_instance_valid(light):
+		pitch = 0
+		_ignite()
+		if not lit:return
+		swivel.clear()
+		cable = _mesh(seats["HD-602"][0])
+		worm = _mesh(seats["HD-614"][0])
+		for node in game.runtime.node(ID).get_children():
+			var sid: String = node.get_meta("slot_id","")
+			if node is MeshInstance3D and (turning.has(sid) or node==cable):
+				swivel[node] = game.runtime.local_slot_pose(ID,sid,false)
+	_track(delta,true)
+	if last_motion.x==gaze:
+		if settled>0:
+			settled = maxf(0,settled-delta)
+			if settled==0:game.refresh_assembly_collision(ID)
+		return
+	var yaw := Transform3D(Basis(Vector3.UP,gaze),Vector3.ZERO)
+	for node in swivel:node.transform = yaw*swivel[node]
+	var home: Transform3D = swivel[worm]
+	worm.transform = yaw*_rotate(home,home.origin,Vector3.BACK,gaze*110)
+	cable.material_override.set_shader_parameter("yaw",gaze)
+	last_motion.x = gaze
+	settled = .12
 
 func _ignite() -> void:
 	lit = true

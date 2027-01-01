@@ -30,6 +30,18 @@ const BASES = {
 	"head_bridge_p11": "head_bridge",
 	"head_bridge_p12": "head_bridge",
 	"head_bridge_p13": "head_bridge",
+	"head_power_p2": "head_power",
+	"head_power_p3": "head_power",
+	"head_face_p2": "head_face",
+	"head_face_p3": "head_face",
+	"head_face_p4": "head_face",
+	"head_face_p5": "head_face",
+	"head_face_p6": "head_face",
+	"head_face_p7": "head_face",
+	"head_face_p8": "head_face",
+	"head_crest_p2": "head_crest",
+	"head_crest_p3": "head_crest",
+	"head_crest_p4": "head_crest",
 	"head_skull_p2": "head_skull",
 	"head_skull_p3": "head_skull",
 	"head_skull_p4": "head_skull",
@@ -74,10 +86,12 @@ static func base(name: String) -> String:return BASES.get(name,name)
 static func known(name: String) -> bool:return is_recipe(name) or name in Stages.ALL
 
 static func head_start(name: String) -> int:
-	return int({"head_bridge":52,"head_skull":42,"head_arms":22,"head_signals":9}.get(base(name),0))
+	# The second camera has its own manual starting at zero.
+	return 0 if base(name)=="head_second" else Stages.HEAD_PAGES[base(name)].x
 
 static func head_page(name: String) -> int:
-	return head_start(name)+int(name.get_slice("_p",1))-1
+	# "head_power" itself contains "_p". Read only the recipe suffix.
+	return head_start(name)+int(name.trim_prefix(base(name)+"_p"))-1
 
 static func advance_head(game: Node, previous: String, name: String) -> String:
 	if base(previous)!=base(name) or head_page(previous)>=head_page(name):return "Head saves out of order"
@@ -138,7 +152,7 @@ static func errors(game: Node, name: String) -> Array[String]:
 				problems.append("Unexpected cockpit page "+step.title)
 		return problems
 	if base(name)=="head_second":
-		var next := int(name.get_slice("_p",1))-1
+		var next := head_page(name)
 		var pages: Array = game.runtime.definition("head_second").manual
 		for index in pages.size():
 			for sid in pages[index].slots:

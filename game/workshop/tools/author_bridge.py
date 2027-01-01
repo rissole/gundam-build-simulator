@@ -115,4 +115,4 @@ def build(stock, frame, homes, rows):
         frame["manual"].append(dict(title=row["title"], goal=row["goal"], slots=placed,
                                     view="components", objectives=objectives, diagram_views=[view]))
         context.extend(placed)
-    frame["milestones"]["ready"] = list(slots)
+    frame["milestones"]["bridge"] = list(slots)

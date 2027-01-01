@@ -158,6 +158,7 @@ FIXTURE_HANDOVERS = {
     "backpack": FIXTURE_JOB + "_last",
     "head_frame": FIXTURE_JOB + "_head",
     "head_arms": FIXTURE_JOB + "_top",
+    "head_bridge": FIXTURE_JOB + "_finish_head",
 }
 
 

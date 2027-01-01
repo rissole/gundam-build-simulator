@@ -2,6 +2,9 @@ extends "res://scripts/head_drive.gd"
 ## Fixed parent at the neck datum. The bench and the stand share the same
 ## assembly, including during a partial stroke and while restoring a save.
 const Bridge = preload("res://scripts/bridge_motion.gd")
+const Power = preload("res://scripts/head_power.gd")
+const Face = preload("res://scripts/head_face.gd")
+const Crest = preload("res://scripts/head_crest.gd")
 const M = preload("res://scripts/head_motion.gd")
 const ID := "head_frame"
 var strokes := {}
@@ -11,6 +14,7 @@ var poses := {}
 var stock: Dictionary
 var ghost: Node3D
 var coast := 0.0
+var powered := {}
 var bench: StaticBody3D
 var trolley: Node3D
 var line: MeshInstance3D
@@ -87,9 +91,13 @@ func _unpack() -> void:
 		feed_cmd = next
 		feed = 1 if amount>0 else 0
 		poses.erase(strokes[next].load)
-	if next.begins_with("shell_") or next.begins_with("offer_"):loads.append(next)
+	if not next.is_empty() and not strokes[next].load.is_empty() and next not in loads:
+		loads.append(next)
+	# A previously presented load may now be fitted or back in its support
+	# after restoring an earlier save. Only the active loads have loose meshes.
+	var visible_loads := loads.map(func(cmd):return strokes[cmd].load)
 	for uid in loose:
-		if stock[uid].sub in ["guards","bowl","bridge"] and (next.is_empty() or strokes[next].load!=uid):
+		if uid not in visible_loads:
 			loose[uid].visible = false
 			solids[uid].disabled = true
 	for cmd in loads:
@@ -125,6 +133,7 @@ func _unpack() -> void:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
 	if made.has("offer_hd-701_001"):_bridge_motion()
+	Power.update(self)
 	_bridge_bed(next)
 	_shelf(next)
 	_driver(next)
@@ -474,10 +483,14 @@ func _rig() -> void:
 			point = M.empty_hook(point,hook,feed)
 	elif made.has("shell_221") and game.model.assemblies[ID].slots[strokes.shell_221.release].is_empty():
 		point = _shell_hook("shell_221",Core.seat(strokes.shell_221.load),true)
+	var finish_hook := Face.rig(self)
+	var crest_hook := Crest.rig(self)
+	if crest_hook != Vector3.ZERO:finish_hook = crest_hook
+	if finish_hook != Vector3.ZERO:point = finish_hook
 	block.position = point
 	# Keep the wheels on the beam. Extend the fall outboard and forward
 	# from the carriage while feeding the opposite side of the stand.
-	var feeding := made.has("brow_5") and not made.has("offer_hd-701_001")
+	var feeding := (made.has("brow_5") and not made.has("offer_hd-701_001")) or finish_hook != Vector3.ZERO
 	trolley.position = Vector3(clampf(point.x,-.74,2.36) if feeding else point.x,2.385,.045)
 	var reach := point-trolley.position
 	boom.visible = feeding
@@ -542,6 +555,14 @@ func _moving_pose(sid: String) -> Transform3D:
 	var number: String = stock[sid].family
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
+	if groups[sid].begins_with("power"):
+		return Power.pose(self,sid,game.model.slot_definition(ID,sid),seat,number)
+	if groups[sid].begins_with("face_"):
+		return Face.pose(self,sid,game.model.slot_definition(ID,sid),seat,number)
+	if groups[sid].begins_with("crest_"):
+		return Crest.pose(self,sid,game.model.slot_definition(ID,sid),seat,number)
+	if made.has("offer_mask") and stock[sid].sub=="latch":
+		return Face.latch(self,sid,seat,number)
 	if groups[sid]=="bridge":
 		return Bridge.pose(self,sid,game.model.slot_definition(ID,sid),seat,number)
 	if stock[sid].sub in ["guards","bowl"]:
@@ -741,6 +762,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	super(action,motion*1.35 if cmd.begins_with("shell_") and cmd.ends_with("_l") else motion,reset)
 
 func turns_needed(cmd: String) -> float:
+	if strokes[cmd].has("turns"):return strokes[cmd].turns
 	if cmd in ["lock_left","lock_right"]:return 1.0/12
 	if cmd=="crest_stud":return 2
 	if cmd.begins_with("post_"):return 1.25
@@ -767,12 +789,13 @@ func controls() -> Array[Dictionary]:
 			"on_work":true,"point":contact,"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)})
 		entry.guide_grip = false
 		return [entry]
-	var borrowed: bool = stroke.grip=="HD-303"
-	var sid: String = STUD if stroke.grip=="HD-208" else M.LOAN if borrowed else seats[stroke.grip][0]
+	var borrowed: bool = cmd in ["test_pin","trip_hook","return_pin"] and stroke.grip=="HD-303"
+	var trial_stud := cmd in ["try_stud","return_stud"]
+	var sid: String = STUD if trial_stud else M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
 	if stroke.has("contact"):sid = stroke.contact
-	var node: MeshInstance3D = stud if sid==STUD else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
+	var node: MeshInstance3D = stud if trial_stud else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
 	if cmd.begins_with("corner_"):node = corner_driver
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
@@ -805,7 +828,7 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
-	var label := "Lid stud" if sid==STUD else "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	var label := "Lid stud" if trial_stud else "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
 	if cmd.begins_with("brow_"):label = "Brow arm"
 	var entry := control_entry(node,cmd+":"+ID,label,.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
@@ -816,7 +839,9 @@ func action_error(action: String) -> String:
 	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
 	if feed<1:return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
-	if M.blocked(pending(),bench.to_local(game.player.global_position)):return Refusal.STEP_BACK
+	var at := bench.to_local(game.player.global_position)
+	var cmd := pending()
+	if M.blocked(cmd,at) or Face.blocked(self,cmd,at) or Crest.blocked(self,cmd,at):return Refusal.STEP_BACK
 	return ""
 
 func placement_error(owner: String, sid: String) -> String:
@@ -825,6 +850,7 @@ func placement_error(owner: String, sid: String) -> String:
 
 func physics(delta: float) -> void:
 	if game.paused or not _on_stand():return
+	Power.tick(self,delta)
 	# The finder settles on its shelf after the restore notification.
 	if pending()=="offer_hd-701_001" and not loose.has(strokes[pending()].load):_unpack()
 	if made.has("brow_5") and not made.has("shell_113_r"):

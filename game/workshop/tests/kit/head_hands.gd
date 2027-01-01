@@ -7,14 +7,18 @@ var survey: RefCounted
 
 func section(first: int, end: int, fixture := "", split := 0, start_row := 0, end_row := 9999, last := 0) -> void:
 	started = Time.get_ticks_msec()
-	var base := 52 if first>=52 else 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
+	var base := first
 	var prepared: Node = null
 	if not fixture.is_empty():prepared = await boot_fixture(fixture)
 	if prepared:
 		adopt(prepared)
-		base = first
 	else:
-		adopt(await boot_workshop("head_bridge" if base==52 else "head_skull" if base==42 else "head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
+		for stage in Stages.HEAD_PAGES:
+			var span: Vector2i = Stages.HEAD_PAGES[stage]
+			if span.x<=first and first<span.y:
+				base = span.x
+				adopt(await boot_workshop(stage))
+				break
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)
@@ -140,7 +144,7 @@ func stroke(cmd: String) -> bool:
 	if machine.direction(cmd)==Vector3.ZERO:
 		# Begin with a short arc so even the quarter-turn catches
 		# are saved and gripped again before reaching the stop.
-		if cmd in ["lock_left","lock_right"]:await driver.circle(.0625,85,48)
+		if cmd in ["lock_left","lock_right","couple_neck"]:await driver.circle(.0625,85,48)
 		else:await driver.circle(.125,85,16)
 		if not await regrip(cmd,entries[0].action):return false
 		await driver.circle(machine.turns_needed(cmd)+.15,85,16)

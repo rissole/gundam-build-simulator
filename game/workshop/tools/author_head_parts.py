@@ -24,12 +24,7 @@ OUT = GAME / "assets/head"
 REST = OUT / "rest"
 MODELS = ROOT / "models/head"
 DATUM = 15.40
-STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris irismotor barrel sensor rods focus housing lamps signal cap".split()}
-STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
-with (ROOT/"design/head/parts/build.csv").open() as stream:
-    for row in csv.DictReader(stream):
-        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 58 or 70 <= int(row["step"]) <= 98:
-            STOCK.add((row["file"], row["page"]))
+
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
 from part_numbers import PART_NUMBERS
@@ -224,14 +219,16 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "camera_2", "finder")})
+    stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions=motions)
     # The chest and boosters reserve these numbers but have no live drawer yet.
     for number in ("L-06020", "L-06016", "L-06012",
                    "R-16", "H-10100", "C-12030", "W-08", "L-08020", "H-06012", "L-08040"):
         existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():
-        doc = stock if sub == 'stand' or (sub, g.id) in STOCK else rest
+        # Every build.csv row is on the stand or bench. Only fitting the
+        # finished crest (including its nut) is still outside the build.
+        doc = rest if section == "parked" else stock
         unit = 2 if g.id.startswith("again") else 1
         dx = -2*D.camera.AX if unit == 2 else 0
         slots = []
@@ -267,10 +264,12 @@ def author():
                     doc["missing"][uid] = rec
                 if doc is stock and sub != 'stand':
                     item = dict(instance_id=uid, source_id=uid, part_id=PART_NUMBERS.get(number, number), kind=key)
-                    if number in ("HD-501", "HD-502", "HD-747"):
-                        item["location"] = "support:head_" + number[-3:]
-                    if number in ("HD-578-R", "HD-578-L") or (
-                            sub in ("guards", "bowl") and rec["carry"] in ("hoist", "two-hand")):
+                    # Each named support holds one piece. The long crest cores
+                    # use the bench rests even though their carry class is hand.
+                    if (number in ("HD-501", "HD-502", "HD-747", "HD-578-R", "HD-578-L",
+                                   "HD-731", "HD-311", "HD-301", "HD-401-R", "HD-401-L",
+                                   "HD-402-R", "HD-402-L", "HD-403-R", "HD-403-L", "HD-412")
+                            or sub in ("guards", "bowl") and rec["carry"] in ("hoist", "two-hand")):
                         item["location"] = "support:head_" + number[3:].lower().replace("-", "_")
                     # Flat parts wider than the aisle drawers use the indexed bench supply.
                     if sub == "bridge" and number in ("HD-701", "HD-702", "HD-703", "HD-705", "HD-723"):
@@ -300,21 +299,6 @@ def author():
         if sub == "camera":
             page["unit"] = [unit]
         doc[section].append(page)
-    # Try the actual lid stud, leaving its stock item on the bowl page.
-    stud = "HD-208__HD_bowl_1_001"
-    if ("top", "beams") in STOCK and stud in rest["sources"]:
-        pin = stock["sources"][stud] = rest["sources"].pop(stud)
-        nodes[id(rest), pin["model"]].remove(pin["node"])
-        nodes[id(stock), pin["model"]].add(pin["node"])
-    # Page 43 uses the left faceplate pin before the faceplate is built.
-    # Export that exact mesh once. Its inventory slot still belongs to hangf.
-    loan = "HD-303__HD_face_1_002"
-    if ("latch", "pawl") in STOCK and loan in rest["sources"]:
-        pin = stock["sources"][loan] = rest["sources"].pop(loan)
-        nodes[id(rest), pin["model"]].remove(pin["node"])
-        nodes[id(stock), pin["model"]].add(pin["node"])
-    if STOCK != {(g["sub"], g["page"]) for g in stock["order"]}:
-        raise ValueError("STOCK must name build pages")
     if stock["missing"]:
         raise ValueError(("No model for stock", list(stock["missing"])))
     # Open shelves must not load the camera or finder drawer hardware.
@@ -341,10 +325,9 @@ def author():
                     out[dest] = refinish(out[dest], {f"HD-306-{side}": {"K.CoreHot": "K.CoreGlow"} for side in "RL"})
                 doc["models"][model] = "res://" + dest.relative_to(GAME).as_posix()
         doc["fits"] = sorted({tuple(sorted(map(kit.short, fit[:2]))) for m in MODULES.values() for fit in m.SUB.fits})
-    if STOCK:
-        out[OUT/"head-parts.json"] = text(stock).encode()
-        for key in stock["parts"]:
-            rest["parts"].pop(key, None)
+    out[OUT/"head-parts.json"] = text(stock).encode()
+    for key in stock["parts"]:
+        rest["parts"].pop(key, None)
     out[REST/"head-rest.json"] = text(rest).encode()
     return out, rest, errors
 
@@ -355,10 +338,6 @@ if __name__ == "__main__":
     parser.add_argument("--complete", action="store_true")
     options = parser.parse_args()
     files, rest, errors = author()
-    if not STOCK and (OUT/"head-parts.json").exists():
-        if options.check:
-            raise SystemExit("Stale head stock")
-        (OUT/"head-parts.json").unlink()
     wrong = {n: mm for n, mm in errors.items() if mm > 13}
     publish(files, (OUT, REST), options.check, Path(__file__).name)
     if wrong:

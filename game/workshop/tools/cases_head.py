@@ -1,4 +1,7 @@
 ROUTINE = (
+    "head_power_input_test",
+    "head_face_input_test",
+    "head_crest_input_test",
     "head_bridge_98_input_test",
     "head_bridge_95_input_test",
     # Lift the two cameras from their shared deck, then fold the finder on its pins.
@@ -54,6 +57,9 @@ ROUTINE_RANGE = (
 )
 
 STAGED = {
+    "head_power_input_test": "head_power_p3",
+    "head_face_input_test": "head_face_p8",
+    "head_crest_input_test": "head_crest_p4",
     "head_bridge_98_input_test": "head_bridge_p13",
     "head_bridge_95_input_test": "head_bridge_p10",
     "head_bridge_93_either_test": "head_bridge_p8",
@@ -106,6 +112,21 @@ STAGED_RANGE = {
 }
 
 CUE_WALKS = {
+    "cue_head_power_99": "head_power:1:1",
+    "cue_head_power_100": "head_power:2:2:head_power_p2",
+    "cue_head_power_101": "head_power:3:9999:head_power_p3",
+    "cue_head_face_102": "head_face:1:1",
+    "cue_head_face_103": "head_face:2:2:head_face_p2",
+    "cue_head_face_104": "head_face:3:3:head_face_p3",
+    "cue_head_face_105": "head_face:4:4:head_face_p4",
+    "cue_head_face_106": "head_face:5:5:head_face_p5",
+    "cue_head_face_107": "head_face:6:6:head_face_p6",
+    "cue_head_face_108": "head_face:7:7:head_face_p7",
+    "cue_head_face_109": "head_face:8:9999:head_face_p8",
+    "cue_head_crest_110": "head_crest:1:1",
+    "cue_head_crest_111": "head_crest:2:2:head_crest_p2",
+    "cue_head_crest_112": "head_crest:3:3:head_crest_p3",
+    "cue_head_crest_113": "head_crest:4:9999:head_crest_p4",
     "cue_head_bridge_98": "head_bridge:13:9999:head_bridge_p13",
     "cue_head_bridge_97": "head_bridge:12:12:head_bridge_p12",
     "cue_head_bridge_96": "head_bridge:11:11:head_bridge_p11",
