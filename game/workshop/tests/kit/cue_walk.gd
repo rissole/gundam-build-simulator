@@ -93,8 +93,8 @@ func look() -> void:
 	sync();probe("opens")
 	_busy=false
 
-## One page's hand work, a piece at a time: looked at before the first piece,
-## after the first and halfway; every piece's place is tried.
+## One page's hand work. Look before the first piece, after it and halfway.
+## Try the first and last place per kind, or every place with GUNDAM_CUE_EVERY.
 func work_page(owner: String, page: int, allowed: Array) -> void:
 	_busy=true
 	var tried_first:=false
@@ -118,21 +118,38 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 		var moved:=false
 		var sampled:={}
 		for sid in open:sampled.get_or_add(game.model.slot_definition(owner,sid).accepts,[]).append(sid)
-		for sid in open:
+		for batch in _fills(owner,open,sampled):
+			var sid: String=batch.front()
 			if not _ready(owner,sid):continue
 			if every or sid in [sampled[game.model.slot_definition(owner,sid).accepts][0],sampled[game.model.slot_definition(owner,sid).accepts][-1]]:hold(owner,sid,"piece")
 			var t:=Time.get_ticks_usec()
-			var put: int=Staging.fill(game,owner,[sid],1)
+			var put: int=Staging.fill(game,owner,batch,batch.size())
 			_t("fill",t)
+			if batch.size()>1 and put!=batch.size():fault(current(),"supplied","only %d of %d repeats fitted"%[put,batch.size()])
 			if put==0:continue
-			placed(owner,sid)
+			for piece in batch:
+				if not _open(owner,piece):placed(owner,piece)
 			moved=true;sync()
 			if not tried_first and before>1:
 				tried_first=true
 				if _hand_work():probe("one in")
-			elif before==open.size() and open.find(sid)==open.size()/2 and _hand_work():probe("half in")
+			elif batch.back()==open[before/2] and _hand_work():probe("half in")
 		if not moved:break
 	_busy=false
+
+## Share a stock scan, collision rebuild and manual refresh between observations.
+## Staging still installs every identity and checks every gate in definition order.
+## Keep each sampled place on its own, including the last approach after all
+## intervening pieces are in. A dependent or mixed row keeps single-piece fills.
+func _fills(owner: String, open: Array, sampled: Dictionary) -> Array:
+	if not every and owner.begins_with("booster_") and open.size()>4 and sampled.size()==1:
+		var ordered: Array=game.runtime.definition(owner).slots.keys().filter(func(sid):return sid in open)
+		if ordered==open and open.all(func(sid):
+			var spec: Dictionary=game.model.slot_definition(owner,sid)
+			return place._carry(spec.accepts) in ["hand","pocket"] and not spec.has("hold") and not spec.get("support_required",false) and _ready(owner,sid)):
+			var split:=open.size()/2+1
+			return [[open.front()],open.slice(1,split),open.slice(split,-1),[open.back()]]
+	return open.map(func(sid):return [sid])
 
 ## A supplied piece leaves its machine work undone: what only its screws hold still hangs on the floor hoist.
 func placed(owner: String, sid: String) -> void:
