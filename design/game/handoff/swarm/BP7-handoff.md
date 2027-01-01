@@ -26,3 +26,17 @@ Local evidence under `verification/BP7` in `make1.log` (38 stage checks), `pages
 | 1.8 release | Magnets | Premature lift refused, release, empty rise |
 | 2.1 wedges | BP-268 lit, targets | 2 green, north-deck click with rotated rim |
 | 2.2 tap | Supplied in walk, real mallet grip and seated ghost in input case | Three strokes measured, state retained on reload |
+
+## Bell coolant
+
+First playable ring checkpoint `063f74ecb`. The previous STEP 1 OF 2 goal above is now “Move the parts trolley clear. Fit the seal from the mobile platform, then land the ring.” The trolley blocks the approach by 379 mm. A selected plug could steal aim from the rim, fixed using the same control priority as the mallet.
+
+New stage 149 and chapter **Bell coolant** (`./play.command -- --stage=booster_bell_fill`). “Fill the cooling tubes and plug both ports.” Opens at STEP 1 OF 1 “Coolant”. “Fit the relief valve. Hold the flask until the return runs clear, then fit both plugs.” New “BP-269 · Filler plug”, “BP-270 · Relief valve”, “Filling flask”, “Tip”, “Tip the flask”, “Relief valve first”, “Finish the wedges”, “Finish filling the bell”, “Turn the bell”, “Move the mobile platform closer”, “Get on the platform”, “Invalid coolant fill.” and “Fill the bell and close both ports.” Can you tell when both plugs are ready to go in?
+
+| Objective | Fetch and target | Ready or proved by |
+| --- | --- | --- |
+| 1.1 valve | BP-270 lit | 1 green, flask refused before valve, valve wound in |
+| 1.2 fill | Rim grip then flask, amber port | Green from the north deck, tip 60°, stop and restore both heads, clear return after 4 s, release |
+| 1.3 plugs | BP-269 lit | 2 green, both threads driven at opposite stops |
+
+`make8b.log` passed 19 setup checks from the supplied mouth boundary. `pages8.log` passed 12 data checks. `fill2.log` passed 42 input checks. `cue8a.log` covered three objectives and two restores. The first setup caught early access to the mobile deck before registration, fixed by resolving at use. The rig still uses normal sight and reach. Next b9–11 and the held trolley stop.

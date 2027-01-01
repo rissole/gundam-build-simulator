@@ -1046,6 +1046,13 @@
       "you_do": "Seal the tube ends, land the lower ring and drive the wedges."
     },
     {
+      "id": "booster_bell_fill",
+      "title": "Bell coolant",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fill the cooling tubes and plug both ports."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

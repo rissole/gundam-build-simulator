@@ -293,7 +293,7 @@ func stock() -> void:
 	expect(game.model.assemblies.booster_bell_1.location=="support:bell_neck_rack_1" and not game.bins.has("bp-251"),"The bell neck starts on the rear skid")
 	expect(game.model.items["BP-256__001"].location=="support:bell_upper_rack_1" and not game.bins.has("bp-256"),"The upper ring starts beside the neck")
 	expect(game.model.items["BP-267__001"].location=="support:bell_lower_rack_1" and not game.bins.has("bp-267"),"The lower ring starts on its own pad")
-	for kind in ["bp-259","bp-260","bp-262","bp-263","bp-264","bp-265","bp-266","bp-268"]:
+	for kind in ["bp-259","bp-260","bp-262","bp-263","bp-264","bp-265","bp-266","bp-268","bp-269","bp-270"]:
 		var pieces: Array = Core.data(Core.BELL).items.filter(func(item):return item.kind==kind)
 		expect(not pieces.is_empty() and pieces.size()==game.model.count_at(kind,"bin")
 			and pieces.all(func(item):return game.model.items[item.instance_id].location=="bin")

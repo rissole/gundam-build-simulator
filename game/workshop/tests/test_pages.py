@@ -220,6 +220,24 @@ class PageContracts(unittest.TestCase):
             self.assertAlmostEqual(a*z-c*x, 0., delta=.0001)
             self.assertEqual(b, 0.)
 
+    def test_bell_fill(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        assembly = bell["assemblies"]["booster_bell_1"]
+        slots, stages = assembly["slots"], assembly["milestones"]
+        plugs = [sid for sid in stages["closed"] if slots[sid]["accepts"] == "bp-269"]
+        valve, = [sid for sid in stages["closed"] if slots[sid]["accepts"] == "bp-270"]
+        self.assertCountEqual(slots[valve]["requires"], assembly["engine"]["moves"]["wedges"]["pieces"])
+        page, = [page for page in assembly["manual"] if valve in page["slots"]]
+        fit, proof, close = page["objectives"]
+        self.assertEqual(fit["slots"], [valve])
+        self.assertEqual(proof["command"], "fill")
+        self.assertEqual(proof["completed_by"], {"machine": "bell_table", "state": {"filled": True}})
+        self.assertCountEqual(close["slots"], plugs)
+        for sid in plugs:
+            self.assertEqual(slots[sid]["requires"], [valve])
+            self.assertEqual(slots[sid]["requires_state"], proof["completed_by"])
+        self.assertCountEqual(stages["closed"], stages["wedged"] + plugs + [valve])
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)
