@@ -1,0 +1,243 @@
+"""In-memory placement study. Run with python3 -B. No workshop data is written."""
+import json
+import math
+import sys
+from collections import Counter
+from itertools import permutations
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT/"game/workshop/tools"))
+import author_workshop_blockout as block
+import bell_lip_storage as lip
+import bell_flights
+import bell_storage as base
+import core_storage
+import leg_engine_storage
+import workshop_zones as zones
+
+
+def inventory(doc):
+    pages = [p for p in doc["order"] if p["sub"] == "bell" and int(p["page"][1:]) >= 7]
+    ids = [s for p in pages for s in p["slots"]]
+    assert len(ids) == len(set(ids))
+    counts = Counter(doc["sources"][s]["family"] for s in ids)
+    assert all(sum(len(p["slots"]) for p in pages if p["unit"] == i) == len(ids)//2 for i in (1, 2))
+    # The rest registry points at source models relative to ROOT. The game loader
+    # uses res:// paths relative to game/workshop instead.
+    doc["models"] = {k: "../../"+v for k, v in doc["models"].items()}
+    doc["items"] = [{"part_id": f} for f in counts.elements()]
+    _, _, _, bins = block.deep_half(base.AISLE, lip.RUN, [], lip.STOCK, standalone=True)
+    homes = {f: c for c in bins for f in c["families"] if f}
+    assert len(homes) == len(lip.STOCK) == len(set(lip.STOCK))
+    assert counts.keys() == (homes.keys()-set(base.STOCK)) | {"BP-267", "H-08025"}
+    # Number across and row pitch. Leaning pieces can share the depth of
+    # their bounding boxes if the planes of adjacent sheets stay apart.
+    stacks = {"BP-266": (1, .020), "BP-271": (3, .134), "BP-272": (3, .134),
+              "BP-274": (3, .025), "BP-275": (3, .100), "BP-276": (1, .190)}
+    for f, pose in sorted(lip.shelved(doc).items()):
+        col = homes[f]
+        room = core_storage.KINDS[col["type"]][1][col["families"].index(f)][2:]
+        raw = {tuple(p) for face in leg_engine_storage.triangles(f, doc) for p in face}
+        points = [tuple(sum(x*y for x, y in zip(p, row)) for row in zones.euler_basis(pose["rotation"]))
+                  for p in raw]
+        width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
+        across, pitch = stacks[f]
+        if pitch <= depth:
+            # Parallel stock copies differ only along Z. Test separation
+            # on the normal to the thin axis of the unrotated sheet.
+            thin = min(range(3), key=lambda i: max(v[i] for v in raw)-min(v[i] for v in raw))
+            normal = [r[thin] for r in zones.euler_basis(pose["rotation"])]
+            extent = max(v[thin] for v in raw)-min(v[thin] for v in raw)
+            assert extent+.008 < pitch*abs(normal[2]), f
+        need = (across*width+(across-1)*.015, height, depth+(math.ceil(counts[f]/across)-1)*pitch)
+        free = min(v/1000-w for v, w in zip(room, need))
+        assert free >= .020 and pose["rail"], (f, need, room)
+        print(f, counts[f], "copies. Spare mm", round(free*1000))
+    for f in lip.POCKET:
+        size = doc["parts"][f.lower()]["collision_shapes"][0]["size"]
+        room = core_storage.KINDS["m"][1][homes[f]["families"].index(f)][2:]
+        assert max(math.prod((r-10)//(math.ceil(1000*d)+2) for r, d in zip(room, order))
+                   for order in permutations(size)) >= counts[f]
+    print(len(ids), "b7–12 seats including", counts["H-08025"], "shared M8 screws")
+    return homes
+
+
+def overlay(layout, hip):
+    w = layout["workshop"]
+    w["solids"] = [s for s in w["solids"] if not s["id"].startswith("bell_")]
+    def box(name, at, size, material="steel"):
+        w["solids"].append(dict(id=name, parent="", position=at, size=size, solid=True, material=material))
+    lip.rack(box)
+    # Retain the actual chamber bed below the folded or deployed cradle.
+    units = zones.units(layout, hip)
+    units["bell_table"].rects = [zones.rect(lip.TURN[0], lip.TURN[2], 1.724, 1.724)]
+    units["chamber_bed"].add(lip.CRADLES, 2.62)
+    pads = [s for s in w["solids"] if s["id"].startswith("bell_pad_")]
+    for i, pad in enumerate(pads):
+        x, _, z = pad["position"]
+        a, _, b = pad["size"]
+        footprint = zones.rect(x, z, a, b)
+        assert zones.inside(footprint, lip.PLATES)
+        for other in pads[:i]:
+            cx, _, cz = other["position"]
+            assert zones.gap(footprint, zones.rect(cx, cz, *other["size"][::2])) > .009
+    for name in ("bell_rack", "chamber_bed", "bell_table"):
+        u = units[name]
+        assert all(zones.inside(r, zones.ZONES[u.zone]["rects"]) for r in u.rects)
+        distances = [(min(zones.gap(a, b) for a in u.rects for b in v.rects), key)
+                     for key, v in units.items() if key != name]
+        assert not [d for d in distances if zones.CLOSED <= d[0] < zones.WALKWAY], name
+        print(name, "nearest", min(distances))
+    return units
+
+
+def hull(x, z, yaw):
+    # Convex plan of chassis, side control, four wheels, deck and rear ramp.
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return [(x+c*a+s*b, z-s*a+c*b) for a, b in
+            [(-.50, -1.8), (.50, -1.8), (.8, -1.3), (.8, 1.11),
+             (.6, 1.8), (-.6, 1.8), (-.8, 1.11), (-.8, -1.3)]]
+
+
+def separation(polygon, rect):
+    """Signed lower bound on plan separation using normals of both polygons."""
+    a, b, c, d = rect
+    def axes():
+        yield 1, 0
+        yield 0, 1
+        for (x, z), (l, m) in zip(polygon, polygon[1:]+polygon[:1]):
+            h = math.hypot(x-l, z-m)
+            yield (z-m)/h, (l-x)/h
+    def sep(u, v):
+        q = [u*x+v*z for x, z in polygon]
+        return max(min(a*u, b*u)+min(c*v, d*v)-max(q), min(q)-max(a*u, b*u)-max(c*v, d*v))
+    return max(sep(u, v) for u, v in axes())
+
+
+def drive(work, units):
+    # Folding the new cradles leaves the original stand in place. Compare
+    # the two direct approaches from the south with the old table datum.
+    old = zones.rect(base.TURN[0], base.TURN[2], 1.724, 1.724)
+    for name in ("cradle_rack", "heavy_part_rack"):
+        d = min(zones.gap(old, r) for r in units[name].rects)
+        print("Old table to", name, round(d, 3), "m, cradles folded or up")
+    # The trolley rolls clear into the aisle before the turn. Engines on both
+    # carts and the raised service bed stay west of the approach from parking.
+    obstacles = [(k, q) for k, unit in units.items() if k != "mobile_platform" for q in unit.rects]
+    obstacles += [("trolley", zones.rect(6.1, -2.6, 1.3, .9)),
+                  ("service bed and engines", (-1.6, 2.5, 14.9, 21.2))]
+    x, _, z = work["mobile_platform"]["parking"]
+    cross = 5.84-.63/math.tan(math.radians(12))
+    corner = 2.-1.25/math.tan(math.radians(15))
+    path = [(x, z, 0), (x, z, 90), (9.68, z, 90), (9.68, z, 0),
+            (9.68, 5.84, 0), (9.68, 5.84, 12), (9.05, cross, 12), (9.05, cross, 0),
+            (9.05, 2., 0), (9.05, 2., -15), (10.3, corner, -15), (10.3, corner, 0),
+            (10.3, .30, 0), (10.3, .30, 90), *lip.STOPS]
+    tight = (math.inf,)
+    for a, b in zip(path, path[1:]):
+        angle = math.radians(a[2])
+        dx, dz = b[0]-a[0], b[1]-a[1]
+        assert abs(dx*math.cos(angle)-dz*math.sin(angle)) < 1e-6
+        # Each segment is a straight drive or a stationary turn. Allow
+        # half the greatest distance a corner travels between samples.
+        travel = math.hypot(dx, dz)+2*math.radians(abs(a[2]-b[2]))
+        steps = math.ceil(travel/.01)
+        close = [(k, r) for k, r in obstacles if r[0] < max(a[0], b[0])+2.4 and
+                 r[1] > min(a[0], b[0])-2.4 and r[2] < max(a[1], b[1])+2.4 and r[3] > min(a[1], b[1])-2.4]
+        for i in range(steps+1):
+            at = tuple(x+(y-x)*i/steps for x, y in zip(a, b))
+            p = hull(*at)
+            for k, r in close:
+                if r[0]-2.4 < at[0] < r[1]+2.4 and r[2]-2.4 < at[1] < r[3]+2.4:
+                    tight = min(tight, (separation(p, r)-travel/(2*steps), k, at))
+    print("Platform", tight)
+    assert tight[0] > .04
+
+
+def bank(work, units):
+    # To reach the shared drawer even after parking, slide the table stop
+    # .50 m east. Walk south around the table to board at the east gate.
+    cabinet = work["parts_hall"]["fasteners"]
+    drawer, = [d for d in cabinet["drawers"] if d["family"] == "H-08025"]
+    x = (cabinet["x0"]+cabinet["x1"])/2+drawer["x"]
+    assert math.dist((x, 1.63, .3), (x, drawer["y"], cabinet["z1"])) < 2.35
+    obstacles = [(k, q) for k, u in units.items() if k != "mobile_platform" for q in u.rects]
+    obstacles += [("basket", zones.rect(7.5, .3, 3.6, 1.6)),
+                  ("frame", zones.KEEP_CLEAR["lifting_frame"])]
+    path = [(x, .30), (5.24, .30), (5.24, 3.39), (9.62, 3.39), (9.62, .30)]
+    gap = (math.inf,)
+    for a, b in zip(path, path[1:]):
+        swept = (min(a[0], b[0])-.26, max(a[0], b[0])+.26, min(a[1], b[1])-.26, max(a[1], b[1])+.26)
+        gap = min(gap, min((zones.gap(swept, q), k) for k, q in obstacles))
+    print("Bank via south", gap)
+    assert gap[0] > .04
+
+
+def carries(doc, units, homes):
+    # X east, yaw 0 looks south. Walk with the gripped box centred on the eye.
+    blocks = [(key, r) for key, u in units.items() if key != "mobile_platform" for r in u.rects]
+    blocks.append(("trolley", zones.rect(6.1, -2.6, 1.3, .9)))
+    for f in [*lip.HANDLING, "BP-276-left"]:
+        left = f == "BP-276-left"
+        f = f.removesuffix("-left")
+        profile = lip.HANDLING[f]
+        c = homes[f]
+        yaw = {"west": -90, "east": 90, "back": 180}[c["face"]]
+        size = doc["parts"][f.lower()]["collision_shapes"][0]["size"]
+        width, height, depth = (size[0], size[2], size[1]) if "rotation_degrees" in profile else size
+        reach = profile["distance"]+.65*max(0, width-.8, depth-.8)
+        z = (c["z0"]+c["z1"])/2 if yaw != 180 else c["z1"]+1.5
+        if f == "BP-266":
+            z += .15  # aim from the mouth side, clear of the rear bay
+        x = base.AISLE["cx"] if yaw != 180 else (c["x0"]+c["x1"])/2
+        if f == "BP-276":
+            yaw = -180  # turn toward the aisle centre
+        assert 1.63+height/2 < block.CARRY_CLEAR
+        gate = lip.STOPS[2 if left else 1 if f == "BP-276" else 0][0]+1.80
+        path = [(x, z, yaw), (x, z, 0), (22.325, z, 0), (22.325, -8.55, 0),
+                (21.72, -8.55, 0), (21.72, .07, 0),
+                (21.72, .07, -90), (21.72, .37, -90), (12.2, .37, -90),
+                (12.2, .30, -90), (gate+1.2, .30, -90)]
+        def held(x, z, angle):
+            s, c = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+            return zones.rect(x+reach*s, z+reach*c, width*abs(c)+depth*abs(s), width*abs(s)+depth*abs(c))
+        tight = (math.inf,)
+        for a, b in zip(path, path[1:]):
+            boxes = [(min(a[0], b[0])-.26, max(a[0], b[0])+.26,
+                      min(a[1], b[1])-.26, max(a[1], b[1])+.26)]
+            if a[2] == b[2]:
+                boxes.append(tuple(func(x, y) for func, x, y in
+                                   zip((min, max, min, max), held(*a), held(*b))))
+            else:
+                allowance = math.radians(.5)*math.hypot(reach+depth/2, width/2)
+                for angle in range(min(a[2], b[2]), max(a[2], b[2])+1):
+                    boxes.append(tuple(q+sign*allowance for q, sign in
+                                       zip(held(a[0], a[1], angle), (-1, 1, -1, 1))))
+            for name, r in blocks:
+                if r[1] < min(a[0], b[0])-2 or r[0] > max(a[0], b[0])+2:
+                    continue
+                tight = min(tight, (min(zones.gap(q, r) for q in boxes), name, a))
+        # The 1.592 m seal is wider than the rails. Pitch up at the
+        # ramp and hold above them. Test the other five between the rails.
+        if f == "BP-266":
+            angle = math.radians(48)
+            mid = 1.63+reach*math.sin(angle)
+            assert mid-height/2*math.cos(angle)-depth/2 > .45+1.10+.1
+            assert mid+height/2*math.cos(angle)+depth/2+.45 < block.CARRY_CLEAR
+        else:
+            assert width < 1.06
+        length = sum(math.dist(a[:2], b[:2]) for a, b in zip(path, path[1:]))
+        print(f, "to ramp approach %.2f m" % length, tight)
+        assert tight[0] > .04
+
+
+if __name__ == "__main__":
+    doc = json.loads((zones.ASSETS/"boosters/rest/booster-rest.json").read_text())
+    homes = inventory(doc)
+    layout, hip = zones.load()
+    units = overlay(layout, hip)
+    bank(layout["workshop"], units)
+    carries(doc, units, homes)
+    drive(layout["workshop"], units)
+    bell_flights.flights(layout, units, doc)
