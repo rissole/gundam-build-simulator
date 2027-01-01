@@ -32,6 +32,8 @@ var handles: Array[MeshInstance3D] = []
 var key: MeshInstance3D
 var ghost: Target
 var receiver: Transform3D
+var swap_solids: Array[Dictionary] = []
+var swap_proxy: Array[Dictionary] = []
 var raised := false:
 	get:return common.raised if common!=null else raised
 ## Quarter turns, measured from the last detent. The grip moves only
@@ -349,7 +351,39 @@ func _swap_error() -> String:
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	if game.model.items[upper_id].location!=game.part_defs[upper_id].location:return "Upper ring missing"
 	if game.model.items[lower_id].location!=game.part_defs[lower_id].location:return "Lower ring missing"
-	return _copy().shortage(bell_id)
+	var copy := _copy()
+	var missing: String = copy.shortage(bell_id)
+	return missing if not missing.is_empty() else _swap_clearance(copy)
+
+## The seated neck stays put. Build just the added solids, in their final
+## poses through the lip. Keep the open bore and the spaces between fittings.
+func _swap_clearance(copy: RefCounted) -> String:
+	if swap_solids.is_empty():
+		var definition: Dictionary = game.runtime.definition(bell_id)
+		for sid in definition.milestones.lipped:
+			if sid==definition.root_slot:continue
+			var slot: Dictionary = definition.slots[sid]
+			var part: Dictionary = game.model.definitions.parts[slot.accepts]
+			var profile: Array = slot.get("collision_shapes",part.get("collision_shapes",[]))
+			if profile.is_empty() and part.carry_class=="pocket":continue
+			var pose: Transform3D = game.runtime.local_slot_pose(bell_id,sid,false)
+			for entry in SolidHandling.authored_shapes(profile,game.source[slot.pose_source].mesh.get_aabb()):
+				swap_solids.append({"shape":entry.shape,"transform":pose*entry.transform})
+		swap_proxy = MotionSweep.coarse_proxy(swap_solids)
+	var neck: CollisionObject3D = game.assembly_node(bell_id)
+	var ignored: Array[RID] = hardware.duplicate()
+	ignored.append(neck.get_rid())
+	if not game.loose.is_empty():
+		for uid in copy.lying_stock(bell_id):
+			if game.loose.has(uid):ignored.append(game.loose[uid].get_rid())
+	var space := get_world_3d().direct_space_state
+	var at := neck.global_transform
+	if not swap_proxy.is_empty() and not swap_proxy.any(func(box):
+		return not MotionSweep.overlap(space,box.shape,at*box.transform,PhysicsLayers.ALL,ignored,.001).is_empty()):return ""
+	for entry in swap_solids:
+		var hit := MotionSweep.overlap(space,entry.shape,at*entry.transform,PhysicsLayers.ALL,ignored,.001)
+		if not hit.is_empty():return Refusal.STEP_BACK if hit.collider==game.player else Refusal.IN_THE_WAY
+	return ""
 
 func request(action: String) -> String:
 	var error := action_error(action)
