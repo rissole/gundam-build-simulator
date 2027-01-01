@@ -4,7 +4,10 @@ Run python3 -B design/game/workshop-upper-body/bell-interference.py.
 Boxes are (x0, x1, y0, y1, z0, z1) in world metres. A positive separation is
 a lower bound. Straight sweeps cover the same volume on the unretained return.
 """
+import argparse
 from collections import defaultdict
+from hashlib import sha256
+from struct import Struct
 from copy import deepcopy
 import importlib.util
 import json
@@ -21,6 +24,7 @@ import bell_flights
 import chest_racks
 import bell_lip_storage as lip
 import glb_io
+from foot_sources import quat_matrix
 import workshop_zones as zones
 
 
@@ -516,7 +520,257 @@ def yoke(T):
         yield "cheek", move(post, hub, (hub[0], 1.50, hub[2]))
 
 
-def turnover(layout, build, scene):
+def vectors(data, blob, index, fmt):
+    a = data["accessors"][index]
+    view = data["bufferViews"][a["bufferView"]]
+    start = view.get("byteOffset", 0)+a.get("byteOffset", 0)
+    row = Struct("<"+fmt)
+    step = view.get("byteStride", row.size)
+    return [row.unpack_from(blob, start+i*step) for i in range(a["count"])]
+
+
+class Attachment:
+    """Read the export, including each nested joint in its local rest basis."""
+    def __init__(self, folder):
+        meta = folder/"manifest.json"
+        self.data = json.loads(meta.read_bytes())
+        model = folder/self.data["asset"]
+        self.inputs = [(p, sha256(p.read_bytes()).hexdigest()) for p in (model, meta)]
+        print("Turnover SHA256", *[h for p, h in self.inputs])
+        data, blob = glb_io.read(model)
+        self.nodes = {n["name"]: n for n in data["nodes"]}
+        self.channels = self.data["nodes"]
+        assert self.nodes.keys() == self.channels.keys()
+        self.geometry = {}
+        for name, node in self.nodes.items():
+            assert not {"matrix", "scale"} & node.keys(), name
+            m = self.channels[name]
+            assert dist(node.get("translation", ZERO), m["local_position"]) < 1e-6, name
+            assert dist(node.get("rotation", (0,0,0,1)), m["local_xyzw"]) < 1e-6, name
+            for i in node.get("children", []):
+                assert self.channels[data["nodes"][i]["name"]]["parent"] == name
+            if "mesh" not in node:
+                continue
+            points, faces = [], []
+            for primitive in data["meshes"][node["mesh"]]["primitives"]:
+                i = primitive["indices"]
+                idx = vectors(data, blob, i, {5121:"B", 5123:"H", 5125:"I"}[data["accessors"][i]["componentType"]])
+                start = len(points)
+                faces.extend(tuple(v[0]+start for v in idx[j:j+3]) for j in range(0,len(idx),3))
+                points.extend(vectors(data, blob, primitive["attributes"]["POSITION"], "fff"))
+            assert len(faces) == m["triangles"]
+            self.geometry[name] = points, faces
+
+    def pose(self, angles, closed=0, axis=None):
+        yaw, rake, roll = angles
+        rotation = {"Roll": roll, "Slew": yaw, "Rake": rake,
+                    "Sector": (roll-180)/2, "Pinion": -3*yaw}
+        transform = {}
+
+        def frame(name):
+            if not name:
+                return rig.kit.I3, ZERO
+            if name in transform:
+                return transform[name]
+            channel = self.channels[name]
+            outer, origin = frame(channel["parent"])
+            node = self.nodes[name]
+            basis = rig.kit._mm(outer, quat_matrix(node.get("rotation", (0,0,0,1))))
+            at = plus(origin, rig.kit._mv(outer, node.get("translation", ZERO)))
+            if motion := channel.get("motion"):
+                axis = motion["axis_local"]
+                if motion["type"] == "metres":
+                    if closed >= motion["order"]:
+                        offset = [x*motion["travel"] for x in axis]
+                        at = plus(at, rig.kit._mv(basis, offset))
+                else:
+                    basis = rig.kit._mm(basis, rig.kit.turned(ZERO, axis, rotation[name])[0])
+            transform[name] = basis, at
+            return basis, at
+
+        points = {}
+        if axis is not None:
+            assert dist(rig.kit._mv(frame("Roll")[0], (0,1,0)), axis) < 1e-6
+        for name, (vertices, _) in self.geometry.items():
+            basis, at = frame(name)
+            points[name] = [plus(at, rig.kit._mv(basis, v)) for v in vertices]
+        return points, {name:frame(name)[1] for name in self.nodes}
+
+    def faces(self, name, points):
+        for triangle in self.geometry[name][1]:
+            yield tuple(points[name][i] for i in triangle)
+
+    def envelopes(self, poses):
+        # Jaw stages are pure translations. The convex box at the endpoints
+        # encloses a triangle throughout approach, spread, locking and release.
+        for name in self.geometry:
+            clouds = [p[name] for p in poses]
+            yield name, span(v for pts in clouds for v in pts)
+
+    def sweep(self, task, poses, scene, path):
+        # Whole-component bounds cross the hollow hoop and the open fork.
+        # Refine only close passes to the boxes of individual swept faces.
+        for name, bounds in self.envelopes(poses):
+            faces = None
+            for a, b in zip(path, path[1:]):
+                moving = move(bounds, a, b)
+                for key, q in scene:
+                    gap = clearance(moving, q)
+                    if gap > .2:
+                        continue
+                    if gap < .11:
+                        if faces is None:
+                            faces = [span(p[name][i] for p in poses for i in tri)
+                                     for tri in self.geometry[name][1]]
+                        obstacle = move(q, neg(a), neg(b))
+                        gap = min(clearance(f, obstacle) for f in faces)
+                    record(task, name, key, gap, a)
+
+
+def clearance(q, r):
+    return max(q[0]-r[1], r[0]-q[1], q[2]-r[3], r[2]-q[3], q[4]-r[5], r[4]-q[5])-MARGIN
+
+
+def sees(eye, target, obstacles):
+    """Clip an eye segment against each box on the crane deck."""
+    for name, q in obstacles:
+        if name == "rider":
+            continue
+        near, far = 0., 1.
+        for i, (x, end) in enumerate(zip(eye, target)):
+            lo, hi = q[2*i]-MARGIN, q[2*i+1]+MARGIN
+            if x == end:
+                if not lo <= x <= hi:
+                    break
+            else:
+                a, b = sorted(((lo-x)/(end-x), (hi-x)/(end-x)))
+                near, far = max(near, a), min(far, b)
+                if near > far:
+                    break
+        else:
+            raise AssertionError(("deck blocks view", name, target))
+
+
+def sector_arc(verts, hub, angle):
+    # In-plane extrema are either endpoints or intermediate quarter turns.
+    for x,y,z in verts:
+        dx, dy = x-hub[0], y-hub[1]
+        r = hypot(dx,dy)
+        stop = atan2(dy, dx)
+        start = stop+radians(angle)
+        for a in (start, stop, *(j*pi/2 for j in range(-4,3) if start < j*pi/2 < stop)):
+            yield hub[0]+r*cos(a), hub[1]+r*sin(a), z
+
+
+def column(attachment, points, name, x, z):
+    for (a,y,b), (c,u,d), (e,v,f) in attachment.faces(name, points):
+        k = (c-a)*(f-b)-(e-a)*(d-b)
+        if abs(k) < 1e-10:
+            continue
+        s, t = ((x-a)*(f-b)-(z-b)*(e-a))/k, ((c-a)*(z-b)-(x-a)*(d-b))/k
+        if min(s,t,1-s-t) >= -1e-8:
+            yield y+s*(u-y)+t*(v-y)
+
+
+def deck_surfaces():
+    # Visible floor and the inclined control housing at the east rail,
+    # in the attachment frame when the crane first reaches its pads.
+    yaw = zones.euler_basis([0,-90,0])
+    base = (2.60,.60,0)
+    yield "floor skin", rotate(move(mesh("Floor"), base), yaw)
+    panel = hook["ControlPanel"]
+    origin = plus(base, panel["translation"])
+    basis = quat_matrix(panel["rotation"])
+    for name in ("ControlPanel","MagnetBox","Magnets","Operate","UpperGantry"):
+        local = ZERO if name == "ControlPanel" else hook[name]["translation"]
+        yield name, rotate(move(rotate(move(mesh(name), local), basis), origin), yaw)
+
+
+def equipment(attachment, center, empty, dry, path):
+    """Check both the approaching deck and its position through the full roll."""
+    home = attachment.data["home_yaw_rake_roll_degrees"]
+    poses = [attachment.pose(home, step)[0] for step in range(4)]
+    points, nodes = attachment.pose(home)
+    for i in range(4):
+        assert dist(tuple(map(abs, nodes[f"Magnet_{i}"])), (.70,1.60,.35)) < 1e-6
+    # The keeper and jaw translations are linear in each stage. Check all
+    # their intermediate positions against the vertical deck sweep.
+    deck_parts = [(k, move(q, center)) for k,q in empty if k!="top rope"]
+    attachment.sweep("deck approach", poses, deck_parts, [ZERO, (0, -path, 0)])
+    pins = [nodes[f"Hand_{n}"] for n in (1,2,3)]
+    hub = nodes["Hub"]
+    # Section through the centre of the vertical strut and its bridge seat.
+    assert dist(nodes["Sector"], hub) < 1e-6
+    seat = sorted(column(attachment, points, "Bridge", hub[0], 1.59))
+    strut = sorted(column(attachment, points, "Hub", hub[0], 1.59))
+    assert seat[0] < strut[0] <= seat[1] < strut[1]
+    angles = attachment.data["target_yaw_rake_roll_degrees"]
+    a = min(v[2] for v in angles.values())
+    reach = 0.
+    for eye in ((0.,2.23,2.30), (0.,2.25,2.30)):
+        for i in range(93):
+            R = rig.rz((a-180)*.5*i/92)
+            for p in pins:
+                hand = plus(hub, rig.kit._mv(R, plus(p, neg(hub))))
+                reach = max(reach, dist(eye, hand))
+                sees(eye, hand, deck_parts)
+        sees(eye, (0,.8285,.85), deck_parts)
+        for i in range(4):
+            sees(eye, nodes[f"Lens_{i}"], deck_parts)
+            magnet = nodes[f"Magnet_{i}"]
+            if magnet[2] > 0:
+                sees(eye, magnet, deck_parts)
+    assert reach < 2.35
+    print(f"Rider hub {tuple(round(x,4) for x in hub)}, strut seats {(seat[1]-strut[0])*1000:.1f} mm, "
+          f"558 grip rays, throat, four lenses, "
+          f"two near magnets clear of deck. Farthest hand {reach:.4f} m")
+    # Exact radial envelopes about the stationary axes for the entire
+    # manoeuvre. Loaded and open positions are both included.
+    turning = []
+    for name, q in attachment.envelopes(poses):
+        verts = [p for phase in poses for p in phase[name]]
+        if name in ("Sector", "Pins"):
+            q = span(sector_arc(verts, hub, (a-180)*.5))
+        elif name in ("Slew", "Pinion"):
+            cx,_,cz = nodes[name]
+            r = hypot(cx,cz)+max(hypot(x-cx,z-cz) for x,y,z in verts)
+            q = (-r,r,*q[2:4],-r,r)
+        elif name not in ("Hub", "Bridge"):
+            r = max(hypot(*p) for p in verts)
+            assert r < 1.34, (name, r)
+            q = (-r,r)*3
+        turning.append((name, q))
+    # The bridge and hub remain fixed on the deck approach. Their exact
+    # face boxes above are tighter than their complete bounding boxes.
+    sweep("deck in turn", [(k,q) for k,q in turning if k not in ("Bridge","Hub")],
+          deck_parts, [ZERO,ZERO])
+    # The bell can only move transversely as its inclined axis sweeps
+    # vertically out of the open collar. Measure the inscribed flats.
+    fixed = {"Bridge","Hub","Pins","Sector","Pinion","Slew","Rake"}
+    inner = points.keys()-fixed
+    collar = min(radial([(x,z,y) for x,y,z in tri]) for k in inner
+                 for tri in attachment.faces(k, points))
+    floor_depth = max(y for k in inner for x,y,z in points[k])
+    for side, key in ((1, "Right"), (-1,"Left")):
+        orientation = rig.kit._mm(rig.kit.BOOSTER[side][0],
+                           rig.kit._mm(rig.rz(0 if side == 1 else 202.5), rig.kit.BELL[1][0]))
+        axis = rig.world(rig.kit._mv(orientation, rig.AXIS))
+        slope = hypot(axis[0],axis[2])/axis[1]
+        need = max(r+max(0,h+floor_depth)*slope for r,h in dry)
+        record(key+" withdrawal", "open collar flats", "dry bell", collar-need, ZERO)
+        # The non-rolling forks withdraw vertically. Bound their XZ distance
+        # from the inclined load at every height below its highest point.
+        placed, _ = attachment.pose(angles[key], axis=axis)
+        tilt = hypot(axis[0],axis[2])
+        top = max(h*axis[1]+r*tilt for r,h in dry)
+        extent = max(r+abs(h)*tilt for r,h in dry)
+        fork = min(radial([(x,z,y) for x,y,z in tri]) for k in fixed
+                   for tri in attachment.faces(k, placed) if min(y for x,y,z in tri) <= top+MARGIN)
+        record(key+" fork", "outer fork", "dry bell", fork-extent-MARGIN, ZERO)
+    return poses, turning
+
+
+def turnover(layout, build, scene, attachment=None):
     dry, sealed = set(), set()
     families = {rig.SEATS[uid]["family"] for page in build.values() for uid in page}
     for uid, mesh_faces in rig.scene(build, families):
@@ -542,15 +796,25 @@ def turnover(layout, build, scene):
     spec = dict(magnetic_points=dict(enumerate(feet)), rig_clearance=1.20)
     ride = dict(side=(0,0,1), offset=2.6, deck_y=-2.20, boarding_offset=[-.15,.035,2.])
     center, empty, attached = rigging(spec, ride, ZERO)
-    attached.extend([("bridge", box((0,1.54,0),(1.65,.12,.84))),
-                     ("sector", box((-.55,1.45,2.18),(.65,.65,.22)))])
+    if attachment:
+        for name, q in deck_surfaces():
+            empty.append((name, move(q, neg(center))))
+            attached.append((name, q))
     pickup = rig.kit.turned(ZERO,(1,0,0),180)[0]
-    up = attached+list(yoke(pickup))
     bare = ("dry bell", axial_bounds(dry, (0,-1,0)))
     # The empty hook comes to the bridge at the table. The frame is
     # already there. The lower face is in contact only with the table.
     start = boarding(work["crane"]["park"], ride, plus(home, center))
     sweep("yoke boarding", empty, obstacles, start[:102]+[plus(home,center)])
+    if attachment:
+        poses, turning = equipment(attachment, center, empty, dry, 7.5-home[1]-center[1])
+        up = attached
+    else:
+        print("No rig export. Checking provisional BP5 envelopes only.")
+        attached.extend([("bridge", box((0,1.54,0),(1.65,.12,.84))),
+                         ("sector", box((-.55,1.45,2.18),(.65,.65,.22)))])
+        up = attached+list(yoke(pickup))
+        turning = [("slewing arms", box((0,.75,0), (2.20,1.62,2.20)))]
     waiting = []
     for side, label in ((1,"right"), (-1,"left")):
         mouth, pivot = rig.cradle(side, sealed)
@@ -563,11 +827,16 @@ def turnover(layout, build, scene):
         # Any roll/slew/rake between the keyed frames is enclosed at y10.
         # The sphere is confined to the turn, the stiles use their real
         # rotated extents on either vertical leg. Reverse until retained.
-        fixed = attached+[("turn sphere", box(ZERO, (2.68,)*3)),
-                          ("slewing arms", box((0,.75,0), (2.20,1.62,2.20)))]
+        fixed = attached+turning+[("turn sphere", box(ZERO, (2.68,)*3))]
         crossed = [high, (pivot[0],10.,z), above]
-        down = attached+list(yoke(T))
+        down = attached if attachment else attached+list(yoke(T))
         swept = obstacles+waiting
+        if attachment:
+            target = attachment.data["target_yaw_rake_roll_degrees"][label.title()]
+            placed = [attachment.pose(target, i)[0] for i in range(4)]
+            attachment.sweep(label+" pickup", poses, swept, [home, high])
+            attachment.sweep(label+" descent", placed, swept, [above, pivot])
+            attachment.sweep(label+" empty", placed[:1], swept, [pivot, above])
         sweep(label+" pickup", up+[bare], swept, [home, high])
         sweep(label+" roll", fixed, swept, crossed, broad=False)
         sweep(label+" descent", down+[("turned bell", axial_bounds(dry, axis))], swept, [above, pivot])
@@ -577,6 +846,8 @@ def turnover(layout, build, scene):
         seated = (label+" waiting", move(axial_bounds(sealed, axis), mouth))
         sweep(label+" sealed", [seated], swept, [ZERO,ZERO])
         waiting.append(seated)
+        if attachment:
+            attachment.sweep(label+" home", poses[:1], obstacles+waiting, [high,home])
         sweep(label+" return", fixed, obstacles+waiting, crossed[::-1], broad=False)
         sweep(label+" home", up, obstacles+waiting, [high,home])
     return waiting
@@ -596,6 +867,11 @@ def report():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rig", type=Path, help="directory containing the exported turnover manifest and GLB")
+    args = parser.parse_args()
+    directory = args.rig or ROOT/"models/rigs/bell-turnover"
+    attachment = Attachment(directory) if args.rig or directory.exists() else None
     layout, hip = zones.load()
     scene = game_scene(layout, hip)
     pads = dict(stock())
@@ -603,6 +879,8 @@ if __name__ == "__main__":
     mobile(layout["workshop"]["mobile_platform"], scene)
     build = rig.inventory()
     guide_holes(build)
-    waiting = turnover(layout, build, scene)
+    waiting = turnover(layout, build, scene, attachment)
     flights(layout, scene, pads, waiting)
+    if attachment:
+        assert all(sha256(p.read_bytes()).hexdigest() == h for p,h in attachment.inputs), "rig changed during sweep"
     report()
