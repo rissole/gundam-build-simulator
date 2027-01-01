@@ -6,14 +6,14 @@ var unit := 1
 var BELL := "booster_bell_1"
 var UPPER := "BP-256__001"
 
-func configure() -> void:
-	if test_part("second") and not test_part("first"):
+func configure(second: bool) -> void:
+	if second:
 		unit = 2
 		BELL = "booster_bell_2"
 		UPPER = "BP-256__002"
 
 func run() -> void:
-	configure()
+	configure(test_part("second") and not test_part("first"))
 	if await begin("booster_bell_second" if unit==2 else "booster_bell"):
 		bind()
 		pace = 3

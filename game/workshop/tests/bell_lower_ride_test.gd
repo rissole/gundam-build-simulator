@@ -3,7 +3,7 @@ extends "res://tests/bell_ride_test.gd"
 var LOWER := "BP-267__001"
 
 func run() -> void:
-	configure()
+	configure(test_part("second") and not test_part("first"))
 	if unit==2:LOWER = "BP-267__002"
 	if await begin("booster_bell_mouth_second" if unit==2 else "booster_bell_mouth"):
 		bind()

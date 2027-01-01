@@ -14,7 +14,44 @@ The local author checks passed for both bell registries and the layout. Bed SHA-
 
 The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, the shared table 30, Swap 21, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. With a loose BP-258 on the platen a pin outside the roller path stopped the second turn. Lifting the stop let the same stroke finish. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
 
-Open timing warnings include the 77.8 s neck and upper ring case. Two second cue walks passed. Remaining cues and geometry are in progress. Coordinate independent review and CI through the board.
+At `5d5e8c57b` the final shelf levels are 0.21 and 1.05 m, leaving 33 mm above both BP-276 seals and keeping the 24 BP-274 ribs on the lower shelf. The layout SHA-256 is `a9c773c1e1ce83949c65fee6432ba777de9ee1c9d540894f4cee2b1838daa2bc`. The documented earlier sweep predates the 60 mm shelf adjustment. The updated shelf study is in `clearance2.log`. The repeated sweep in `interference2.log` matches the earlier result exactly. The coordinator confirmed 1,831 parts hall checks in `verification/regressions-20270101T233032.477944Z`. The repeated layout, pages, wording, axes and geometry tool checks passed 15, 15, 28, 3 and 27 tests in `verification/regressions-20270101T232703.372123Z`. The 77.4 s batch retains its warning. The bell recipe check covered 29 catalogue images. The leg and lettering recipes matched.
+
+The first two walks preceded the second deck passenger fix. The remaining cue walks used the revised deck. The second table test explicitly checks that the loose ring now stops travel. The live motion checks preceded the shelf change. Cue and geometry evidence uses supplied progress as indicated. After an initial runner contract failure the two ride tests now select their own unit. All 39 runner contract cases passed in `verification/regressions-20270101T233246.217658Z`. No old saves were converted. No remote jobs, interactive playtest or rendered review were performed here.
+
+### Input and staging evidence
+
+Each case used the registered runner, a temporary profile and one staged save. Movement between the named standing positions and the initial obstructions were supplied. The passes below cover player controls in isolation, outside the cue walks.
+
+| Case | Checks | Seconds | Evidence folder |
+| --- | --- | --- | --- |
+| stage_fixtures_turnover | 68 | 42.3 | cases-20270101T230918.988513Z |
+| bell_turnover_second_test | 77 | 76.3 | cases-20270101T232342.129522Z |
+| bell_seal_second_test | 35 | 52.3 | cases-20270101T231108.695955Z |
+| bell_swap_hand_test | 9 | 33.0 | cases-20270101T231108.695955Z |
+| bell_swap_test | 21 | 50.6 | cases-20270101T231317.937094Z |
+| engine_trips_test | 30 | 52.5 | cases-20270101T231317.937094Z |
+| bell_ride_second_test | 53 | 77.8 | cases-20270101T231317.937094Z |
+| bell_lower_ride_second_test | 26 | 42.8 | cases-20270101T231648.107728Z |
+| bell_table_second_test | 30 | 48.7 | cases-20270101T232342.129522Z |
+
+### Cue and geometry evidence
+
+Cue walks supply work between observations. “met” means a step was already satisfied when reached. A dash marks an inapplicable observation. Each chapter below includes only its own objective rows, excluding previews of the next chapter. The green column records ready placement checks. The live controls above cover movement and refusals separately.
+
+| Stage | Steps | Objectives | Saves loaded | Ready placements | Cue seconds | Geometry pages seen | Geometry warnings |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Second booster bell | 4 | 27 | 10 | 18 of 18 | 97.9 | pending | pending |
+| Second bell wall | 3 | 7 | 2 | 26 of 26 | 62.3 | pending | pending |
+| Second bell cooling tubes | 2 | 6 | 1 | 24 of 24 | 82.4 | pending | pending |
+| Second bell hoops | 3 | 9 | 1 | 24 of 24 | 61.4 | pending | pending |
+| Second lower bell ring | 2 | 10 | 8 | 3 of 3 | 74.3 | pending | pending |
+| Second bell coolant | 1 | 3 | 2 | 3 of 3 | 38.5 | pending | pending |
+| Second bell heat shield | 2 | 8 | 2 | 24 of 24 | 56.4 | pending | pending |
+| Second bell lip | 3 | 7 | 2 | 20 of 20 | 47.9 | pending | pending |
+
+Observed 77 objectives across 20 pages with 28 saved states loaded and 142 of 142 placements green. Geometry snapshots in `geometry/` visited 0 pages.
+
+Timing warnings remain open for batches over 60 s. Individual runs over 60 s include `bell_ride_second_test` 77.8 s, `cue_booster_bell_second` 97.9 s, `cue_booster_bell_wall_second` 62.3 s, `bell_turnover_second_test` 76.3 s, `cue_booster_bell_tubes_second` 82.4 s, `cue_booster_bell_hoops_second` 61.4 s, `cue_booster_bell_mouth_second` 74.3 s.
 
 ## New player text and step locations
 
@@ -88,6 +125,17 @@ Stage 155, `./play.command -- --stage=booster_bell_tubes_second`. New picker lin
 - STEP 1 OF 2 **Tube banks** opens at load. “Hook each bank onto the seal. Drive a screw through the foot.”
 - STEP 2 OF 2 **Finish the tubes**. “Fit the remaining banks and screw down each foot.”
 
+Cue walk in `cases-20270101T232621.923817Z/cue_booster_bell_tubes_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | h-08025 | lit | 4 of 4 |
+| 1.2 | fit | h-08025 | lit | 4 of 4 |
+| 1.3 | fit | h-08025 | lit | 4 of 4 |
+| 2.1 | fit | h-08025 | lit | 4 of 4 |
+| 2.2 | fit | h-08025 | lit | 4 of 4 |
+| 2.3 | fit | h-08025 | lit | 4 of 4 |
+
 ### Second bell hoops
 
 Stage 156, `./play.command -- --stage=booster_bell_hoops_second`. New picker line “Hang three hoops around the cooling tubes and bolt them shut.”
@@ -96,6 +144,20 @@ Stage 156, `./play.command -- --stage=booster_bell_hoops_second`. New picker lin
 - STEP 2 OF 3 **Middle hoop**. “Hang the middle hoop and bolt both ends together.”
 - STEP 3 OF 3 **Large hoop**. “Fit the large hoop and tighten both joints.”
 
+Cue walk in `cases-20270101T232621.923817Z/cue_booster_bell_hoops_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | bp-263, w-10, h-10050, n-10 | lit | 2 of 2 |
+| 1.2 | fit | n-10, w-10, h-10050 | lit | 3 of 3 |
+| 1.3 | fit | n-10 | lit | 3 of 3 |
+| 2.1 | fit | bp-264, w-10, h-10050, n-10 | lit | 2 of 2 |
+| 2.2 | fit | n-10, w-10, h-10050 | lit | 3 of 3 |
+| 2.3 | fit | n-10 | lit | 3 of 3 |
+| 3.1 | fit | bp-265, w-10, h-10050, n-10 | lit | 2 of 2 |
+| 3.2 | fit | n-10, w-10, h-10050 | lit | 3 of 3 |
+| 3.3 | fit | n-10 | lit | 3 of 3 |
+
 ### Second lower bell ring
 
 Stage 157, `./play.command -- --stage=booster_bell_mouth_second`. New picker line “Fit the seal over the tubes, land the lower ring and drive the wedges.”
@@ -103,11 +165,34 @@ Stage 157, `./play.command -- --stage=booster_bell_mouth_second`. New picker lin
 - STEP 1 OF 2 **Lower ring** opens at load. “Move the parts trolley clear. Fit the seal from the mobile platform, then land the ring.”
 - STEP 2 OF 2 **Wedges**. “Turn the rim to bring each tongue close. Tap a wedge out through each slot.”
 
+Cue walk in `cases-20270101T232851.934792Z/cue_booster_bell_mouth_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | bp-266 | lit | 1 of 1 |
+| 1.2 | home | - | met | - |
+| 1.3 | ride_call | - | service_crane ride:teleport | - |
+| 1.4 | ride_pickup | - | service_crane ride:operate | - |
+| 1.5 | ride_engage | - | service_crane ride:magnets | - |
+| 1.6 | ride_carry | - | service_crane ride:operate | - |
+| 1.7 | seat BP-267__002 | - | service_crane ride:operate | - |
+| 1.8 | ride_release | - | service_crane ride:magnets | - |
+| 2.1 | fit | bp-268 | lit | 2 of 2, platform 2 |
+| 2.2 | wedges | - | met | - |
+
 ### Second bell coolant
 
 Stage 158, `./play.command -- --stage=booster_bell_fill_second`. New picker line “Fill the cooling tubes and plug both ports.”
 
 - STEP 1 OF 1 **Coolant** opens at load. “Fit the relief valve. Hold the flask until the return runs clear, then fit both plugs.”
+
+Cue walk in `cases-20270101T232851.934792Z/cue_booster_bell_fill_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | bp-270 | lit | 1 of 1 |
+| 1.2 | fill | - | bell_table_2 turn:0, bell_table_2 turn:1, bell_table_2 turn:2, bell_table_2 turn:3, bell_table_2 rim:0, bell_table_2 rim:1, bell_table_2 rim:2, bell_table_2 rim:3 | - |
+| 1.3 | fit | bp-269 | lit | 2 of 2 |
 
 ### Second bell heat shield
 
@@ -116,6 +201,19 @@ Stage 159, `./play.command -- --stage=booster_bell_shield_second`. New picker li
 - STEP 1 OF 2 **Outer petals** opens at load. “Lower each outer petal. Feed a stud into the driver and turn the black grip.”
 - STEP 2 OF 2 **Inner petals**. “Overlap each pair of outer petals. Fit and turn the studs.”
 
+Cue walk in `cases-20270101T233051.570294Z/cue_booster_bell_shield_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | bp-273 | lit | 4 of 4 |
+| 1.2 | fit | bp-273 | lit | 4 of 4 |
+| 1.3 | fit | bp-273 | lit | 4 of 4 |
+| 1.4 | lock_outer | - | met | - |
+| 2.1 | fit | bp-273 | lit | 4 of 4 |
+| 2.2 | fit | bp-273 | lit | 4 of 4 |
+| 2.3 | fit | bp-273 | lit | 4 of 4 |
+| 2.4 | lock_inner | - | met | - |
+
 ### Second bell lip
 
 Stage 160, `./play.command -- --stage=booster_bell_lip_second`. New picker line “Hook the ribs onto the bell and screw down the lip.”
@@ -123,6 +221,18 @@ Stage 160, `./play.command -- --stage=booster_bell_lip_second`. New picker line 
 - STEP 1 OF 3 **Ribs** opens at load. “Hook each rib under the large hoop and rock the foot over the ring.”
 - STEP 2 OF 3 **Lip segments**. “Lower each segment over two ribs. Drive three screws through the access holes.”
 - STEP 3 OF 3 **Finish the lip**. “Fit the remaining segments and tighten each screw.”
+
+Cue walk in `cases-20270101T233051.570294Z/cue_booster_bell_lip_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | bp-274 | lit | 2 of 2 |
+| 2.1 | fit | h-08025 | lit | 3 of 3 |
+| 2.2 | fit | h-08025 | lit | 3 of 3 |
+| 2.3 | fit | h-08025 | lit | 3 of 3 |
+| 3.1 | fit | h-08025 | lit | 3 of 3 |
+| 3.2 | fit | h-08025 | lit | 3 of 3 |
+| 3.3 | fit | h-08025 | lit | 3 of 3 |
 
 ### Second bell turnover
 
