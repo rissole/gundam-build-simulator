@@ -18,17 +18,25 @@ TURN = [7.00, base.TURN[1], base.TURN[2]]
 CRADLES = (.06, 4.79, 1.20, 2.98)
 # Floor centre and yaw in degrees. The gate faces the walk from aisle nine.
 STOPS = [(x, .30, 90) for x in (TURN[0], 3.77, 1.08)]
+# Back out of the working stops before picking up a completed bell.
+TURNOVER_PARK = (10.30, .30, 90)
 
 
 def shelved(doc):
     """Extra shelf poses after base.shelved. Use the actual mesh for each rail."""
     # The seal is 2 mm wider than a P bay. Yaw its plane as well as leaning it.
-    # Reverse the flare of each petal and stand each lip on a cut end.
-    poses = {"BP-266": [84, 15, 0],
+    # Roll the seal and lip onto two points of their faceted lower edges.
+    # Lean the petals against the rear rail. Stand each lip on a cut end.
+    # The rib's foot and hook are offset. Roll their common tangent level
+    # before leaning back so both contact the deck on either side of the load.
+    poses = {"BP-266": [80.338, -53.018, -68.489],
              "BP-271": base.tipped([0, 75, 0], 164),
              "BP-272": base.tipped([0, 45, 0], 164),
-             "BP-275": [-66.754, 104.163, 74.642]}
-    out = core_storage.shelved(doc, BACK, {"BP-274", "BP-276"})
+             "BP-274": [-18, 0, 81.497254],
+             "BP-275": [-62.377, 174.812, 95.851]}
+    for family in ("BP-271", "BP-272"):
+        poses[family][1] -= 180
+    out = core_storage.shelved(doc, BACK, {"BP-276"})
     out.update({family: dict(rotation=rotation, lean=True) for family, rotation in poses.items()})
     for family, stands in out.items():
         if stands["lean"]:

@@ -134,4 +134,10 @@ def flights(layout, units, doc):
     earlier(layout)
     scene = list(scenery(layout["workshop"], units))
     rings(layout, units, doc, scene)
-    turnover(scene)
+    px, pz, yaw = lip.TURNOVER_PARK
+    platform = layout["workshop"]["mobile_platform"]
+    width, length = platform["size"]
+    assert yaw == 90
+    # Full lowered footprint. Keep the mobile platform there through
+    # both the loaded descent and the empty frame's vertical withdrawal.
+    turnover(scene+[("platform", zones.rect(px, pz, length, width), 0, platform["heights"][0]+1.10)])

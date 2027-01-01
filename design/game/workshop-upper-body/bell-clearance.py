@@ -17,6 +17,26 @@ import leg_engine_storage
 import workshop_zones as zones
 
 
+def supported(family, faces, points, basis, rail):
+    """Estimate the centre of mass for uniform density from signed tetrahedra."""
+    volumes = [sum(a[i]*(b[i-2]*c[i-1]-b[i-1]*c[i-2]) for i in range(3))
+               for a, b, c in faces]
+    volume = sum(volumes)
+    centre = [sum(v*(a[i]+b[i]+c[i]) for v, (a, b, c) in zip(volumes, faces))/(4*volume)
+              for i in range(3)]
+    x, _, z = [sum(a*b for a, b in zip(row, centre)) for row in basis]
+    # ShelfPart sits on the lowest mesh vertex, centred in depth.
+    y0 = min(p[1] for p in points)
+    deck = [(a, c) for a, b, c in points if b < y0+.0001]
+    xs, zs = zip(*deck)
+    middle = (min(p[2] for p in points)+max(p[2] for p in points))/2
+    # No lateral overhang past the contacts. A single vertex on the
+    # centreline is possible for the small annular seal.
+    assert min(xs)-.0001 <= x <= max(xs)+.0001, (family, "tips sideways")
+    assert middle+rail[1] < z < min(zs), (family, "leans off rail")
+    print(family, "centre behind deck contact mm", round((min(zs)-z)*1000, 2))
+
+
 def inventory(doc):
     pages = [p for p in doc["order"] if p["sub"] == "bell" and int(p["page"][1:]) >= 7]
     ids = [s for p in pages for s in p["slots"]]
@@ -34,23 +54,26 @@ def inventory(doc):
     # Number across and row pitch. Leaning pieces can share the depth of
     # their bounding boxes if the planes of adjacent sheets stay apart.
     stacks = {"BP-266": (1, .020), "BP-271": (3, .134), "BP-272": (3, .134),
-              "BP-274": (3, .025), "BP-275": (3, .100), "BP-276": (1, .190)}
+              "BP-274": (3, .030), "BP-275": (6, .270), "BP-276": (1, .190)}
     for f, pose in sorted(lip.shelved(doc).items()):
         col = homes[f]
         room = core_storage.KINDS[col["type"]][1][col["families"].index(f)][2:]
-        raw = {tuple(p) for face in leg_engine_storage.triangles(f, doc) for p in face}
-        points = [tuple(sum(x*y for x, y in zip(p, row)) for row in zones.euler_basis(pose["rotation"]))
-                  for p in raw]
+        faces = list(leg_engine_storage.triangles(f, doc))
+        raw = {tuple(p) for face in faces for p in face}
+        basis = zones.euler_basis(pose["rotation"])
+        points = [tuple(sum(x*y for x, y in zip(p, row)) for row in basis) for p in raw]
+        supported(f, faces, points, basis, pose["rail"])
         width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
         across, pitch = stacks[f]
-        if pitch <= depth:
-            # Parallel stock copies differ only along Z. Test separation
-            # on the normal to the thin axis of the unrotated sheet.
-            thin = min(range(3), key=lambda i: max(v[i] for v in raw)-min(v[i] for v in raw))
-            normal = [r[thin] for r in zones.euler_basis(pose["rotation"])]
-            extent = max(v[thin] for v in raw)-min(v[thin] for v in raw)
-            assert extent+.008 < pitch*abs(normal[2]), f
-        need = (across*width+(across-1)*.015, height, depth+(math.ceil(counts[f]/across)-1)*pitch)
+        # Lip segments stand on end in two rows of six. Adjacent leaning
+        # sheets can overlap in plan only if separated on their thin axis.
+        spacing = .110 if f == "BP-275" else width+.015
+        for axis, step, span in ((0, spacing, width), (2, pitch, depth)):
+            if step <= span:
+                extents = [max(src)-min(src) for src in zip(*raw)]
+                thin = extents.index(min(extents))
+                assert extents[thin]+.008 < step*abs(basis[axis][thin]), f
+        need = (width+(across-1)*spacing, height, depth+(math.ceil(counts[f]/across)-1)*pitch)
         free = min(v/1000-w for v, w in zip(room, need))
         assert free >= .020 and pose["rail"], (f, need, room)
         print(f, counts[f], "copies. Spare mm", round(free*1000))
@@ -133,7 +156,7 @@ def drive(work, units):
     path = [(x, z, 0), (x, z, 90), (9.68, z, 90), (9.68, z, 0),
             (9.68, 5.84, 0), (9.68, 5.84, 12), (9.05, cross, 12), (9.05, cross, 0),
             (9.05, 2., 0), (9.05, 2., -15), (10.3, corner, -15), (10.3, corner, 0),
-            (10.3, .30, 0), (10.3, .30, 90), *lip.STOPS]
+            (10.3, .30, 0), lip.TURNOVER_PARK, *lip.STOPS]
     tight = (math.inf,)
     for a, b in zip(path, path[1:]):
         angle = math.radians(a[2])
