@@ -464,7 +464,7 @@ STAGED.update({name: group[0] for name, group in TRIPS.items()})
 # Each section gets its own workshop and command line.
 PARTS = {
     'crane_controls_test': ('foot', 'hatch'),
-    'deep_aisles_input_test': ('west', 'middle', 'east', 'bells', 'wall'),
+    'deep_aisles_input_test': ('west', 'middle', 'east', 'bells', 'wall', 'hoops'),
 }
 
 SECTIONS = {}
@@ -478,5 +478,6 @@ for source, labels in {**PARTS, **legs.PARTS, **chest.PARTS, **head.PARTS, **cor
         if source in FULL_MESHES:
             FULL_MESHES += (name,)
 STAGED["crane_controls_hatch_test"] = "hatch_frame"
+STAGED["deep_aisles_input_hoops_test"] = "booster_bell_hoops"
 STAGED["chamber_turnover_rings_test"] = "booster_over"
 STAGED["hip_rig_cue_waist_test"] = "hip_waist"
