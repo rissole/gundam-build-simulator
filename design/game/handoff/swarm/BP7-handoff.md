@@ -87,3 +87,9 @@ Local proof against `c201e49d5` in `cue9a.log` (66.3 s) and `cue11a.log` (80.6 s
 | Lip 3.1 | BP-275, H-08025 | 3/3 |
 | Lip 3.2 | BP-275, H-08025 | 3/3 |
 | Lip 3.3 | BP-275, H-08025 | 3/3, separate early choice verified |
+
+## Review fixes
+
+`67da61e62` names the single lower seal in the picker. A stable routine run passed 107 placement guidance, 616 objective, 1,652 walk and 79 completion assertions in `verification/regressions-20270101T223417.392756Z`. The earlier run had changed page test inputs and was discarded.
+
+The first review caught a strike accepted after letting go of the rim but before reaching the detent. Bell hand tools now refuse while the table turns, including a roller halted by a physical stop. `reverse1.log` passed 36 checks with a 79.7 s warning. A real short drag and a temporary roller stop each refused the mallet request. Clearing the roller let the table return. Three strikes with E drove the wedge and the complete stop reloaded. Next verify the changed geometry on the same inputs.
