@@ -22,6 +22,7 @@ REG = json.loads((GAME / "assets/boosters/rest/booster-rest.json").read_text())
 SEATS = REG["sources"]
 BED = (2.425, .800, 2.085)
 AXIS = (0, 0, 1)
+ROLLERS = {1: (30, 140, 240), -1: (40, 150, 300)}
 ORIGIN = (0, 0, 0)
 
 
@@ -102,7 +103,7 @@ def contacts(build):
         assert not list(box(faces, 825, 910, 16, 1762.005, 1794.995)), a
         check_plane(faces, 848, 851, 16, 1762)
         check_plane(faces, 848, 851, 16, 1795)
-    for a in (45, 163, 287):
+    for a in (*ROLLERS[1], *ROLLERS[-1]):
         faces = list(cut(wall, a, 16))
         check_plane(faces, 799, 801, 1, 1825)
         # A captive latch hooks over the narrow inside flange.
@@ -116,7 +117,7 @@ def contacts(build):
         faces = list(cut(through_b9, a, 10))
         for lo, hi in ((752, 754.995), (761.205, 769.2)):
             assert not list(box(faces, lo, hi, 10, 1760, 1768)), a
-    print("Four pickup faces, eight opposed jaw faces, three roller and three latch seats, twelve stud clamps")
+    print("Four pickup faces, eight opposed jaw faces, six roller and six latch seats, twelve stud clamps")
 
 
 def track(build):
@@ -147,7 +148,8 @@ def track(build):
     missing = {i for i in range(count)
                if not all(hits(*bearing(r, i/20)[:2]) for r in (799, 800, 801))}
     assert all(abs((i/20 + 37.5) % 60 - 30) <= .051 for i in missing), sorted(missing)[:12]
-    losses = max(sum((a*20-i) % count in missing for a in (45, 163, 287)) for i in range(count))
+    losses = max(sum((a*20-i) % count in missing for a in angles)
+                 for i in range(count) for angles in ROLLERS.values())
     assert losses <= 1
     print(f"{count} angles on roller track, {len(missing)} seam samples, "
           f"at most {losses} roller centreline over a seam at once")
@@ -169,7 +171,7 @@ def bearing(r, angle):
     return r*cos(radians(angle)), r*sin(radians(angle)), 0
 
 
-def cradle(side):
+def cradle(side, cloud):
     # Use actual machined screw-ring coordinates, including the left wedge.
     B = kit.BOOSTER[side][0]
     neck = kit.to_robot(kit.BELL[1][1], side)
@@ -190,9 +192,49 @@ def cradle(side):
     assert low > .67
     print("Mouth, pivot, seal", [tuple(round(v, 5) for v in waiting((0, 0, z)))
                                  for z in (-1.53, -.655, .2398)])
-    for a in (45, 163, 287):
+    axis = world(kit._mv(T, AXIS))
+    # For an arbitrary turn about the bell axis each vertex lies on a
+    # circle. Project each circle onto the three workshop axes. Add the
+    # free seal extension before taking extrema. Fixed spreader fingers
+    # descend only after both turnover collars leave.
+    bounds = []
+    for o, c in zip(mouth, axis):
+        s = (1-c*c)**.5
+        bounds.append((min(o+d*c-r*s for r, d in cloud), max(o+d*c+r*s for r, d in cloud)))
+    print("Flight bounds", [tuple(round(x, 5) for x in span) for span in bounds])
+    assert BED[0]-2.205 < bounds[0][0] and bounds[0][1] < BED[0]+2.205
+    assert BED[2]-.865 < bounds[2][0] and bounds[2][1] < BED[2]+.865
+    assert bounds[1][1] < 2.62 and bounds[1][1]-(.56-.59871) < 2.87
+    gap = float("inf")
+    for x in (-.67, .67):
+        for z in (-.62, .62):
+            x0 = BED[0]+side*1.345+x
+            z0 = BED[2]+z
+            assert .64 < abs(x0-BED[0]) < 2.18 and 2.02 < z0-datum[2] < 3.51
+            a, b = x0-mouth[0], z0-mouth[2]
+            length = hypot(a, b)
+            walk = (a*axis[0]+b*axis[2])/length
+            # A separating plane normal to this spoke bounds the entire
+            # finger cylinder against every face, including retraction.
+            gap = min(gap, length-.020-max(r+d*walk for r, d in cloud))
+    print(f"Minimum pickup finger clearance {gap*1000:.2f} mm")
+    assert gap > 0
+    print("Slide vector mm", tuple(round(-200*v, 3) for v in axis))
+    peak = 0.
+    for a in ROLLERS[side]:
         foot = waiting(plus(bearing(.8, a), (0, 0, -1.53)))
-        assert foot[1]-.080 > .57
+        assert foot[1]-.080 > .620
+        peak = max(peak, foot[1])
+        # Allow each 80 mm roller and its stanchion 45 mm in plan.
+        # The upper saddle slides along the bell axis after landing.
+        for travel in (0, -.20):
+            p = plus(foot, world(kit._mv(T, (0, 0, travel))))
+            assert .665 < abs(p[0]-BED[0]) < 2.155
+            assert 2.045 < p[2]-datum[2] < 3.485
+            # The saddle base is .56 to .62 when on its stands. Its
+            # travel after landing leaves room for the locked arm feet.
+            assert .59871+travel*axis[1] > .39
+            assert p[1]-.080-(.56-.59871) > .46
         print("  Roller", a, tuple(round(v, 4) for v in foot))
     for j in range(91):
         rise = chamber.climb(j) - chamber.LOW
@@ -203,6 +245,11 @@ def cradle(side):
             from_seat = plus(waiting(kit._mv(rz(j), pos)), world(kit._mv(T, (0, 0, rise))))
             track = plus(bearing(.4665, a+j-90), (0, 0, chamber.climb(j)))
             assert dist(from_seat, plus(datum, world(plus(neck, kit._mv(R, track))))) < 1e-8
+    # Retract the dogs to the roller plane before lowering the empty
+    # saddle. Allow 5 mm for tread offset, spring rebound and tolerances.
+    gap = bounds[1][0]+.10*axis[1] - (peak-.20*axis[1]+.005)
+    print("Minimum clearance below finished bell", round(gap, 4))
+    assert gap >= .12
     return mouth, pivot
 
 
@@ -235,16 +282,16 @@ def hip_feet(W):
             if s["id"] in ("gantry_arm_l", "gantry_arm_r")}
     for name, x in (("gantry_arm_l", .545), ("gantry_arm_r", 4.305)):
         lo, hi = arms[name]
-        for z in (1.28, 2.90):
-            a, b, c = plus((x, .480, z), shift)
+        for z in (1.60, 2.80):
+            a, b, c = plus((x, .560, z), shift)
             assert lo[0] <= a-.16 and a+.16 <= hi[0]
             assert lo[2] <= c-.11 and c+.11 <= hi[2]
-            assert abs((b-hi[1])-.51871) < .00001
+            assert abs((b-hi[1])-.59871) < .00001
             assert abs((hi[0]-lo[0])-.44) < .00001 and abs((hi[1]-lo[1])-.32) < .00001
             print(name, "foot", tuple(round(v, 5) for v in (a, hi[1], c)))
 
 
-def layout():
+def layout(build):
     layout, hip = zones.load()
     W = layout["workshop"]
     hip_feet(W)
@@ -261,9 +308,12 @@ def layout():
     parking = min(zones.gap(span, q) for span in (pair, table) for q in stops)
     closest = min((zones.gap(pair, q), name) for name, unit in units.items()
                   if name != "chamber_bed" for q in unit.rects)
-    assert 0 < closest[0] < .05 and parking > 0
+    assert closest[0] > 0 and parking > 0
     print("Closest other footprint", closest, "minimum platform gap to work", round(parking, 3))
-    right, left = (cradle(s) for s in (1, -1))
+    all_parts = {SEATS[u]["family"] for group in build.values() for u in group}
+    cloud = {(hypot(x, z), y+1.53+(.006 if uid.startswith("BP-276") else 0.))
+             for uid, tris in scene(build, all_parts) for x, y, z in {p for f in tris for p in f}}
+    right, left = (cradle(s, cloud) for s in (1, -1))
     for mouth, pivot in (right, left):
         assert pair[0] < mouth[0]-.862 and mouth[0]+.862 < pair[1]
         assert pair[2] < mouth[2]-.862 and mouth[2]+.862 < pair[3]
@@ -280,4 +330,4 @@ if __name__ == "__main__":
     contacts(pages)
     track(pages)
     withdrawal(pages)
-    layout()
+    layout(pages)
