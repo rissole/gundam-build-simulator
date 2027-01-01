@@ -3,17 +3,24 @@ extends "res://tests/kit/rig_input_section.gd"
 ## plate ring lies and a physical stop in one roller's path are supplied.
 const Refusal = preload("res://scripts/refusal.gd")
 const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
-const BELL := "booster_bell_1"
-const UPPER := "BP-256__001"
+var BELL := "booster_bell_1"
+var UPPER := "BP-256__001"
 var table: Node
+var platen: Node
+var unit := 1
 
 func run() -> void:
-	if not await begin("booster_bell"):finish("BELL_TABLE");return
-	table = game.equipment.get_equipment("bell_table")
+	if test_part("second") and not test_part("first"):
+		unit = 2
+		BELL = "booster_bell_2"
+		UPPER = "BP-256__002"
+	if not await begin("booster_bell_second" if unit==2 else "booster_bell"):finish("BELL_TABLE");return
+	platen = game.equipment.get_equipment("bell_table")
+	table = game.equipment.get_equipment("bell_table_2") if unit==2 else platen
 	expect(table.raised and table.home() and table.controls().is_empty(),"The empty table cannot turn")
-	expect(table.carries(table.deck),"The deck is a riding surface")
-	expect(not table.placement_error(BELL,"BP-252__001").is_empty(),"No roller work on the rack")
-	var error: String = stages._transfer("bell_neck_1")
+	expect(platen.carries(table.deck),"The deck is a riding surface")
+	expect(not table.placement_error(BELL,"BP-252__005" if unit==2 else "BP-252__001").is_empty(),"No roller work on the rack")
+	var error: String = stages._transfer("bell_neck_%d"%unit)
 	expect(error.is_empty(),"Supply the neck trip "+error)
 	if not error.is_empty():finish("BELL_TABLE");return
 	expect(table.action_error("turn:0") == "Release the magnets","Magnets lock the rim")
@@ -40,7 +47,7 @@ func run() -> void:
 	await frames(2)
 	expect(not table.action_error("turn:0").is_empty(),"Let the grip reach the next stop before taking another")
 	expect(table.moving and not table.placement_error(BELL,UPPER).is_empty(),"No insertion during the stroke")
-	expect(game.equipment.save_capture().bell_table.index==0,"A save in motion uses the last detent")
+	expect(game.equipment.save_capture()[table.equipment_id].index==0,"A save in motion uses the last detent")
 	await frames(50)
 	expect(not table.moving and table.index==1,"The rim catches at a quarter turn "+table.blocked_reason)
 	expect(bell.global_position.is_equal_approx(seated.origin) and bell.global_basis.is_equal_approx(Basis(Vector3.UP,PI/2)*seated.basis),"The whole bell turns on its axis")
@@ -53,7 +60,7 @@ func run() -> void:
 		expect(bell.global_transform.is_equal_approx(seated),"The exported seat is exact again")
 		var guide: Node = game.manual_control_guidance
 		expect(not table.ghost.visible and guide.machine==game.equipment.get_equipment("service_crane")
-			and guide.objective.get("task")=="bell_upper_1","At home the marker leaves the table for the upper trip")
+			and guide.objective.get("task")=="bell_upper_%d"%unit,"At home the marker leaves the table for the upper trip")
 	finish("BELL_TABLE")
 
 func _check_home_cue(point: Vector3) -> void:
@@ -83,10 +90,10 @@ func _blocked_return(point: Vector3) -> void:
 	var height: float = .002-SolidHandling.bounds(ring).position.y
 	ring.global_transform = Transform3D(Basis.IDENTITY,table.global_position+Vector3(0,height,-.022))
 	await frames(25)
-	expect(game.equipment.loose_passengers(table).has(ring),"The loose plate ring settles on the deck")
+	expect(game.equipment.loose_passengers(platen).has(ring),"The loose plate ring settles on the deck")
 	var start := ring.global_transform
 	var carried: Transform3D = table.deck.global_transform.affine_inverse()*start
-	var stop := _roller_stop()
+	var stop := _cargo_stop(start.origin.y) if unit==2 else _roller_stop()
 	await frames(2)
 	driver.look(point)
 	expect(game.target.get("controller")==table and table.blocked_reason.is_empty(),"The front grip is clear with the stop ahead")
@@ -110,8 +117,21 @@ func _blocked_return(point: Vector3) -> void:
 
 func _riding(ring: WorkshopPart, carried: Transform3D) -> bool:
 	var expected: Transform3D = table.deck.global_transform*carried
-	return game.model.items[ring.uid].location=="loose" and game.equipment.loose_passengers(table).has(ring) \
+	return game.model.items[ring.uid].location=="loose" and game.equipment.loose_passengers(platen).has(ring) \
 		and ring.global_position.distance_to(expected.origin)<.001 and ring.global_basis.x.distance_to(expected.basis.x)<.001
+
+## This pin reaches only the loose, eccentric ring. The fitted rollers run further in
+## and above its height.
+func _cargo_stop(height: float) -> StaticBody3D:
+	var stop := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var pin := SphereShape3D.new()
+	pin.radius = .003
+	shape.shape = pin
+	stop.add_child(shape)
+	game.add_child(stop)
+	stop.global_position = Vector3(table.global_position.x+.569,height,table.global_position.z)
+	return stop
 
 ## A fixed pin on the roller centreline, clear of the round neck and
 ## the loose plate ring below. The roller reaches it only after release.

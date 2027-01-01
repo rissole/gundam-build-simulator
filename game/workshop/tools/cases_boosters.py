@@ -201,6 +201,7 @@ CUE_WALKS = {
 # Each section gets its own workshop and command line.
 PARTS = {
     'bell_swap_test': ('swap', 'hand'),
+    'bell_table_test': ('first', 'second'),
     'bell_ride_test': ('first', 'second'),
     'bell_lower_ride_test': ('first', 'second'),
     'bell_turnover_test': ('first', 'second'),

@@ -413,6 +413,7 @@ def aisle_furniture(hall):
         "FA-101": [.24, 1.11], "PV-511": [.21, .74],
         "PV-521-L": [.21, 1.30], "PV-521-R": [.21, 1.30],
         "PV-540": [.33, 1.13], "PV-550": [.33, 1.13],
+        "BP-276": [.21, 1.05],
     }
     # Widen the rail deck into its neighbour. Keep the rail tips at
     # their authored position and the backs on the original 800 pitch.

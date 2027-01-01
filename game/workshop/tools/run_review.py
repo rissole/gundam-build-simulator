@@ -667,6 +667,8 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     if aid == "booster_bell_2":
         if "booster_bell_turn_second" in stages:
             return ROUTINE + ("bell_seal_second_test" if fits or "lap" in commands else "bell_turnover_second_test")
+        if "home" in commands and "booster_bell_second" in stages:
+            return ROUTINE + "bell_table_second_test bell_ride_second_test"
         if "swap" in commands:
             return ROUTINE + "bell_swap_test bell_swap_hand_test"
         if "service_crane" in machines:

@@ -157,7 +157,7 @@ def pickups(work, homes):
     for family, setback in lip.SETBACK.items():
         col = homes[family]
         kind = col["type"]
-        levels = hall["furniture"]["shelves"][kind]
+        levels = col.get("levels", hall["furniture"]["shelves"][kind])
         level = levels[col["families"].index(family)]
         width = col["x1"]-col["x0"] if col["face"] == "back" else col["z1"]-col["z0"]
         assert hall["furniture"]["forward"][family] == -setback

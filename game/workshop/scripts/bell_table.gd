@@ -307,7 +307,9 @@ func _sweep(next: float) -> String:
 	var shapes: Array[Dictionary] = []
 	hangers.sweep(shapes)
 	var from := deck.global_transform
-	for member in [game.assembly_node(bell_id)]+passengers():
+	# Cargo and the rider belong to the single physical table.
+	var platen: Node = common if common!=null else self
+	for member in [game.assembly_node(bell_id)]+platen.passengers():
 		MotionSweep.collect_rids(member,ignored)
 		MotionSweep.collect_shapes(member,from.affine_inverse(),shapes)
 	var angle := (next-offset)*QUARTER

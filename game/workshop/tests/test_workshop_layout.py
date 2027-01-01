@@ -181,6 +181,31 @@ class LayoutCheck(unittest.TestCase):
         for row, expected in zip(basis, quat_matrix(seat["rotation"])):
             self.assertLess(math.dist(row, expected), 1e-6)
 
+    def test_bell_seal_shelf(self):
+        # Use the installed decks and cap. The nominal L shelf dimensions
+        # give the top deck 60 mm more room than the fitted bay.
+        hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
+        bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
+        bay, = [c for c in hall["columns"] if "BP-276" in c["families"]]
+        levels = bay.get("levels", hall["furniture"]["shelves"][bay["type"]])
+        for family, across, pitch in (("BP-274", 3, .030), ("BP-276", 1, .190)):
+            row = bay["families"].index(family)
+            ceiling = levels[row+1]-.06 if row+1 < len(levels) else 1.95
+            rotation = workshop_zones.euler_basis(hall["rotations"][family])
+            points = {tuple(p) for face in leg_engine_storage.triangles(family, bell) for p in face}
+            drawn = [tuple(sum(a*b for a, b in zip(axis, p)) for axis in rotation) for p in points]
+            width, height, depth = (max(axis)-min(axis) for axis in zip(*drawn))
+            self.assertLess(levels[row]+height, ceiling, family)
+            copies = sum(item["part_id"] == family and item["location"] == "bin" for item in bell["items"])
+            self.assertGreater(copies, 0)
+            if family == "BP-276":
+                self.assertEqual(copies, len(bell["parents"]))
+            rear = hall["furniture"]["forward"].get(family, 0)
+            self.assertLess(width*across+(across-1)*.015, bay["x1"]-bay["x0"]-.01, family)
+            self.assertLess(depth, pitch, family)
+            self.assertGreater(rear-depth/2, -.288, family)
+            self.assertLess(rear+depth/2+pitch*(math.ceil(copies/across)-1), .25, family)
+
     def test_nested_wall_stock(self):
         hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
         bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())

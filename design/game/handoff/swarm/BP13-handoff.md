@@ -12,9 +12,9 @@ Verification in `game/workshop/verification/BP13/`. The isolated setup `seed.py`
 
 The local author checks passed for both bell registries and the layout. Bed SHA-256 `ab1564e2980febeecca6797eebf21c964a9bc62d2f7a325144bdd2dbb204097e`. Data and text evidence in `verification/regressions-20270101T230635.526704Z` covers 15 page, 28 review, 14 layout and 2 launcher tests. Workshop geometry in `verification/bp13-route/`.
 
-The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, Swap 21, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
+The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, the shared table 30, Swap 21, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. With a loose BP-258 on the platen a pin outside the roller path stopped the second turn. Lifting the stop let the same stroke finish. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
 
-Open timing warnings include the 77.8 s neck and upper ring case. The nine second cue walks and stage geometry checks are in progress. Coordinate independent review and CI through the board.
+Open timing warnings include the 77.8 s neck and upper ring case. Two second cue walks passed. Remaining cues and geometry are in progress. Coordinate independent review and CI through the board.
 
 ## New player text and step locations
 
@@ -29,6 +29,38 @@ Stage 153, `./play.command -- --stage=booster_bell_second`. New picker line “L
 - STEP 3 OF 4 **Upper ring**. “Lay the seal in the groove. Take the crane and lower the upper ring. Drive all twelve screws.”
 - STEP 4 OF 4 **Tube plate**. “Fit both coolant seals and the tube plate. Tap in the dowel, snap the plate ring into place and lay the tube seal.”
 
+Cue walk in `cases-20270101T231827.617068Z/cue_booster_bell_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | ride_call | - | service_crane ride:teleport | - |
+| 1.2 | ride_pickup | - | service_crane ride:operate | - |
+| 1.3 | ride_engage | - | service_crane ride:magnets | - |
+| 1.4 | ride_carry | - | service_crane ride:operate | - |
+| 1.5 | ride_land | - | service_crane ride:operate | - |
+| 1.6 | ride_release | - | service_crane ride:magnets | - |
+| 2.1 | fit or swap | bp-252 | lit | 2 of 2 |
+| 2.2 | eyes | - | met | - |
+| 2.3 | fit | bp-253, bp-254, r-16 | lit | 2 of 2 |
+| 2.4 | fit | bp-254, r-16 | lit | 2 of 2 |
+| 2.5 | fit | r-16 | lit | 2 of 2 |
+| 2.6 | fit | bp-255 | lit | 1 of 1 |
+| 3.1 | fit | or-898 | lit | 1 of 1 |
+| 3.2 | home | - | met | - |
+| 3.3 | ride_call | - | service_crane ride:teleport | - |
+| 3.4 | ride_pickup | - | service_crane ride:operate | - |
+| 3.5 | ride_engage | - | service_crane ride:magnets | - |
+| 3.6 | ride_carry | - | service_crane ride:operate | - |
+| 3.7 | seat BP-256__002 | - | service_crane ride:operate | - |
+| 3.8 | ride_release | - | service_crane ride:magnets | - |
+| 3.9 | fit | h-12035 | lit | 2 of 2 |
+| 4.1 | fit | or-1050, d-08020 | lit | 2 of 2 |
+| 4.2 | fit | bp-257, d-08020 | lit | 1 of 1 |
+| 4.3 | fit | d-08020 | lit | 1 of 1 |
+| 4.4 | plate_pin | - | met | - |
+| 4.5 | fit | bp-258 | lit | 1 of 1 |
+| 4.6 | fit | bp-261 | lit | 1 of 1 |
+
 ### Second bell wall
 
 Stage 154, `./play.command -- --stage=booster_bell_wall_second`. New picker line “Fit opposite wall panels and clip the seams together.”
@@ -36,6 +68,18 @@ Stage 154, `./play.command -- --stage=booster_bell_wall_second`. New picker line
 - STEP 1 OF 3 **Wall panels** opens at load. “Stand each panel in the ring. Feed a screw into the driver over the rim.”
 - STEP 2 OF 3 **Close the wall**. “Fit the remaining panels and screw down each foot.”
 - STEP 3 OF 3 **Seams**. “Snap a strip over each pair of folded edges.”
+
+Cue walk in `cases-20270101T231827.617068Z/cue_booster_bell_wall_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | fit | h-08016 | lit | 4 of 4 |
+| 1.2 | fit | h-08016 | lit | 4 of 4 |
+| 1.3 | fit | h-08016 | lit | 4 of 4 |
+| 2.1 | fit | h-08016 | lit | 4 of 4 |
+| 2.2 | fit | h-08016 | lit | 4 of 4 |
+| 2.3 | fit | h-08016 | lit | 4 of 4 |
+| 3.1 | fit | bp-260 | lit | 2 of 2 |
 
 ### Second bell cooling tubes
 
