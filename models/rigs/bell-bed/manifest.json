@@ -1,0 +1,3194 @@
+{
+  "asset": "bell-bed.glb",
+  "units": "metres",
+  "basis": "workshop, X east, Y up, Z south",
+  "rest": "Raised, both saddles pinned and loaded, dogs locked, brakes engaged.",
+  "motion": "Add local translations in the rest basis. Postmultiply local rotations. Use fractions of the named states, separately for R and L after landing.",
+  "nodes": {
+    "Foundation": {
+      "parent": null,
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Jacks_N": {
+      "parent": "Foundation",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 480,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Jacks_S": {
+      "parent": "Foundation",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 480,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Lift": {
+      "parent": "Foundation",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 3944,
+      "translate": {
+        "park": [
+          -0.0,
+          -0.9,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_N1": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.20666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Keys_N": {
+      "parent": "Bar_N1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "unpin": [
+          -0.0,
+          -0.019,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_N2": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.41333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_N3": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 288,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.62
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "BarPins": {
+      "parent": "Bar_N3",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 528,
+      "translate": {
+        "unpin": [
+          -0.0,
+          -0.0,
+          -0.028
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_S1": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.20666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Keys_S": {
+      "parent": "Bar_S1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "unpin": [
+          -0.0,
+          -0.019,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_S2": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.41333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Bar_S3": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 288,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.62
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Crossbar": {
+      "parent": "Lift",
+      "local_position": [
+        2.25200009,
+        0.602,
+        2.88599992
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "translate": {
+        "collapse": [
+          -0.3,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        2.25200009,
+        0.602,
+        2.88599992
+      ]
+    },
+    "PullGrabHandle": {
+      "parent": "Crossbar",
+      "local_position": [
+        0.0,
+        0.00700003,
+        0.0
+      ],
+      "local_xyzw": [
+        -0.7071068286895752,
+        0,
+        0,
+        0.7071068286895752
+      ],
+      "triangles": 536,
+      "glb_origin": [
+        2.25200009,
+        0.60900003,
+        2.88599992
+      ]
+    },
+    "PullHand": {
+      "parent": "PullGrabHandle",
+      "local_position": [
+        0.0,
+        0.0,
+        0.06174997
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        2.25200009,
+        0.67075001,
+        2.88599991
+      ]
+    },
+    "Drive": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 300,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "PalmPost": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 172,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "RisePalmButton": {
+      "parent": "Lift",
+      "local_position": [
+        0.207,
+        0.82775003,
+        2.9000001
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 540,
+      "glb_origin": [
+        0.207,
+        0.82775003,
+        2.9000001
+      ]
+    },
+    "RiseCap": {
+      "parent": "RisePalmButton",
+      "local_position": [
+        0.0,
+        0.042,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 336,
+      "translate": {
+        "press": [
+          -0.0,
+          -0.0105,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.207,
+        0.86975002,
+        2.9000001
+      ]
+    },
+    "RiseHand": {
+      "parent": "RiseCap",
+      "local_position": [
+        0.0,
+        0.03024,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.207,
+        0.89999002,
+        2.9000001
+      ]
+    },
+    "RiseLamp": {
+      "parent": "RisePalmButton",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        0.207,
+        0.82775003,
+        2.9000001
+      ]
+    },
+    "Saddle_L": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Carriage_L": {
+      "parent": "Saddle_L",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "lower": [
+          0.01192943,
+          -0.19854141,
+          0.02095221
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Head_LN": {
+      "parent": "Carriage_L",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.23
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Beam_LN": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1864,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Eye_LN0": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.41,
+        0.62,
+        1.46500003
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.41,
+        0.62,
+        1.46500003
+      ]
+    },
+    "Eye_LN1": {
+      "parent": "Head_LN",
+      "local_position": [
+        1.75,
+        0.62,
+        1.46500003
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        1.75,
+        0.62,
+        1.46500003
+      ]
+    },
+    "Guide_LN": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.54500002,
+        0.57599998,
+        1.60000002
+      ],
+      "local_xyzw": [
+        -0.05638200044631958,
+        0.7717373967170715,
+        -0.021622512489557266,
+        0.6330679059028625
+      ],
+      "glb_origin": [
+        0.54500002,
+        0.57599998,
+        1.60000002
+      ]
+    },
+    "Spring_L0": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.45874876,
+        0.71042609,
+        1.58992863
+      ],
+      "local_xyzw": [
+        -0.04558641090989113,
+        0.9417179226875305,
+        -0.039602283388376236,
+        0.3309394121170044
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        0.45874876,
+        0.71042609,
+        1.58992863
+      ]
+    },
+    "Brake_L0": {
+      "parent": "Spring_L0",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        0.45874876,
+        0.71042609,
+        1.58992863
+      ]
+    },
+    "Dog_L0": {
+      "parent": "Spring_L0",
+      "local_position": [
+        -0.10400008,
+        -0.02000006,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": 90
+      },
+      "glb_origin": [
+        0.54072918,
+        0.70222728,
+        1.65647193
+      ]
+    },
+    "Slide_L0": {
+      "parent": "Dog_L0",
+      "local_position": [
+        0.01599986,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.52830045,
+        0.70043416,
+        1.64655693
+      ]
+    },
+    "Nose_L0": {
+      "parent": "Slide_L0",
+      "local_position": [
+        0.01599992,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        0.51587168,
+        0.69864104,
+        1.6366419
+      ]
+    },
+    "Tyre_L0": {
+      "parent": "Nose_L0",
+      "local_position": [
+        0.00299995,
+        0.07200004,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        0.50924671,
+        0.76977978,
+        1.62724005
+      ]
+    },
+    "Pressure_L0": {
+      "parent": "Spring_L0",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        0.45874876,
+        0.71042609,
+        1.58992863
+      ]
+    },
+    "Tread_L0": {
+      "parent": "Spring_L0",
+      "local_position": [
+        0.0,
+        -0.04000001,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        0.46113465,
+        0.6707178,
+        1.59411907
+      ]
+    },
+    "Spring_L2": {
+      "parent": "Head_LN",
+      "local_position": [
+        1.68201423,
+        0.7806589,
+        1.5589658
+      ],
+      "local_xyzw": [
+        -0.05963950604200363,
+        0.3518102467060089,
+        0.00946535263210535,
+        0.9341215491294861
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        1.68201423,
+        0.7806589,
+        1.5589658
+      ]
+    },
+    "Brake_L2": {
+      "parent": "Spring_L2",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        1.68201423,
+        0.7806589,
+        1.5589658
+      ]
+    },
+    "Dog_L2": {
+      "parent": "Spring_L2",
+      "local_position": [
+        -0.10400011,
+        -0.01999994,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -90
+      },
+      "glb_origin": [
+        1.60496998,
+        0.76332995,
+        1.62953428
+      ]
+    },
+    "Slide_L2": {
+      "parent": "Dog_L2",
+      "local_position": [
+        0.01599997,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        1.61700643,
+        0.76294147,
+        1.61899997
+      ]
+    },
+    "Nose_L2": {
+      "parent": "Slide_L2",
+      "local_position": [
+        0.01599993,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        1.62904285,
+        0.76255299,
+        1.60846568
+      ]
+    },
+    "Tyre_L2": {
+      "parent": "Nose_L2",
+      "local_position": [
+        0.00300001,
+        0.072,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        1.6270051,
+        0.83395506,
+        1.59894768
+      ]
+    },
+    "Pressure_L2": {
+      "parent": "Spring_L2",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        1.68201423,
+        0.7806589,
+        1.5589658
+      ]
+    },
+    "Tread_L2": {
+      "parent": "Spring_L2",
+      "local_position": [
+        0.0,
+        -0.03999992,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        1.68440011,
+        0.7409507,
+        1.56315624
+      ]
+    },
+    "Stand_L0": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 312,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Stand_L2": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 496,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LN1": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.16666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LN2": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.33333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LN3": {
+      "parent": "Head_LN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 96,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.5
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Head_LS": {
+      "parent": "Carriage_L",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.055
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Beam_LS": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1864,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Catch_L": {
+      "parent": "Head_LS",
+      "local_position": [
+        1.42499995,
+        0.63599998,
+        2.86100006
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 352,
+      "rotate": {
+        "state": "open",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": 49
+      },
+      "glb_origin": [
+        1.42499995,
+        0.63599998,
+        2.86100006
+      ]
+    },
+    "Hand_L": {
+      "parent": "Catch_L",
+      "local_position": [
+        0.0,
+        0.05199999,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        1.42499995,
+        0.68799996,
+        2.86100006
+      ]
+    },
+    "Eye_LS0": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.41,
+        0.62,
+        2.70499992
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.41,
+        0.62,
+        2.70499992
+      ]
+    },
+    "Eye_LS1": {
+      "parent": "Head_LS",
+      "local_position": [
+        1.75,
+        0.62,
+        2.70499992
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        1.75,
+        0.62,
+        2.70499992
+      ]
+    },
+    "Gear_L": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 700,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Guide_LS": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.54500002,
+        0.57599998,
+        2.79999995
+      ],
+      "local_xyzw": [
+        -0.05638200044631958,
+        0.7717373967170715,
+        -0.021622512489557266,
+        0.6330679059028625
+      ],
+      "glb_origin": [
+        0.54500002,
+        0.57599998,
+        2.79999995
+      ]
+    },
+    "Index_L": {
+      "parent": "Head_LS",
+      "local_position": [
+        1.49699998,
+        0.63599998,
+        2.86100006
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 92,
+      "translate": {
+        "open": [
+          0.014,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        1.49699998,
+        0.63599998,
+        2.86100006
+      ]
+    },
+    "Spring_L1": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.82145071,
+        0.86413699,
+        2.83997107
+      ],
+      "local_xyzw": [
+        -0.006293009035289288,
+        -0.8112369179725647,
+        0.060057152062654495,
+        0.5815911293029785
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        0.82145071,
+        0.86413699,
+        2.83997107
+      ]
+    },
+    "Brake_L1": {
+      "parent": "Spring_L1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        0.82145071,
+        0.86413699,
+        2.83997107
+      ]
+    },
+    "Dog_L1": {
+      "parent": "Spring_L1",
+      "local_position": [
+        -0.10399996,
+        -0.0199999,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -90
+      },
+      "glb_origin": [
+        0.85627977,
+        0.83595592,
+        2.74400882
+      ]
+    },
+    "Slide_L1": {
+      "parent": "Dog_L1",
+      "local_position": [
+        0.01599995,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.851105,
+        0.837237,
+        2.75909454
+      ]
+    },
+    "Nose_L1": {
+      "parent": "Slide_L1",
+      "local_position": [
+        0.01599994,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        0.84593022,
+        0.83851808,
+        2.77418026
+      ]
+    },
+    "Tyre_L1": {
+      "parent": "Nose_L1",
+      "local_position": [
+        0.00254967,
+        0.07199996,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        0.84081101,
+        0.91019709,
+        2.76904145
+      ]
+    },
+    "Pressure_L1": {
+      "parent": "Spring_L1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        0.82145071,
+        0.86413699,
+        2.83997107
+      ]
+    },
+    "Tread_L1": {
+      "parent": "Spring_L1",
+      "local_position": [
+        0.0,
+        -0.03999995,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        0.82383659,
+        0.82442876,
+        2.8441615
+      ]
+    },
+    "Stand_L1": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 496,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LS1": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.16666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LS2": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.33333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_LS3": {
+      "parent": "Head_LS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 96,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Mouth_L": {
+      "parent": "Carriage_L",
+      "local_position": [
+        1.0801903,
+        0.80008292,
+        2.08568287
+      ],
+      "local_xyzw": [
+        -0.05638200044631958,
+        0.7717373967170715,
+        -0.021622512489557266,
+        0.6330679059028625
+      ],
+      "glb_origin": [
+        1.0801903,
+        0.80008292,
+        2.08568287
+      ]
+    },
+    "Foot_LN": {
+      "parent": "Saddle_L",
+      "local_position": [
+        0.54500002,
+        0.56,
+        1.60000002
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 396,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.23
+        ],
+        "leg": [
+          -0.0,
+          -0.59871,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.54500002,
+        0.56,
+        1.60000002
+      ]
+    },
+    "Foot_LS": {
+      "parent": "Saddle_L",
+      "local_position": [
+        0.54500002,
+        0.56,
+        2.79999995
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 396,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.055
+        ],
+        "leg": [
+          -0.0,
+          -0.59871,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        0.54500002,
+        0.56,
+        2.79999995
+      ]
+    },
+    "Saddle_R": {
+      "parent": "Lift",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Carriage_R": {
+      "parent": "Saddle_R",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "lower": [
+          -0.01191309,
+          -0.1985512,
+          0.02086858
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Head_RN": {
+      "parent": "Carriage_R",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.23
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Beam_RN": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1864,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Eye_RN0": {
+      "parent": "Head_RN",
+      "local_position": [
+        3.0999999,
+        0.62,
+        1.46500003
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        3.0999999,
+        0.62,
+        1.46500003
+      ]
+    },
+    "Eye_RN1": {
+      "parent": "Head_RN",
+      "local_position": [
+        4.44000006,
+        0.62,
+        1.46500003
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        4.44000006,
+        0.62,
+        1.46500003
+      ]
+    },
+    "Guide_RN": {
+      "parent": "Head_RN",
+      "local_position": [
+        4.30499983,
+        0.57599998,
+        1.60000002
+      ],
+      "local_xyzw": [
+        -0.056246280670166016,
+        -0.7708765864372253,
+        0.021409036591649055,
+        0.6341351270675659
+      ],
+      "glb_origin": [
+        4.30499983,
+        0.57599998,
+        1.60000002
+      ]
+    },
+    "Spring_R1": {
+      "parent": "Head_RN",
+      "local_position": [
+        4.39001608,
+        0.7105099,
+        1.58750677
+      ],
+      "local_xyzw": [
+        -0.03935527428984642,
+        0.33223679661750793,
+        -0.04553189501166344,
+        0.9412739872932434
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        4.39001608,
+        0.7105099,
+        1.58750677
+      ]
+    },
+    "Brake_R1": {
+      "parent": "Spring_R1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        4.39001608,
+        0.7105099,
+        1.58750677
+      ]
+    },
+    "Dog_R1": {
+      "parent": "Spring_R1",
+      "local_position": [
+        -0.10399936,
+        -0.02000012,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -90
+      },
+      "glb_origin": [
+        4.30821578,
+        0.70228871,
+        1.6542675
+      ]
+    },
+    "Slide_R1": {
+      "parent": "Dog_R1",
+      "local_position": [
+        0.01600012,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        4.32061733,
+        0.70049883,
+        1.64431754
+      ]
+    },
+    "Nose_R1": {
+      "parent": "Slide_R1",
+      "local_position": [
+        0.01600019,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        4.33301894,
+        0.69870894,
+        1.63436754
+      ]
+    },
+    "Tyre_R1": {
+      "parent": "Nose_R1",
+      "local_position": [
+        0.00300021,
+        0.07199995,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        4.33963308,
+        0.76985171,
+        1.62498912
+      ]
+    },
+    "Pressure_R1": {
+      "parent": "Spring_R1",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        4.39001608,
+        0.7105099,
+        1.58750677
+      ]
+    },
+    "Tread_R1": {
+      "parent": "Spring_R1",
+      "local_position": [
+        0.0,
+        -0.0400001,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        4.38763346,
+        0.67079956,
+        1.5916805
+      ]
+    },
+    "Spring_R2": {
+      "parent": "Head_RN",
+      "local_position": [
+        3.16668534,
+        0.78100938,
+        1.55991113
+      ],
+      "local_xyzw": [
+        0.009582375176250935,
+        0.9346154928207397,
+        -0.059415217489004135,
+        0.3505311608314514
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        3.16668534,
+        0.78100938,
+        1.55991113
+      ]
+    },
+    "Brake_R2": {
+      "parent": "Spring_R2",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        3.16668534,
+        0.78100938,
+        1.55991113
+      ]
+    },
+    "Dog_R2": {
+      "parent": "Spring_R2",
+      "local_position": [
+        -0.10400017,
+        -0.02000001,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": 90
+      },
+      "glb_origin": [
+        3.24391771,
+        0.76362343,
+        1.63025979
+      ]
+    },
+    "Slide_R2": {
+      "parent": "Dog_R2",
+      "local_position": [
+        0.01600015,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        3.23185243,
+        0.76324355,
+        1.61975789
+      ]
+    },
+    "Nose_R2": {
+      "parent": "Slide_R2",
+      "local_position": [
+        0.01599999,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        3.21978727,
+        0.76286368,
+        1.6092561
+      ]
+    },
+    "Tyre_R2": {
+      "parent": "Nose_R2",
+      "local_position": [
+        0.00300002,
+        0.07200004,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        3.22181376,
+        0.83427092,
+        1.5997743
+      ]
+    },
+    "Pressure_R2": {
+      "parent": "Spring_R2",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        3.16668534,
+        0.78100938,
+        1.55991113
+      ]
+    },
+    "Tread_R2": {
+      "parent": "Spring_R2",
+      "local_position": [
+        0.0,
+        -0.03999998,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        3.16430273,
+        0.74129916,
+        1.56408485
+      ]
+    },
+    "Stand_R1": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 312,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Stand_R2": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 496,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RN1": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.16666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RN2": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.33333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RN3": {
+      "parent": "Head_RN",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 96,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.5
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Head_RS": {
+      "parent": "Carriage_R",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.055
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Beam_RS": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1864,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Catch_R": {
+      "parent": "Head_RS",
+      "local_position": [
+        3.42499995,
+        0.63599998,
+        2.86100006
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 352,
+      "rotate": {
+        "state": "open",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": 49
+      },
+      "glb_origin": [
+        3.42499995,
+        0.63599998,
+        2.86100006
+      ]
+    },
+    "Hand_R": {
+      "parent": "Catch_R",
+      "local_position": [
+        0.0,
+        0.05199999,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        3.42499995,
+        0.68799996,
+        2.86100006
+      ]
+    },
+    "Eye_RS0": {
+      "parent": "Head_RS",
+      "local_position": [
+        3.0999999,
+        0.62,
+        2.70499992
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        3.0999999,
+        0.62,
+        2.70499992
+      ]
+    },
+    "Eye_RS1": {
+      "parent": "Head_RS",
+      "local_position": [
+        4.44000006,
+        0.62,
+        2.70499992
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "glb_origin": [
+        4.44000006,
+        0.62,
+        2.70499992
+      ]
+    },
+    "Gear_R": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 700,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Guide_RS": {
+      "parent": "Head_RS",
+      "local_position": [
+        4.30499983,
+        0.57599998,
+        2.79999995
+      ],
+      "local_xyzw": [
+        -0.056246280670166016,
+        -0.7708765864372253,
+        0.021409036591649055,
+        0.6341351270675659
+      ],
+      "glb_origin": [
+        4.30499983,
+        0.57599998,
+        2.79999995
+      ]
+    },
+    "Index_R": {
+      "parent": "Head_RS",
+      "local_position": [
+        3.49699998,
+        0.63599998,
+        2.86100006
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 92,
+      "translate": {
+        "open": [
+          0.014,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        3.49699998,
+        0.63599998,
+        2.86100006
+      ]
+    },
+    "Spring_R0": {
+      "parent": "Head_RS",
+      "local_position": [
+        4.03074551,
+        0.86356354,
+        2.83862019
+      ],
+      "local_xyzw": [
+        -0.05987080559134483,
+        -0.5804833769798279,
+        0.006121927872300148,
+        0.8120449781417847
+      ],
+      "triangles": 660,
+      "translate": {
+        "unloaded": [
+          0.0,
+          0.002,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        4.03074551,
+        0.86356354,
+        2.83862019
+      ]
+    },
+    "Brake_R0": {
+      "parent": "Spring_R0",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 56,
+      "translate": {
+        "free": [
+          0.003,
+          0.0,
+          0.0
+        ]
+      },
+      "glb_origin": [
+        4.03074551,
+        0.86356354,
+        2.83862019
+      ]
+    },
+    "Dog_R0": {
+      "parent": "Spring_R0",
+      "local_position": [
+        -0.10400003,
+        -0.02000003,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 272,
+      "translate": {
+        "open": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "rotate": {
+        "state": "fold",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": 90
+      },
+      "glb_origin": [
+        3.99564986,
+        0.83544553,
+        2.7427365
+      ]
+    },
+    "Slide_R0": {
+      "parent": "Dog_R0",
+      "local_position": [
+        0.016,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 36,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        4.00086591,
+        0.83671674,
+        2.75780889
+      ]
+    },
+    "Nose_R0": {
+      "parent": "Slide_R0",
+      "local_position": [
+        0.01600002,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 136,
+      "translate": {
+        "open": [
+          -0.016,
+          -0.0,
+          -0.0
+        ],
+        "lap": [
+          0,
+          0.001,
+          0
+        ]
+      },
+      "glb_origin": [
+        4.00608197,
+        0.83798795,
+        2.7728813
+      ]
+    },
+    "Tyre_R0": {
+      "parent": "Nose_R0",
+      "local_position": [
+        0.00254999,
+        0.07199995,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 416,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "degrees": 35448
+      },
+      "glb_origin": [
+        4.01120198,
+        0.90966893,
+        2.76777076
+      ]
+    },
+    "Pressure_R0": {
+      "parent": "Spring_R0",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 124,
+      "glb_origin": [
+        4.03074551,
+        0.86356354,
+        2.83862019
+      ]
+    },
+    "Tread_R0": {
+      "parent": "Spring_R0",
+      "local_position": [
+        0.0,
+        -0.03999998,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1408,
+      "rotate": {
+        "state": "lap",
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "degrees": -7200
+      },
+      "glb_origin": [
+        4.02836289,
+        0.82385332,
+        2.8427939
+      ]
+    },
+    "Stand_R0": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 496,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RS1": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.16666667
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RS2": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 72,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.33333333
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Tie_RS3": {
+      "parent": "Head_RS",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 96,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Mouth_R": {
+      "parent": "Carriage_R",
+      "local_position": [
+        3.76994324,
+        0.80000311,
+        2.08500099
+      ],
+      "local_xyzw": [
+        -0.056246280670166016,
+        -0.7708765864372253,
+        0.021409036591649055,
+        0.6341351270675659
+      ],
+      "glb_origin": [
+        3.76994324,
+        0.80000311,
+        2.08500099
+      ]
+    },
+    "Foot_RN": {
+      "parent": "Saddle_R",
+      "local_position": [
+        4.30499983,
+        0.56,
+        1.60000002
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 396,
+      "translate": {
+        "collapse": [
+          -0.0,
+          -0.0,
+          -0.23
+        ],
+        "leg": [
+          -0.0,
+          -0.59871,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        4.30499983,
+        0.56,
+        1.60000002
+      ]
+    },
+    "Foot_RS": {
+      "parent": "Saddle_R",
+      "local_position": [
+        4.30499983,
+        0.56,
+        2.79999995
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 396,
+      "translate": {
+        "collapse": [
+          0.0,
+          0.0,
+          0.055
+        ],
+        "leg": [
+          -0.0,
+          -0.59871,
+          -0.0
+        ]
+      },
+      "glb_origin": [
+        4.30499983,
+        0.56,
+        2.79999995
+      ]
+    }
+  }
+}
