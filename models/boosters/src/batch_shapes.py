@@ -2,6 +2,10 @@
 from boosters import *
 
 
+# Radius and slope along each hot tube's crest at the three hoop heights.
+LANDS = ((.611242, 45/133), (.6801515, .2278955), (.7316785, .2))
+
+
 def prepare(mine):
     # The strap drawing stops at the centre of each end. Its depth test uses
     # distance from a segment, so the missing tip is round on both leaves.
@@ -59,6 +63,25 @@ def prepare(mine):
             row = bell.foot if key == '266' else bell.seat
             p.cut[:1] = [bell.post(a+step, radius, ports.lo[2], ports.hi[2], bore)
                          for step in range(0, 360, 30) for a, radius, bore in row]
+
+    # Include the contact lands in the machined hoop reference, so
+    # the seat and wall checks measure their final bearing surfaces.
+    for i, key in enumerate(('263', '264', '265')):
+        if key not in mine:
+            continue
+        import bell
+        piece = D.of('BP-'+key)[0][1].piece
+        # Twelve contact lands per half. Match each outside hot tube's
+        # crest in the exported BP-262, including the relieved bend at
+        # 800 mm. Each plane sits within one micron of the tube.
+        radius, slope = LANDS[i]
+        z = bell.HOOPS[i]
+        section = [(radius + d*slope + width, z-d)
+                   for d, width in ((-.008, 0), (.008, 0), (.008, .0035), (-.008, .0035))]
+        land = bell.prism(section, 'y', -.003, .003)
+        pads = [bell.spin([land], bell.LUG[i]+step+a)[0]
+                for step in range(0, 180, 30) for a in (11.25, 18.75)]
+        piece.add.extend(pads)
 
     # At the tank wall, 7.5-degree chords lose 1.03 mm. Recover both
     # radii at each end of a spun sheet, including the taper of the inner
@@ -194,3 +217,42 @@ def wired(r, o, bend, sides, O, C):
         boolean(body, more, 'UNION')
     r.swap(o, p.face(body))
     r.holes(o)
+
+
+def bell_seats(r, o):
+    """Machine the seats left clear in the bell's assembly drawing."""
+    import bell
+    if o.name == 'BP-276':
+        # Put the compressed neck seal on the groove floor. Its engine
+        # face and the two spring reliefs stay at their drawn heights.
+        for v in o.data.vertices:
+            if abs(v.co.z + o.location.z - .2147) < .00001:
+                v.co.z = .2145 - o.location.z
+    elif o.name == 'BP-274':
+        # Extend the bearing face of the rib foot and its edge break
+        # to the lower ring, retaining the original tip inside the lip.
+        for v in o.data.vertices:
+            if abs(v.co.z + o.location.z + 1.4455) < .0001:
+                v.co.z += .0005
+    elif o.name == 'BP-264':
+        # The overlap needed to join both stiffening flanges grows
+        # each middle lug by 0.063 mm and the contact lands by 0.04.
+        # Face both back after drilling, leaving the flanges intact.
+        tangent = Vector(bell.pol(bell.LUG[1]+90, 1))
+        for v in o.data.vertices:
+            y = (v.co + o.location).dot(tangent)
+            for face in (.004, .018):
+                if abs(y-face) < .0001:
+                    v.co += tangent*(face-y)
+        radius, slope = LANDS[1]
+        for step in range(0, 180, 30):
+            for offset in (11.25, 18.75):
+                a = bell.LUG[1]+step+offset
+                normal = Vector(bell.pol(a, 1))
+                across = Vector(bell.pol(a+90, 1))
+                for v in o.data.vertices:
+                    p = v.co + o.location
+                    dr = radius + (bell.HOOPS[1]-p.z)*slope - p.dot(normal)
+                    if abs(p.dot(across)) < .0031 and abs(dr) < .0001:
+                        v.co += normal*dr
+    o.data.update()
