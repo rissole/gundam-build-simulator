@@ -14,9 +14,45 @@ Stage 152 and chapter **Bell turnover** (`./play.command -- --stage=booster_bell
 4. STEP 4 OF 5 **Right cradle**. “Land on the rollers. Hold the catch grip, release the magnets and lift the frame clear.”
 5. STEP 5 OF 5 **Neck seal**. “Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.”
 
-## Pilot in progress
+## Local evidence
 
-Evidence under `game/workshop/verification/BP12/`. The isolated `seed.py` setup takes BP7’s supplied stage9 progress, adds the unopened seal, stowed machine states and selects the new next trip. Earlier progress proves staging only. The live controls use the player input harness on the stated deck or floor, with long moves and standing positions supplied. The tests have no player saves, rendered review or player feedback.
+Evidence under `game/workshop/verification/BP12/`, on gameplay commit `7d7042b88`. The final game cradle at `03da0c249` has SHA-256 `ab1564e2980febeecca6797eebf21c964a9bc62d2f7a325144bdd2dbb204097e`, matching the BPbed repair. The index pin withdraws before the grip turns. The revised guide keys, folded noses and sleeve clearances use the same load planes.
 
-- First pilot `cases-20270101T225130.862911Z` reached frame extraction after testing a supported return. The pivot assertion during all six strokes still needs rechecking after the crane brakes. Seal pilot `cases-20270101T225210.137783Z` passed 35 checks including the full rim proof and an isolated reload. BPbed repair, revised tests, cue walk and stage generation pending.
-- Workshop route, stock, floor approaches and source studies in `verification/bp12-route/`. Rebuild bell assets, workshop layout, parts catalogue and lettering together. Request fresh review through the coordinator before integration.
+- Supplied boundaries are isolated from ordinary stage saves. `seed.py` adds one unopened seal and stowed machine records to the preceding packet’s supplied progress. From the supplied chamber turnover, `generated.py` produced the new Bell turnover and Backpack delivery saves by running through the build sequence. The 158 checks in `cases-20270101T225731.151087Z` passed. They cover staging with the earlier bed mesh. Bell turnover took 3.3 s of 88.6 s total. Keep the 60 s warning open. The earlier bell stages in `stages` use the supplied BP7 stage9 starts with unopened stock.
+- `cases-20270101T230340.154128Z` passed 78 turnover checks from the generated start. Normal-speed obstruction stopped a haul at 3.67° and a blocked catch prevented release. Empty frame docking stayed blocked with the mobile platform at each of the three work stops. All six strokes retained the trunnion centre. The 60.4 s warning remains open, including 22.9 s boot and 31.6 s play. The test supplies long flight segments using the normal sweep and places the operator at standing surfaces. The floor controls, rider controls, brakes, return, pickup, release and withdrawal use input.
+- `cases-20270101T230444.112297Z` passed 35 checks from the generated turnover start. The transfer to the right saddle is supplied in this case. E took BP-276 from the rack. A click from the mobile deck at x3.77, z.30, height 1.65 m inserted the seal. From the floor to the south, 11 separate pulls completed the proof. An isolated save and reload preserved the seal and both carts.
+- `cases-20270101T230249.501249Z` passed 22 checks from generated stage 153 **Backpack delivery** (`./play.command -- --stage=backpack`). Both 154-slot engines remained on their own carts. The fitted bell gained only BP-276 between the two boundaries. Supplying compact delivery and saving then reloading retained all three sets of fitted identities and the locked right saddle. The manual resumed at **Left-arm delivery**, STEP 1 OF 8 “Bring the arm rig to the Limb Bay”. **Arm mast** is a separate standalone demo in the picker.
+- `data.log` records 15 page, 14 layout, 28 review-rule, 3 text and 39 runner checks, all passing before the bed repair. The combined 61.4 s warning remains open. The author check with the repaired asset passed in `author2.log`. Layout regeneration matched byte for byte with 718 solids, 60 equipment frames and six known zone issues. Workshop studies are in `verification/bp12-route/`.
+- These are isolated headless checks. No complete fresh start, rendered inspection or player verdict. The coordinator owns the fresh review, final batch checks and merge.
+
+## Objective evidence
+
+The branch cue walk (`cases-20270101T230529.061788Z`) visited 17 objectives and restored 16 saves across all five pages. Home was already met. Keep the 99.6 s warning open. Save and reload checks accounted for 63.2 s. The walk supplies machine stops between cues. The last column records separate input checks. Empty hands expose the machine cues except for the stock fetch.
+
+| Chapter step and objective | Cue on opening | Separate input or setup |
+| --- | --- | --- |
+| 1.1 Home | Already met | Key aligned on entry |
+| 1.2 Raise | Floor palm | Hold, release to arrest, resume both rails |
+| 1.3 Pin | Crossbar grip | Drag across, pins travel last |
+| 2.1 Call | Teleporter | Board from console |
+| 2.2 Pickup | Operate | Fly off centre, green approach then C for centred descent |
+| 2.3 Grip | Jaw bar | Pull the T-bar, refused magnet press before the jaws lock |
+| 2.4 Engage | Magnet switch | Engage all four, lift, return to table with the load retained |
+| 3.1 Roll | Operate, then pins | Lift to green, haul with separate grips, restore a partial rotation |
+| 3.2 Slew | Selector | Wrong side refused, correct side to its stop |
+| 3.3 Rake | Wheel | Circle the wheel to align both detents |
+| 4.1 Carry | Operate | Fly the turned payload over the roller seat |
+| 4.2 Land | Operate | Green approach, C brings three shoes down |
+| 4.3 Lock | Catch grip | A physical obstruction stops capture. Remove it and hold until all three dogs engage |
+| 4.4 Release | Magnet switch | Early release refused, the unlocked chuck retracts after release |
+| 4.5 Clear | Operate | Space raises the collar above the deck before fitting |
+| 5.1 Fit | BP-276 in aisle nine | Fetch with E, one lit target, 1/1 green, click from mobile deck |
+| 5.2 Lap | Rim handhold | Step down, separate pulls, restore a partial lap and brake at the key |
+
+## Text for the playtest checklist
+
+New names and verbs are “Booster bell”, “Right cradle”, “Cradle”, “Raise”, “Crossbars”, “Pin”, “Catches”, “Lock”, “Bell lip”, “Turn”, “bell cradle”, “lifting frame”, “Jaw bar”, “Pull”, “Roll pins”, “Haul”, “Cradle selector”, “Select”, “Rake wheel”, “BP-276 · Neck seal”, “Neck seal” and “carbon composite”. The stage and page lines are above.
+
+New commands are “Raise the cradle”, “Pin the crossbars”, “Pull the jaw bar”, “Roll the bell over”, “Select the right cradle”, “Turn the rake wheel”, “Lock the catches”, “Lift the frame clear” and “Turn the bell one lap”. The crane uses “Teleport to crane”, “Ride the hook onto the booster bell”, “Engage the magnets”, “Carry the load into position”, “Hold C to land it” and “Release the magnets”. Home retains “Turn the table home”.
+
+Direct refusal and validation lines are “Finish the lip”, “Move the mobile platform”, “Lower the mobile platform”, “Step off the platform”, “Wait for the jaws”, “Turn the bell”, “Already there”, “Engage the magnets”, “Wrong side”, “Finish the second engine”, “Wait for the mallet”, “Land the bell”, “Get on the platform”, “Fit BP-276”, “Lower the platform”, “Lift the frame clear”, “Invalid lifting frame position.”, “Invalid bell cradle position.” and “Roll the bell a full turn.” Existing shared refusals remain in use.
