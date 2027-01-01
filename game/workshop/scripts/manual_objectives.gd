@@ -185,6 +185,9 @@ static func evaluate(game, owner: String, page: Dictionary, states: Dictionary =
 		elif current < 0:current = i
 		if objectives[i] is Dictionary:
 			var op := str(objectives[i].get("op",""))
+			# Finish a tool holding a fitted part before fetching another.
+			if op=="operate" and not ticked[i] and objectives[i].has("prioritize_when") and proves(game,_bind(objectives[i].prioritize_when,owner),states):
+				current = i
 			if (op == "fit" or op == "seat" or (op == "operate" and objectives[i].get("slots") is Array)) and not ticked[i]:fits_complete = false
 	return {"ticked":ticked,"counts":counts,"current":current,"fits_complete":fits_complete,"machine_complete":sequence.is_empty() or latest == sequence.size()-1,"started":started}
 
@@ -377,7 +380,7 @@ static func errors(definitions: Dictionary, machines: Dictionary) -> Array[Strin
 				if page.has(field):_check_proof(page[field],definitions,machines,prefix,found,str(def_id))
 			for objective in page.get("objectives",[]):
 				if not objective is Dictionary:continue
-				for field in ["completed_by","requires_state"]:
+				for field in ["completed_by","requires_state","prioritize_when"]:
 					if objective.has(field):_check_proof(objective[field],definitions,machines,prefix,found,str(def_id))
 				# A guard on another crane trip can never pass during this one.
 				var guard = objective.get("requires_state")

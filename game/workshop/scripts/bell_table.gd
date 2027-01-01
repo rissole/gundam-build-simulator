@@ -4,12 +4,15 @@ extends CraneParticipant
 const Core = preload("res://scripts/core_parts.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Hangers = preload("res://scripts/bell_hangers.gd")
+const Flask = preload("res://scripts/bell_flask.gd")
 const Fit = preload("res://scripts/bell_fit.gd")
+const Stud = preload("res://scripts/bell_stud_driver.gd")
 const Driver = preload("res://scripts/bell_driver.gd")
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Target = preload("res://scripts/rig_target.gd")
 const ID := "booster_bell_1"
 const ENGINE := "booster_engine_2"
+const LOWER := "BP-267__001"
 const UPPER := "BP-256__001"
 const SEAT := "support:bell_table_1"
 const HOME := "Turn the table home"
@@ -17,6 +20,8 @@ const QUARTER := PI/2
 const HEIGHT := .075
 var deck: AnimatableBody3D
 var driver: Driver
+var stud: Stud
+var flask := Flask.new()
 var fit: Fit
 var hangers: Hangers
 var handles: Array[MeshInstance3D] = []
@@ -32,6 +37,9 @@ var want := 0.0
 var pulling := false
 var moving: bool:
 	get:return pulling or offset != want
+
+func _init() -> void:
+	add_child(flask)
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -79,7 +87,11 @@ func setup(workshop: Node) -> void:
 	driver = Driver.new()
 	deck.add_child(driver)
 	driver.setup(game,ID)
+	flask.setup(self,ID)
 	fit = Fit.new(game,ID)
+	stud = Stud.new()
+	deck.add_child(stud)
+	stud.setup(self,ID)
 	hangers = Hangers.new()
 	deck.add_child(hangers)
 	hangers.setup()
@@ -121,6 +133,10 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if uid == ID:
 		if not _engine_ready():return "Finish the second engine"
 		return "" if raised else "Clear the turntable"
+	if uid == LOWER:
+		if not _loaded() or not game.model.milestone(ID,"gasket"):return "Fit BP-266"
+		if hangers.moving or not fit.active.is_empty():return Refusal.MOVING
+		return "" if home() else ask("home",HOME)
 	if uid != UPPER:return Refusal.WRONG_LOAD
 	if not _loaded() or not game.model.milestone(ID,"sealed"):return "Fit OR-898"
 	return "" if home() else ask("home",HOME)
@@ -131,13 +147,13 @@ func reacquire_error(uid: String = "") -> String:
 	if moving:return Refusal.MOVING
 	if not home():return ask("home",HOME)
 	for sid: String in game.model.assemblies[ID].slots:
-		if (uid==ID and (sid.begins_with("BP-252__") or sid.begins_with("BP-253__"))) or (uid==UPPER and sid.begins_with("H-12035__")):
+		if (uid==ID and (sid.begins_with("BP-252__") or sid.begins_with("BP-253__"))) or (uid==UPPER and sid.begins_with("H-12035__")) or (uid==LOWER and sid.begins_with("BP-268__")):
 			if not game.model.assemblies[ID].slots[sid].is_empty():return Refusal.FITTED
 	return ""
 
 func _hook() -> String:
 	var crane := _crane()
-	if crane == null or crane.task not in ["bell_neck_1","bell_upper_1"]:return ""
+	if crane == null or crane.task not in ["bell_neck_1","bell_upper_1","bell_lower_1"]:return ""
 	if crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
 	if crane.station=="receiver" and not crane.raised:return Refusal.crane(Refusal.RAISE_CRANE)
 	return ""
@@ -147,45 +163,72 @@ func supplied(owner: String, sid: String) -> void:
 	fit.supplied()
 	if fit.routes.has(sid):hangers.sync(game.model.assemblies[ID].slots,true)
 	if driver.active==sid:driver.clear()
+	if stud.active==sid:stud.clear()
 
 func placement_error(owner: String, sid: String) -> String:
 	if owner!=ID:return ""
 	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty() and sid!=driver.active:return Driver.RELOAD
+	if not stud.active.is_empty() and sid!=stud.active:return stud.error(false)
 	if not _loaded():return "Land the neck ring"
 	return Refusal.MOVING if moving else _hook()
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not raised or not _loaded():return result
+	result.append_array(flask.controls())
+	result.append_array(stud.controls())
 	for i in handles.size():
 		var grip := handles[i]
 		result.append(control_entry(grip,"turn:"+str(i),"Turntable",.075,
 			{"point":grip.to_global(Vector3(0,-.005,.58)),"input":"drag","drag_verb":"Turn",
 			"allowed":[deck],"on_build":ID,"manual_command":"home"}))
+	# With the lower manifold seated on its guides the exposed face
+	# transmits the same quarter turn as the floor grips.
+	if not game.model.assemblies[ID].slots[LOWER].is_empty():
+		var bell: Node3D = game.assembly_node(ID)
+		for i in handles.size():
+			var point := handles[i].to_global(Vector3(0,1.740-HEIGHT,.803))
+			result.append(control_entry(bell,"rim:"+str(i),"Turntable",.060,
+				{"point":point,"input":"drag","drag_verb":"Turn",
+				"allowed":[bell],"on_build":ID,"on_work":true,"manual_command":"home"}))
 	return result
 
-func action_error(_action: String) -> String:
+func action_error(action: String) -> String:
 	if not raised or not _loaded():return "Land the neck ring"
 	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty():return Driver.RELOAD
+	var frame: Node = game.equipment.get_equipment("engine_frame")
+	if frame != null and frame.striking(ID):return Refusal.MOVING
 	if moving and not pulling and blocked_reason.is_empty():return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
-	return _hook()
+	var error := _hook()
+	if not error.is_empty():return error
+	if not stud.active.is_empty():return stud.error(action=="lock")
+	if action=="lock":return Refusal.FITTED
+	if action=="fill":return flask.action_error()
+	if flask.captive:return ask("fill",Flask.FINISH)
+	return ""
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or not action_error(action).is_empty():return
+	if action=="lock":
+		stud.drag(motion)
+		return
 	var grip := handles[int(action.get_slice(":",1))]
 	if not pulling:
 		pulling = true
 		want = offset
 	var radial := grip.global_basis.z
-	var direction := stroke_direction(global_position+radial*.58,Vector3.UP.cross(radial)*.1)
+	var point := grip.to_global(Vector3(0,1.740-HEIGHT,.803)) if action.begins_with("rim:") else global_position+radial*.58
+	var direction := stroke_direction(point,Vector3.UP.cross(radial)*.1)
 	want = clampf(want+motion.dot(direction)/115,-1,1)
 
 func physics(delta: float) -> void:
 	if deck == null or game.paused:return
+	flask.physics(delta)
 	driver.physics(delta)
+	stud.physics(delta)
 	if hangers.moving:
 		blocked_reason = hangers.physics(delta,game.assembly_node(ID),game.player)
 		return
@@ -231,10 +274,31 @@ func _sweep(next: float) -> String:
 	if hit.is_empty():return ""
 	return Refusal.STEP_BACK if hit.collider==game.player else Refusal.IN_THE_WAY
 
-func manual_commands() -> Array:return ["home"]
-func command_label(_action: String, _task: String = "") -> String:return HOME
-func manual_state() -> Dictionary:return {"home":home()}
-func manual_effect(_objective: Dictionary) -> Dictionary:return {"home":true}
+func manual_commands() -> Array:return ["home","fill","lock_outer","lock_inner"]
+func manual_control_actions(objective: Dictionary) -> Array:
+	if objective.get("command")=="fill" and index!=1:return ["home"]
+	if objective.get("command") in ["lock_outer","lock_inner"]:return ["lock"]
+	return super(objective)
+func action_effect(action: String) -> Dictionary:
+	if action.begins_with("rim:") or action.begins_with("turn:"):return {"home":null}
+	if action=="lock":return {"stud":false}
+	return super(action)
+func command_label(action: String, _task: String = "") -> String:
+	if action in ["lock_outer","lock_inner","lock"]:return Stud.TURN
+	return "Tip the flask" if action=="fill" else HOME
+
+func _locked(group: String) -> bool:
+	if game==null or not game.model.milestone(ID,group):return false
+	return stud==null or stud.active not in game.runtime.definition(ID).milestones[group]
+
+func manual_state() -> Dictionary:
+	return {"home":home(),"filled":flask.filled,"stud":stud!=null and stud.fed,
+		"lock_outer":_locked("outer_locked"),"lock_inner":_locked("inner_locked")}
+
+func manual_effect(objective: Dictionary) -> Dictionary:
+	if objective.command=="fill":return {"filled":true}
+	return {str(objective.command):true}
+
 func manual_target(_objective: Dictionary) -> Variant:return ghost.bounds() if ghost != null else null
 
 func refresh_ghost() -> void:
@@ -242,15 +306,25 @@ func refresh_ghost() -> void:
 	if not raised or game.manual_control_guidance.machine != self:
 		ghost.clear()
 		return
+	if game.manual_control_guidance.objective.get("command")=="fill":
+		flask.show_target(ghost)
+		return
+	if game.manual_control_guidance.objective.get("command") in ["lock_outer","lock_inner"]:
+		stud.show_target(ghost)
+		return
 	ghost.show_node(key,"home",global_transform)
 	Target.show_ready(ghost.material,absf(wrapf(index+offset,-2,2)) < .08)
 
 func capture() -> Dictionary:
 	# The save format compares equipment keys to the idle machine on boot.
-	return {"index":index, "driver":driver.capture() if driver!=null else {},
-		"fit":fit.capture() if fit!=null else {}, "hangers":hangers.capture() if hangers!=null else {}}
+	return {"index":index, "flask":flask.capture(), "driver":driver.capture() if driver!=null else {},
+		"stud":stud.capture() if stud!=null else {}, "fit":fit.capture() if fit!=null else {}, "hangers":hangers.capture() if hangers!=null else {}}
 
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if data is Dictionary and fit!=null and not flask.valid(data.get("flask",{}),_candidate if _candidate!=null else game.model):return ["Invalid coolant fill."]
+	if data is Dictionary and stud!=null:
+		if not stud.valid(data.get("stud",{}),_candidate if _candidate!=null else game.model):return ["Invalid petal stud."]
+		if data.get("stud",{})!={} and (data.get("fit",{})!={} or data.get("driver",{})!={} or data.get("hangers",{})!={}):return ["Invalid petal stud."]
 	if data is Dictionary and data.get("driver",{})!={}:
 		if driver==null or not driver.valid(data.driver,_candidate if _candidate!=null else game.model):return ["Invalid panel screw."]
 	if data is Dictionary and data.get("fit",{})!={}:
@@ -264,9 +338,11 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 
 func apply(data: Dictionary) -> void:
 	index = int(data.index)
+	flask.apply(data.get("flask",{}))
 	if driver!=null:driver.apply(data.get("driver",{}))
 	if fit!=null:
 		fit.apply(data.get("fit",{}))
+		stud.apply(data.get("stud",{}))
 		hangers.apply(game.model.assemblies[ID].slots,fit.active,data.get("hangers",{}))
 	pulling = false
 	offset = 0.0

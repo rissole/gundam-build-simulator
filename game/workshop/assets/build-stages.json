@@ -1039,6 +1039,34 @@
       "you_do": "Hang three hoops around the cooling tubes and bolt them shut."
     },
     {
+      "id": "booster_bell_mouth",
+      "title": "Lower bell ring",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the seal over the tubes, land the lower ring and drive the wedges."
+    },
+    {
+      "id": "booster_bell_fill",
+      "title": "Bell coolant",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fill the cooling tubes and plug both ports."
+    },
+    {
+      "id": "booster_bell_shield",
+      "title": "Bell heat shield",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Line the bell with overlapping petals and turn their studs."
+    },
+    {
+      "id": "booster_bell_lip",
+      "title": "Bell lip",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Hook the ribs onto the bell and screw down the lip."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

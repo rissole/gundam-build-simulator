@@ -20,6 +20,7 @@ import workshop_zones  # noqa: E402
 import author_workshop_blockout as blockout  # noqa: E402
 import author_hip_build as hip  # noqa: E402
 import leg_engine_storage  # noqa: E402
+import bell_lip_storage  # noqa: E402
 
 
 class LayoutCheck(unittest.TestCase):
@@ -59,14 +60,23 @@ class LayoutCheck(unittest.TestCase):
         layout, hip_data = workshop_zones.load()
         workshop = layout["workshop"]
         drawn = json.loads((workshop_zones.ASSETS / "boosters/rest/booster-rest.json").read_text())["parts"]
+        bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
+        self.assertEqual(bell["table"], bell_lip_storage.TURN)
+        # The complete playable inventory gets one home each before the first pickup.
+        homes = [f for bay in workshop["parts_hall"]["columns"] if bay["section"] == "booster_bells"
+                 for f in bay["families"] if f]
+        rings = {"BP-251", "BP-256", "BP-267"}
+        families = {item["part_id"] for item in bell["items"] if item["kind"] in bell["parts"]}
+        self.assertCountEqual(homes, families-rings)
         solids = {s["id"]: s for s in workshop["solids"]}
-        for task, kind in [("bell_neck_1", "bp-251"), ("bell_upper_1", "bp-256")]:
+        for task, kind in [("bell_neck_1", "bp-251"), ("bell_upper_1", "bp-256"), ("bell_lower_1", "bp-267")]:
             lift = layout["crane"]["tasks"][task]
             pad, = lift["level_contact"]["rests"]
             lo, hi = workshop_zones.world_box(solids[pad], workshop["groups"])
             shape, = drawn[kind]["collision_shapes"]
             x, y, z = lift["source_pose"]["position"]
             self.assertEqual(lift["source_pose"]["rotation_degrees"], [180, 0, 0])
+            self.assertEqual(lift["receiver_pose"]["position"][::2], bell["table"][::2])
             self.assertAlmostEqual(y-shape["position"][1]-shape["size"][1]/2, hi[1], places=4)
             for axis in [0, 2]:
                 centre = (x if axis == 0 else z)
@@ -76,11 +86,20 @@ class LayoutCheck(unittest.TestCase):
         units = workshop_zones.units(layout, hip_data)
         rear = units["armour_backs"].rects
         skid = units["bell_rack"].rects
-        self.assertGreater(min(workshop_zones.gap(a, b) for a in rear for b in skid), .70)
-        # Reserve a working position on the west of the finished bell for b7.
-        platform = workshop_zones.rect(6.10, 2., *workshop["mobile_platform"]["size"])
-        for unit in workshop_zones.units(layout, hip_data).values():
-            self.assertGreater(min(workshop_zones.gap(platform, q) for q in unit.rects), .05, unit.id)
+        self.assertGreaterEqual(min(workshop_zones.gap(a, b) for a in rear for b in skid), workshop_zones.WALKWAY)
+        # Approach east of the bell, then back along the north side, gate east.
+        width, length = workshop["mobile_platform"]["size"]
+        for x, z, yaw in [*bell_lip_storage.STOPS, bell_lip_storage.TURNOVER_PARK]:
+            self.assertEqual(yaw, 90)
+            platform = workshop_zones.rect(x, z, length, width)
+            for unit in units.values():
+                self.assertGreater(min(workshop_zones.gap(platform, q) for q in unit.rects), .05, unit.id)
+        # At the lower ring's seat the rider's floor passes over the lowered basket.
+        lower = layout["crane"]["tasks"]["bell_lower_1"]
+        rider = layout["crane"]["ride"]["routes"]["bell_lower_1"]
+        top = lower["receiver_pose"]["position"][1] - min(p[1] for p in lower["magnetic_points"].values())
+        floor = top + lower["rig_clearance"] + rider["deck_y"] - .03
+        self.assertGreater(floor - (workshop["mobile_platform"]["heights"][0] + 1.10), .10)
 
     def test_nested_wall_stock(self):
         hall = workshop_zones.load()[0]["workshop"]["parts_hall"]

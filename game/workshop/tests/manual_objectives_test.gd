@@ -42,6 +42,23 @@ func run() -> void:
 	expect(presentation==original,"procedure presentation leaves physical evidence and supplies intact")
 	var game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored stock configures")
+	var fixture_table = preload("res://scripts/bell_table.gd").new()
+	game.add_child(fixture_table)
+	fixture_table.equipment_id = "bell_table"
+	game.equipment.register(fixture_table)
+	var test_page := {"objectives":[{"op":"fit","slots":["BP-271__001"]},
+		{"op":"operate","machine":"bell_table","command":"lock_outer",
+		"prioritize_when":{"machine":"bell_table","state":{"stud":true}}}]}
+	var machine_states := {"bell_table":{"lock_outer":false,"stud":true}}
+	var check := func():return Objectives.evaluate(game,"booster_bell_1",test_page,machine_states)
+	expect(check.call().current==1,"The occupied grip comes before another fetch")
+	machine_states.bell_table.stud = false
+	expect(check.call().current==0,"Release returns to the first unfinished row")
+	machine_states.bell_table.merge({"lock_outer":true,"stud":true},true)
+	expect(check.call().current==0 and check.call().ticked[1],"Never cue a completed control")
+	machine_states.bell_table.lock_outer = false
+	test_page.objectives[1].erase("prioritize_when")
+	expect(check.call().current==0,"Unrelated rows keep their original order")
 	var front = preload("res://tests/kit/manual_fronts.gd").new();game.add_child(front);front.equipment_id="workshop_access";game.equipment.register(front)
 	var crane = Crane.new();game.add_child(crane);crane.game = game
 	crane.equipment_id = "service_crane";game.equipment.register(crane)
@@ -143,7 +160,7 @@ func run() -> void:
 	commands["axle_nut"] = preload("res://scripts/axle_nut.gd").LABELS.keys()
 	commands["fuel_plug"] = preload("res://scripts/fuel_plug.gd").LABELS.keys()
 	commands["engine_frame"] = preload("res://scripts/engine_frame.gd").LABELS.keys()
-	commands["bell_table"] = ["home"]
+	commands["bell_table"] = ["home","fill","lock_outer","lock_inner"]
 	commands["engine_bed"] = preload("res://scripts/engine_bed.gd").LABELS.keys()
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()

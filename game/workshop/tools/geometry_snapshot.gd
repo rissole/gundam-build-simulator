@@ -696,7 +696,10 @@ func fill(owner: String, permitted: Array) -> void:
 		_walkways(page,true)
 		# A single clamp releases only after the matching fastener. Judge
 		# those pairs in manual order. Other pocket items still form a batch.
-		var immediate: Array = page.get("fasten_first",{}).values()
+		var immediate: Array = []
+		for bolts in page.get("fasten_first",{}).values():
+			if bolts is Array:immediate.append_array(bolts)
+			else:immediate.append(bolts)
 		var hardware: Array = []
 		for sid in slots:
 			if _pocket(owner,sid) and sid not in immediate:

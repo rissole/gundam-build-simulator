@@ -10,7 +10,7 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
 const LoomClips = preload("res://scripts/loom_clips.gd")
-const LABELS := {"eyes":"Press in the catch eyes","plate_pin":"Tap in the dowel","fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
+const LABELS := {"wedges":"Tap the wedges through","eyes":"Press in the catch eyes","plate_pin":"Tap in the dowel","fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012
@@ -157,6 +157,10 @@ func action_error(action: String) -> String:
 	var id := action.get_slice(":",1);var sid := action.get_slice(":",2)
 	if not engines.has(id) or not engines[id].home.has(sid) or not sid in _open(id,_command(id,sid)):return Refusal.FITTED
 	if engines[id].clips.has(sid) and engines[id].clips[sid].home[int(action.get_slice(":",3))] == 1.0:return Refusal.FITTED
+	# A released rim still has to reach its detent, even when blocked.
+	if id.begins_with("booster_bell_"):
+		var table: Node = game.equipment.get_equipment("bell_table")
+		if table!=null and table.moving:return Refusal.MOVING
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func request(action: String) -> String:
@@ -171,6 +175,10 @@ func request(action: String) -> String:
 		engines[id].home[sid] = LoomClips.share(engines[id].clips[sid].home)
 		engines[id].dirty = true
 	return error
+
+func striking(id: String) -> bool:
+	return mallet != null and (mallet.taps.any(func(tap):return tap.id == id) or
+		(not mallet.swing.is_empty() and mallet.swing.on.id == id))
 
 func _struck(on: Dictionary) -> void:_set_home(on.id,on.sid,minf((roundf(engines[on.id].home[on.sid]*TAPS)+1.0)/TAPS,1.0))
 func _face(on: Dictionary) -> Array:return [_spot(on.id,on.sid),(_frame(on.id).basis*_out(on.id,on.sid)).normalized()]
@@ -240,6 +248,7 @@ func physics(delta: float) -> void:
 				continue
 			state.drawn[sid] = move_toward(state.drawn[sid],state.home[sid],DROP/float(_move_of(id,sid).far)*delta)
 			_show(id,sid)
+			if state.drawn[sid] == state.home[sid] and _move_of(id,sid).get("refresh_contact",false):state.dirty = true
 		_note(id)
 		if state.dirty and state.slid.is_empty() and state.held.is_empty():
 			state.dirty = false

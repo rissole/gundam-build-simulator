@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import bell_storage  # noqa: E402  bell skid and aisle 9
+import bell_storage  # noqa: E402  bell stock through the cooling hoops
+import bell_lip_storage  # noqa: E402  bell skid and aisle 9
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
 import thrust_storage  # noqa: E402  its end wall
@@ -588,7 +589,9 @@ def parts_hall():
     out["sections"].append(section)
     out["units"].extend(units)
     out["columns"].extend(bins)
-    room, section, units, bins = deep_half(bell_storage.AISLE, bell_storage.RUN, [], bell_storage.STOCK, standalone=True)
+    bell = json.loads((ASSETS / "boosters/bell.json").read_text())
+    room, section, units, bins = deep_half(bell_storage.AISLE, bell_lip_storage.RUN, [],
+                                            bell_lip_storage.stock(bell), standalone=True)
     out["deep"].append(room)
     out["sections"].append(section)
     out["units"].extend(units)
@@ -653,7 +656,8 @@ def parts_hall():
     shelved.update(chamber_storage.shelved(rings))
     shelved["BP-151"] = chamber_storage.ring_shelf(rings)
     shelved.update(thrust_storage.shelved(json.loads((ASSETS / "boosters/thrust.json").read_text())))
-    shelved.update(bell_storage.shelved(json.loads((ASSETS / "boosters/bell.json").read_text())))
+    shelved.update(bell_storage.shelved(bell))
+    shelved.update(bell_lip_storage.shelved(bell))
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
@@ -1226,7 +1230,7 @@ def contract():
     # The leg rig's table, bogie, portal, headstock, galleries and towers are
     # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
     chamber_storage.bed(data, box)
-    bell_storage.rack(box)
+    bell_lip_storage.rack(box)
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig(data)
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
