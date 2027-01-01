@@ -5,24 +5,24 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 09:09 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main `3b76b569a`, game through `ed99e60a2`. Local headless only, no publishing, rendered review or diagnostics. Weekly 66% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 09:25 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main and game `c43cd5d6b`. Local headless only, no publishing, rendered review or diagnostics. Weekly 62% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
 | Packet in .claude/worktrees on matching swarm branch from local main | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP4 | Integration, workshop game and generated data except bell_storage.py. Regenerate layout from Workshop source | `5be24628f` input and review. late saves in verification/BP4/supplied. Foot and all bell geometry passed. Shared checks in progress |
+| BP4 → BPbed | Build Sequence, design/game/rig-redesign/bell-bed* and models/rigs/bell-bed from local main for b12 saddles | BP4 done, `550c8759e` reviewed, 39/39 and four geometry stages passed |
 | BP5 | Build Sequence, bell design and rig documents | `fc13a3b24` approved, independent lifts clear the guide |
-| BPrig in BP5 | Build Sequence, Codex modelling under models/rigs/bell-turnover | from `c6902bfd4`, captive attachment and control per bell-astra. One Blender after nose |
+| BPrig in BP5 | Build Sequence, Codex modelling under models/rigs/bell-turnover | `f496e1401` raised the control clear of the rail. In review |
 | BPstock | Workshop, bell_storage.py | `35f01f389` integrated into BP4, original worktree retired. Review stock with BP4 |
-| BPmodels → BPjoin | Modelling then coordinator | `1904388fb` cleared on recheck. Combined branch `swarm/BPjoin` in BPmodels at `7dc0b60c8` |
+| BPmodels → BPjoin | Modelling then coordinator | `1904388fb` cleared on recheck. Combined branch `swarm/BPjoin` in BPmodels at `31d9b5e9f` |
 | BPlook | Look, design/visual-design only | merged locally in `726c8c93a`. Left cheek and key sit on the wrong side |
-| BProute → BP7 | Workshop, clearance, layout and stock. Integration, game and outputs | `d20fbe0ae` reviewed. BP7 in BProute through `9811268eb`, b7–11 including table move and revised trips |
-| BPhardware → BPframe | Modelling and Build Sequence, then coordinator for offline sources | `cfeea7090` registers 16 and retains nut pairs. Prepared on BPjoin in `56e20b4b7` |
-| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | from `3b76b569a`, wait for one Godot slot, stop for play before expansion |
-| BPnose | Build Sequence then Modelling, nose_a/b/c | `209885e3e` design approved. Model and registry `9ae8cd3e4` in review |
+| BProute → BP7 | Workshop, clearance, layout and stock. Integration, game and outputs | `d20fbe0ae` reviewed. BP7 in BProute through coolant `84d67bfd3`, b9–11 in progress |
+| BPhardware → BPframe | Modelling and Build Sequence, then coordinator for offline sources | `cfeea7090` registers 16 and retains nut pairs. Nose and frame joined at `87cf1b62c`. Build Sequence on BPdrive checks gear direction |
+| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `1d6a03f19` rework recovery and storage. Stop for play before expansion |
+| BPnose → BPdrive | Modelling, clean swivel and cross drive under models/boosters only | Nose approved `0ad8038f7`. Drive from `87cf1b62c`. No private history |
 
-**Resources.** BP7 and coordinator have the Godot slots. Rig in Blender. Eight trees. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
+**Resources.** BP7 and Cables1 have the Godot slots. Rig review, drive then cradle in Blender. Eight trees. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
 
-**Next.** Verify [BP4](CHECKPOINT.md#active-run-2-january-0817-aedt) at the combined candidate. Keep the seven copies unstaged in BP4. Then [b7–11](#2-backpack), turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
+**Next.** [BP4](BP4-handoff.md) landed locally, 122 pieces. Continue with [b7–11](#2-backpack), turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
 
 ## Earlier evidence and operating notes
 
@@ -55,7 +55,7 @@ HC1 is implemented. For section 2 check the latest bell stage in Current shift. 
 
 ### 2. Backpack
 
-After [Second engine covers](BE2-handoff.md) both engines stay on their carts. [BP1](BP1-handoff.md) has the inventory and delivery order. The first 74 bell pieces are playable through Seams. Continue at b5 with the cooling banks, then b6 with the three split hoops, following [BP3](BP3-interface.md), [the parts list](../../../torso/backpack/parts/README.md) and [order](../../../torso/backpack/parts/order.py). Preserve the second engine's Swap path.
+After [Second engine covers](BE2-handoff.md) both engines stay on their carts. [BP1](BP1-handoff.md) has the inventory and delivery order. The first 122 bell pieces are playable through [Large hoop](BP4-handoff.md). Continue from b7 with the lower ring, filling and shield. Use [BP5](BP5-interface.md), [the parts list](../../../torso/backpack/parts/README.md) and [order](../../../torso/backpack/parts/order.py). Preserve the second engine's Swap path.
 
 Follow [the fitting sequence](../../../torso/backpack/direction.md) for the bell cradles, supported transfer into both cups, axle caps, armour and crane trip. Prove the frame reaches the actual chest pads, bolts and plugs, then check the tops, bands and beam through opening and closing. Replace the six compact Backpack delivery steps when the real build can reach Left-arm delivery and reload with both engines attached. Keep private booster history out of published branches.
 
