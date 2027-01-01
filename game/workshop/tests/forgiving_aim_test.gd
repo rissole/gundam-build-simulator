@@ -102,7 +102,7 @@ func neighbours() -> void:
 func wrong_hole() -> void:
 	choose("nut")
 	miss("left",0,1.2)
-	expect(shown().is_empty() and game.hud.caption == "Wrong part","the nut straight at a bolt hole is refused there, its own hole 7 degrees off (%s, %s)"%[shown(),game.hud.caption])
+	expect(shown().is_empty() and quiet_refusal(game,"Wrong part"),"the nut straight at a bolt hole is refused there, its own hole 7 degrees off (%s, %s)"%[shown(),game.targeting.refusal])
 	clicked("the wrong hole",[])
 	expect(game.hud.message == "Wrong part","and the click says why (%s)"%game.hud.message)
 	miss("nut",3,1.2)

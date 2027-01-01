@@ -31,6 +31,11 @@ func stand(game: ConnectionFixture, eye: Vector3) -> void:
 	game.player.global_position = Vector3(eye.x,eye.y-.93,eye.z)
 func click(game: ConnectionFixture):
 	var event = InputEventMouseButton.new();event.button_index = MOUSE_BUTTON_LEFT;event.pressed = true;game.input.handle(event)
+## This fixture records present_target verbatim. Blocked component slots
+## keep the reason for a press and leave the prompt empty.
+func quiet_refusal(fixture: ConnectionFixture, reason: String) -> bool:
+	return fixture.hud.caption.is_empty() and fixture.targeting.refusal == reason
+
 func run():
 	var game = ConnectionFixture.new();root.add_child(game);game.equipment = ConnectionEquipment.new()
 	var slots = {"first":{"accepts":"bolt","pose_source":"bolt","target":[-.25,0,0],"snap_position":[-.25,0,0]},"next":{"accepts":"bolt","pose_source":"bolt","requires":["first"],"target":[.25,0,0],"snap_position":[.25,0,0]}}
@@ -51,7 +56,7 @@ func run():
 	game.model.stock_pocket("bolt");game.selected_kind = "bolt"
 	await frames(2)
 	aim(game,Vector3(.25,0,1),Vector3(.25,0,0))
-	expect(game.target.get("sid","") == "first" and not game.hud.caption.containsn("bolt first"),"A hole that waits on the bolt in hand gives way to where that bolt goes first: "+game.hud.caption)
+	expect(game.target.get("sid","") == "first" and not game.targeting.refusal.containsn("bolt first"),"A hole that waits on the bolt in hand gives way to where that bolt goes first: "+game.targeting.refusal)
 	click(game)
 	expect(game.model.assemblies.frame.slots.next.is_empty() and game.model.assemblies.frame.slots.first.is_empty() and not game.hud.message.is_empty() and not game.hud.message.containsn("bolt first"),"A real click at the later hole fits nothing and does not ask for the bolt either: "+game.hud.message)
 	# A ready control on the work, 5 cm off that hole and big enough for either aim: it takes
@@ -65,28 +70,31 @@ func run():
 	game.equipment.entries.clear();pin.free()
 	game.model.stock_pocket("wrong");game.selected_kind = "wrong"
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption == "Wrong part" and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
+	expect(game.target.get("sid","") == "first" and quiet_refusal(game,"Wrong part") and not game.ghost.visible,"Wrong part keeps the exposed connection without preview or prompt")
 	click(game)
 	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Wrong part","Wrong-part click preserves the real model's compatibility gate")
 	# Aim at workpiece material beyond the small point radius. This used to be
 	# discarded because the selected part did not have placement permission.
 	aim(game,Vector3(-.37,0,1),Vector3(-.37,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption == "Wrong part" and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
+	expect(game.target.get("discovery_only",false) and quiet_refusal(game,"Wrong part") and not game.ghost.visible,"Discovery keeps the wrong-part refusal for a press beyond the precise hotspot")
 	game.selected_kind = "bolt";game.model.stock_pocket("bolt")
 	aim(game,Vector3(-.299,0,1),Vector3(-.299,0,0))
 	expect(game.target.get("sid","") == "first" and not game.target.get("discovery_only",false) and game.ghost.visible,"A 9 mm aim offset beyond the small hotspot is assisted at an exposed connection")
 	expect(game.targeting.access(game.targeting.target_receivers()).is_empty(),"A 15 mm shallow proxy excess is accepted only after checking actual receiver material")
 	# Move the same fixture beyond reach; the normal point remains discoverable.
 	aim(game,Vector3(-.25,0,2.5),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Get closer"),"Out-of-reach exposed connection gives a useful approach instruction")
+	expect(game.target.get("sid","") == "first" and quiet_refusal(game,"Get closer"),"Out-of-reach connection stays quiet until clicked")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty(),"Out-of-reach click cannot fit the component")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Get closer","Out-of-reach click cannot fit the component")
 	# Out of a standing player's reach, in reach of a crouched one on the same spot.
 	frame.position.y = .93
 	await frames(2)
 	for at in [[1.63,1.92,"Crouch"],[1.63,2.4,"Get closer"],[.93,2.4,"Get closer"]]:
-		aim(game,Vector3(-.25,at[0],at[1]),Vector3(-.25,.93,0));click(game)
-		expect(game.target.get("sid","") == "first" and game.hud.caption.contains(at[2]) and game.hud.message == at[2],"From %.2f m up and %.2f m off the prompt and the click say %s: %s, %s"%[at[0],at[1],at[2],game.hud.caption.replace("\n"," / "),game.hud.message])
+		aim(game,Vector3(-.25,at[0],at[1]),Vector3(-.25,.93,0))
+		expect(game.target.get("sid","") == "first" and quiet_refusal(game,at[2]),"The aimed hole keeps %s for a press"%at[2])
+		game.hud.message = ""
+		click(game)
+		expect(game.hud.message == at[2],"From %.2f m up and %.2f m off the click says %s: %s"%[at[0],at[1],at[2],game.hud.message])
 	aim(game,Vector3(-.25,.93,1.92),Vector3(-.25,.93,0))
 	expect(game.ghost.visible,"Crouched on that spot, the place is ready")
 	# In reach either way, but hidden from a standing eye.
@@ -116,7 +124,7 @@ func run():
 	# Proxy leniency cannot look through actual thick receiver material.
 	receiver_mesh.size.z = .16
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Can't see from here") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
+	expect(game.target.get("discovery_only",false) and quiet_refusal(game,"Can't see from here") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
 	click(game)
 	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Can't see from here"),"Click agrees that the actual receiver obstruction still prevents fitting")
 	receiver_mesh.size.z = .10
@@ -157,7 +165,7 @@ func run():
 	frame.rotation = Vector3.ZERO
 	await frames(2)
 	aim(game,Vector3(0,0,1),Vector3.ZERO)
-	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Wrong side") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
+	expect(game.target.get("sid","") == "bar" and quiet_refusal(game,"Wrong side") and not game.ghost.visible,"Blocked insertion keeps its refusal without showing a prompt or preview")
 	click(game)
 	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Wrong side"),"Click preserves insertion-path collision after forgiving connection discovery")
 	obstruction.free()
