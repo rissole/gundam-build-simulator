@@ -12,7 +12,9 @@ Verification in `game/workshop/verification/BP13/`. The isolated setup `seed.py`
 
 The local author checks passed for both bell registries and the layout. Bed SHA-256 `ab1564e2980febeecca6797eebf21c964a9bc62d2f7a325144bdd2dbb204097e`. Data and text evidence in `verification/regressions-20270101T230635.526704Z` covers 15 page, 28 review, 14 layout and 2 launcher tests. Workshop geometry in `verification/bp13-route/`.
 
-In progress. Run the new input cases and nine cue walks, retain timings and check the two delivery boundaries. Ask the coordinator for independent review and CI.
+The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, Swap 21, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
+
+Open timing warnings include the 77.8 s neck and upper ring case. The nine second cue walks and stage geometry checks are in progress. Coordinate independent review and CI through the board.
 
 ## New player text and step locations
 
@@ -82,10 +84,10 @@ Stage 160, `./play.command -- --stage=booster_bell_lip_second`. New picker line 
 
 Stage 161, `./play.command -- --stage=booster_bell_turn_second`. New picker line “Land the second bell on the left cradle, fit the neck seal and roll the bell.”
 
-- STEP 1 OF 4 **Lifting jaws** opens at load. “Turn the table key home and park the platform clear. Lower the frame and pull the jaw bar.”
+- STEP 1 OF 4 **Lifting jaws** opens at load. “Turn the table home and park the platform clear. Lower the frame, pull the jaw bar and engage the magnets.”
 - STEP 2 OF 4 **Turnover**. “Lift the bell. Pull down on the pins, select the left cradle and turn the rake wheel.”
 - STEP 3 OF 4 **Left cradle**. “Land on the rollers. Hold the catch grip, release the magnets and lift the frame clear.”
-- STEP 4 OF 4 **Neck seal**. “Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.”
+- STEP 4 OF 4 **Neck seal**. “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
 
 ### Backpack delivery
 

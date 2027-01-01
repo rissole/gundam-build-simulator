@@ -29,18 +29,19 @@ func run() -> void:
 			fixed = game.model.assemblies.booster_bell_1.duplicate(true)
 			first_pose = game.assembly_node("booster_bell_1").global_transform
 			expect(cradle.pinned and not cradle.locked and not cradle.proved and crane.next_trip()==TRIP,"Open left saddle on pinned rails")
-		if (suffix!="" or await rails()) and await chuck() and await turn_over():await land_bell()
+		if await prepare_table() and await chuck() and await turn_over():await land_bell()
 		if suffix!="":
 			expect(game.model.assemblies.booster_bell_1==fixed and game.assembly_node("booster_bell_1").global_transform.is_equal_approx(first_pose),"First bell never leaves its index")
 	finish_as("BELL_TURNOVER")
 
-func aimed_at(machine: Node, action: String, point: Vector3) -> bool:
+func aimed_at(machine: Node, action: String, point: Vector3, ready := true) -> bool:
 	driver.look(point)
 	await frames(3)
 	var hit: bool = game.target.get("controller")==machine and game.target.get("action")==action
 	expect(hit and game.player.is_on_floor(),"Stand and aim at "+action+" "+str(point)+" from "+str(game.player.global_position)+" got "+str(game.target.get("action",""))+" "+_said(prompt()))
 	if hit and action in ["pin","rise","lock","grip"]:
-		expect(machine.ghost.visible and machine.ghost.material.get_shader_parameter("glow_color")==Target.GHOST_READY_COLOR,"Ready target at "+action)
+		var color: Color = Target.GHOST_READY_COLOR if ready else Marker.AMBER
+		expect(machine.ghost.visible and machine.ghost.material.get_shader_parameter("glow_color")==color,("Ready target at " if ready else "Amber target at ")+action)
 	return hit
 
 func cue(action: String) -> void:
@@ -48,11 +49,38 @@ func cue(action: String) -> void:
 	expect(guide.objective.get("command")==action and not guide.asked_entries().is_empty(),
 		"Control cue for "+action+" got "+str(guide.objective))
 
-func rails() -> bool:
+# A player can arrive from the last lip screw at any quarter turn.
+# Supply that index on the north deck and use the real remaining pull.
+func home_table(table: Node) -> bool:
+	var mobile: Node = game.equipment.get_equipment("mobile_platform")
+	var parked: Dictionary = mobile.capture()
+	mobile.apply(parked.merged({"position":[table.global_position.x,0,.30],"yaw":PI/2,"height":1.0},true))
+	table.apply(table.capture().merged({"index":3},true))
+	game.manual_progress.refresh()
+	await frames(4)
+	driver.stage_pose("on the north deck",mobile.deck.global_position+Vector3.UP*.025)
+	await frames(4)
+	cue("home")
+	var near: Vector3 = table.global_position+Vector3(0,1.740-table.HEIGHT,-.803)
+	driver.look(near)
+	await frames(3)
+	var aimed: bool = game.target.get("controller")==table and str(game.target.get("action")).begins_with("rim:")
+	expect(aimed and mobile.rider()==game.player and game.player.is_on_floor() and not table.source_error(BELL).is_empty(),"Reach the exposed rim before lifting "+_said(prompt()))
+	if not aimed:return false
+	await driver.drag(Vector2(155,0))
+	await travel(80,table.home)
+	await frames(4)
+	expect(table.home() and table.source_error(BELL).is_empty() and game.model.assemblies[BELL].slots==slots,"Turn the fitted lip onto the table key "+table.blocked_reason)
+	driver.stage_pose("clear of the mobile platform",Vector3(.40,.025,3.48))
+	mobile.apply(parked)
+	return table.home()
+
+func prepare_table() -> bool:
 	var table: Node = game.equipment.get_equipment("bell_table"+suffix)
 	expect(game.model.milestone(BELL,"lipped") and not game.model.milestone(BELL,"ready") and table.home() and table._loaded(),"Lip secured on the keyed table")
 	expect(not table.placement_error(BELL,cradle.SEAL).is_empty(),"Seal stays out until the transfer")
-	driver.stage_pose("at the floor palm",Vector3(.40,.025,3.48))
+	if not await home_table(table):return false
+	if suffix!="":return true
 	await frames(5)
 	cue("rise")
 	driver.look(cradle._cap()+Vector3.RIGHT)
@@ -61,6 +89,7 @@ func rails() -> bool:
 	if not await aimed_at(cradle,"rise",cradle._cap()):return false
 	driver.key(KEY_E)
 	await frames(12)
+	expect(cradle.moving and cradle.ghost.visible and cradle.ghost.material.get_shader_parameter("glow_color")==Target.GHOST_READY_COLOR,"The palm keeps its live destination during travel")
 	driver.key(KEY_E,false)
 	var midway: float = cradle.height
 	await frames(4)
@@ -86,7 +115,10 @@ func stroke(machine: Node, action: String, by: Vector2, ticks: int, done: Callab
 	if not await aimed_at(machine,action,control(machine,action).point):return false
 	driver.key(KEY_E)
 	await frames(2)
-	if action=="rake":await driver.circle(1.15)
+	if action=="lock":
+		await frames(5)
+		expect(cradle.catch_progress>0 and not cradle.locked and cradle.ghost.visible and cradle.ghost.material.get_shader_parameter("glow_color")==Target.GHOST_READY_COLOR,"Unobstructed catches stay green through the pull")
+	elif action=="rake":await driver.circle(1.15)
 	elif by!=Vector2.ZERO:
 		var event := InputEventMouseMotion.new()
 		event.relative = by
@@ -226,12 +258,13 @@ func land_bell() -> void:
 	var table: Node = game.equipment.get_equipment("bell_table"+suffix)
 	expect(not table.placement_error(BELL,cradle.SEAL).is_empty() and game.assembly_node(BELL).global_transform.is_equal_approx(cradle.seat),"Seat on the rollers before fitting the seal")
 	var barrier := obstacle(cradle.bed.stops[cradle.side][0].transform.origin)
-	if not await aimed_at(cradle,"lock",control(cradle,"lock").point):
+	if not await aimed_at(cradle,"lock",control(cradle,"lock").point,false):
 		barrier.free()
 		return
+	expect(cradle.blocked_reason.is_empty() and cradle.motion_obstruction.is_empty() and not game.hud.refusal_tag.visible,"Looking at the obstructed grip stays quiet")
 	driver.key(KEY_E)
 	await frames(7)
-	expect(not cradle.blocked_reason.is_empty() and cradle.catch_progress==0,"A blocked catch holds the seat on all four magnets")
+	expect(not cradle.blocked_reason.is_empty() and cradle.catch_progress==0 and cradle.ghost.material.get_shader_parameter("glow_color")==Marker.AMBER,"A blocked catch holds the seat on all four magnets")
 	driver.key(KEY_E,false)
 	await frames(2)
 	driver.look(ride.magnets_cap.global_position)
@@ -245,6 +278,39 @@ func land_bell() -> void:
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(crane.attached_count()==0 and frame.opening and not frame.clear_of_bed(),"Magnets off before blades retract")
+	if not await resume_extraction():return
 	await hold_key(KEY_SPACE,frame.clear_of_bed,450)
 	expect(frame.clear_of_bed() and frame.grip==0 and cradle.locked and table.placement_error(BELL,cradle.SEAL).is_empty(),"Frame lifts clear of the neck "+panel_said)
 	expect(game.model.assemblies[BELL].slots==slots and game.model.integrity_errors().is_empty(),"Transfer retains every fitted identity")
+
+func resume_extraction() -> bool:
+	var at_seat: float = frame.yoke.global_position.y
+	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and frame.yoke.global_position.y>at_seat+.10,175)
+	expect(frame.raised_target()!=null and frame.ghost.visible and frame.ghost.global_position.y>frame.yoke.global_position.y,"The raised destination stays lit through extraction")
+	ride.controls_ui.shut()
+	ride.halt()
+	await driver.aim_at_teleporter()
+	var stopped: Vector3 = ride.hook
+	var first: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="backpack")[0].steps[0]
+	game.manual_progress.pin(first.owner,first.page)
+	await frames(3)
+	var page: Dictionary = game.manual_progress.tracked()
+	expect(ride.rider()==null and page.get("chapter",{}).get("id")=="backpack" and crane.raised and not frame.clear_of_bed() and ride.trip()==TRIP,"A short lift and a later page leave the crane over the saddle")
+	var path := "user://bell_extraction_%d.json"%OS.get_process_id()
+	game.save.path = path
+	var saved: String = game.save.save_now()
+	var restored: bool = saved.is_empty() and game.save.load_saved()
+	if restored:game.save.place_player()
+	game.save.path = ""
+	preload("res://scripts/workshop_save.gd").delete(path)
+	await frames(4)
+	expect(restored and stopped.distance_to(ride.hook)<.001 and ride.trip()==TRIP and not frame.clear_of_bed() and cradle.locked,"The partial extraction survives reload "+saved)
+	if not restored:return false
+	game.manual_progress.pin(first.owner,first.page)
+	var error := await teleport_to_crane()
+	var aboard: bool = error.is_empty() and ride.rider()==game.player and crane.task==TRIP and ride.hook.distance_to(stopped)<.001 and not frame.clear_of_bed()
+	expect(aboard,"The console reboards this hook without skipping clearance "+crane.task+" "+error)
+	if aboard:
+		game.manual_progress.unpin()
+		await board()
+	return aboard

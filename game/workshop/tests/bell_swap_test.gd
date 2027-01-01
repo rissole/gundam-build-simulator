@@ -26,11 +26,11 @@ func run() -> void:
 			if await fit_one(eye):
 				expect(not table._offer() and not table.request("swap").is_empty(),"A single hand fitting closes Swap")
 				expect(game.model.assemblies[BELL].history.size()==1,"Keep the hand-fitted eye")
-		else:await swap()
+		else:await exchange_neck()
 		expect(game.model.assemblies[FIRST]==prior and game.assembly_node(FIRST).global_transform.is_equal_approx(first_pose),"The first bell stays indexed with the same pieces")
 	finish("BELL_SWAP")
 
-func swap() -> void:
+func exchange_neck() -> void:
 	var feet := centre+Vector3.BACK*1.2
 	await aim("south of the second neck",centre,feet)
 	var entry: Dictionary = table._swap_entry()
@@ -64,7 +64,7 @@ func swap() -> void:
 	for uid in model.items:
 		if model.items[uid]!=before.items[uid]:used[uid] = true
 	var debits: Array = assembly.history.map(func(row):return row.uid)
-	expect(used.size()==198 and debits.size()==used.size() and debits.all(used.has),"One debit per remaining seat and no unrelated changes "+str(used.size()))
+	expect(used.size()==198 and debits.size()==used.size() and debits.all(func(id):return used.has(id)),"One debit per remaining seat and no unrelated changes "+str(used.size()))
 	expect(count-model.count_at("h-08025","bin")==30,"The cooling banks and lip take 30 shared screws")
 	for uid in [ring,table.lower_id]:
 		var body: PhysicsBody3D = crane.stock_bodies[uid]

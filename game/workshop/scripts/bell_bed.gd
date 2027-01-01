@@ -367,6 +367,21 @@ func manual_target(_objective: Dictionary) -> Variant:
 	if way=="lap":return arrows.ghost.bounds()
 	return ghost.bounds() if ghost!=null else null
 
+# The aimed target previews the same clearance check as the next hand
+# stroke. Motion.describe records hits for the red banner. Only a real
+# hold or drag gets to leave one there.
+func _stroke_clear(action: String) -> bool:
+	if not blocked_reason.is_empty():return false
+	var before := motion_obstruction
+	var error: String
+	if action=="lap":
+		var toward := want if start>=0 and want!=angle else TAU
+		error = _lap_error(move_toward(angle,toward,SPEED*get_physics_process_delta_time()))
+	else:
+		error = _clearance(action)
+	motion_obstruction = before
+	return error.is_empty()
+
 func refresh_ghost() -> void:
 	if ghost==null:return
 	ghost.clear()
@@ -379,7 +394,7 @@ func refresh_ghost() -> void:
 	var entries: Array[Dictionary] = manual_control_entries(guide.objective)
 	if entries.is_empty() or entries[0].controller!=self:return
 	var selected := entries[0]
-	var ready: bool = game.target.get("controller")==self and game.target.get("action")==way and game.targeting.control_accessible(selected)
+	var ready: bool = game.target.get("controller")==self and game.target.get("action")==way and game.targeting.control_accessible(selected) and _stroke_clear(way)
 	match way:
 		"rise":
 			ghost.show_node(bed.parts.Lift,way,Transform3D.IDENTITY)

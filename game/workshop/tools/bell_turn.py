@@ -33,13 +33,13 @@ def pages(doc, manual, slots, seal, root, lips, add, fit, unit):
     home = control(crane.machine("bell_table", unit), "home", hide_when_met=True)
     pickup = [ride("call"), ride("pickup"), frame("grip"), ride("engage")]
     if unit == 1:
-        add("Bell cradle", "Turn the table home. Park the mobile platform clear and pin the cradle rails.",
+        add("Bell cradle", "Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.",
             [], [home, bed("rise"), bed("pin")], rim, {})
-        goal = "Lower the frame over the lip and pull the bar to lock all four jaws."
+        goal = "Lower the frame over the lip. Pull the jaw bar and engage the magnets."
     else:
         # Both rails are already pinned under the first bell.
         pickup.insert(0, home)
-        goal = "Turn the table key home and park the platform clear. Lower the frame and pull the jaw bar."
+        goal = "Turn the table home and park the platform clear. Lower the frame, pull the jaw bar and engage the magnets."
     add("Lifting jaws", goal, [], pickup, rim, {}, machine_scope=scope, completed_by=released)
     add("Turnover", f"Lift the bell. Pull down on the pins, select the {cradle} cradle and turn the rake wheel.",
         [], [frame("roll"), frame("slew"), frame("rake")], rim, {}, completed_by=released)
@@ -53,6 +53,6 @@ def pages(doc, manual, slots, seal, root, lips, add, fit, unit):
                        requires_state=clear, state_refusal="Lift the frame clear",
                        target_offset=[-.426 if unit == 1 else .426, .0125, 0], sight_depth=.035,
                        approach=dict(start=[0, .20, 0], duration=.5, extension=.006))
-    add("Neck seal", "Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.",
+    add("Neck seal", "Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.",
         [seal], [fit([seal]), bed("lap")], [root], {seal: [0, .20, 0]})
     manual[-1]["diagram_views"][0].update(direction=[-.65, 1, .45], up=[0, 1, 0])
