@@ -51,6 +51,44 @@ Load **Bell hoops** (`./play.command -- --stage=booster_bell_hoops`). Chapter **
 
 New picker text “Hang three hoops around the cooling tubes and bolt them shut.” New part labels “BP-263 · Small hoop”, “BP-264 · Middle hoop” and “BP-265 · Large hoop”. New goals “Hang both halves. Fit a washer, screw and nut at each joint.”, “Hang the middle hoop and bolt both ends together.” and “Fit the large hoop and tighten both joints.” New errors “Invalid hoop support.” and “Bolt the hoops shut.” The two chapters reuse “H-08025 · M8 × 25 screw”, “H-10050 · M10 × 50 screw”, “W-10 · M10 washer” and “N-10 · M10 nut”.
 
+## Lower bell ring, 2027-01-02
+
+Load **Lower bell ring** (`./play.command -- --stage=booster_bell_mouth`). Chapter **Lower bell ring**.
+
+- [ ] **STEP 1 OF 2**, “Lower ring”, appears at load. Can you tell where to park the parts trolley to make room for the platform?
+- [ ] **STEP 1 OF 2**, “Lower ring”, appears at load. Can you see the seal and guide it over the tubes as the deck rises? The automated check reached it near the rail at 0.8 m and missed from mid-deck at 1 m.
+- [ ] **STEP 2 OF 2**, “Wedges”. Can you reach the next tongue by turning the rim without leaving the platform?
+
+New picker text “Fit the seal over the tubes, land the lower ring and drive the wedges.” New labels “BP-266 · Lower tube seal”, “BP-267 · Lower ring” and “BP-268 · Wedge”, “Wedge” and “Tap the wedges through”. New errors “Fit BP-266”, “Return the lower ring to the rack.” and “Tap the wedges through.” New goals “Move the parts trolley clear. Fit the seal from the mobile platform, then land the ring.” and “Turn the rim to bring each tongue close. Tap a wedge out through each slot.”
+
+## Bell coolant, 2027-01-02
+
+Load **Bell coolant** (`./play.command -- --stage=booster_bell_fill`). Chapter **Bell coolant**.
+
+- [ ] **STEP 1 OF 1**, “Coolant”, appears at load. Can you tell when to stop pouring from the return line?
+- [ ] **STEP 1 OF 1**, “Coolant”, appears at load. Can you tell when both plugs can go in?
+
+New picker text “Fill the cooling tubes and plug both ports.” New labels “BP-269 · Filler plug” and “BP-270 · Relief valve”. New control “Filling flask”, “Tip” and “Tip the flask”. New errors “Relief valve first”, “Finish the wedges”, “Finish filling the bell”, “Turn the bell”, “Move the mobile platform closer”, “Get on the platform”, “Invalid coolant fill.” and “Fill the bell and close both ports.” New goal “Fit the relief valve. Hold the flask until the return runs clear, then fit both plugs.”
+
+## Bell heat shield, 2027-01-02
+
+Load **Bell heat shield** (`./play.command -- --stage=booster_bell_shield`). Chapter **Bell heat shield**.
+
+- [ ] **STEP 1 OF 2**, “Outer petals”, appears at load. Can you tell where to grip the driver once the stud enters the socket?
+- [ ] **STEP 2 OF 2**, “Inner petals”. Can you see the overlap with the two outer petals as the inner one seats?
+
+New picker text “Line the bell with overlapping petals and turn their studs.” New labels “BP-271 · Outer petal”, “BP-272 · Inner petal” and “BP-273 · Quarter-turn stud”, “BP-273”, “Stud driver” and “Turn”. New cues and errors “Feed the stud”, “Turn the stud”, “Invalid petal stud.” and “Lock the petal studs.” New goals “Lower each outer petal. Feed a stud into the driver and turn the black grip.” and “Overlap each pair of outer petals. Fit and turn the studs.”
+
+## Bell lip, 2027-01-02
+
+Load **Bell lip** (`./play.command -- --stage=booster_bell_lip`). Chapter **Bell lip**.
+
+- [ ] **STEP 1 OF 3**, “Ribs”, appears at load. Is the hook under the large hoop visible from the platform?
+- [ ] **STEP 2 OF 3**, “Lip segments”. After driving the middle screw, can you identify the other two holes?
+- [ ] **STEP 3 OF 3**, “Finish the lip”. Can you reach the final screw without leaving the platform?
+
+New picker text “Hook the ribs onto the bell and screw down the lip.” New labels “BP-274 · Rib” and “BP-275 · Lip segment” and “H-08025”. New error “Screw down the bell lip.” New goals “Hook each rib under the large hoop and rock the foot over the ring.”, “Lower each segment over two ribs. Drive three screws through the access holes.” and “Fit the remaining segments and tighten each screw.”
+
 ## Head frame after the pauldrons, 2027-01-01
 
 HC1 removes the placeholder head. The head stays on the fixed stand and the crest stays on the bench. Fitting awaits the user's design. No player verdict.
