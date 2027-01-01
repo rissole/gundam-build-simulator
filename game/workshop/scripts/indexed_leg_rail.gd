@@ -1426,6 +1426,7 @@ func status_text() -> String:
 	if not blocked_reason.is_empty():return blocked_reason
 	return ""
 
+func brings() -> Array:return LEGS
 func busy_reason(subject: String) -> String:
 	if subject in ["mobile_platform","foot_transfer",active_assembly,"rail","crane"] and moving:return "Wait for the leg rig"
 	return ""

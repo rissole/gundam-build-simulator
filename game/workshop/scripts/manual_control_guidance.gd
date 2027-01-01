@@ -49,6 +49,8 @@ var _comes := ""
 var _comes_next := ["",0.0]
 ## The floor a rider of the crane is sent down to: the control's key and point, and the spot, or null for none.
 var _down := {}
+## The equipment whose controls glow now, or would in view.
+var _cued: Array = []
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -155,6 +157,40 @@ func asked_entries() -> Array:
 	asked.append_array(_performing_entries())
 	return asked if not asked.is_empty() else game.equipment.refusal_controls(machine.manual_refusal(objective))
 
+## Whether the work at hand needs the machine of the control `entry`, so that a glance at it may say what it
+## waits for. Any other says so only when it is pressed (user, 2027-01-01, at an empty leg rig long after the
+## legs: "Why is it yelling at me").
+func uses(entry: Dictionary) -> bool:
+	var equipment: Object = entry.get("controller")
+	if equipment == null or equipment == machine or equipment in _cued:return true
+	for taken in [game.desktop_input.held_control(),game.desktop_input.dragged()]:
+		if taken.get("controller") == equipment:return true
+	# Under way, held up, or with its load in the player's hands: this is the work.
+	if equipment.get("moving") == true or not str(equipment.get("blocked_reason")) in ["","<null>"]:return true
+	if equipment == game.manual_progress.standalone() or equipment == game.hands.payload_holder():return true
+	var step: Dictionary = game.manual_progress.tracked()
+	if step.is_empty():return false
+	if entry.get("on_build","") == step.owner:return true
+	var ids := [str(equipment.get("equipment_id"))]
+	if entry.has("performs"):ids.append(str(entry.performs.get("machine")))
+	for row in step.definition.get("objectives",[]):
+		if row.get("machine","") in ids or row.get("via") is Dictionary and row.via.get("machine","") in ids:return true
+	return _fetches(ids[0],step)
+
+## Whether this machine brings a part the step still lacks.
+func _fetches(id: String, step: Dictionary) -> bool:
+	var takes: Array = game.model.support_definitions.get(id,{}).get("parts",[])
+	var slots: Dictionary = game.model.assemblies.get(step.owner,{}).get("slots",{})
+	var listed: Array = step.definition.get("slots",[]).duplicate()
+	for row in step.definition.get("objectives",[]):
+		if row.get("slots") is Array:listed.append_array(row.slots)
+	for sid in listed:
+		if not str(slots.get(sid,"")).is_empty():continue
+		var kind := str(game.model.slot_definition(step.owner,sid).get("accepts",""))
+		var by := str(game.model.definitions.parts.get(kind,{}).get("carry",""))
+		if takes.has(kind) or {"trolley":"parts_trolley","hoist":"floor_hoist","crane":"service_crane"}.get(by,"") == id:return true
+	return false
+
 func clear() -> void:
 	visible_controls.clear()
 	marked = null
@@ -206,8 +242,11 @@ func _stroke(entry: Dictionary) -> bool:
 
 func update() -> void:
 	stroke_step = null
+	_cued = []
 	_restore_strokes()
-	if game.paused or (objective.is_empty() and lit_left <= 0.0) or game.manual_progress._queued:
+	# While the chapter's parts are fetched, no control is wanted but one a refusal names.
+	var idle: bool = objective.is_empty() or is_instance_valid(game.get("manual_placement_guidance")) and game.manual_placement_guidance.shopping()
+	if game.paused or (idle and lit_left <= 0.0) or game.manual_progress._queued:
 		clear()
 		return
 	var eligible: Array[Node3D] = []
@@ -252,11 +291,12 @@ func update() -> void:
 	if target is AABB and asked.is_empty():in_hand = true
 	entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
-	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
+	if rope!=null and not idle:entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	var offers: Array = []
-	if not objective.is_empty():
+	if not idle:
 		for equipment in game.equipment.all():offers.append_array(equipment.manual_offers(objective,objective_owner))
 	for entry in entries+offers:
+		_cued.append(entry.get("controller"))
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
 		# The marker remembers an action, so a hidden sibling can otherwise

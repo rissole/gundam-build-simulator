@@ -28,6 +28,9 @@ var offered_key := ""
 var refusal := ""
 ## The control that reason sends the player to (refusal.gd way()).
 var refusal_way: Dictionary = {}
+## The same of a control the work at hand doesn't need: shown only once it is pressed.
+var hushed := ""
+var hushed_way: Dictionary = {}
 # One update_target pass: model and equipment state stay unchanged while it
 # scores, so discovery hits and connection checks are shared across candidates.
 var _discovery_hits: Dictionary = {}
@@ -764,7 +767,7 @@ func _present_outline(pickup: Node3D = null) -> void:
 
 func present_target(access_error: String, captured := false) -> void:
 	var access_way := Refusal.way(access_error)
-	offered_key = "";refusal = "";refusal_way = {}
+	offered_key = "";refusal = "";refusal_way = {};hushed = "";hushed_way = {}
 	if game.target.is_empty() or game.paused:
 		game.hud.present_target("")
 		_present_outline()
@@ -869,12 +872,23 @@ func present_target(access_error: String, captured := false) -> void:
 	if not usable and not detail.is_empty():
 		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
 		detail = crouch_first(detail)
+		if not captured and _elsewhere():
+			# What a rig would ask for is out of date once its builds are on the robot.
+			var over: bool = game.target.controller is WorkshopEquipment and game.target.controller.all_fitted()
+			hushed = Refusal.FITTED if over else detail;hushed_way = Refusal.way(hushed)
+			game.hud.present_target("")
+			return
 		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
 	refusal = "" if usable else detail
 	refusal_way = Refusal.way(refusal)
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
+
+## Whether the aimed control is on equipment the work at hand doesn't need.
+func _elsewhere() -> bool:
+	var guide = game.get("manual_control_guidance")
+	return game.target.type == "equipment" and is_instance_valid(guide) and not guide.uses(game.target)
 
 ## Why a build stays on its bench for now, or "".
 func _kept(build: String) -> String:

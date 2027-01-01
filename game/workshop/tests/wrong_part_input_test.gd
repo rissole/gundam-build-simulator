@@ -63,7 +63,7 @@ func run() -> void:
 	jig=game.equipment.get_equipment("foot_jig")
 	# The roll ring waits on the core prop, which waits on the ankle pins.
 	await aim_ring()
-	expect(shown().ends_with("\nPin both ankle drives"),"the roll ring names what can be done now, not the core prop ("+shown()+")")
+	expect(game.targeting.hushed=="Pin both ankle drives" and shown().is_empty(),"the roll ring, not in use yet, keeps back what can be done now, not the core prop ("+game.targeting.hushed+")")
 	for step in [func():return stages._foot_fill("forefoot",["H01","H02"]),func():return stages.jog(jig,"carriage-"),func():return stages._foot_fill("foot",["H04"])]:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	stages._fill("foot",["FA-210__001","FA-213__001"])
@@ -125,8 +125,8 @@ func run() -> void:
 		var error: String=step.call();expect(error.is_empty(),"supplied: "+error)
 	await frames(4)
 	await aim_ring()
-	expect(shown().ends_with("\nLower the core prop"),"with the drives pinned the roll ring asks for the core prop ("+shown()+")")
-	expect(game.equipment.refusal_controls("Lower the core prop").map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
+	expect(game.targeting.hushed=="Lower the core prop","with the drives pinned the roll ring would ask for the core prop ("+game.targeting.hushed+")")
+	expect(game.equipment.controls_at(game.targeting.hushed_way).map(func(entry):return entry.kit_id)==["prop"],"and that refusal names the prop's chain")
 	await lit_control()
 	finish("WRONG_PART_INPUT")
 

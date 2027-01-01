@@ -25,7 +25,9 @@ not use "quest" or "quest log" in the game; that was only the user's analogy
   retired.
 - Objectives tick from game state. There are no click-to-tick objectives; if a
   condition can't be read from state, drop it or make the machine report it.
-- There are no "collect" objectives. "Fasten 0/4" says what to fetch.
+- **Fetch first, then build (user, 2027-01-01,** "so much back and forth", "no way to know what you need in
+  advance"**).** A chapter opens with a shopping list; see [Shopping lists](#shopping-lists--2027-01-01). A
+  step still has no "collect" objective: "Fasten 0/4" says what to fetch where no list covers the step.
 - Step statuses: **Done**, **In progress** (something done), **Ready to start**
   (unblocked, nothing done) and **Locked** (blocked by unfinished work).
   Parallel unblocked steps are shown as Ready to start or In progress.
@@ -51,6 +53,24 @@ not use "quest" or "quest log" in the game; that was only the user's analogy
 - **Out of scope:** location objectives and in-world waypoints (a future
   milestone) and the clevis refusal during foot assembly (de-scoped by the
   user, still recorded in the checklist).
+
+## Shopping lists — 2027-01-01
+
+Before the first step of a chapter, the step panel shows every part that the next steps take: a picture and a
+count ("2/4") for each, nothing else. All their drawers and shelves glow at once. With everything fetched, the
+panel turns to the first step.
+
+- **One load at a time.** The pockets hold 10 kinds, 20 of each. Counted in the game, the median chapter takes 6
+  pocket kinds and 9 hand parts, the largest 65 kinds. So a list covers the next whole steps that fit the pockets and
+  six hand parts (`manual_list.gd`), and a long chapter opens another list where the last one ends.
+- **Ticked once out of stock,** wherever the part then is: pocket, hands, floor, bench or parts trolley. No new saved
+  state, and nothing to tick by hand.
+- **Hand parts go down by the bench.** With one in the hands the arrow leads to the bench the work stands on; Q puts
+  it down there, and the step later lights it where it lies. The parts trolley takes several in one trip and counts
+  the same.
+- **Too big to carry stays off the list:** what the crane, the floor hoist or the trolley brings keeps its own step.
+- **Never a gate.** Fitting a first part ends the list, and the steps light their own parts as before. Where only
+  one step takes parts there is no list.
 
 ## Physical control guidance — 2026-10-26
 

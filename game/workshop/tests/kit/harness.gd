@@ -111,6 +111,9 @@ func launch_fixture(stage: String) -> Node:
 		if not error.is_empty():push_error("Stage "+stage+": "+error)
 	Workshop.menu_start = null
 	launched.automated_test = true
+	# The chapter's parts to fetch come before its steps (manual_list_test): a case here starts at the step.
+	launched.manual_progress.list.on = false
+	launched.manual_progress.refresh();launched.manual_progress.updated.emit()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	return launched
 

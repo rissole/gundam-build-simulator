@@ -220,6 +220,8 @@ ROUTINE = (
     'chest_services_input_test',  # Both chest service plugs from their drawer to the hip's side from the rear ropes, by keys and mouse; the manual goes on.
     'lift_load_input_test',  # The left gantry lift carries what is clicked onto its shelf or let go anywhere in its car (user, 2027-01-01).
     'lift_load_right_input_test',  # The same on the right gantry lift.
+    'quiet_rigs_input_test',  # Rigs the step doesn't use are silent at a glance and answer a press (user, 2027-01-01).
+    'manual_list_test',  # The parts a chapter opens with: every load fits one fetch, and one list fetched by real input (user, 2027-01-01).
     'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
     'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table, or on the floor in front with that full (2026-12-26).
     'cylinder_set_down_input_test',  # A cylinder out of the way comes down when the part under it is taken, a filled place passes its glow on, and a washer pocketed looks for no room (2026-12-26).
@@ -339,6 +341,8 @@ STAGED = {
     'drive_keeper_input_test': 'left_arm',
     'chest_services_input_test': 'chest',
     'lift_load_input_test': 'chest',
+    'quiet_rigs_input_test': 'chest',
+    'manual_list_test': 'chest_corners',
     'lift_load_right_input_test': 'chest',
     **legs.STAGED_RIG,
     'wrong_part_input_test': 'foot_drives',

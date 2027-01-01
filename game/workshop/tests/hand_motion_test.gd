@@ -20,6 +20,7 @@ class Bench extends Node3D:
 	var bodies := {}
 	var started := true
 	var paused := false
+	var hushed := ""
 	var automated_test := true
 	var jump_requested := false
 	var quiet_errors := false

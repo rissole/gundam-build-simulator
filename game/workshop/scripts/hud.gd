@@ -496,8 +496,9 @@ func toast(text: String, success: bool = false) -> void:
 	if not success:
 		if quiet_errors:return
 		var prompted: bool = game.desktop_input.clicking and target_panel.visible and target_refusal.visible
-		var reason: String = target_refusal_label.text if prompted else _led(text)
-		var sent: Dictionary = game.targeting.refusal_way if prompted else Refusal.way(reason)
+		var unsaid: bool = game.desktop_input.pressing and not game.targeting.hushed.is_empty()
+		var reason: String = game.targeting.hushed if unsaid else (target_refusal_label.text if prompted else _led(text))
+		var sent: Dictionary = game.targeting.hushed_way if unsaid else (game.targeting.refusal_way if prompted else Refusal.way(reason))
 		var up := RefusalTag.seconds(reason,false)
 		if _told.get("text","") == reason:
 			_told.left = maxf(_told.left,up)

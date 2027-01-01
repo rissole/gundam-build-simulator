@@ -26,7 +26,9 @@ func walk_up(label: String, point: Vector3, back: Vector3, matches_target: Calla
 		if prompt==key:break
 		await frames(1)
 	driver.key(KEY_W,false)
-	expect(seen==["Get closer",key] and not game.crouched,label+" standing approach: "+str(seen))
+	# A machine the step doesn't use says nothing until it is in reach.
+	var far: String="Get closer" if game.target.get("type","")!="equipment" or game.manual_control_guidance.uses(game.target) else "other"
+	expect(seen==[far,key] and not game.crouched,label+" standing approach: "+str(seen))
 
 func approach_stock() -> void:
 	for kind in ["pv-203","p-06070","d-30220"]:

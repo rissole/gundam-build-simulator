@@ -296,6 +296,7 @@ func _make_guidance() -> void:
 	add_child(interaction_outline)
 	components.make_markers()
 	manual_progress = preload("res://scripts/manual_progress.gd").new(self)
+	manual_progress.list.on = not automated_test
 	manual_cue_marker = preload("res://scripts/manual_cue_marker.gd").new()
 	add_child(manual_cue_marker)
 	manual_cue_marker.setup(self)

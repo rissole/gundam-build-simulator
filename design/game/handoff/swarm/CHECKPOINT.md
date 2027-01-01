@@ -52,6 +52,8 @@ Shown before the merge, each by its own case or staged run on the Mac:
 
 ## What to finish, in order
 
+**Player feedback (user, 1 January), built on `swarm/player-feedback` (worktree HS1), not merged:** CD1 to CD4 and CD6 of the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01). CD5 waits for the user's design.
+
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
 2. **Batch 70, done.** Full runs of the chest on GitHub: 142 red, 94, 12, then 1 (run 53026255526 on `fa0fb8397`, 1,514 pass). The last was
    `chest_beam_fixings_input_test`, out of time: it walked to spots with no view of the part. The hand cases ask a ray first now
