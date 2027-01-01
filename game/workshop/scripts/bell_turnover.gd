@@ -229,6 +229,10 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if yoke==null or not yoke.visible or game.paused:return
+	# Looking at the bar and retracting the jaws change readiness even
+	# when the manual is still on the same objective.
+	var guide: Node = game.get("manual_control_guidance")
+	if guide!=null and guide.machine==self and guide.objective.command in ["grip","clear"]:refresh_ghost()
 	moving = false
 	if opening:
 		grip = move_toward(grip,0,delta/.65)
@@ -289,7 +293,7 @@ func refresh_ghost() -> void:
 		"grip":
 			var pos := yoke.panel.global_transform*Vector3(-.10,1.18,.54)
 			ghost.show_node(yoke.bar,"grip",Transform3D(yoke.bar.global_basis,pos))
-			var ready: bool = game.target.get("node")==yoke.bar and action_error("grip").is_empty()
+			var ready: bool = game.target.get("controller")==self and game.target.get("action")=="grip" and action_error("grip").is_empty()
 			Target.show_ready(ghost.material,ready)
 			if not ready:ghost.material.set_shader_parameter("glow_color",Marker.AMBER)
 		"clear":
