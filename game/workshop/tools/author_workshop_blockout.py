@@ -1337,7 +1337,13 @@ def contract():
                     box(key+"_contact",[0,0,0],[.08,.10,.16],"yellow",key)
                     box(key+"_link",[.14 if x>0 else -.14,0,0],[.28,.10,.10],parent=key)
                     box(key+"_back",[.24 if x>0 else -.24,-.36,0],[.10,.72,.10],parent=key)
-    for z in [.50,2.40]:box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.46,.12,.16],parent="bulky_insert_backpack")
+    # The compact pack is the final insert. Its four jaws slide against
+    # fixed guides on the ends of the crossbeams, even after the pack leaves.
+    for z in [.50,2.40]:
+        box(f"bulky_backpack_crossbeam_{z}",[0,.64,z],[2.96,.12,.16],parent="bulky_insert_backpack")
+        for x in [-1.42,1.42]:
+            guide_z = r(z+(-.09 if z < 1 else .09))
+            box(f"bulky_backpack_guide_{x}_{z}",[x,1.09,guide_z],[.10,.78,.08],"dark","bulky_insert_backpack")
     for x in [-.65,.65]:box(f"bulky_backpack_spine_{x}",[x,.64,1.45],[.14,.12,2.06],parent="bulky_insert_backpack")
     data["plates"]["backpack_store_leg_1.18_0.5"] = "BACKPACK"
 
@@ -1651,6 +1657,10 @@ def contract():
             entry["visual_size"]=[sx,sy-.012,sz]
         elif name.startswith("bulky_backpack_crossbeam_"):
             entry["visual_size"]=[sx-.012,sy-.012,sz-.012]
+        elif name.startswith("bulky_backpack_guide_"):
+            # Down to the visible beam top, six millimetres below its collider.
+            entry["visual_size"]=[sx,sy+.006,sz]
+            entry["visual_offset"]=[0,-.003,0]
         if entry["id"].startswith("arm_cassette_floor_pad_"):
             entry["visual_offset"]=[0,.004,0]
     from author_pauldrons import stores

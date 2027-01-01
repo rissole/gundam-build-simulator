@@ -25,6 +25,35 @@ class LayoutCheck(unittest.TestCase):
     def test_generated_layout_passes_the_zone_check(self):
         workshop_zones.audit(quiet=True)
 
+    def test_backpack_jaws_stay_on_guides(self):
+        workshop = workshop_zones.load()[0]["workshop"]
+        solids = {s["id"]: s for s in workshop["solids"]}
+        travel = workshop["bulky_fixture"]["jaw_travel"]
+        self.assertEqual((travel[0], travel[2]), (0, 0))
+
+        def bounds(part):
+            return workshop_zones.world_box(part, workshop["groups"])
+
+        guides = [s for s in solids.values() if s["id"].startswith("bulky_backpack_guide_")]
+        backs = [s for s in solids.values() if s["id"].startswith("bulky_jaw_backpack_") and s["id"].endswith("_back")]
+        self.assertEqual(len(backs), 4)
+        for back in backs:
+            lo, hi = bounds(back)
+            guide, = [g for g in guides if math.isclose(bounds(g)[0][0], lo[0])
+                      and math.isclose(max(bounds(g)[0][2]-hi[2], lo[2]-bounds(g)[1][2]), 0, abs_tol=1e-6)]
+            guides.remove(guide)
+            self.assertEqual(guide["parent"], "bulky_insert_backpack")
+            a, b = bounds(guide)
+            self.assertAlmostEqual(b[0], hi[0])
+            # The faces slide vertically. If both stroke ends bear, so does every point between.
+            for lift in (0, travel[1]):
+                self.assertGreater(min(b[1], hi[1]+lift)-max(a[1], lo[1]+lift), 0)
+            beam, = [s for s in solids.values() if s["id"].startswith("bulky_backpack_crossbeam_")
+                     and math.isclose(bounds(s)[1][1], a[1])
+                     and all(min(bounds(s)[1][i], b[i]) > max(bounds(s)[0][i], a[i]) for i in (0, 2))]
+            self.assertEqual(beam["parent"], guide["parent"])
+        self.assertFalse(guides)
+
     def test_bell_skid_and_platform(self):
         layout, hip_data = workshop_zones.load()
         workshop = layout["workshop"]
