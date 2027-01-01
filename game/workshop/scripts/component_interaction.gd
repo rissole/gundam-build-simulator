@@ -24,6 +24,7 @@ var _unsure := []
 var _unplaced: Array[RID] = []
 var game: Node
 var held_body: WorkshopPart
+var cable := preload("res://scripts/cable_run.gd").new()
 ## What hangs on the floor hoist over its own place: like the part in hand, it doesn't hide the place.
 var hung_body: CollisionObject3D
 var presentation: Dictionary = {}
@@ -34,6 +35,7 @@ var _candidate_geometry: Dictionary = {}
 
 func _init(workshop: Node) -> void:
 	game = workshop
+	cable.game = game
 
 func definition(id: String) -> Dictionary:
 	return game.model.definitions.assemblies[game.model.assemblies[id].definition]
@@ -69,27 +71,34 @@ func candidate_geometry(owner: String) -> Dictionary:
 		var spec: Dictionary = game.model.slot_definition(owner,sid)
 		if spec.has("assembly") or sid == root_slot:continue
 		var presented: Dictionary = slot_presentation(owner,sid)
-		var record = {"sid":sid,"spec":spec,"radius":presented.get("target_radius",0.24),"child_target":spec.get("target_child",presented.get("target_child",""))}
-		# Child targets and articulated mounts cannot be frozen in this frame.
-		record.dynamic = spec.has("target_child") or presented.has("target_child") or game.runtime.mounted_poses.has(owner+"."+sid)
-		if record.dynamic:
-			_keep_point(record,spec,presented)
-			dynamic.append(record)
-		else:
-			record.point = inverse*slot_point(owner,sid)
-			bounds = AABB(record.point,Vector3.ZERO) if first else bounds.expand(record.point)
-			first = false
-			var key := Vector3i((record.point/VIEW_CELL).floor())
-			if not cells.has(key):cells[key] = {"index":cells.size(),"bounds":AABB(record.point,Vector3.ZERO),"reach":0.0}
-			var cell: Dictionary = cells[key]
-			cell.bounds = cell.bounds.expand(record.point)
-			cell.reach = maxf(cell.reach,float(record.radius))
-			record.cell = cell.index
-		# By the part that goes in, for places(): what a machine brings apart.
-		if not mover_id(spec).is_empty():brought.append(record)
-		else:
-			takes.get_or_add(spec.get("accepts",""),[]).append(record)
-		records.append(record)
+		# Two distinct targets with one slot and one physical identity.
+		for socket in spec.get("cable_ends",[""]):
+			var record = {"sid":sid,"spec":spec,"radius":presented.get("target_radius",0.24),"child_target":spec.get("target_child",presented.get("target_child",""))}
+			# Child targets and articulated mounts cannot be frozen in this frame.
+			record.dynamic = spec.has("target_child") or presented.has("target_child") or game.runtime.mounted_poses.has(owner+"."+sid)
+			if record.dynamic:
+				_keep_point(record,spec,presented)
+				dynamic.append(record)
+			else:
+				record.point = inverse*slot_point(owner,sid)
+				if not socket.is_empty():
+					record.socket = socket
+					record.point = inverse*cable.point(socket)
+					record.radius = .065
+					record.span = 0.0
+				bounds = AABB(record.point,Vector3.ZERO) if first else bounds.expand(record.point)
+				first = false
+				var key := Vector3i((record.point/VIEW_CELL).floor())
+				if not cells.has(key):cells[key] = {"index":cells.size(),"bounds":AABB(record.point,Vector3.ZERO),"reach":0.0}
+				var cell: Dictionary = cells[key]
+				cell.bounds = cell.bounds.expand(record.point)
+				cell.reach = maxf(cell.reach,float(record.radius))
+				record.cell = cell.index
+			# By the part that goes in, for places(): what a machine brings apart.
+			if not mover_id(spec).is_empty():brought.append(record)
+			else:
+				takes.get_or_add(spec.get("accepts",""),[]).append(record)
+			records.append(record)
 	var result = {"records":records,"dynamic":dynamic,"takes":takes,"brought":brought,"bounds":bounds,"has_static":not first,"cells":cells.values()}
 	_candidate_geometry[owner] = result
 	return result
@@ -269,6 +278,7 @@ func candidates(view: Object = null) -> Array[Dictionary]:
 			if view != null and aimed and not view.component_in_view(owner,point,record.radius):continue
 			# Preserve feedback for a wrong variant; selection only affects ranking.
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":d.accepts == selected or (not mover_id(d).is_empty() and not part_for(owner,sid).is_empty())})
+			if record.has("socket"):result[-1].socket = record.socket
 		geometry.moving_reach = moving_reach
 	return result
 
@@ -300,6 +310,7 @@ func places(view: Object, slack: float) -> Array[Dictionary]:
 			if not near and (distance > game.REACH or aside > ahead*slack+_span(record)):continue
 			if not mover_id(record.spec).is_empty() and part_for(owner,sid).is_empty():continue
 			result.append({"type":"component","owner":owner,"sid":sid,"point":point,"radius":record.radius,"compatible":true,"near":near,"span":_span(record)})
+			if record.has("socket"):result[-1].socket = record.socket
 	return result
 
 ## Half the length of the part a connection takes, corner to corner.
@@ -361,7 +372,14 @@ func access(check_approach: bool = true) -> String:
 		var request: String = game.targeting.stand_request(game.target.point,owner,sight_depth(owner,game.target.sid))
 		if not request.is_empty():return request
 		return game.targeting.sight_refusal(game.target.point,receiving_bodies(owner,game.target.sid),service_access(owner,game.target.sid),sight_depth(owner,game.target.sid))
-	if check_approach and is_instance_valid(held_body):return game._carry_placement_error(slot_pose(game.target.owner,game.target.sid),held_body,body)
+	var spec: Dictionary = game.model.slot_definition(owner,game.target.sid)
+	if spec.has("cable_ends"):
+		var reason := cable.refusal(game.target,spec)
+		if not reason.is_empty():return reason
+	if check_approach and is_instance_valid(held_body):
+		var at := slot_pose(owner,game.target.sid)
+		if spec.has("cable_ends"):at = Transform3D(held_body.global_basis,game.target.point)
+		return game._carry_placement_error(at,held_body,body)
 	return ""
 
 ## Whether `uid` isn't what goes in at a connection next: {} when it is, else
@@ -433,8 +451,12 @@ func attach() -> void:
 		error = Refusal.asked(mover(t.owner,t.sid).slide_in.bind(t.owner,t.sid,item))
 		if not error.is_empty():game.hud.toast(error)
 		game.hud.refresh();return
+	if t.has("socket") and cable.first.is_empty():
+		cable.start(item,t.socket)
+		return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
 	if not result.ok:game.hud.toast(result.error);return
+	if t.has("socket"):cable.finish()
 	# Later plugs travel together if all three pieces are in the pockets.
 	# Keep the single-piece path for a partly stocked or restored plug.
 	var group: Array=game.model.slot_definition(t.owner,t.sid).get("pocket_group",[])
@@ -472,6 +494,7 @@ func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 			game._spawn_loose(uid,true)
 			held_body = game.loose[uid]
 			game.loose.erase(uid)
+		if uid == cable.uid:cable.resume(held_body)
 		held_body.held = true
 		held_body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		held_body.freeze = true
@@ -529,9 +552,13 @@ func hand_turn(kind: String) -> float:
 	return 0.0 if is_nan(first) else first
 
 func drop(to_bin: bool = false) -> void:
+	if not cable.uid.is_empty() and game.model.held_item() == cable.uid:to_bin = false
 	var uid: String = game.model.release_item("bin" if to_bin else "loose")
 	if uid.is_empty():return
 	if to_bin:held_body.queue_free()
+	elif uid == cable.uid:
+		game.loose[uid] = held_body
+		cable.park(held_body)
 	else:
 		held_body.held = false
 		held_body.freeze = false
@@ -543,8 +570,8 @@ func drop(to_bin: bool = false) -> void:
 func physics(delta: float) -> void:
 	if game.paused:return
 	_let_down()
-	if not is_instance_valid(held_body):return
-	game.apply_carry_intent(held_body,delta)
+	if is_instance_valid(held_body):game.apply_carry_intent(held_body,delta)
+	if not cable.first.is_empty():cable.physics(delta)
 
 func sync(owner: String) -> void:
 	sync_all([owner])
@@ -780,6 +807,7 @@ func _bare_on_shelf(owner: String) -> bool:
 ## A part's place on its own shelf, as the shelf shows it, or its drawer's front: {"mesh","at"}, {} when
 ## it has none.
 func shelf_place(uid: String) -> Dictionary:
+	if uid == cable.uid and not uid.is_empty():return {}
 	var bin = game.bins.get(game.model.items.get(uid,{}).get("kind",""))
 	if not bin is Node3D or not bin.is_visible_in_tree():return {}
 	var shown: MeshInstance3D = bin.get_node_or_null("ShelfPart")

@@ -35,6 +35,11 @@ func enabled() -> bool:return not path.is_empty()
 ## stacks are plain model state with no world pose, so they are kept as they are.
 func normalised_model() -> Dictionary:
 	var data: Dictionary = game.model.capture()
+	# The first plug stays in. Rebuild the free coil at that socket on
+	# reload, even if the player was still holding it when they saved.
+	if game.get("components") != null and game.components.get("cable") != null:
+		var cable = game.components.cable
+		if not cable.first.is_empty():data.cable = {"uid":cable.uid,"socket":cable.first}
 	for uid in data.items:
 		var item: Dictionary = data.items[uid]
 		if item.owner.is_empty() and item.location in ["held","loose"]:
@@ -122,6 +127,7 @@ func load_saved() -> bool:
 			error = "; ".join(game.model.restore(data.model))
 		if error.is_empty():
 			_rebuild(data.equipment)
+			if data.model.has("cable"):game.components.cable.restore(data.model.cable)
 			# Slot state gates refuse actions; they are not save invariants. A
 			# save is never refused or discarded for one (user decisions).
 			if game.equipment.has_method("state_gate_errors"):

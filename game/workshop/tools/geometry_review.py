@@ -143,9 +143,13 @@ def finding(check: str, level: str, key: str, message: str, **extra) -> dict:
     return {"check": check, "level": level, "key": key, "message": message, **extra}
 
 
+def seat_target(seat: dict) -> str:
+    return seat["sid"] + ("/" + seat["socket"] if seat.get("socket") else "")
+
+
 def seat_label(seat: dict) -> str:
     title = seat["title"].split(" · ")[-1] if " · " in seat["title"] else seat["title"]
-    return f"{seat['page'] or '(no page)'}: {title} ({seat['owner']} {seat['sid']})"
+    return f"{seat['page'] or '(no page)'}: {title} ({seat['owner']} {seat_target(seat)})"
 
 
 def stand_text(stand: list) -> str:
@@ -166,7 +170,7 @@ def check_placement(snap: dict) -> list[dict]:
         if seat["carry"] != "hands" or placement is None:
             continue
         label = seat_label(seat)
-        key = f"placement|{seat['owner']}|{seat['sid']}"
+        key = f"placement|{seat['owner']}|{seat_target(seat)}"
         if "skipped" in placement:
             out.append(finding("placement", "info", key, f"{label}: not judged ({placement['skipped']})"))
             continue
@@ -208,7 +212,7 @@ def check_reach(snap: dict) -> list[dict]:
         reach = seat.get("reach")
         if reach is None:
             continue
-        key = f"reach|{seat['owner']}|{seat['sid']}"
+        key = f"reach|{seat['owner']}|{seat_target(seat)}"
         if reach["passing"] == 0 and reach.get("platform"):
             out.append(finding("reach", "warn", key, f"{seat_label(seat)}: reached only from the mobile platform's deck, e.g. {stand_text(reach['platform'][0])}"))
         elif reach["passing"] == 0 and reach.get("ropes"):

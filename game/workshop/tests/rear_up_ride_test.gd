@@ -196,15 +196,16 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 ## Clear places to stand within reach of a connection, 0.1 m apart, on the floor the player is on.
 func floor_places(sid: String) -> Array[Vector3]:return places_near(game.components.slot_point(LEG,sid))
 
-func places_near(point: Vector3) -> Array[Vector3]:
+func places_near(point: Vector3, world_grid := false) -> Array[Vector3]:
 	var found: Array[Vector3]=[]
 	var level: float=game.player.global_position.y
+	var origin:=point.snapped(Vector3.ONE*.1) if world_grid else point
 	var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state
 	var body:=PhysicsShapeQueryParameters3D.new();var capsule:=CapsuleShape3D.new();capsule.radius=.3;capsule.height=1.7;body.shape=capsule
 	body.collision_mask=game.WORLD_MASK;body.exclude=[game.player.get_rid()]
 	for i in range(-22,23):
 		for k in range(-22,23):
-			var feet:=Vector3(point.x+i*.1,level+.04,point.z+k*.1)
+			var feet:=Vector3(origin.x+i*.1,level+.04,origin.z+k*.1)
 			if (feet+Vector3.UP*1.63).distance_to(point)>float(game.REACH)-.03:continue
 			var ground:=space.intersect_ray(PhysicsRayQueryParameters3D.create(feet+Vector3.UP*.4,feet+Vector3.DOWN*.1,game.WORLD_MASK,[game.player.get_rid()]))
 			if ground.is_empty() or absf(ground.position.y-level)>.06:continue

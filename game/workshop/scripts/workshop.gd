@@ -804,7 +804,8 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	if model.definitions.parts[item.kind].has("rolled"):
 		visual.mesh = preload("res://scripts/dock_line.gd").rolled(model.definitions.parts[item.kind].rolled)
 	item.add_child(visual)
-	var profile: Array = model.definitions.parts[item.kind].get("collision_shapes",[])
+	var part: Dictionary = model.definitions.parts[item.kind]
+	var profile: Array = part.get("loose_shapes",part.get("collision_shapes",[]))
 	var shape_index = 0
 	for entry in SolidHandling.authored_shapes(profile,source[source_uid(uid)].mesh.get_aabb()):
 		var col = CollisionShape3D.new()
