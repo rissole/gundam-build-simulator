@@ -186,7 +186,9 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 func physics(delta: float) -> void:
 	if deck == null or game.paused:return
 	driver.physics(delta)
-	hangers.physics(delta)
+	if hangers.moving:
+		blocked_reason = hangers.physics(delta,game.assembly_node(ID),game.player)
+		return
 	if not fit.active.is_empty():
 		fit.physics(delta)
 		if fit.active.is_empty():hangers.sync(game.model.assemblies[ID].slots)
@@ -254,7 +256,8 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 	if data is Dictionary and data.get("fit",{})!={}:
 		if data.get("driver",{})!={} or fit==null or not fit.valid(data.fit,_candidate if _candidate!=null else game.model):return ["Invalid bell fitting."]
 	if data is Dictionary and data.get("hangers",{})!={}:
-		if hangers==null or not hangers.valid(data.hangers):return ["Invalid hoop support."]
+		var model: AssemblyModel = _candidate if _candidate!=null else game.model
+		if data.get("driver",{})!={} or data.get("fit",{})!={} or hangers==null or not hangers.valid(data.hangers,model.assemblies[ID]):return ["Invalid hoop support."]
 	if data is Dictionary and (data.get("index") is float or data.get("index") is int):
 		if data.index == floorf(data.index) and data.index >= 0 and data.index < 4:return []
 	return ["Invalid turntable position."]
