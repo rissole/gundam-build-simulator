@@ -694,10 +694,19 @@ func fill(owner: String, permitted: Array) -> void:
 		# Nothing of it goes on yet (a later trip's page).
 		if not slots.any(func(sid):return game.model.slot_definition(owner,sid).get("requires",[]).all(func(id):return not str(on[id]).is_empty())):continue
 		_walkways(page,true)
-		for sid in slots.filter(func(s):return not _pocket(owner,s)):
+		# A single clamp releases only after the matching fastener. Judge
+		# those pairs in manual order. Other pocket items still form a batch.
+		var immediate: Array = page.get("fasten_first",{}).values()
+		var hardware: Array = []
+		for sid in slots:
+			if _pocket(owner,sid) and sid not in immediate:
+				hardware.append(sid)
+				continue
 			_judge(owner,sid)
-			Staging.fill(game,owner,[sid],1)
-		var hardware: Array = slots.filter(func(s):return _pocket(owner,s))
+			var installed := Staging.fill(game,owner,[sid],1)
+			if sid in immediate and installed!=1:
+				push_error("GEOMETRY_SNAPSHOT cannot fasten "+owner+" "+sid)
+				return
 		for sid in hardware:_judge(owner,sid)
 		if not hardware.is_empty():Staging.fill(game,owner,hardware)
 		_walkways(page,false)
