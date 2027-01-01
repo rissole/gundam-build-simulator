@@ -1,0 +1,1229 @@
+{
+  "asset": "bell-turnover.glb",
+  "units": "metres",
+  "basis": "workshop [Blender X, Z, -Y]",
+  "target_yaw_rake_roll_degrees": {
+    "Right": [
+      -100.9912,
+      -6.53847,
+      -2.21096
+    ],
+    "Left": [
+      101.14904,
+      6.56909,
+      -2.19294
+    ]
+  },
+  "home_yaw_rake_roll_degrees": [
+    0,
+    0,
+    180
+  ],
+  "motion": "Apply local-axis deltas to rest transforms in ascending order. Add translations in the rest basis. Reverse orders 3, 2, 1 only after support.",
+  "lens": {
+    "released": "#f04830",
+    "engaged": "#7fd47a",
+    "emission_strength": 1.2
+  },
+  "nodes": {
+    "Barrel_0": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1232
+    },
+    "Barrel_1": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 1232
+    },
+    "Barrel_2": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "triangles": 1232
+    },
+    "Barrel_3": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        -0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 1232
+    },
+    "Bridge": {
+      "parent": null,
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 2676
+    },
+    "Collar": {
+      "parent": "Roll",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 8608
+    },
+    "Guide_0": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 264,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.0275,
+        "order": 1
+      }
+    },
+    "Guide_1": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 264,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.0275,
+        "order": 1
+      }
+    },
+    "Guide_2": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "triangles": 264,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.0275,
+        "order": 1
+      }
+    },
+    "Guide_3": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        -0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 264,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.0275,
+        "order": 1
+      }
+    },
+    "Hand_1": {
+      "parent": "Pins",
+      "glb_origin": [
+        -0.2616215,
+        1.5326912,
+        1.948
+      ],
+      "local_position": [
+        0.2883785,
+        0.0826912,
+        0.068
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Hand_2": {
+      "parent": "Pins",
+      "glb_origin": [
+        -0.3416025,
+        1.665802,
+        1.948
+      ],
+      "local_position": [
+        0.2083975,
+        0.215802,
+        0.068
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Hand_3": {
+      "parent": "Pins",
+      "glb_origin": [
+        -0.4774234,
+        1.7410887,
+        1.948
+      ],
+      "local_position": [
+        0.0725766,
+        0.2910887,
+        0.068
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Hub": {
+      "parent": "Bridge",
+      "glb_origin": [
+        -0.55,
+        1.45,
+        1.88
+      ],
+      "local_position": [
+        -0.55,
+        1.45,
+        1.88
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 956
+    },
+    "Lens_0": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.908,
+        -0.8355,
+        -0.055
+      ],
+      "local_position": [
+        0.908,
+        -0.8355,
+        -0.055
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 92
+    },
+    "Lens_1": {
+      "parent": "Collar",
+      "glb_origin": [
+        -0.0549999,
+        -0.8355,
+        -0.908
+      ],
+      "local_position": [
+        -0.0549999,
+        -0.8355,
+        -0.908
+      ],
+      "local_xyzw": [
+        0.0,
+        0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 92
+    },
+    "Lens_2": {
+      "parent": "Collar",
+      "glb_origin": [
+        -0.908,
+        -0.8355,
+        0.0549999
+      ],
+      "local_position": [
+        -0.908,
+        -0.8355,
+        0.0549999
+      ],
+      "local_xyzw": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "triangles": 92
+    },
+    "Lens_3": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0550001,
+        -0.8355,
+        0.908
+      ],
+      "local_position": [
+        0.0550001,
+        -0.8355,
+        0.908
+      ],
+      "local_xyzw": [
+        0.0,
+        -0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 92
+    },
+    "Lock_0": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.91075,
+        -0.8285,
+        0.034
+      ],
+      "local_position": [
+        0.91075,
+        -0.8285,
+        0.034
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 228,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "travel": 0.016,
+        "order": 3
+      }
+    },
+    "Lock_1": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0340001,
+        -0.8285,
+        -0.91075
+      ],
+      "local_position": [
+        0.0340001,
+        -0.8285,
+        -0.91075
+      ],
+      "local_xyzw": [
+        0.0,
+        0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 228,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "travel": 0.016,
+        "order": 3
+      }
+    },
+    "Lock_2": {
+      "parent": "Collar",
+      "glb_origin": [
+        -0.91075,
+        -0.8285,
+        -0.0340001
+      ],
+      "local_position": [
+        -0.91075,
+        -0.8285,
+        -0.0340001
+      ],
+      "local_xyzw": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "triangles": 228,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "travel": 0.016,
+        "order": 3
+      }
+    },
+    "Lock_3": {
+      "parent": "Collar",
+      "glb_origin": [
+        -0.0339999,
+        -0.8285,
+        0.91075
+      ],
+      "local_position": [
+        -0.0339999,
+        -0.8285,
+        0.91075
+      ],
+      "local_xyzw": [
+        0.0,
+        -0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 228,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "travel": 0.016,
+        "order": 3
+      }
+    },
+    "Magnet_0": {
+      "parent": "Bridge",
+      "glb_origin": [
+        -0.7,
+        1.6,
+        0.35
+      ],
+      "local_position": [
+        -0.7,
+        1.6,
+        0.35
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Magnet_1": {
+      "parent": "Bridge",
+      "glb_origin": [
+        0.7,
+        1.6,
+        0.35
+      ],
+      "local_position": [
+        0.7,
+        1.6,
+        0.35
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Magnet_2": {
+      "parent": "Bridge",
+      "glb_origin": [
+        0.7,
+        1.6,
+        -0.35
+      ],
+      "local_position": [
+        0.7,
+        1.6,
+        -0.35
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Magnet_3": {
+      "parent": "Bridge",
+      "glb_origin": [
+        -0.7,
+        1.6,
+        -0.35
+      ],
+      "local_position": [
+        -0.7,
+        1.6,
+        -0.35
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "PadFar_0": {
+      "parent": "Slide_0",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": 0.004,
+        "order": 2
+      }
+    },
+    "PadFar_1": {
+      "parent": "Slide_1",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": 0.004,
+        "order": 2
+      }
+    },
+    "PadFar_2": {
+      "parent": "Slide_2",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": 0.004,
+        "order": 2
+      }
+    },
+    "PadFar_3": {
+      "parent": "Slide_3",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": 0.004,
+        "order": 2
+      }
+    },
+    "PadNear_0": {
+      "parent": "Slide_0",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": -0.004,
+        "order": 2
+      }
+    },
+    "PadNear_1": {
+      "parent": "Slide_1",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": -0.004,
+        "order": 2
+      }
+    },
+    "PadNear_2": {
+      "parent": "Slide_2",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": -0.004,
+        "order": 2
+      }
+    },
+    "PadNear_3": {
+      "parent": "Slide_3",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 44,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": -0.004,
+        "order": 2
+      }
+    },
+    "Pinion": {
+      "parent": "Bridge",
+      "glb_origin": [
+        -0.1278,
+        1.526,
+        0.0
+      ],
+      "local_position": [
+        -0.1278,
+        1.526,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "motion": {
+        "type": "degrees",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": "-3 * yaw",
+        "order": 5
+      }
+    },
+    "Pins": {
+      "parent": "Sector",
+      "glb_origin": [
+        -0.55,
+        1.45,
+        1.88
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 1992
+    },
+    "Rake": {
+      "parent": "Slew",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 8800,
+      "motion": {
+        "type": "degrees",
+        "axis_local": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "travel": "rake",
+        "order": 6
+      }
+    },
+    "RakeBearing_0": {
+      "parent": "Rake",
+      "glb_origin": [
+        0.0,
+        0.0,
+        1.3200001
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        1.3200001
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "RakeBearing_1": {
+      "parent": "Rake",
+      "glb_origin": [
+        0.0,
+        0.0,
+        -1.3200001
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        -1.3200001
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Roll": {
+      "parent": "Rake",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 4656,
+      "motion": {
+        "type": "degrees",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": "180 to roll",
+        "order": 4
+      }
+    },
+    "Sector": {
+      "parent": "Hub",
+      "glb_origin": [
+        -0.55,
+        1.45,
+        1.88
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 884,
+      "motion": {
+        "type": "degrees",
+        "axis_local": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "travel": "(roll - 180) / 2",
+        "order": 4
+      }
+    },
+    "Slew": {
+      "parent": "Bridge",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 4768,
+      "motion": {
+        "type": "degrees",
+        "axis_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "travel": "yaw",
+        "order": 5
+      }
+    },
+    "Slide_0": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "triangles": 216,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.055,
+        "order": 1
+      }
+    },
+    "Slide_1": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 216,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.055,
+        "order": 1
+      }
+    },
+    "Slide_2": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "triangles": 216,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.055,
+        "order": 1
+      }
+    },
+    "Slide_3": {
+      "parent": "Collar",
+      "glb_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0.0,
+        -0.7071066,
+        0.0,
+        0.7071069
+      ],
+      "triangles": 216,
+      "motion": {
+        "type": "metres",
+        "axis_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "travel": -0.055,
+        "order": 1
+      }
+    },
+    "Trunnion_0": {
+      "parent": "Roll",
+      "glb_origin": [
+        -1.045,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        -1.045,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "Trunnion_1": {
+      "parent": "Roll",
+      "glb_origin": [
+        1.045,
+        0.0,
+        0.0
+      ],
+      "local_position": [
+        1.045,
+        0.0,
+        0.0
+      ],
+      "local_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  }
+}
