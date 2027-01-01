@@ -96,6 +96,7 @@ func stages() -> Array:
 ## Errors describing why the workshop is not at the start of stage.
 func stage_errors(stage: String) -> Array[String]:
 	var bell := stage.begins_with("booster_bell") or stage=="backpack"
+	var other_bell := bell and (stage.ends_with("_second") or stage=="backpack")
 	var second := stage.trim_suffix("_second") in ENGINE_STAGES and stage.ends_with("_second") or bell
 	if second:stage = stage.trim_suffix("_second")
 	var which := int(second)
@@ -425,30 +426,8 @@ func stage_errors(stage: String) -> Array[String]:
 					var frame = _equipment("engine_frame")
 					_need(errors,model.milestone(engine,"ready") and frame.manual_proves({"owner":engine,"turned":"studs"}),"Finish the covers on the booster engine.")
 					_location(errors,engine,"support:engine_cart_2")
-					if stage not in ["booster_bell_fill","booster_bell_shield","booster_bell_lip","booster_bell_turn","backpack"]:
-						_need(errors,model.items["BP-267__001"].location=="support:bell_lower_rack_1","Return the lower ring to the rack.")
-					if stage=="booster_bell":
-						_location(errors,"booster_bell_1","support:bell_neck_rack_1")
-						_need(errors,model.items["BP-256__001"].location=="support:bell_upper_rack_1","Return the upper ring to the rack.")
-					else:
-						_location(errors,"booster_bell_1","support:bell_bed_1" if stage=="backpack" else "support:bell_table_1")
-						_need(errors,model.milestone("booster_bell_1","plated") and frame.manual_proves({"owner":"booster_bell_1","turned":"eyes"}) and frame.manual_proves({"owner":"booster_bell_1","turned":"plate_pin"}),"Finish the tube plate on the turntable.")
-						if stage!="booster_bell_wall":
-							_need(errors,model.milestone("booster_bell_1","walled"),"Clip the bell seams together.")
-						if stage not in ["booster_bell_wall","booster_bell_tubes"]:
-							_need(errors,model.milestone("booster_bell_1","tubed"),"Screw down the tube banks.")
-						if stage in ["booster_bell_mouth","booster_bell_fill","booster_bell_shield","booster_bell_lip","booster_bell_turn","backpack"]:
-							_need(errors,model.milestone("booster_bell_1","hooped"),"Bolt the hoops shut.")
-						if stage in ["booster_bell_fill","booster_bell_shield","booster_bell_lip","booster_bell_turn","backpack"]:
-							_need(errors,model.milestone("booster_bell_1","wedged") and frame.manual_proves({"owner":"booster_bell_1","turned":"wedges"}),"Tap the wedges through.")
-						if stage in ["booster_bell_shield","booster_bell_lip","booster_bell_turn","backpack"]:
-							_need(errors,model.milestone("booster_bell_1","closed") and _equipment("bell_table").flask.filled,"Fill the bell and close both ports.")
-						if stage in ["booster_bell_lip","booster_bell_turn","backpack"]:
-							_need(errors,model.milestone("booster_bell_1","shielded") and _equipment("bell_table").stud.active.is_empty(),"Lock the petal studs.")
-						if stage in ["booster_bell_turn","backpack"]:
-							_need(errors,model.milestone("booster_bell_1","lipped"),"Screw down the bell lip.")
-						if stage=="backpack":
-							_need(errors,model.milestone("booster_bell_1","ready") and _equipment("bell_bed").proved,"Roll the bell a full turn.")
+					_bell_start(errors,1,"backpack" if other_bell else stage)
+					_bell_start(errors,2,stage if other_bell else "booster_bell")
 			elif stage=="booster_beams":_need(errors,model.milestone(engine,"axled_2"),"Screw both axles onto the joint flange.")
 			elif stage=="booster_base":_need(errors,model.milestone(engine,"rear"),"Finish the rear socket on the thrust frame.")
 			elif stage=="booster_engine_pump":_need(errors,model.milestone(engine,"bracketed"),"Finish the pump brackets on the thrust frame.")
@@ -458,6 +437,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"backpack","support:backpack_store")
 		"left_arm":
+			for unit in [1,2]:
+				_bell_start(errors,unit,"backpack")
+				_location(errors,"booster_engine_%d"%unit,"support:engine_cart" if unit==1 else "support:engine_cart_2")
 			var pack=_equipment("backpack_hinge")
 			_need(errors,model.milestone("chest_base","backpack_connected") and pack.active and pack.angle==1 and pack.retained() and pack.covers.all(func(v):return v) and not pack.moving and pack.motion.is_empty(),"Close, latch and cover the connected backpack.")
 			_location(errors,"arm_cassette","support:cassette_park")
@@ -496,11 +478,46 @@ func stage_errors(stage: String) -> Array[String]:
 	errors.append_array(game.equipment.state_gate_errors())
 	return errors
 
+## Check each independent load, including both locked saddles after the table work.
+func _bell_start(errors: Array[String], unit: int, stage: String) -> void:
+	var id := "booster_bell_%d"%unit
+	var suffix := "" if unit==1 else "_2"
+	var table := _equipment("bell_table"+suffix)
+	var frame := _equipment("engine_frame")
+	var model: AssemblyModel = game.model
+	if stage in ["booster_bell","booster_bell_wall","booster_bell_tubes","booster_bell_hoops","booster_bell_mouth"]:
+		_need(errors,model.items[table.lower_id].location=="support:bell_lower_rack_%d"%unit,"Return the lower ring to the rack.")
+	if stage=="booster_bell":
+		_location(errors,id,"support:bell_neck_rack_%d"%unit)
+		_need(errors,model.items[table.upper_id].location=="support:bell_upper_rack_%d"%unit,"Return the upper ring to the rack.")
+		return
+	_location(errors,id,"support:bell_bed_%d"%unit if stage=="backpack" else "support:bell_table_1")
+	_need(errors,model.milestone(id,"plated") and frame.manual_proves({"owner":id,"turned":"eyes"}) and frame.manual_proves({"owner":id,"turned":"plate_pin"}),"Finish the tube plate on the turntable.")
+	if stage=="booster_bell_wall":return
+	_need(errors,model.milestone(id,"walled"),"Clip the bell seams together.")
+	if stage=="booster_bell_tubes":return
+	_need(errors,model.milestone(id,"tubed"),"Screw down the tube banks.")
+	if stage=="booster_bell_hoops":return
+	_need(errors,model.milestone(id,"hooped"),"Bolt the hoops shut.")
+	if stage=="booster_bell_mouth":return
+	_need(errors,model.milestone(id,"wedged") and frame.manual_proves({"owner":id,"turned":"wedges"}),"Tap the wedges through.")
+	if stage=="booster_bell_fill":return
+	_need(errors,model.milestone(id,"closed") and table.flask.filled,"Fill the bell and close both ports.")
+	if stage=="booster_bell_shield":return
+	_need(errors,model.milestone(id,"shielded") and table.stud.active.is_empty(),"Lock the petal studs.")
+	if stage=="booster_bell_lip":return
+	_need(errors,model.milestone(id,"lipped"),"Screw down the bell lip.")
+	if stage=="booster_bell_turn":return
+	var bed := _equipment("bell_bed"+suffix)
+	_need(errors,model.milestone(id,"ready") and bed.pinned and bed.locked and bed.proved,"Roll the bell a full turn.")
+
 ## Runs only this stage's forward work, up to the next stage's boundary.
 func complete(stage: String) -> String:
 	var errors=stage_errors(stage)
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	var shoulder := "left_" if stage.begins_with("left_chest_") else ""
+	var bell_unit := 2 if stage.ends_with("_second") else 1
+	var bell_id := "booster_bell_%d"%bell_unit
 	match stage:
 		"orientation":return _orientation()
 		"arm_lines":return _arm_ready(stage,"lines.10")
@@ -624,18 +641,18 @@ func complete(stage: String) -> String:
 		"booster_engine_pump":return _booster_engine_pump()
 		"booster_engine_chamber":return _booster_engine_chamber()
 		"booster_covers":return _booster_covers()
-		"booster_bell":return _booster_bell()
-		"booster_bell_wall":return fill_whole("booster_bell_1", game.runtime.definition("booster_bell_1").milestones.walled)
-		"booster_bell_tubes":return fill_whole("booster_bell_1", game.runtime.definition("booster_bell_1").milestones.tubed)
-		"booster_bell_hoops":return fill_whole("booster_bell_1", game.runtime.definition("booster_bell_1").milestones.hooped)
-		"booster_bell_mouth":return _booster_mouth()
-		"booster_bell_fill":
-			_fill("booster_bell_1",["BP-270__001"])
-			_equipment("bell_table").flask.supply()
-			return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.closed)
-		"booster_bell_shield":return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.shielded)
-		"booster_bell_lip":return fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.lipped)
-		"booster_bell_turn":return _booster_turn()
+		"booster_bell","booster_bell_second":return _booster_bell(bell_unit)
+		"booster_bell_wall","booster_bell_wall_second":return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.walled)
+		"booster_bell_tubes","booster_bell_tubes_second":return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.tubed)
+		"booster_bell_hoops","booster_bell_hoops_second":return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.hooped)
+		"booster_bell_mouth","booster_bell_mouth_second":return _booster_mouth(bell_unit)
+		"booster_bell_fill","booster_bell_fill_second":
+			_fill(bell_id,["BP-270__%03d"%bell_unit])
+			_equipment("bell_table_2" if bell_unit==2 else "bell_table").flask.supply()
+			return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.closed)
+		"booster_bell_shield","booster_bell_shield_second":return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.shielded)
+		"booster_bell_lip","booster_bell_lip_second":return fill_whole(bell_id,game.runtime.definition(bell_id).milestones.lipped)
+		"booster_bell_turn","booster_bell_turn_second":return _booster_turn(bell_unit)
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -1765,34 +1782,35 @@ func _booster_covers(which := 0) -> String:
 	return "" if game.model.milestone(BOOSTER_ENGINES[which],"ready") else "Finish the covers on the booster engine."
 
 ## Both crane trips and the hand work between. The bell remains on its table.
-func _booster_bell() -> String:
-	var id := "booster_bell_1"
-	_equipment("bell_table").settle()
-	var error := _transfer("bell_neck_1")
+func _booster_bell(unit := 1) -> String:
+	var id := "booster_bell_%d"%unit
+	_equipment("bell_table_2" if unit==2 else "bell_table").settle()
+	var error := _transfer("bell_neck_%d"%unit)
 	if error.is_empty():error = _park()
 	if error.is_empty():error = fill_whole(id,game.runtime.definition(id).milestones.sealed)
-	if error.is_empty():error = _transfer("bell_upper_1")
+	if error.is_empty():error = _transfer("bell_upper_%d"%unit)
 	if error.is_empty():error = _park()
 	if error.is_empty():error = fill_whole(id,game.runtime.definition(id).milestones.plated)
 	return error
 
-func _booster_mouth() -> String:
-	var id := "booster_bell_1"
+func _booster_mouth(unit := 1) -> String:
+	var id := "booster_bell_%d"%unit
 	var error := fill_whole(id,game.runtime.definition(id).milestones.gasket)
-	if error.is_empty():error = _transfer("bell_lower_1")
+	if error.is_empty():error = _transfer("bell_lower_%d"%unit)
 	if error.is_empty():error = _park()
 	if error.is_empty():error = fill_whole(id,game.runtime.definition(id).milestones.wedged)
 	return error
 
-func _booster_turn() -> String:
-	var bed := _equipment("bell_bed")
+func _booster_turn(unit := 1) -> String:
+	var id := "booster_bell_%d"%unit
+	var bed := _equipment("bell_bed_2" if unit==2 else "bell_bed")
 	bed.supply()
-	var error := _transfer("bell_over_1")
+	var error := _transfer("bell_over_%d"%unit)
 	if not error.is_empty():return error
 	bed.supply()
 	error = _park()
 	if not error.is_empty():return error
-	error = fill_whole("booster_bell_1",game.runtime.definition("booster_bell_1").milestones.ready)
+	error = fill_whole(id,game.runtime.definition(id).milestones.ready)
 	if error.is_empty():bed.supply()
 	return error
 

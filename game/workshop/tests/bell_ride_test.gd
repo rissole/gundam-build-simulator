@@ -2,22 +2,33 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## The two earlier loads from the skid to the turntable. The ring may be put back
 ## while travelling. Fitted hardware keeps each landed load in place.
 const Refusal = preload("res://scripts/refusal.gd")
-const BELL := "booster_bell_1"
-const UPPER := "BP-256__001"
+var unit := 1
+var BELL := "booster_bell_1"
+var UPPER := "BP-256__001"
+
+func configure() -> void:
+	if test_part("second") and not test_part("first"):
+		unit = 2
+		BELL = "booster_bell_2"
+		UPPER = "BP-256__002"
 
 func run() -> void:
-	if await begin("booster_bell"):
+	configure()
+	if await begin("booster_bell_second" if unit==2 else "booster_bell"):
 		bind()
 		pace = 3
-		var table = game.equipment.get_equipment("bell_table")
+		var table = game.equipment.get_equipment("bell_table_2" if unit==2 else "bell_table")
 		expect(table.raised and table.home(),"Turntable ready after the second engine")
-		expect(not crane._ready_error("bell_upper_1").is_empty(),"No upper ring before the neck")
-		if await deliver("bell_neck_1"):
+		expect(not crane._ready_error("bell_upper_%d"%unit).is_empty(),"No upper ring before the neck")
+		if await deliver("bell_neck_%d"%unit):
 			expect(game.model.assemblies[BELL].location=="support:bell_table_1","The bare neck stands on the turntable")
+			if unit==2:
+				await travel(180,func():return ride.velocity.is_zero_approx())
+				expect(table._offer() and table.action_error("swap").is_empty(),"Release and lift clear to offer Swap "+table.action_error("swap"))
 			stages._fill(BELL,game.runtime.definition(BELL).milestones.sealed)
 			await frames(4)
 			expect(not table.reacquire_error(BELL).is_empty(),"Roller gear fixes the neck")
-			if await deliver("bell_upper_1"):
+			if await deliver("bell_upper_%d"%unit):
 				expect(game.model.assemblies[BELL].slots[UPPER]==UPPER,"Upper ring on the neck seal")
 				expect(not game.model.milestone(BELL,"bolted"),"Seat leaves the bolt circle free")
 				stages._fill(BELL,game.runtime.definition(BELL).milestones.bolted)

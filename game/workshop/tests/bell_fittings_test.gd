@@ -1,7 +1,7 @@
 extends "res://tests/kit/leg_engine_bench.gd"
 ## One complete roller, the bolt sweep and the plate lock, from the floor.
 ## Supply the crane rides and repeated roller hardware.
-const BELL := "booster_bell_1"
+var BELL := "booster_bell_1"
 var frame: Node
 var centre: Vector3
 

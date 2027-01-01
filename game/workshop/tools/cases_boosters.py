@@ -1,4 +1,5 @@
 ROUTINE = (
+    'bell_swap_test',
     'bell_turnover_test',
     'bell_seal_test',
     'bell_shield_test',
@@ -77,6 +78,7 @@ ROUTINE = (
 )
 
 STAGED = {
+    'bell_swap_test': 'booster_bell_second',
     'bell_turnover_test': 'booster_bell_turn',
     'bell_seal_test': 'booster_bell_turn',
     'bell_shield_test': 'booster_bell_shield',
@@ -136,6 +138,15 @@ STAGED = {
 }
 
 CUE_WALKS = {
+    'cue_booster_bell_second': 'booster_bell_second',
+    'cue_booster_bell_wall_second': 'booster_bell_wall_second',
+    'cue_booster_bell_tubes_second': 'booster_bell_tubes_second',
+    'cue_booster_bell_hoops_second': 'booster_bell_hoops_second',
+    'cue_booster_bell_mouth_second': 'booster_bell_mouth_second',
+    'cue_booster_bell_fill_second': 'booster_bell_fill_second',
+    'cue_booster_bell_shield_second': 'booster_bell_shield_second',
+    'cue_booster_bell_lip_second': 'booster_bell_lip_second',
+    'cue_booster_bell_turn_second': 'booster_bell_turn_second',
     'cue_booster_bell_turn': 'booster_bell_turn',
     'cue_booster_bell_shield': 'booster_bell_shield',
     'cue_booster_bell_lip': 'booster_bell_lip',
@@ -189,6 +200,11 @@ CUE_WALKS = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'bell_swap_test': ('swap', 'hand'),
+    'bell_ride_test': ('first', 'second'),
+    'bell_lower_ride_test': ('first', 'second'),
+    'bell_turnover_test': ('first', 'second'),
+    'bell_seal_test': ('first', 'second'),
     'chamber_bed_test': ('first', 'second'),
     'chamber_rings_on_test': ('level', 'screws'),
     'chamber_turnover_test': ('chamber', 'rings'),

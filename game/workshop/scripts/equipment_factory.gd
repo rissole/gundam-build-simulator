@@ -85,6 +85,9 @@ func _init(workshop: Node) -> void:
 		_row("bell_table",preload("res://scripts/bell_table.gd"),61,61,_setup_plain),
 		_row("bell_turnover",preload("res://scripts/bell_turnover.gd"),62,62,_setup_with_crane),
 		_row("bell_bed",preload("res://scripts/bell_bed.gd"),63,63,_setup_with_crane),
+		_row("bell_table_2",preload("res://scripts/bell_table.gd"),64,64,_setup_second_bell),
+		_row("bell_turnover_2",preload("res://scripts/bell_turnover.gd"),65,65,_setup_second_bell),
+		_row("bell_bed_2",preload("res://scripts/bell_bed.gd"),66,66,_setup_second_bell),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -163,6 +166,13 @@ func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 ## Rows name a method: a lambda that uses `game` holds this factory, and it holds the row.
 func _setup_with_crane(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("service_crane"))
+
+## One platen and one lift, separate work and retention on each bell.
+func _setup_second_bell(item: Node3D, id: String, made: Dictionary) -> void:
+	var common: Node = made.get(id.trim_suffix("_2"))
+	item.configure_second(common)
+	if id=="bell_table_2":item.setup(game)
+	else:item.setup(game,made.get("service_crane"))
 
 func _setup_with_cart(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("engine_cart"))

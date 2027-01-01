@@ -345,6 +345,14 @@ func run() -> void:
 	cradle.supply()
 	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover")
 	machine(preload("res://scripts/bell_table.gd"),"bell_table").flask.supply()
+	game.model.assemblies.booster_bell_2.location="support:bell_bed_2"
+	var left = machine(preload("res://scripts/bell_bed.gd"),"bell_bed_2")
+	left.configure_second(cradle)
+	left.supply()
+	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover_2").configure_second(null)
+	var second_table = machine(preload("res://scripts/bell_table.gd"),"bell_table_2")
+	second_table.configure_second(null)
+	second_table.flask.supply()
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking
