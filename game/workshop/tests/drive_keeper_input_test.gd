@@ -1,7 +1,7 @@
 extends "res://tests/keeper_rope_input_test.gd"
 ## Shoulder drive 1's lower keeper, hidden behind the arm as the hinge keepers were behind
 ## their brackets: lit and fitted from the front rope beside the shoulder by keys and mouse.
-## The right arm mirrors the left; its own page is walked by cue_right_arm. Supplied: the
+## The right arm mirrors the left; its own page is walked by cue_right_arm_1 and _2. Supplied: the
 ## arm's delivery and the parts fitted before.
 const DRIVE_ROPES={"left":"front_l_9.3","right":"front_r_16.7"}
 

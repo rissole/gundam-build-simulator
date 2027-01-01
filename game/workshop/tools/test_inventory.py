@@ -206,7 +206,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test', 'manual_order_7_test', 'manual_order_8_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test', 'manual_order_7_test', 'manual_order_8_test', 'manual_order_9_test', 'manual_order_10_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     *boosters.ROUTINE,
     *legs.ROUTINE_ENGINE,
@@ -362,6 +362,8 @@ STAGED = {
     'manual_order_6_test': 'foot',
     'manual_order_7_test': 'foot',
     'manual_order_8_test': 'foot',
+    'manual_order_9_test': 'foot',
+    'manual_order_10_test': 'foot',
     'empty_stands_test': 'complete',
 }
 

@@ -162,6 +162,8 @@ func _lane_error() -> String:
 
 func physics(delta: float) -> void:
 	if game.paused:return
+	# Before the cart's own trip, which returns early: the first axle calls it, and its screws are driven meanwhile.
+	_drive(delta)
 	if travel < PARK and _closed() and _called():
 		blocked_reason = _lane_error()
 		if not blocked_reason.is_empty():return
@@ -175,7 +177,6 @@ func physics(delta: float) -> void:
 	var previous := way
 	super(delta)
 	if way != previous:_position_carts()
-	_drive(delta)
 	if ring_left > 0.0:
 		ring_left = maxf(0.0,ring_left-delta)
 		_show_ring()

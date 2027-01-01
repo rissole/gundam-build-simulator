@@ -96,7 +96,9 @@ CUE_WALKS = {
 }
 
 CUE_WALKS_DELIVERY = {
-    'cue_left_arm': 'left_arm',
-    'cue_right_arm': 'right_arm',
+    'cue_left_arm_1': 'left_arm:1:4',
+    'cue_left_arm_2': 'left_arm:5:9999',
+    'cue_right_arm_1': 'right_arm:1:4',
+    'cue_right_arm_2': 'right_arm:5:9999',
     'cue_pauldrons': 'pauldrons',
 }

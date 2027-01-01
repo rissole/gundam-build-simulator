@@ -1,6 +1,6 @@
 extends "res://tests/manual_walk_test.gd"
 ## Follows the robot manual as a player does, one row of the page it has open at
-## a time, from a fresh workshop to the finished robot, in eight equal parts. The
+## a time, from a fresh workshop to the finished robot, in eight equal parts, the last of them cut in three. The
 ## open page must always be the first unfinished one: never past it (review 2026-12-25: the leg rig, left standing
 ## as a later page wants it, took the manual there three times) and never back to
 ## one already done.
