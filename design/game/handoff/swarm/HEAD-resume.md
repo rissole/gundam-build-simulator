@@ -18,8 +18,8 @@ Pages 70 to 98 exist only on branch `swarm/head-bowl`, commit `db94dc047` (also 
 | 50 to 58 | Head arms, top | In main (merge 68) |
 | 59 to 69 | Range finder | In main |
 | 70 to 79 | Head skull | Built; look accepted by the lead from four pictures of the running game; RVH5's findings fixed |
-| 80 to 85 | Second eye | Built; **not reviewed** |
-| 86 to 98 | Sensor bridge | Built, the way in is clear of the guard now; **not reviewed** |
+| 80 to 85 | Second eye | Built, reviewed 1 January (batch 71); look not seen |
+| 86 to 98 | Sensor bridge | Built, the way in is clear of the guards, reviewed 1 January (batch 71); look not seen |
 | **99 to 113** | none yet | **Not started: the next work** |
 | after 113 | none yet | **Onto the robot: the user designs it. Don't build it** |
 
@@ -27,11 +27,7 @@ On the robot the head is still a block.
 
 ## Next, in order
 
-1. **Bring pages 70 to 98 into main** ([HS11-handoff.md](HS11-handoff.md) has the evidence, the commands and the case names):
-   - merge main first: its 24 test jobs, or more by then, cure the only red case (`runner_contracts`, too much for 20 jobs);
-   - the four guards HD-101 and HD-102 still touch HD-111, HD-112 and HD-570 in the last tenth of their way in (`scripts/head_motion.gd`);
-   - `run_review.py` reports seven references of the first eye: `scripts/eye_drive.gd` must assign each name as a literal;
-   - a fresh review of pages 80 to 98 by playing them; four pictures of the running game; full run on GitHub; merge.
+1. Pages 70 to 98: in batch 71 ([CHECKPOINT.md](CHECKPOINT.md)). Four pictures of the running game for pages 80 to 98 are still to be made and judged.
 2. **Pages 99 to 101, power:** coupling ring, neck plug, "Power": three lamps, the fan starts, both eyes turn to the player.
 3. **Pages 102 to 109, the face:** mask, cheeks, faceplate, strap, both hung on their hinges, stop rod, "Shut the face": the eyes become slits, the mask snaps shut.
 4. **Pages 110 to 113, roof and crest:** roof with its two lids, blade cores, skins, yoke.

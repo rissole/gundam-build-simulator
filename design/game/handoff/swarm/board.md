@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**Player feedback (user, 1 January 2027), built on `swarm/player-feedback` (HS1), not merged: the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01), CD1 to CD4 and CD6.** The flap last, unclip anywhere, the lift carries a load, a shopping list per chapter, no errors from equipment the step doesn't use. CD5 (a faster way up) waits for the user's design.
+**Player feedback (user, 1 January 2027), built, goes to main with batch 71: the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01), CD1 to CD4 and CD6.** The flap last, unclip anywhere, the lift carries a load, a shopping list per chapter, no errors from equipment the step doesn't use. CD5 (a faster way up) waits for the user's design.
 
 **Running again since 31 December, night.** Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.
 
@@ -21,11 +21,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| Second engine and head pages 70 to 98 | `BE2`, `swarm/second-engine` | Batch 71: mends of its first full run, then the second run, then main ([CHECKPOINT.md](CHECKPOINT.md)) |
-| Head | `HD7`, `swarm/head-join` | Pages 70 to 98 done, 29 of 29 walked. Merges after the chest. Then pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)); fitting it to the robot stays parked |
+| Second engine, head pages 70 to 98, chest delivery feedback | `BE2`, `swarm/second-engine` | Batch 71, to main on a green full run of its last commit ([CHECKPOINT.md](CHECKPOINT.md)) |
+| Head | none yet | Pages 70 to 98 in batch 71. Next: pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)); fitting it to the robot stays parked |
 | Joined chest and power core | main | **On main, batch 70 (1 January 2027).** The player builds both and they go onto the robot |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
-| Second engine | `BE2`, `swarm/second-engine` | Done, 27 of 27 steps walked. Merges after the chest |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
 

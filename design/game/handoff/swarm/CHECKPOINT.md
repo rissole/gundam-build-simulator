@@ -3,26 +3,24 @@
 **The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
 the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70).**
 
-## Start here (1 January, 09:30 AEDT)
+## Start here (1 January, 13:45 AEDT)
 
-One thing is in flight: **the second full run of batch 71**, GitHub 53041418292 on `150df7b3b`.
+**Batch 71 and the chest delivery feedback go to main together**, as `swarm/second-engine` (`swarm/player-feedback` is merged into it).
+If main doesn't have this text yet, the only thing left is the full run of that branch's last commit: green means merge, red means
+`reds.sh RUN DIR PART...`, mend on BE2, run each case on the Mac, push, run again.
 
-- Attempt 1 has no result: all 49 save jobs passed, but GitHub's machine was a third slower and the job met its 20 minute limit in the
-  same second, so no test part started. Attempt 2 is the same commit, started 08:52 AEDT; the last full run of the branch took an hour.
-- **At 09:26 half its parts were done, one red:** part 22, `engine_star_test`: "one more click drives every remaining screw" and "one pocket
-  identity per hole". Cause not looked at yet. Read the other parts when the run has ended.
-- **Once green:** merge the branch to main as batch 71 (review and affected tests first, by the board's merge rule), update this file and the
-  [board](board.md), then item 4 below.
-- **Red:** `reds.sh 53041418292 DIR PART...` prints the red cases of each red part. Mend them on BE2, run each case on the Mac, and only
-  then the next full run.
-- **Don't dispatch a blank run on `swarm/second-engine` while this one runs:** it cancels it. The branch has moved on past `150df7b3b`
-  by the workflow, the runner and documents only, so the run still speaks for the game.
-- **Main** has batch 70 and no full run of it yet. Its scheduled one starts at 00:17 UTC (11:17 AEDT): read it, the chest is judged there.
+- Full run 53070348563 on `47a8cc54b`: three red cases in two of 32 parts, all from CD6's quiet rule, all mended: a finished copy's swap
+  says its refusal at a glance again; the chest lift's Down says it when pressed.
+- Fresh review of head pages 80 to 98 and the second engine: merge after fixes. Mended: the screw sweep said "Washer first" after a
+  correct move (`engine_star_test`, which fails on the old script); either eye goes onto the bridge first (`head_bridge_93_either_test`);
+  three goals name their work in order; the second engine's trip says "Finish the first engine" while its last studs are open. Nobody has looked at pictures of these pages.
+- `stage_sequence_test`: 333 checks pass on the Mac in 250 s. GitHub is slower and meets its 360 s limit at stage 95 of 114, so run it on the Mac.
+- **Main** has had no full run since batch 70; its scheduled one covers it.
 
 **New: GitHub keeps the staged saves between runs** (user: yes, 1 January). Shown on GitHub with a short chain of five
 saves (run 53046100606): cut off by its limit it kept the four whose jobs had passed, the rerun made the fifth, the next made none. Not yet
 seen with all 49. How it works:
-[TESTING.md](../../../../game/workshop/tests/TESTING.md), "Staged-save fixtures". Main gets it with batch 71. The gain is reruns and
+[TESTING.md](../../../../game/workshop/tests/TESTING.md), "Staged-save fixtures". It comes to main with batch 71. The gain is reruns and
 changes to tests, tools and documents; any change to game code, layout or parts still makes all saves again, 14 to 18 of the 20 minutes.
 If a full run meets the limit again, rerun its failed jobs: it carries on (on main only once batch 71 is there). The limit itself stays (AGENTS.md).
 
@@ -78,20 +76,16 @@ Shown before the merge, each by its own case or staged run on the Mac:
 
 ## What to finish, in order
 
-**Player feedback (user, 1 January), built on `swarm/player-feedback` (worktree HS1), not merged:** CD1 to CD4 and CD6 of the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01). CD5 waits for the user's design.
+**Player feedback (user, 1 January), built, waits for the user to play it:** CD1 to CD4 and CD6 of the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01). CD5 waits for the user's design.
 
 1. Backpack, both arms, pauldrons and head land on the built chest: done, merged (`SEATS1-handoff.md`). They are still blocks.
 2. **Batch 70, done.** Full runs of the chest on GitHub: 142 red, 94, 12, then 1 (run 53026255526 on `fa0fb8397`, 1,514 pass). The last was
    `chest_beam_fixings_input_test`, out of time: it walked to spots with no view of the part. The hand cases ask a ray first now
    (`kit/bed_input.gd`, `3912025f2`), and all 145 cases that use the helper pass on the Mac. There was no fifth full run; main's own next one
    covers it.
-3. **Batch 71** in worktree BE2, branch `swarm/second-engine`: the second engine and head pages 70 to 98 (`swarm/head-join` and
-   `swarm/head-bowl` are both in it). First full run 53027261153 on `69256dc4a`: 28 red in 11 of 32 parts. Causes found: the finger cases
-   expect the range finder on its shelf, and the head has it by then; the engine cart parked itself on a load; `manual_order` swapped the
-   crane's load by halves; the plate rack has four tiers now; eight walks ran out of time. Mended in `56f110eea` and `150df7b3b`.
-   **Second full run: 53041418292 on `150df7b3b`, attempt 2, see "Start here".** After any merge regenerate in this order with `GODOT_BIN`
-   set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check: NEW is a fault.
-   `push.sh` takes the worktree's NAME (`push.sh BE2`) and scans for about nine minutes: check the remote commit before a run.
+3. **Batch 71**: the second engine and head pages 70 to 98, with the feedback above. See "Start here". After any merge regenerate in this
+   order with `GODOT_BIN` set: `author_chest_build.py`, `author_workshop_blockout.py`, `author_leg_prototype.py`, and read their zone check:
+   NEW is a fault. `push.sh` takes the worktree's NAME (`push.sh BE2`) and scans for about nine minutes: check the remote commit before a run.
 4. Then the wider plan on the [board](board.md): cables from a coil ([CABLES-task.md](CABLES-task.md)), head pages 99 to 113
    ([HEAD-resume.md](HEAD-resume.md)).
 

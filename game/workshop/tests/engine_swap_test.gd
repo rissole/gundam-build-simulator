@@ -10,6 +10,7 @@ func run() -> void:
 	machine = game.equipment.get_equipment("axle_nut")
 	var cart: Node = game.equipment.get_equipment("engine_cart")
 	var setup := Stages.new(game)
+	expect(cart.start_error(NEXT) == "Finish the first engine","the second engine waits for the first one's covers: "+cart.start_error(NEXT))
 	var error: String = setup.fill_whole(LEAD)
 	expect(error.is_empty() and game.model.milestone(LEAD,"ready"),"supply the covers "+error)
 	var before: Vector3 = game.assembly_node(LEAD).global_position

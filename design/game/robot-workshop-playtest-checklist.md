@@ -8823,7 +8823,7 @@ New stage and chapter titles, stage instructions and page titles in build order.
 
 New at the axle block, “Finished engine” with “Swap” and “Swap in the finished engine”. Stub axle opens with “Stand the axle on the block. Swap in a finished engine, or fit the key and the side plate.” New refusal “Base plate missing”. Stage errors add “Mount the booster pump.” and generalise “the first chamber” and “the first engine” to “the booster chamber” and “the booster engine” for shared stages.
 
-Second engine axles, first Axle nut instruction changed from “Drive its five screws” to “Fit one screw to drive the star from your pocket”.
+Second engine axles, first Axle nut instruction changed from “Drive its five screws” to “Drive one screw and the other four follow”. A screw whose washer is still missing is left out, without a message. New refusal on the second engine's crane trip, in place of “Still moving”: “Finish the first engine”.
 
 
 ## Head skull
@@ -8868,7 +8868,7 @@ Load Second eye (`./play.command -- --stage=head_second`). New picker text “Bu
 - [ ] Second eye · STEP 3 OF 6 · Iris and barrel. Can you distinguish the next leaf as the iris fills? New goal “Fit the iris and barrel.”
 - [ ] Second eye · STEP 4 OF 6 · Focus slide. Can you tell when the board comes onto the rods? New goal “Fit the picture board, rods and focus screw.”
 - [ ] Second eye · STEP 5 OF 6 · Housing and lamps. Can you reach the saddle screws behind the housing? New goal “Fit the gears, housing and lamp carrier.”
-- [ ] Second eye · STEP 6 OF 6 · Second camera test. Does the second eye follow you after the iris opens? New goal “Test the eye and carry the eye to aisle 6.”
+- [ ] Second eye · STEP 6 OF 6 · Second camera test. Does the second eye follow you after the iris opens? New goal “Fit the lamps, signal board and rear cap. Test the eye and carry it to aisle 6.”
 
 ### Sensor bridge · HS10
 
@@ -8881,8 +8881,8 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 5 OF 13 · Rubber mounts. Can you see the plate settle on the rubber? New goal “Set the plate on its rubber mounts.”
 - [ ] Sensor bridge · STEP 6 OF 13 · Rear plug. Can you pick out the next contact in the rear plug? New goal “Build the rear plug.”
 - [ ] Sensor bridge · STEP 7 OF 13 · Cables. Can you trace each cable to its plug? New goal “Put the plugs on the cables.”
-- [ ] Sensor bridge · STEP 8 OF 13 · Eyes on the bridge. Can you see the pin drop at the end of each turn? New goal “Lock both cameras on the bridge.”
-- [ ] Sensor bridge · STEP 9 OF 13 · Range finder on the bridge. Can you fold the mast before seating the finder? New goal “Lay the mast down, then screw on the range finder.”
+- [ ] Sensor bridge · STEP 8 OF 13 · Eyes on the bridge. Can you see the pin drop at the end of each turn? Either eye may go over first. New goal “Lower both eyes onto the bridge and turn them to lock.”
+- [ ] Sensor bridge · STEP 9 OF 13 · Range finder on the bridge. Can you fold the mast before seating the finder? New goal “Set the range finder on its pad. Pull the yellow knob, fold the mast down, then drive the four screws.”
 - [ ] Sensor bridge · STEP 10 OF 13 · Into the rails. Can you feel when the rails take the weight? New goal “Set the bridge in its rails.”
 - [ ] Sensor bridge · STEP 11 OF 13 · Three plugs. Can you reach all three plugs from below? New goal “Push the three plugs in from below.”
 - [ ] Sensor bridge · STEP 12 OF 13 · Bridge home. Can you see the wings snap level at home? New goal “Push the bridge home.”

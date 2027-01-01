@@ -236,7 +236,10 @@ func _show_pins() -> void:
 # ------------------------------------------------------------------ where the crane lays the plates
 ## Why the crane doesn't start a plate's trip yet.
 func start_error(_uid: String = "") -> String:
-	if _uid == NEXT and engine != NEXT:return blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
+	if _uid == NEXT and engine != NEXT:
+		# The cart rolls away only once the first engine's covers are screwed on.
+		if travel == 0.0 and not _closed():return "Finish the first engine"
+		return blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
 	if not _built():return "Finish the fuel plug" if _first().slice(0,2).all(_finished) else "Finish the axles"
 	return receiving_error()
 

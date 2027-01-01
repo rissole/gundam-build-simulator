@@ -34,7 +34,7 @@ func run() -> void:
 	finish("ENGINE_STAR")
 
 ## Screws that each need their own washer: the sweep drives the ones that can go in and says nothing of the rest.
-func washers(stages: Node) -> void:
+func washers(stages: RefCounted) -> void:
 	for part in ["_booster_axles","_booster_frame","_booster_beams","_booster_base"]:
 		var error: String = str(stages.call(part,1))
 		expect(error.is_empty(),"setup: "+part+" "+error)
@@ -46,17 +46,17 @@ func washers(stages: Node) -> void:
 	await frames(3)
 	var kind: String = game.model.slot_definition(NEXT,star[0]).accepts
 	game.model.stock_pocket(kind)
-	game.selected_kind = kind
 	await sweep(star[0],kind)
 	expect(star.filter(func(sid):return filled(NEXT,sid)) == [star[0]] and toast().is_empty(),"one washer down takes one screw, and no refusal: "+toast())
 	stages._fill(NEXT,under.slice(1))
 	await frames(3)
 	await sweep(star[1],kind)
-	expect(star.all(func(sid):return filled(NEXT,sid)) and toast().is_empty(),"with every washer down one screw brings the others: "+toast())
+	expect(star.all(func(sid):return filled(NEXT,sid)) and toast().is_empty(),"with every washer down one screw brings the others: "+str(star.filter(func(sid):return not filled(NEXT,sid)))+toast())
 
 func sweep(sid: String, kind: String) -> void:
+	game.selected_kind = kind
 	game.hud.toast_time = 0
 	await frames(2)
 	expect(game.model.install(NEXT,sid,game.model.find_item(kind,"pocket")).ok,"the screw goes in")
 	game.equipment.get_equipment("engine_cart").fitted(NEXT,sid)
-	await frames(60)
+	await frames(90)
