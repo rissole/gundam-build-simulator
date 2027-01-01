@@ -37,7 +37,24 @@ def supported(family, faces, points, basis, rail):
     print(family, "centre behind deck contact mm", round((min(zs)-z)*1000, 2))
 
 
-def inventory(doc):
+def check_petals(faces, basis, pitch):
+    """Depth within every 5 mm high strip, bounded along actual triangle edges."""
+    strips = {}
+    for face in faces:
+        edge = [tuple(sum(a*b for a, b in zip(row, p)) for row in basis[1:]) for p in face]
+        for a, b in zip(edge, edge[1:]+edge[:1]):
+            (lo, start), (hi, end) = sorted((a, b))
+            for n in range(math.floor(lo/.005), math.floor(hi/.005)+1):
+                depths = strips.setdefault(n, [])
+                if lo == hi:
+                    depths.extend([start, end])
+                else:
+                    for y in (max(lo, n*.005), min(hi, (n+1)*.005)):
+                        depths.append(start+(end-start)*(y-lo)/(hi-lo))
+    assert max(max(row)-min(row) for row in strips.values())+.010 < pitch
+
+
+def inventory(doc, hall):
     pages = [p for p in doc["order"] if p["sub"] == "bell" and int(p["page"][1:]) >= 7]
     ids = [s for p in pages for s in p["slots"]]
     assert len(ids) == len(set(ids))
@@ -47,14 +64,15 @@ def inventory(doc):
     # uses res:// paths relative to game/workshop instead.
     doc["models"] = {k: "../../"+v for k, v in doc["models"].items()}
     doc["items"] = [{"part_id": f} for f in counts.elements()]
-    _, _, _, bins = block.deep_half(base.AISLE, lip.RUN, [], lip.STOCK, standalone=True)
+    bins = [c for c in hall["columns"] if c["section"] == base.AISLE["id"]]
     homes = {f: c for c in bins for f in c["families"] if f}
+    assert {d["family"] for d in hall["fasteners"]["drawers"]} >= {"H-08025", "W-10", "H-10050"}
     assert len(homes) == len(lip.STOCK) == len(set(lip.STOCK))
     assert counts.keys() == (homes.keys()-set(base.STOCK)) | {"BP-267", "H-08025"}
     # Number across and row pitch. Leaning pieces can share the depth of
     # their bounding boxes if the planes of adjacent sheets stay apart.
-    stacks = {"BP-266": (1, .020), "BP-271": (3, .134), "BP-272": (3, .134),
-              "BP-274": (3, .030), "BP-275": (6, .270), "BP-276": (1, .190)}
+    stacks = {"BP-266": (1, .020), "BP-271": (3, .055), "BP-272": (3, .055),
+              "BP-274": (3, .030), "BP-275": (6, .264), "BP-276": (1, .190)}
     for f, pose in sorted(lip.shelved(doc).items()):
         col = homes[f]
         room = core_storage.KINDS[col["type"]][1][col["families"].index(f)][2:]
@@ -63,17 +81,27 @@ def inventory(doc):
         basis = zones.euler_basis(pose["rotation"])
         points = [tuple(sum(x*y for x, y in zip(p, row)) for row in basis) for p in raw]
         supported(f, faces, points, basis, pose["rail"])
+        setback = hall["furniture"]["forward"].get(f, 0)
+        up, back = pose["rail"]
+        assert hall["rotations"][f] == pose["rotation"]
+        assert hall["rails"][f] == [up, round(back+setback, 4)]
+        assert back+setback-.035 > -.288
         width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
         across, pitch = stacks[f]
         # Lip segments stand on end in two rows of six. Adjacent leaning
         # sheets can overlap in plan only if separated on their thin axis.
         spacing = .110 if f == "BP-275" else width+.015
         for axis, step, span in ((0, spacing, width), (2, pitch, depth)):
-            if step <= span:
+            if axis == 2 and f in ("BP-271", "BP-272"):
+                check_petals(faces, basis, pitch)
+            elif step <= span:
                 extents = [max(src)-min(src) for src in zip(*raw)]
                 thin = extents.index(min(extents))
                 assert extents[thin]+.008 < step*abs(basis[axis][thin]), f
         need = (width+(across-1)*spacing, height, depth+(math.ceil(counts[f]/across)-1)*pitch)
+        rear = setback-depth/2
+        front = rear+need[2]
+        assert rear > -.28 and front < .25, (f, rear, front)
         free = min(v/1000-w for v, w in zip(room, need))
         assert free >= .020 and pose["rail"], (f, need, room)
         print(f, counts[f], "copies. Spare mm", round(free*1000))
@@ -115,22 +143,47 @@ def overlay(layout, hip):
     return units
 
 
-def seal(work, homes):
-    """Compare the playable seal, its single rack and its rail with the stock study."""
+def pickups(work, homes):
+    """Sight each moved shelf centre through its opening, as in Targeting._bin_point."""
     doc = json.loads((zones.ASSETS/"boosters/bell.json").read_text())
-    family = "BP-276"
-    part = doc["parts"][family.lower()]
-    ring, = part["collision_shapes"]
+    ring, = doc["parts"]["bp-276"]["collision_shapes"]
     original, = json.loads((zones.ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]["bp-276"]["collision_shapes"]
     assert original["size"] == [2*ring["radius"], ring["height"], 2*ring["radius"]]
-    assert part["handling"] == lip.HANDLING[family]
-    assert [p["instance_id"] for p in doc["items"] if p["part_id"] == family and p["location"] == "bin"] == ["BP-276__001"]
+    assert doc["parts"]["bp-276"]["handling"] == lip.HANDLING["BP-276"]
+    stock = [p["instance_id"] for p in doc["items"] if p["part_id"] == "BP-276" and p["location"] == "bin"]
+    assert sorted(stock) == ["BP-276__001", "BP-276__002"]
     hall = work["parts_hall"]
-    bay, = [c for c in hall["columns"] if family in c["families"]]
-    assert all(bay[k] == homes[family][k] for k in ("x0", "x1", "z0", "z1", "families"))
-    stands = lip.shelved(doc)[family]
-    assert hall["rotations"][family] == stands["rotation"] and hall["rails"][family] == stands["rail"]
-    print("Neck seal bay", bay["families"], "rail", stands["rail"])
+    distances = {}
+    for family, setback in lip.SETBACK.items():
+        col = homes[family]
+        kind = col["type"]
+        levels = hall["furniture"]["shelves"][kind]
+        level = levels[col["families"].index(family)]
+        width = col["x1"]-col["x0"] if col["face"] == "back" else col["z1"]-col["z0"]
+        assert hall["furniture"]["forward"][family] == -setback
+        rotation = hall["rotations"][family]
+        up, back = leg_engine_storage.bearing(family, dict(rotation=rotation), doc)
+        assert hall["rails"][family] == [up, round(back-setback, 4)]
+        # The display mesh sits centred in depth on its lowest vertex.
+        # Its aim point uses the local bounding box centre, then rotates.
+        raw = {tuple(v) for tri in leg_engine_storage.triangles(family, doc) for v in tri}
+        middle = [(min(axis)+max(axis))/2 for axis in zip(*raw)]
+        target = []
+        for axis, row in enumerate(zones.euler_basis(rotation)):
+            values = [sum(a*b for a, b in zip(row, v)) for v in raw]
+            shift = min(values) if axis == 1 else (min(values)+max(values))/2
+            target.append(sum(a*b for a, b in zip(row, middle))-shift)
+        target[2] -= setback
+        eye = (0, 1.63-level, .30+(1.50 if col["face"] == "back" else base.AISLE["width"]/2))
+        def at(depth):
+            return [v+(w-v)*(eye[2]-depth)/(eye[2]-target[2]) for v, w in zip(eye, target)]
+        x, y, _ = at(.30)
+        assert abs(x) < width/2-.005 and .03 < y < 1.95-level, (family, x, y)
+        if kind in ("P", "T"):
+            assert at(.279)[1] > .45+.021, family  # clear of the keeper
+        distances[family] = math.dist(eye, at(.30))
+    assert max(distances.values()) < 2.35
+    print(len(distances), "moved shelf centres, longest reach", max((d, f) for f, d in distances.items()))
 
 
 def hull(x, z, yaw):
@@ -312,9 +365,9 @@ def carries(doc, units, homes):
 
 if __name__ == "__main__":
     doc = json.loads((zones.ASSETS/"boosters/rest/booster-rest.json").read_text())
-    homes = inventory(doc)
     layout, hip = zones.load()
-    seal(layout["workshop"], homes)
+    homes = inventory(doc, layout["workshop"]["parts_hall"])
+    pickups(layout["workshop"], homes)
     units = overlay(layout, hip)
     trolley(units)
     bank(layout["workshop"], units)

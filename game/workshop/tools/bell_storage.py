@@ -9,7 +9,6 @@ from workshop_zones import ASSETS, euler_basis
 TURN = [7.00, .075, 2.10]
 # Keep the original two pickups fixed on the extended skid.
 SOURCES = {"BP-251": [1.06, .31, 35.95], "BP-256": [2.34, .31, 35.95]}
-RESTS = {number: ["bell_pad_"+number[-3:]] for number in SOURCES}
 
 # The deep room backing onto aisle 8. Pocket parts at its mouth, then each
 # liner, ring and seal on its own panel shelf. Shared hardware stays put.
@@ -23,6 +22,12 @@ EAST = [("P", ["OR-1050"]), ("P", ["BP-257"]), ("P", ["BP-258"]), ("P", ["BP-261
 RUN = dict(id=AISLE["id"], title="Bells", codes="BP", colour=core_storage.COLOUR,
            west=WEST, east=EAST)
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
+
+
+# ShelfPart represents the rear copy on the padded rail. Leave the other
+# rows in front of it, inside the .252 m lip without moving a bay or bin.
+SETBACK = {"BP-259": .140, "BP-260": .060, "BP-262": .125,
+           "BP-263": .060, "BP-264": .060, "BP-265": .060}
 
 
 def tipped(rotation, angle):
@@ -54,8 +59,8 @@ def shelved(doc):
     # between their bearing surfaces.
     drawn = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]
     sized = dict(doc, parts={k: dict(v, collision_shapes=drawn[k]["collision_shapes"]) for k, v in doc["parts"].items()})
-    # The wall nests in three stacks of four and the strips in four of
-    # three, 40 mm apart. Their individual axis-aligned boxes overlap.
+    # The wall nests in three stacks of eight and the strips in four of
+    # six, 40 mm apart. Their individual axis-aligned boxes overlap.
     wall = wall_poses()
     out = core_storage.shelved(sized, WEST+EAST, set(STOCK)-wall.keys())
     for family, angles in wall.items():
