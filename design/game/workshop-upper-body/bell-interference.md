@@ -14,7 +14,9 @@ The script reads `models/rigs/bell-turnover` when present. For a separate BP5 ch
 
 ## Exported turnover rig
 
-Tested `bell-turnover.glb` at SHA-256 `e1f5dd25643117653bbe34b1ed73d36b760a1df94e92686e2ffb2f0c0a6f00f8` with `manifest.json` at `44c0ea8de5252fc793703f4b921587e7a0cd7ca39c13003a94f0a1e58fc168ad`. Coordinates here are workshop metres relative to the gimbal pivot.
+The sweep passed again with the revised pilot lamps in BP5 commit `5081b2aaa`. The SHA-256 hashes were `c56d977c0fed6f09bac60d882fd37fbddfaa3ee655c2a30780c52d83c08f3672` for `bell-turnover.glb` and `133111a1b20853141aabaa006df68849bc5ff0ce95884ca43fdede316c6e9a14` for `manifest.json`. Coordinates here are workshop metres relative to the gimbal pivot.
+
+With all 199 parts through b11 seated, BP5's `fit.md` records clear sight to all four lamps at both eye heights with the jaws open and locked. The far lamp clears BP-275__005. The deck, fork and withdrawal gaps below stayed unchanged.
 
 The first hub at (−0.55, 1.45, 1.88) put a grip inside the inboard rail collider. The raised hub at (−0.55, 2.05, 1.71) seats its strut 21 mm into the bridge at the centre section. The shared rail and other rides stay unchanged. The approaching deck clears the pins by 39 mm at the floor and 29 mm at the rail. The whole geared arc keeps that 29 mm rail gap. At eye heights 2.23 and 2.25 m, 558 rays to the three grips cleared the deck. The furthest grip was 0.858 m away. The near pickup throat, four pilot lenses and two near magnets were also clear of the deck. BP5's `fit.md` checks sight through the rig itself, grip projection, eight pad contacts and bearing travel.
 
