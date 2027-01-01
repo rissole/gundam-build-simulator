@@ -31967,6 +31967,10 @@
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
+          "levels": [
+            0.21,
+            1.05
+          ],
           "right_end": true,
           "return_right": 0.225
         },

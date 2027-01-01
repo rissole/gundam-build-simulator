@@ -664,6 +664,10 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 ## else the next one. With no load left, the hook where it is.
 func trip() -> String:
 	if not crane._empty() or crane.still_down():return crane.task
+	# Space starts free flight before the collar clears the receiver.
+	# Reboard that hook until the adapter's lift target is reached.
+	var adapter: CraneParticipant = crane._adapter()
+	if crane.station == "receiver" and adapter != null and adapter.raised_target() != null:return crane.task
 	var turned: String = crane.turned_to()
 	if ridden(turned):return turned
 	if flying() and crane._waiting(crane.task) and crane._ready_error(crane.task).is_empty():return crane.task
