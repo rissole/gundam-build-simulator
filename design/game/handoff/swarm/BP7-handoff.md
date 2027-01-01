@@ -92,4 +92,12 @@ Local proof against `c201e49d5` in `cue9a.log` (66.3 s) and `cue11a.log` (80.6 s
 
 `67da61e62` names the single lower seal in the picker. A stable routine run passed 107 placement guidance, 616 objective, 1,652 walk and 79 completion assertions in `verification/regressions-20270101T223417.392756Z`. The earlier run had changed page test inputs and was discarded.
 
-The first review caught a strike accepted after letting go of the rim but before reaching the detent. Bell hand tools now refuse while the table turns, including a roller halted by a physical stop. `reverse1.log` passed 36 checks with a 79.7 s warning. A real short drag and a temporary roller stop each refused the mallet request. Clearing the roller let the table return. Three strikes with E drove the wedge and the complete stop reloaded. Next verify the changed geometry on the same inputs.
+The first review caught a strike accepted after letting go of the rim but before reaching the detent. Bell hand tools now refuse while the table turns, including a roller halted by a physical stop. `reverse1.log` passed 36 checks with a 79.7 s warning. A real short drag and a temporary roller stop each refused the mallet request. Clearing the roller let the table return. Three strikes with E drove the wedge and the complete stop reloaded.
+
+## Geometry and handoff
+
+Game revision `6b573a437`. All six geometry reports passed in `game/workshop/verification/BP7/geometry9/*-geometry.json`. The five bell snapshots used `geo9.py`, the review’s eleven selected pages and supplied `stage9` saves. Their game fingerprints match the reverse interlock test. Foot used the normal stage runner and all twelve pages. Its sixteen structural checks passed.
+
+- Only the mobile deck gave sampled access for all twelve wedges and ten lip screws. Keep the indexing and north-deck input evidence above with these findings.
+- Ten walk warnings recurred at each stage. Seven core rack shelves and two gallery arms lacked standing space or access. One sample exceeded 41° near (7.58, 1.27, 24.12). Foot F15 accepted the toe crossmember from 16 of 18 approaches.
+- No pending local jobs. Pass the combined checks and merge decision to the coordinator. Keep the BP4 shared drawer correction when joining. Stop here before turnover and BP-276. Both engine carts and compact Backpack delivery remain in service.
