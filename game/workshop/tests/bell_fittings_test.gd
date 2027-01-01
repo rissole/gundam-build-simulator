@@ -37,7 +37,10 @@ func reach(sid: String, tool := false) -> bool:
 	var distance := 1.09 if game.model.held_item().is_empty() else 1.50
 	var side := (point-centre).slide(Vector3.UP).normalized()
 	if sid.begins_with("BP-253"):side = -side # Pin head inside the neck
-	for angle in [0.0,.4,-.4,PI]:
+	# Sight along the ring to the recessed wrench seat. From directly
+	# outside the lip hides the head and the aim can pick its neighbour.
+	var angles := [1.3,-1.3] if sid.begins_with("H-12035") else [0.0,.4,-.4,PI]
+	for angle in angles:
 		await aim("at the bell turntable",point,centre+side.rotated(Vector3.UP,angle)*distance)
 		if aimed(type,field,action):return true
 	expect(false,"Reach "+action+" from the floor "+told())

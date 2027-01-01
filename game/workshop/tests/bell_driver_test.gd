@@ -29,7 +29,9 @@ func last_panel() -> void:
 	var guide: Node = game.manual_placement_guidance
 	var current: Dictionary = game.manual_progress.tracked()
 	expect(current.get("page")==4 and guide.objective_slots(current)==[slots[other].driver] and guide.batch_slots(current).front().sid==slots[other].driver,"Out of order, the active driver gets the screw cue")
-	expect(not guide.pickup_sources().any(func(source):return source.get("bin","")=="bp-259"),"No second panel while the clamp is occupied")
+	var pickups: Array = guide.pickup_sources()
+	expect(pickups.any(func(source):return source.get("bin","")=="h-08016"),"The drawer with the missing panel screw lights up")
+	expect(not pickups.any(func(source):return source.get("bin","")=="bp-259"),"No second panel while the clamp is occupied")
 	game.manual_progress.unpin()
 	stages._fill(BELL,slots.keys().filter(func(sid):return sid!=PANEL and sid!=SCREW and slots[sid].accepts!="bp-260"))
 	await frames(4)
@@ -49,7 +51,6 @@ func last_panel() -> void:
 	await frames(20)
 	expect(tool.feeding and not table.action_error("turn:0").is_empty(),"The loaded driver locks the table")
 	await _reload_driver()
-	await frames(100)
 	var screw_mesh: MeshInstance3D = frame._mesh(BELL,SCREW)
 	expect(not tool.visible and screw_mesh.transform.is_equal_approx(game.runtime.local_slot_pose(BELL,SCREW,false)),"The hidden screw ends flush and the driver comes off")
 	if not await fit_one(SEAM):return
@@ -86,5 +87,12 @@ func _reload_driver() -> void:
 	var loaded: Node = await Roundtrip.boot_isolated(self,path)
 	var after: Node = loaded.equipment.get_equipment("bell_table").driver
 	expect(error.is_empty() and loaded.restored_save and loaded.model.assemblies[BELL].slots[SCREW]==uid and after.feeding and after.active==SCREW and after.elapsed>=before.driver.elapsed,"The same screw resumes its stroke "+error)
+	# Both copies must finish independently at the true installed pose.
+	await frames(100)
+	var restored_frame: Node = loaded.equipment.get_equipment("engine_frame")
+	var restored_mesh: MeshInstance3D = restored_frame._mesh(BELL,SCREW)
+	var seat: Transform3D = loaded.runtime.local_slot_pose(BELL,SCREW,false)
+	expect(not after.feeding and not after.visible and restored_mesh!=null and restored_mesh.transform.is_equal_approx(seat)
+		and loaded.model.assemblies[BELL].slots[SCREW]==uid,"The same screw reaches its seat and releases the driver after reload")
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
