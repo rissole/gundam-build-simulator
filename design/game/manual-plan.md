@@ -63,14 +63,18 @@ panel turns to the first step.
 - **One load at a time.** The pockets hold 10 kinds, 20 of each. Counted in the game, the median chapter takes 6
   pocket kinds and 9 hand parts, the largest 65 kinds. So a list covers the next whole steps that fit the pockets and
   six hand parts (`manual_list.gd`), and a long chapter opens another list where the last one ends.
-- **Ticked once out of stock,** wherever the part then is: pocket, hands, floor, bench or parts trolley. No new saved
-  state, and nothing to tick by hand.
-- **Hand parts go down by the bench.** With one in the hands the arrow leads to the bench the work stands on; Q puts
-  it down there, and the step later lights it where it lies. The parts trolley takes several in one trip and counts
-  the same.
+- **Ticked once the player has it:** in a pocket or the hands, put down, or riding a lift's shelf or the parts
+  trolley. A part that a machine or a captive seat holds belongs to other work. No new saved state, and nothing to
+  tick by hand.
+- **Full pockets make room.** Taking a listed kind puts back a stack the list doesn't ask for, never one it does.
+- **Hand parts go down by the work.** With one in the hands the arrow leads to the workbench, or on a rig or the robot
+  to the part's own place; Q puts it down there, and the step later lights it where it lies. The list stays until the
+  last one is down, unless the open step takes that one now.
+- **Nothing in a machine's way.** Away from a workbench, hand parts are listed only up to the first step that moves a
+  machine; later ones are fetched with their step. Pocket parts are listed all the same.
 - **Too big to carry stays off the list:** what the crane, the floor hoist or the trolley brings keeps its own step.
-- **Never a gate.** Fitting a first part ends the list, and the steps light their own parts as before. Where only
-  one step takes parts there is no list.
+- **Never a gate.** Fitting a first part or starting a machine's trip ends the list, and the steps light their own
+  parts as before; after the trip a list may open for what follows. Where only one step takes parts there is no list.
 
 ## Physical control guidance — 2026-10-26
 

@@ -457,7 +457,9 @@ func attach() -> void:
 func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 	var location = "loose" if not uid.is_empty() else "bin"
 	if game.model.definitions.parts[kind].carry_class == "pocket":
-		var result: Dictionary = game.model.stock_pocket(kind)
+		var progress = game.get("manual_progress")
+		var list = progress.get("list") if progress != null else null
+		var result: Dictionary = game.model.stock_pocket(kind,list.keeps if list != null else Callable())
 		if not result.ok:game.hud.toast(result.error);return
 	else:
 		if uid.is_empty():uid = game.model.find_item(kind,"bin")

@@ -57,6 +57,8 @@ func run() -> void:
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	await refused(rail,"kit:tower_left","Open the lower gantry","at the bay: the tower with the lower gantry shut")
+	# refused() also takes a reason kept back for the press; a rig that the step uses gives it at a glance.
+	expect(game.targeting.hushed.is_empty() and game.hud.target_panel.visible and game.hud.target_label.text.contains("Open the lower gantry"),"looked at, it says so unasked: "+game.hud.target_label.text.replace("\n"," | "))
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
 	await refused(rail,"kit:tower_right","Use the left tower","at the bay: the right tower")
 	if not await press_and_hold("tower_left","dock: tower up","Raise","tilt_deg"):finish("LEG_RIG_DOCK_INPUT");return

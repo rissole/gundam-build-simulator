@@ -171,6 +171,8 @@ func uses(entry: Dictionary) -> bool:
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty():return false
 	if entry.get("on_build","") == step.owner:return true
+	# A rope serves a place, not a machine: the one that hangs by the work.
+	if equipment.has_method("reaches") and equipment.reaches(str(entry.get("action","")),objective,objective_owner,machine):return true
 	var ids := [str(equipment.get("equipment_id"))]
 	if entry.has("performs"):ids.append(str(entry.performs.get("machine")))
 	for row in step.definition.get("objectives",[]):

@@ -26,13 +26,12 @@ func loads() -> void:
 		var load: Array=list._load(row)
 		if load.is_empty() or load[0].page!=row.page or load[0].owner!=row.owner:continue
 		var pockets:={};var hands:=0
-		for step in load:
-			var takes: Dictionary=list._takes(step)
-			for kind in takes:
-				if list._pocket(kind):pockets[kind]=int(pockets.get(kind,0))+int(takes[kind])
-				else:hands+=int(takes[kind])
-				parts+=int(takes[kind])
-				if not game.bins.has(kind) or game.storage.picture(kind)==null or int(stock.get(kind,0))<int(takes[kind]):wrong["%s: %s"%[row.chapter.id,kind]]=true
+		var need: Dictionary=list._need(load)
+		for kind in need:
+			if list._pocket(kind):pockets[kind]=int(need[kind])
+			else:hands+=int(need[kind])
+			parts+=int(need[kind])
+			if not game.bins.has(kind) or game.storage.picture(kind)==null or int(stock.get(kind,0))<int(need[kind]):wrong["%s: %s"%[row.chapter.id,kind]]=true
 		count+=1
 		if load.size()>1 and (pockets.size()>10 or hands>list.HANDS or pockets.values().any(func(n):return n>20)):wrong["%s step %d: %s, %d by hand"%[row.chapter.id,row.index,pockets,hands]]=true
 	expect(count>150 and parts>3000 and wrong.is_empty(),"%d loads with %d parts, each fits one fetch: %s"%[count,parts,str(wrong.keys().slice(0,6))])
