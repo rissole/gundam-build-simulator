@@ -1039,6 +1039,13 @@
       "you_do": "Hang three hoops around the cooling tubes and bolt them shut."
     },
     {
+      "id": "booster_bell_mouth",
+      "title": "Lower bell ring",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Seal the tube ends, land the lower ring and drive the wedges."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

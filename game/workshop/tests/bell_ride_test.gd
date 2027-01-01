@@ -1,5 +1,5 @@
 extends "res://tests/kit/crane_ride_check.gd"
-## Both loads from the skid to the turntable. The ring may be put back
+## The two earlier loads from the skid to the turntable. The ring may be put back
 ## while travelling. Fitted hardware keeps each landed load in place.
 const Refusal = preload("res://scripts/refusal.gd")
 const BELL := "booster_bell_1"
@@ -26,7 +26,11 @@ func run() -> void:
 
 func deliver(trip: String) -> bool:
 	var home := AssemblyRuntime.vec(crane.tasks[trip].source_pose.position)
-	return await ride_route(trip,NAN,Vector3.ZERO,10.0,[Vector2(-3.2,home.z), Vector2(-3.2,20.0)] as Array[Vector2],[] as Array[String],return_load.bind(home))
+	# Use the clear lane west of the left lift for the loaded flight and
+	# reverse it for the empty approach to the skid.
+	var lane: Array[Vector2] = []
+	for point in crane.tasks[trip].route_positions.slice(3,6):lane.append(Vector2(point[0],point[2]))
+	return await ride_route(trip,NAN,Vector3.ZERO,10.0,lane,[] as Array[String],return_load.bind(home))
 
 ## Space on the platform always leaves a landed load in place. Separately,
 ## the service crane can still return an unfastened load on the same four

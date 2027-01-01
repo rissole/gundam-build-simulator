@@ -194,6 +194,32 @@ class PageContracts(unittest.TestCase):
                 self.assertEqual(slots[nut]["requires"], [bolt])
                 before.append(nut)
 
+    def test_bell_mouth(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        assembly = bell["assemblies"]["booster_bell_1"]
+        slots, stages = assembly["slots"], assembly["milestones"]
+        seal, ring, *wedges = [sid for sid in stages["wedged"] if sid not in stages["hooped"]]
+        self.assertCountEqual(slots[seal]["requires"], [sid for sid in stages["hooped"] if slots[sid]["accepts"] == "n-10"])
+        self.assertEqual(stages["gasket"], stages["hooped"] + [seal])
+        self.assertEqual(slots[ring]["requires"], [seal])
+        self.assertEqual(slots[ring]["source_supports"], ["crane_rigging"])
+        self.assertEqual(bell["crane_parts"][ring]["slot"], ring)
+        for sid in (seal, ring):
+            self.assertTrue(all(s["type"] == "ring" and s["bore"] > .75 for s in slots[sid]["collision_shapes"]))
+        drive = assembly["engine"]["moves"]["wedges"]
+        self.assertEqual(drive["how"], "tap")
+        self.assertEqual(drive["pieces"], wedges)
+        self.assertAlmostEqual(drive["far"], .12)
+        tongues = [sid for sid in slots if slots[sid]["accepts"] == "bp-259"]
+        self.assertEqual(len(wedges), len(tongues))
+        for sid in wedges:
+            self.assertEqual(slots[sid]["requires"], [ring])
+            x, _, z = bell["sources"][sid]["position"]
+            a, b, c = drive["outs"][sid]
+            self.assertAlmostEqual(a*x+c*z, -.7767, delta=.0002)
+            self.assertAlmostEqual(a*z-c*x, 0., delta=.0001)
+            self.assertEqual(b, 0.)
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)

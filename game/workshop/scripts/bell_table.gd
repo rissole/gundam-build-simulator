@@ -10,6 +10,7 @@ const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Target = preload("res://scripts/rig_target.gd")
 const ID := "booster_bell_1"
 const ENGINE := "booster_engine_2"
+const LOWER := "BP-267__001"
 const UPPER := "BP-256__001"
 const SEAT := "support:bell_table_1"
 const HOME := "Turn the table home"
@@ -121,6 +122,10 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if uid == ID:
 		if not _engine_ready():return "Finish the second engine"
 		return "" if raised else "Clear the turntable"
+	if uid == LOWER:
+		if not _loaded() or not game.model.milestone(ID,"gasket"):return "Fit BP-266"
+		if hangers.moving or not fit.active.is_empty():return Refusal.MOVING
+		return "" if home() else ask("home",HOME)
 	if uid != UPPER:return Refusal.WRONG_LOAD
 	if not _loaded() or not game.model.milestone(ID,"sealed"):return "Fit OR-898"
 	return "" if home() else ask("home",HOME)
@@ -131,13 +136,13 @@ func reacquire_error(uid: String = "") -> String:
 	if moving:return Refusal.MOVING
 	if not home():return ask("home",HOME)
 	for sid: String in game.model.assemblies[ID].slots:
-		if (uid==ID and (sid.begins_with("BP-252__") or sid.begins_with("BP-253__"))) or (uid==UPPER and sid.begins_with("H-12035__")):
+		if (uid==ID and (sid.begins_with("BP-252__") or sid.begins_with("BP-253__"))) or (uid==UPPER and sid.begins_with("H-12035__")) or (uid==LOWER and sid.begins_with("BP-268__")):
 			if not game.model.assemblies[ID].slots[sid].is_empty():return Refusal.FITTED
 	return ""
 
 func _hook() -> String:
 	var crane := _crane()
-	if crane == null or crane.task not in ["bell_neck_1","bell_upper_1"]:return ""
+	if crane == null or crane.task not in ["bell_neck_1","bell_upper_1","bell_lower_1"]:return ""
 	if crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
 	if crane.station=="receiver" and not crane.raised:return Refusal.crane(Refusal.RAISE_CRANE)
 	return ""
@@ -163,12 +168,23 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(grip,"turn:"+str(i),"Turntable",.075,
 			{"point":grip.to_global(Vector3(0,-.005,.58)),"input":"drag","drag_verb":"Turn",
 			"allowed":[deck],"on_build":ID,"manual_command":"home"}))
+	# With the lower manifold seated on its guides the exposed face
+	# transmits the same quarter turn as the floor grips.
+	if not game.model.assemblies[ID].slots[LOWER].is_empty():
+		var bell: Node3D = game.assembly_node(ID)
+		for i in handles.size():
+			var point := handles[i].to_global(Vector3(0,1.740-HEIGHT,.803))
+			result.append(control_entry(bell,"rim:"+str(i),"Turntable",.060,
+				{"point":point,"input":"drag","drag_verb":"Turn",
+				"allowed":[bell],"on_build":ID,"manual_command":"home"}))
 	return result
 
 func action_error(_action: String) -> String:
 	if not raised or not _loaded():return "Land the neck ring"
 	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty():return Driver.RELOAD
+	var frame: Node = game.equipment.get_equipment("engine_frame")
+	if frame != null and frame.striking(ID):return Refusal.MOVING
 	if moving and not pulling and blocked_reason.is_empty():return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	return _hook()
@@ -180,7 +196,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		pulling = true
 		want = offset
 	var radial := grip.global_basis.z
-	var direction := stroke_direction(global_position+radial*.58,Vector3.UP.cross(radial)*.1)
+	var point := grip.to_global(Vector3(0,1.740-HEIGHT,.803)) if action.begins_with("rim:") else global_position+radial*.58
+	var direction := stroke_direction(point,Vector3.UP.cross(radial)*.1)
 	want = clampf(want+motion.dot(direction)/115,-1,1)
 
 func physics(delta: float) -> void:
