@@ -1,0 +1,201 @@
+extends "res://tests/kit/crane_ride_check.gd"
+## Supply through the last lip screw. Work the real floor palm and crossbars,
+## then the crane's rail attachments, drives, magnets and remote dog grip.
+const BELL := "booster_bell_1"
+const TRIP := "bell_over_1"
+var cradle: Node
+var frame: Node
+var slots: Dictionary
+
+func run() -> void:
+	if await begin("booster_bell_turn"):
+		bind()
+		pace = 4
+		cradle = game.equipment.get_equipment("bell_bed")
+		frame = game.equipment.get_equipment("bell_turnover")
+		slots = game.model.assemblies[BELL].slots.duplicate()
+		if await rails() and await chuck() and await turn_over():await land_bell()
+	finish_as("BELL_TURNOVER")
+
+func aimed_at(machine: Node, action: String, point: Vector3) -> bool:
+	driver.look(point)
+	await frames(3)
+	var hit: bool = game.target.get("controller")==machine and game.target.get("action")==action
+	expect(hit and game.player.is_on_floor(),"Stand and aim at "+action+" "+str(point)+" from "+str(game.player.global_position)+" got "+str(game.target.get("action",""))+" "+_said(prompt()))
+	return hit
+
+func cue(action: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	expect(guide.objective.get("command")==action and not guide.asked_entries().is_empty(),
+		"Control cue for "+action+" got "+str(guide.objective))
+
+func rails() -> bool:
+	var table: Node = game.equipment.get_equipment("bell_table")
+	expect(game.model.milestone(BELL,"lipped") and not game.model.milestone(BELL,"ready") and table.home() and table._loaded(),"Lip secured on the keyed table")
+	expect(not table.placement_error(BELL,"BP-276__001").is_empty(),"Seal stays out until the transfer")
+	driver.stage_pose("at the floor palm",Vector3(.40,.025,3.48))
+	await frames(5)
+	cue("rise")
+	if not await aimed_at(cradle,"rise",cradle._cap()):return false
+	driver.key(KEY_E)
+	await frames(12)
+	driver.key(KEY_E,false)
+	var midway: float = cradle.height
+	await frames(4)
+	expect(midway>0 and midway<1 and midway==cradle.height and not cradle.pinned,"Release stops both rails "+cradle.blocked_reason)
+	if not await aimed_at(cradle,"rise",cradle._cap()):return false
+	driver.key(KEY_E)
+	await travel(270,func():return cradle.raised)
+	driver.key(KEY_E,false)
+	await frames(3)
+	expect(cradle.raised and not crane._ready_error(TRIP).is_empty(),"Wait for crossbar pins "+cradle.blocked_reason)
+	if not cradle.raised:return false
+	driver.stage_pose("south of the bed",Vector3(2.10,.025,3.48))
+	await frames(4)
+	cue("pin")
+	if not await aimed_at(cradle,"pin",control(cradle,"pin").point):return false
+	await driver.drag(Vector2(185,0),75)
+	await frames(4)
+	expect(cradle.pinned and crane.next_trip()==TRIP and crane._ready_error(TRIP).is_empty(),
+		"Crossbars meet and set the pins "+str(cradle.capture())+" "+crane._ready_error(TRIP))
+	return cradle.pinned
+
+func stroke(machine: Node, action: String, by: Vector2, ticks: int, done: Callable) -> bool:
+	if not await aimed_at(machine,action,control(machine,action).point):return false
+	driver.key(KEY_E)
+	await frames(2)
+	if action=="rake":await driver.circle(1.15)
+	elif by!=Vector2.ZERO:
+		var event := InputEventMouseMotion.new()
+		event.relative = by
+		game.automation.send(event)
+	await travel(ticks,done)
+	var why: String = machine.blocked_reason
+	driver.key(KEY_E,false)
+	await frames(4)
+	expect(done.call(),action+" moves to its stop "+str(machine.capture())+" "+why)
+	return done.call()
+
+func chuck() -> bool:
+	var error := await teleport_to_crane()
+	expect(error.is_empty() and ride.rider()!=null and crane.task==TRIP,"Teleport onto the bell crane "+error+" "+crane.task)
+	if not error.is_empty() or crane.task!=TRIP:return false
+	await board()
+	var goal: Vector3 = ride._pickup_beam().origin
+	if not await fly_legs([[Vector3(ride.hook.x,7.5,ride.hook.z),"up"],[Vector3(goal.x,7.5,goal.z),"over the table"],[goal+Vector3(.2,1.4,0),"down"]],"Empty frame "):return false
+	await board()
+	await frames(10)
+	expect(ride.ghost_ready,"Empty bridge has a clear approach "+ride._asked)
+	await hold_key(KEY_C,func():return ride.docked(),360)
+	expect(ride.docked(),"Centred descent "+ride.blocked_reason+" "+panel_said)
+	if not ride.docked():return false
+	cue("grip")
+	driver.look(ride.magnets_cap.global_position)
+	await frames(2)
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(crane.attached_count()==0 and game.hud.refusal_tag.visible,"No magnets until all four jaws lock")
+	if not await stroke(frame,"grip",Vector2(0,110),65,func():return frame.grip==1.0):return false
+	return await engage("Lifting jaws ")
+
+# Put an obstruction just beyond the moving chuck. The crane and all
+# four contacts have to stay together when the collar runs into it.
+func obstruct() -> void:
+	var barrier := StaticBody3D.new()
+	var block := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = .045
+	block.shape = shape
+	barrier.add_child(block)
+	game.add_child(barrier)
+	barrier.global_position = ride.load_frame*frame.pivot+Vector3(0,.70,-1.03)
+	await frames(2)
+	if await aimed_at(frame,"roll",control(frame,"roll").point):
+		driver.key(KEY_E)
+		await frames(2)
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2(0,195)
+		game.automation.send(event)
+		await travel(125,func():return not frame.blocked_reason.is_empty())
+		var held_at: float = frame.roll
+		await frames(3)
+		expect(not frame.blocked_reason.is_empty() and frame.roll==held_at and held_at<.18 and crane.attached_count()==4,"The obstruction arrests the roll "+str(held_at)+" "+frame.blocked_reason)
+		driver.key(KEY_E,false)
+	barrier.free()
+	await frames(3)
+
+func turn_over() -> bool:
+	expect(not frame.action_error("roll").is_empty(),"The lowered bridge cannot roll")
+	await hold_key(KEY_SPACE,func():return ride.phase=="fly",200)
+	if not ride.carrying():
+		expect(false,"Lift to the first stop "+panel_said+" "+crane.blocked_reason)
+		return false
+	# Before turnover the same four shoes can set the bell down again.
+	await hold_key(KEY_C,func():return not ride.carrying() and crane.motion.is_empty(),270)
+	var restored: bool = game.equipment.get_equipment("bell_table")._loaded()
+	expect(restored and crane.attached_count()==4 and frame.grip==1 and game.model.assemblies[BELL].slots==slots,"The keyed table supports a return "+panel_said)
+	if not restored:return false
+	await hold_key(KEY_SPACE,frame.turn_ready,800)
+	await travel(120,func():return ride.velocity.is_zero_approx())
+	await frames(4)
+	expect(frame.turn_ready() and ride.ghost_ready,"High and clear for turnover "+panel_said)
+	if not frame.turn_ready():return false
+	expect(not frame.action_error("rake").is_empty(),"Roll before trim")
+	var axis: Vector3 = ride.load_frame*frame.pivot
+	cue("roll")
+	await obstruct()
+	for i in 6:
+		if frame.roll==1:break
+		var before: float = frame.roll
+		var limit := minf(1,before+34.0/182.21096)
+		if not await stroke(frame,"roll",Vector2(0,195),125,func():return frame.roll>=limit-.00001):return false
+		expect((ride.load_frame*frame.pivot).distance_to(axis)<.001 and game.assembly_node(BELL).global_transform.is_equal_approx(ride.load_frame),"Grip %d rotates the load on the fixed pivot "%i+str(axis)+" to "+str(ride.load_frame*frame.pivot)+" load "+str(game.assembly_node(BELL).global_transform.origin)+" frame "+str(ride.load_frame.origin))
+		if i==1:
+			var saved: Dictionary = crane.capture()
+			var stopped: Dictionary = frame.capture()
+			var pose: Transform3D = ride.load_frame
+			expect(crane.validate(saved).is_empty() and frame.validate(stopped).is_empty(),"Stopped roll can be saved")
+			crane.apply(saved)
+			frame.apply(stopped)
+			await frames(4)
+			expect(ride.load_frame.is_equal_approx(pose) and frame.roll==stopped.roll,"Brake holds the partial roll on reload")
+			await board()
+	cue("slew")
+	if not await aimed_at(frame,"slew",control(frame,"slew").point):return false
+	driver.key(KEY_E)
+	await frames(2)
+	var event := InputEventMouseMotion.new()
+	event.relative = Vector2(-100,0)
+	game.automation.send(event)
+	await frames(3)
+	expect(frame.slew==0 and frame.notch==0 and frame.blocked_reason=="Wrong side","Only the right cradle is open")
+	driver.key(KEY_E,false)
+	await frames(3)
+	if not await stroke(frame,"slew",Vector2(100,0),200,func():return frame.slew==1):return false
+	cue("rake")
+	if not await stroke(frame,"rake",Vector2.ZERO,150,frame.oriented):return false
+	expect(ride.load_frame.basis.is_equal_approx(crane.receiver_pose.basis),"Both detents agree with the cradle")
+	return true
+
+func land_bell() -> void:
+	var goal: Vector3 = ride.landing().origin
+	if not await fly_legs([[Vector3(goal.x,ride.load_frame.origin.y,goal.z),"over the rollers"],[goal,"lower"]],"Turned bell "):return
+	await board()
+	await frames(12)
+	expect(ride.in_landing_zone() and ride.ghost_ready,"Land at the lit roller stops "+ride._asked)
+	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),480)
+	expect(crane._installed(),"Landed on three rollers "+panel_said+" "+crane.blocked_reason)
+	if not crane._installed():return
+	cue("lock")
+	driver.look(ride.magnets_cap.global_position)
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(crane.attached_count()==4 and game.hud.refusal_tag.visible,"Catches first")
+	if not await stroke(cradle,"lock",Vector2.ZERO,65,func():return cradle.locked):return
+	driver.look(ride.magnets_cap.global_position)
+	driver.tap(KEY_E)
+	await frames(3)
+	expect(crane.attached_count()==0 and frame.opening and not frame.clear_of_bed(),"Magnets off before blades retract")
+	await hold_key(KEY_SPACE,frame.clear_of_bed,450)
+	expect(frame.clear_of_bed() and frame.grip==0 and cradle.locked,"Frame lifts clear of the neck "+panel_said)
+	expect(game.model.assemblies[BELL].slots==slots and game.model.integrity_errors().is_empty(),"Transfer retains every fitted identity")

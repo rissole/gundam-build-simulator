@@ -178,6 +178,8 @@ func run() -> void:
 		if game.runtime.definition(owner).has("axle"):nut.real.axles[owner]={"made":{}}
 	var frame := machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	machine(preload("res://scripts/bell_table.gd"),"bell_table").state.home = true
+	machine(preload("res://scripts/bell_bed.gd"),"bell_bed")
+	machine(preload("res://scripts/bell_turnover.gd"),"bell_turnover")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
 			var engine: Dictionary = game.runtime.definition(owner).engine

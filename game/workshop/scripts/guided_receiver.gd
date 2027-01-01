@@ -85,6 +85,13 @@ func refresh_rig() -> void:pass
 func settle() -> void:pass
 ## What hangs from the empty spreader, as {"shape", "transform"} from the beam, for the platform's sweep.
 func hanging() -> Array[Dictionary]:return []
+## Empty adapters which surround their load must centre above it before
+## entering. Only the registered stroke may touch its mating surfaces.
+func raised_target() -> Variant:return null
+func dock_height() -> float:return 0.0
+func empty_contacts(_from: Transform3D, _to: Transform3D) -> Array[RID]:return []
+func engagement_error() -> String:return ""
+func flight_error(_from: Transform3D, _to: Transform3D) -> String:return ""
 ## Why the emptied hook may not rise off its load yet.
 func empty_hook_error() -> String:return ""
 ## Where a carried load is wanted before its landing (turned over in the air), or null, and whether

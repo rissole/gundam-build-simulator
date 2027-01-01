@@ -211,9 +211,12 @@ func handle(event: InputEvent) -> void:
 				game.set_paused(false)
 				game.get_viewport().set_input_as_handled()
 			return
-		# In a drive mode, E goes to the aimed control when its prompt offers E;
-		# otherwise the modal has it (leave).
-		if fresh_interact and not world_blocked() and not game.targeting.offered_key.is_empty() and game.target.get("input","")!="drag":
+		# A handwheel or roll pin on a ridden platform keeps the mouse
+		# until E is released. An aimed refusal belongs to the control too.
+		if event is InputEventMouseMotion and _drag.has("key") and not world_blocked():
+			_drag.controller.drag(_drag.action,event.relative)
+			return
+		if fresh_interact and not world_blocked() and (not game.targeting.offered_key.is_empty() or game.target.get("type")=="equipment" and not game.targeting.refusal.is_empty()) and game.target.get("input","")!="drag":
 			_use_target(event.shift_pressed)
 			game.hud.refresh()
 			game._update_target()

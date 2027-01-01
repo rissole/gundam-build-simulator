@@ -83,6 +83,8 @@ func _init(workshop: Node) -> void:
 		_row("dock_gauge",preload("res://scripts/dock_gauge.gd"),58,58,_setup_plain),
 		_row("bell_rack",preload("res://scripts/bell_rack.gd"),60,60,_setup_with_layout),
 		_row("bell_table",preload("res://scripts/bell_table.gd"),61,61,_setup_plain),
+		_row("bell_turnover",preload("res://scripts/bell_turnover.gd"),62,62,_setup_with_crane),
+		_row("bell_bed",preload("res://scripts/bell_bed.gd"),63,63,_setup_with_crane),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
