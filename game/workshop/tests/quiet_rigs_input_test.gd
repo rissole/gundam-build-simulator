@@ -1,7 +1,7 @@
 extends "res://tests/kit/rig_input_section.gd"
 ## With both legs on the robot and the chest next, the empty leg and foot rigs say nothing when looked at
 ## (user, 2027-01-01: "Why is it yelling at me"). Pressing one still gets a short answer, which no longer
-## asks for the leg or the foot. Rigs the step does use speak at a glance: leg_rig_input_test.
+## asks for the leg or the foot. A rig that the step uses speaks at a glance: leg_rig_dock_input_test.
 
 func run() -> void:
 	if not await begin("chest"):finish("QUIET_RIGS_INPUT");return

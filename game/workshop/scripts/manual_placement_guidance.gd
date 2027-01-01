@@ -482,23 +482,33 @@ func shopping() -> bool:
 	var list = game.manual_progress.get("list")
 	return list != null and not list.missing().is_empty()
 
-## The drawers and shelves with what the list still lacks; with a part of it in the hands, the
-## workbench to put it down by instead of the next one.
+## The drawers and shelves with what the list still lacks; with a part of it in the hands, the work to put it down
+## by: the workbench, or on a rig or the robot the part's own place.
 func _list_sources() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	var pockets := {}
+	var hands: bool = game.model.hands_occupied()
 	for row in game.manual_progress.list.rows():
-		if row.have >= row.need:continue
-		if _carry(row.kind) == "pocket":pockets[row.kind] = row.need
-		elif not game.model.hands_occupied():found.append_array(_bin_source(row.kind))
-	for kind in _pocket_fetch(pockets,{},{}):found.append_array(_bin_source(kind))
-	if game.model.hands_occupied():
-		# Where the work stands, or will: it may still lie in its drawer.
-		var build: String = game.model.top_level(str(game.manual_progress.tracked().owner))
-		var at := str(game.model.assemblies[build].location)
-		var node = game.stations.get(at.trim_prefix("station:") if at.begins_with("station:") else _free_station(build) if game.builds.has(build) else "")
-		if node is Node3D:found.append({"bench":node.name,"node":node.get_parent(),"point":node.global_position})
+		if row.have < row.need and (_carry(row.kind) == "pocket" or not hands):found.append_array(_bin_source(row.kind))
+	if not hands:return found
+	var step: Dictionary = game.manual_progress.tracked()
+	var build: String = game.model.top_level(str(step.owner))
+	var stand := work_station(build)
+	if not stand.is_empty():
+		found.append({"bench":stand,"node":game.stations[stand].get_parent(),"point":game.stations[stand].global_position})
+		return found
+	var held: String = game.model.held_item()
+	var kind := "" if held.is_empty() else str(game.model.items[held].kind)
+	var place: Dictionary = game.manual_progress.list.place_of(kind)
+	if not place.is_empty():
+		found.append({"bench":build,"point":game.components.slot_point(place.owner,place.sid),"frame":game.slot_pose(place.owner,place.sid),
+			"box":game.components.preview_mesh(game.model.slot_definition(place.owner,place.sid).pose_source).get_aabb()})
 	return found
+
+## The stand `build` is worked on, or will be while it still lies in its drawer; "" on a rig or the robot.
+func work_station(build: String) -> String:
+	var at := str(game.model.assemblies[build].location)
+	if at.begins_with("station:"):return at.trim_prefix("station:") if game.stations.has(at.trim_prefix("station:")) else ""
+	return _free_station(build) if at == "loose" and game.builds.has(build) else ""
 
 ## Every place the trip for batch_slots() still fetches from, in trip order
 ## (the hand part first, as it goes in first, then the pocket kinds in the order
@@ -838,13 +848,14 @@ func update() -> void:
 	var focus: Node3D = outline.focused if outline != null else null
 	for i in sources.size():
 		var found: Dictionary = sources[i]
-		if not found.has("node"):continue
+		if not found.has("node") and not found.has("bench"):continue
 		places.append({"key":_key(found),"for":found,"point":found.point})
+		if found.has("box"):places[-1].merge({"box":found.box,"frame":found.frame})
 		if _previewed(found):
 			aimed = places[-1]
 			continue
 		# Pickup focus (aiming near the source) wins over the quieter cue.
-		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
+		if found.has("node") and i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
 	# The place a machine holds its load over is the one it goes in, whichever is nearest.

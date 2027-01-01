@@ -348,7 +348,8 @@ func clear_pocket(index: int = -1) -> int:
 	changed.emit()
 	return returned
 
-func stock_pocket(kind: String) -> Dictionary:
+## With every pocket taken the selected stack goes back, or the first `kept` doesn't ask for when it does for both.
+func stock_pocket(kind: String, kept := Callable()) -> Dictionary:
 	if not definitions.parts.has(kind) or definitions.parts[kind].carry_class != "pocket":return {"ok":false,"error":Refusal.BY_HAND}
 	var index = pocket_for(kind)
 	if index >= 0 and pocket_size(index) == STACK_LIMIT:
@@ -361,6 +362,8 @@ func stock_pocket(kind: String) -> Dictionary:
 	var returned = 0
 	if index < 0:
 		index = selected_pocket
+		if kept.is_valid() and kept.call(kind) and kept.call(pockets[index]):
+			index = maxi(pockets.find_custom(func(other):return not kept.call(other)),0)
 		returned = _return_pocket(index)
 	pockets[index] = kind
 	selected_pocket = index

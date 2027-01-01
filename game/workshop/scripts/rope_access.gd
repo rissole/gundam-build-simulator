@@ -323,17 +323,7 @@ func apply(data: Dictionary) -> void:
 func access_control_entries(objective: Dictionary, owner: String, machine: Node) -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	if attached():return result
-	var work: Array[Dictionary]=[]
-	if is_instance_valid(machine):
-		for entry in machine.manual_control_entries(objective):
-			if entry.has("point"):work.append({"point":entry.point,"allowed":entry.get("allowed",[]),"body_hit":entry.get("allow_body_hit",false),"depth":.065})
-	if objective.get("op","") in ["fit","seat"] and game.model.assemblies.has(owner):
-		var slots: Array=objective.get("slots",[objective.get("slot","")])
-		for sid in slots:
-			# Filled connections need no access; they only narrow the cue.
-			if str(sid).is_empty() or not game.model.assemblies[owner].slots.has(sid) or not str(game.model.assemblies[owner].slots[sid]).is_empty():continue
-			# Sightline details are read only when a prediction runs (_serves_from).
-			work.append({"point":game.components.slot_point(owner,sid),"owner":owner,"sid":sid})
+	var work:=_work(objective,owner,machine)
 	var access=game.equipment.get_equipment("workshop_access")
 	var close_cued=false
 	_prediction_budget=PREDICTIONS_PER_FRAME
@@ -351,6 +341,27 @@ func access_control_entries(objective: Dictionary, owner: String, machine: Node)
 				if error.is_empty() or error==FROM_DECK and target.has("sid"):result.append(entry)
 			break
 	return result
+
+## The step's open places and controls, as points a rope may reach.
+func _work(objective: Dictionary, owner: String, machine: Node) -> Array[Dictionary]:
+	var work: Array[Dictionary]=[]
+	if is_instance_valid(machine):
+		for entry in machine.manual_control_entries(objective):
+			if entry.has("point"):work.append({"point":entry.point,"allowed":entry.get("allowed",[]),"body_hit":entry.get("allow_body_hit",false),"depth":.065})
+	if objective.get("op","") in ["fit","seat"] and game.model.assemblies.has(owner):
+		var slots: Array=objective.get("slots",[objective.get("slot","")])
+		for sid in slots:
+			# Filled connections need no access; they only narrow the cue.
+			if str(sid).is_empty() or not game.model.assemblies[owner].slots.has(sid) or not str(game.model.assemblies[owner].slots[sid]).is_empty():continue
+			# Sightline details are read only when a prediction runs (_serves_from).
+			work.append({"point":game.components.slot_point(owner,sid),"owner":owner,"sid":sid})
+	return work
+
+## Whether the rope of control `action` hangs by the step's work.
+func reaches(action: String, objective: Dictionary, owner: String, machine: Node) -> bool:
+	var id:=action.get_slice(":",1)
+	if not stations.has(id):return false
+	return _work(objective,owner,machine).any(func(target):return _serves_from(id,working_anchor(id),target))
 
 ## Whether hanging on this rope reaches and sees `target` with normal reach:
 ## the player's capsule descends the plumb line until it meets a floor, then

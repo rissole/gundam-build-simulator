@@ -221,6 +221,8 @@ ROUTINE = (
     'lift_load_input_test',  # The left gantry lift carries what is clicked onto its shelf or let go anywhere in its car (user, 2027-01-01).
     'lift_load_right_input_test',  # The same on the right gantry lift.
     'quiet_rigs_input_test',  # Rigs the step doesn't use are silent at a glance and answer a press (user, 2027-01-01).
+    'manual_list_chest_test',  # Its list with every pocket full of leftovers, and with a crane trip begun (review, 2027-01-01).
+    'manual_list_foot_test',  # Its list for work on a rig: a hand part in the hands has somewhere to go (review, 2027-01-01).
     'manual_list_test',  # The parts a chapter opens with: every load fits one fetch, and one list fetched by real input (user, 2027-01-01).
     'walkway_fetch_input_test',  # The left leg's pages up on a walkway light the part's shelf first, and the lever once it is in hand; the lever thrown with it held (2026-12-25).
     'cylinder_bench_room_input_test',  # All four benches full of finished hip cylinders: the one to move glows, then its place on the parts table, or on the floor in front with that full (2026-12-26).
@@ -342,6 +344,8 @@ STAGED = {
     'chest_services_input_test': 'chest',
     'lift_load_input_test': 'chest',
     'quiet_rigs_input_test': 'chest',
+    'manual_list_chest_test': 'chest',
+    'manual_list_foot_test': 'foot',
     'manual_list_test': 'chest_corners',
     'lift_load_right_input_test': 'chest',
     **legs.STAGED_RIG,

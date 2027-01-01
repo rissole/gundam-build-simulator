@@ -15,7 +15,10 @@ Load **Core frame corners** (`./play.command -- --stage=chest_corners`).
   one round of the shelves now feel better than going back for each step?
   - Each chapter opens with pictures and counts of the parts for its next steps, and all their drawers glow. A long chapter asks again when your
     pockets (10 kinds) or the floor by the bench (6 hand parts) would be full. With a hand part in your hands the workbench glows: press Q there.
-  - Fitting a first part ends the list, so it never stops you. Parts the crane, hoist or trolley brings aren't on it.
+  - Fitting a first part or starting a machine's trip ends the list, so it never stops you. Parts the crane, hoist or trolley brings aren't on it.
+  - With your pockets full, a drawer on the list takes the place of a stack the list doesn't need.
+  - Question, on a rig (load **Left-foot frame**, `./play.command -- --stage=foot`, as soon as it loads): there is no bench, so the arrow leads to the
+    work and up to six parts lie on the floor there. Are they in your way?
   - Nobody has looked at the list on a screen yet: picture size and the row of five are first guesses.
   - New text: "PARTS", in place of "STEP 1 OF 8".
 
@@ -32,8 +35,8 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
   - Text: "Clip in from below" → "Stand on the gantry"; on the rope "Q unclip", or "Q drop" with your hands full. The rope's recall control is gone.
 - [ ] **CD3 The lifts carry a load.** As soon as the stage loads, put a part on either gantry lift's shelf or drop one in the car, and ride. **Judge:**
   does anything you put down still stop the lift?
-  - Two faults. The shelf refused every part added since the leg, with "Use the crane"; now it takes whatever your hands can carry. And a part
-    leaning on the shelf held the lift; now it rides along.
+  - Two faults. The shelf refused every part added since the leg, with "Use the crane"; now it takes any part your hands can carry that
+    fits on it (117 of 1,036 kinds are too big: "Carry by hand"). And a part leaning on the shelf held the lift; now it rides along.
 - [ ] **CD6 Quiet rigs.** As soon as the stage loads, walk past the empty leg and foot rigs and look at their controls. **Judge:** is anything still
   yelling at you?
   - Only machines the current step uses, or that are moving or held up, give a reason at a glance. Any other control answers when you press it.
