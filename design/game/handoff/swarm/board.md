@@ -5,19 +5,19 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 10:24 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main `ff70714ec`, game `4644e7db9`. Local headless only, no publishing, rendered review or diagnostics. Weekly 40% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 10:50 AEDT.** Five concurrent departments this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local game `1e5048dcc`. Headless only, no publishing, rendered review or diagnostics. Weekly 31% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
 | Active packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BPbeam in BPnose | Modelling, specific M26–27 source and exports in models/boosters, affected small_wires. Build Sequence, lines and required order | `d47642818` coil and beam. Check 10 line fittings, caps and prerequisite order before registry. No private history |
-| BP12 in BP5 | Integration, game/workshop, both rigs and handoff | `e161045ed` scopes withdrawal to the ridden hook. Workshop corrects BP-276 shelf height after input. |
-| BPswing in BPmodels | Build Sequence, design/game/rig-redesign/booster-swing*, BPswing-interface and arm drawing only | Offline frame and drive combined `8c693eb06`. Check both bench builds through shut and their retention on the rig |
-| BP13 in BPhardware | Integration, second bell runtime and outputs. Workshop, bell_crane, layout sources and route checks. Generator helper, author_bell and pages | `d12c91dcd` has 400 pieces. Recheck shared turntable cargo, shelf and extraction, both assembly methods |
-| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | `54c76538e` passed both orders. Combined checks on BP12coil in BP4 `142aaa862`. Stop for play before expansion |
+| BP13 in BPhardware and BP13join in BProute | Integration, second bell and shared tests | `78458b9c5`, joined `6ec2db3f3` with 400 bell pieces. Finish shared checks, earlier geometry and join review |
+| BP14 in BPmodels | Integration, game/workshop Swing, guides and tests. Workshop, stores, routes and layout. Helper, author_swing, assets, stages and chapters | `232e2942c` brings offline frame and reviewed design into join. Check both webs and brake at Workbench 4 before screws |
+| BPfan in BPnose | Modelling, M29 and M33 files. Build Sequence, fan.*. Integration, state and registry | `8e1698162` has 4,207 of 4,243. R-62 can escape. Correct BP-526, verify squeeze and capture before recheck |
+| BPrings in BP5 | Modelling, models/boosters rings. Workshop, measurements under design/game/workshop-upper-body | 14 seats. Verify six hardware families and update BP-528 storage measurements. Reconcile fan fix before registering |
+| BPfin in BP4 | Modelling, M30 and M31 explicit booster paths. Build Sequence, brow and interface | 22 BP pieces for fins, neck and brow. Check pin, preload, second studs, private metadata and ancestry |
 
-**Resources.** BP13 and BP12 have the Godot slots. BPbeam in Blender. Eight trees. BProute idle on BP7check. Look idle after `726c8c93a` until the next appearance decision. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
+**Resources.** BP13 and BP14 share two Godot slots. Blender to BPfan then rings and fins. Eight trees. Cables1 idle after its trial, Look idle after `726c8c93a` until the next appearance decision. Older schedule 53190779599 failed on `7e21bfeb7`. Retain warnings.
 
-**Next.** [BP7](BP7-handoff.md) landed locally, 199 pieces. Continue with turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
+**Next.** [First turnover](BP12-handoff.md) and [one cable](Cables1-handoff.md) landed locally. Wait for [play](../../robot-workshop-playtest-checklist.md#knee-crossover-trial-2027-01-02) before more cables. Continue with bell two, the remaining backpack and [arms](ARM-join-plan.md). Retain compact delivery, two engine carts and both arm blocks. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play.
 
 ## Earlier evidence and operating notes
 

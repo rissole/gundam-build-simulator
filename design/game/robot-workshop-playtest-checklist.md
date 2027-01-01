@@ -5,7 +5,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 ## Booster bell, 2027-01-01
 
-Load **Booster bell** (`./play.command -- --stage=booster_bell`). Chapter **Booster bell**. Both engines are on their carts. The first bell stays on its turntable through Backpack delivery. No player verdict.
+Load **Booster bell** (`./play.command -- --stage=booster_bell`). Chapter **Booster bell**. Both engines are on their carts. The first bell stays on its turntable until the crane takes the load in Bell turnover. No player verdict.
 
 - [ ] **STEP 1 OF 4**, “Neck ring”, appears at load. Can you see where the neck ring will land from the crane?
 - [ ] **STEP 2 OF 4**, “Rollers”. Can you bring each pin within reach by pulling a grip on the rim?
@@ -88,6 +88,30 @@ Load **Bell lip** (`./play.command -- --stage=booster_bell_lip`). Chapter **Bell
 - [ ] **STEP 3 OF 3**, “Finish the lip”. Can you reach the final screw without leaving the platform?
 
 New picker text “Hook the ribs onto the bell and screw down the lip.” New labels “BP-274 · Rib” and “BP-275 · Lip segment” and “H-08025”. New error “Screw down the bell lip.” New goals “Hook each rib under the large hoop and rock the foot over the ring.”, “Lower each segment over two ribs. Drive three screws through the access holes.” and “Fit the remaining segments and tighten each screw.”
+
+## Bell turnover, 2027-01-02
+
+Load **Bell turnover** (`./play.command -- --stage=booster_bell_turn`). Chapter **Bell turnover**.
+
+- [ ] **STEP 1 OF 5**, “Bell cradle”, appears at load. When the rails rise, can you tell where to pin the crossbars?
+- [ ] **STEP 2 OF 5**, “Lifting jaws”. Can you see when all four jaws have locked?
+- [ ] **STEP 3 OF 5**, “Turnover”. Can you tell which way to pull the pins to turn the bell over?
+- [ ] **STEP 4 OF 5**, “Right cradle”. Is it clear when you can release the magnets?
+- [ ] **STEP 5 OF 5**, “Neck seal”. Can you tell when the rim has completed one full lap?
+
+New picker text “Turn the bell onto the cradle, fit the neck seal and roll the bell.” New goals in order
+
+- “Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.”
+- “Lower the frame over the lip. Pull the jaw bar and engage the magnets.”
+- “Lift the bell. Pull down on the pins, select the right cradle and turn the rake wheel.”
+- “Land on the rollers. Hold the catch grip, release the magnets and lift the frame clear.”
+- “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
+
+New names and verbs are “Booster bell”, “Right cradle”, “Cradle”, “Raise”, “Crossbars”, “Pin”, “Catches”, “Lock”, “Bell lip”, “Turn”, “bell cradle”, “lifting frame”, “Jaw bar”, “Pull”, “Roll pins”, “Haul”, “Cradle selector”, “Select”, “Rake wheel”, “BP-276 · Neck seal”, “Neck seal” and “carbon composite”. The stage and page lines are above.
+
+New commands are “Raise the cradle”, “Pin the crossbars”, “Pull the jaw bar”, “Roll the bell over”, “Select the right cradle”, “Turn the rake wheel”, “Lock the catches”, “Lift the frame clear” and “Turn the bell one lap”. The crane uses “Teleport to crane”, “Ride the hook onto the booster bell”, “Engage the magnets”, “Carry the load into position”, “Hold C to land it” and “Release the magnets”. Home retains “Turn the table home”.
+
+Direct refusal and validation lines are “Finish the lip”, “Move the mobile platform”, “Lower the mobile platform”, “Step off the platform”, “Wait for the jaws”, “Turn the bell”, “Already there”, “Engage the magnets”, “Wrong side”, “Finish the second engine”, “Wait for the mallet”, “Land the bell”, “Get on the platform”, “Fit BP-276”, “Lower the platform”, “Lift the frame clear”, “Invalid lifting frame position.”, “Invalid bell cradle position.” and “Roll the bell a full turn.” Existing shared refusals remain in use.
 
 ## Head frame after the pauldrons, 2027-01-01
 
@@ -771,6 +795,15 @@ New stock names are “LG-506-B · Lower engine feed hoses” and “LG-506-A ·
 New refusals are “Wait for the upper feed hoses to seat.”, “Fit the upper engine feed hoses first.”, “Bolt down the lower engine first.”, “Unplug the lower igniter first.” and “Push the lower coupling block home first.” The stage check adds “Fit the lower engine feed hoses.” The save check adds “Seat the lower coupling block before connecting the igniter.” Existing gates name the uncovered connection to make first and hide the control under a fitted cover.
 
 [Input and reload checks](handoff/swarm/L6f-handoff.md) covered both crane rides, the loose upper plug, the lower grip and the sensor leads from the floor. Player feedback remains open.
+
+## Knee crossover trial, 2027-01-02
+
+Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). Chapter **Left-leg construction**.
+
+- [ ] **STEP 56 OF 58**, “Knee crossover harness”. Does the cable follow your aim naturally between the two sockets?
+- [ ] **STEP 56 OF 58**, “Knee crossover harness”. After dropping the coil, can you find where to pick it up again?
+
+“Fit the harness across the knee and turn the collars at both ends.” → “Click each harness socket, then turn both collars.” New refusal “Plug in both ends”. Only LG-511 uses this trial. Dropping the coil or walking away leaves one end connected. Reload returns the coil to that fitting. Browser performance, frame rate and player feedback remain open before this spreads to other cables.
 
 ## Knee crossover and cable guard, 2026-12-27
 

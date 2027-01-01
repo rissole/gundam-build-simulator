@@ -1,6 +1,8 @@
 # Task: cables from a coil
 
-**Queued, not started.** User, 31 December 2026, in their words: "I don't think you should do this right now. It might just have to be a task in the swarm."
+**One trial, 2 January 2027.** [LG-511](Cables1-handoff.md) is ready for [play](../../robot-workshop-playtest-checklist.md#knee-crossover-trial-2027-01-02). Hold further conversions until the user has tried it.
+
+Original request. User, 31 December 2026, in their words: "I don't think you should do this right now. It might just have to be a task in the swarm."
 
 ## What the user wants
 
@@ -9,7 +11,7 @@
 - Between the clicks a **physical cable drapes** from the first place to where the player points. It "trails, extends out as you walk or as you move".
 - Why: "the very rigid cables don't really feel very realistic to use".
 
-## How it could be built (the lead's proposal, not approved)
+## Original proposal for the wider rollout
 
 1. **One shared tool, not one per page.** Coil in the hand; click one: that end plugs in; a simulated rope pays out of the coil, lies on floor and parts and follows the aim; click two: the other end plugs in.
 2. **At the end the rope settles into the modelled route.** Accepted cable models, clips and clearance checks stay; only the way there is new.
