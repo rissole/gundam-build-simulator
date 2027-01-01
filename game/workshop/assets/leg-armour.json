@@ -16333,6 +16333,21 @@
      ]
     }
    ],
+   "rolled": 1.78,
+   "handling": {
+    "rotation_degrees": [
+     75,
+     0,
+     0
+    ]
+   },
+   "loose_shapes": [
+    {
+     "type": "cylinder",
+     "radius": 0.106,
+     "height": 0.066
+    }
+   ],
    "catalogue_image": "res://assets/part-images/lg-511.svg"
   },
   "lg-230": {
@@ -29390,6 +29405,10 @@
       "crossover_feed"
      ],
      "label": "LG-511 · Knee crossover harness",
+     "cable_ends": [
+      "thigh_collar",
+      "shin_collar"
+     ],
      "target_offset": [
       -0.0002,
       0.0,
@@ -39666,7 +39685,7 @@
     },
     {
      "title": "Knee crossover harness",
-     "goal": "Fit the harness across the knee and turn the collars at both ends.",
+     "goal": "Click each harness socket, then turn both collars.",
      "slots": [
       "crossover_harness"
      ],

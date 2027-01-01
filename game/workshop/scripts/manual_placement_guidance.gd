@@ -402,7 +402,12 @@ func objective_slots(step: Dictionary) -> Array:
 func _destinations(owner: String, slots: Array, what: String, build: bool) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for i in slots.size():
-		if _goes_in(owner,str(slots[i]),what,build):result.append({"owner":owner,"sid":str(slots[i])})
+		if _goes_in(owner,str(slots[i]),what,build):
+			var slot: Dictionary = game.model.slot_definition(owner,str(slots[i]))
+			if slot.has("cable_ends"):
+				for socket in slot.cable_ends:
+					if socket != game.components.cable.first:result.append({"owner":owner,"sid":str(slots[i]),"socket":socket})
+			else:result.append({"owner":owner,"sid":str(slots[i])})
 		if result.size()<MAX_COMPONENTS:continue
 		# Past the most that glow, still the ones aimed at and marked (2026-12-29: aimed
 		# at a turbine wheel's 14th blade, the arrow stood on another).
@@ -717,6 +722,7 @@ func _nearest(candidates: Array[Dictionary], eye: Vector3, what: String) -> Dict
 
 ## What tells one destination or source from the others.
 func _key(place: Dictionary) -> String:
+	if place.has("socket"):return "socket:"+str(place.socket)
 	for id in ["sid","bin","loose","trolley","hook","pickup","station","home"]:
 		if place.has(id):return "%s:%s/%s"%[id,place.get("owner",""),place[id]]
 	return str(place.get("node"))
@@ -831,8 +837,14 @@ func update() -> void:
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
-		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
-		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
+		var mesh: Mesh
+		if placement.has("socket"):
+			var plug: MeshInstance3D = game.components.cable.plug(placement.socket)
+			mesh = plug.mesh
+			places[-1].merge({"point":game.components.cable.point(placement.socket),"box":mesh.get_aabb(),"frame":plug.global_transform})
+		else:
+			mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
+			places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
 		_show_component(used,mesh,places[-1].frame,hidden_material if turning or brought.get("listed") == placement else ready_material if placement.get("ready",false) else material)
 		used += 1
@@ -1123,6 +1135,7 @@ func _previewed(placement: Dictionary) -> bool:
 	if placement.has("home"):return target.get("action","")=="put:"+placement.home
 	if not is_instance_valid(game.ghost) or not game.ghost.visible:return false
 	if placement.has("station"):return target.get("type","")=="prep" and target.get("station","")==placement.station
+	if placement.has("socket"):return target.get("socket")==placement.socket
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
 	return target.get("type","")=="component" and target.get("owner","")==placement.owner and target.get("sid","")==placement.sid
 

@@ -656,6 +656,13 @@ def document():
         # Drawn on their own when finished: the hatch and its pin.
         merged = dict(merge_group=plate["group"]) if plate["group"] not in ("", "flex") else {}
         slots[sid] = dict(accepts=key_of(part), pose_source=node, requires=plate["requires"], label=parts[key_of(part)]["title"], **merged)
+        if part == "LG-511":
+            # service_routes.LOOPS["511"]. The carried coil is separate from
+            # the fitted shapes above. Reuse the grippable ends of both collars.
+            parts[key_of(part)].update(rolled=1.78, handling=dict(rotation_degrees=[75, 0, 0]),
+                                       loose_shapes=[dict(type="cylinder", radius=.106, height=.066)])
+            slots[sid]["cable_ends"] = [name for name, end in COUPLINGS.items() if end["slot"] == sid]
+            assert len(slots[sid]["cable_ends"]) == 2
         if "aim" in plate:
             slots[sid]["target_offset"] = [r(v - o) for v, o in zip(plate["aim"], origin)]
         if crane:
@@ -900,7 +907,7 @@ def document():
         clamp_page,
         ridden_up("Knee feed hoses", "Fit the feed hoses across the knee and tighten both nuts at each end.",
                   "r", "crossover_feed", [], "V10", "feed_manifold", ["crossover_harness"], runs=([], ["feed_nuts"], [])),
-        ridden_up("Knee crossover harness", "Fit the harness across the knee and turn the collars at both ends.",
+        ridden_up("Knee crossover harness", "Click each harness socket, then turn both collars.",
                   "l", "crossover_harness", [], "V12", "crossover_feed", ["cable_guard"], runs=([], ["crossover_collars"], [])),
         ridden_up("Cable guard", "Bolt the cable guard over the pipes and harness.",
                   "r", "cable_guard", fasteners("cable_guard"), "V09", "thigh_harness", ["upper_engine"]),

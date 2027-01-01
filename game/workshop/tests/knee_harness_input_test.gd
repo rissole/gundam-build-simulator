@@ -1,6 +1,9 @@
 extends "res://tests/knee_feed_input_test.gd"
 ## V12 and V09. Carry the harness and guard on successive rides. Keep
 ## the trunk fitted as the shin crossover replaces the parked hank.
+const CABLE := "LG-511__001"
+const CROSSOVER := "crossover_harness"
+
 func run() -> void:
 	await harness_and_guard()
 	preload("res://scripts/workshop_save.gd").delete(PATH)
@@ -10,6 +13,42 @@ func deployed(lines: Node) -> bool:
 	var trunks: Array=lines.game.runtime.node(LEG).get_children().filter(func(node):return node.get_meta("slot_id","")=="harness")
 	if trunks.size()!=1 or not str(trunks[0].get_meta("visual_model","")).ends_with(".trunk"):return false
 	return not lines.branches.hank.visible and lines.branches.x.visible and lines.branches.ign_u_wait.visible and lines.branches.size()==3
+
+func seated(sid: String) -> bool:
+	if sid != CROSSOVER:return await super(sid)
+	if not await click_socket("thigh_collar") or not await click_socket("shin_collar"):return false
+	await look_again()
+	return true
+
+func click_socket(socket: String) -> bool:
+	var cable = game.components.cable
+	var first: bool = cable.first.is_empty()
+	var here: Vector3 = game.player.global_position
+	driver.look(here+Vector3(0,1.63,-3));await frames(3)
+	var guide = game.manual_placement_guidance
+	var targets: Array = guide.placements().map(func(goal):return goal.get("socket",""))
+	var amber: Color = guide.material.get_shader_parameter("glow_color")
+	expect(targets == (["thigh_collar","shin_collar"] if first else [socket]) and amber.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and guide.component_ghosts.any(func(g):return g.visible and g.mesh==cable.plug(socket).mesh),"open sockets glow amber: "+str(targets))
+	var at: Vector3 = couplings().point(socket)
+	var stands := places_near(at).filter(func(feet):return feet.x<rail.index_x and shows(feet,at))
+	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
+	for feet in stands.slice(0,5):
+		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
+		await frames(8);driver.look(at);await frames(10)
+		if game.target.get("socket")!=socket or not game.ghost.visible:continue
+		if not game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR):continue
+		expect(on_deck("l",3.2) and game.ghost.mesh == cable.plug(socket).mesh,socket+" turns green from the inner walkway")
+		print("CABLE ",socket," from ",game.player.global_position," to ",at)
+		driver.click();await frames(4)
+		if first:
+			var held: bool = cable.first==socket and game.model.held_item()==CABLE and not filled(CROSSOVER)
+			expect(held and couplings().branches.hank.visible and asks(CROSSOVER)=="fit","first plug alone keeps the slot open and the shin hank parked")
+			return held
+		var fitted: bool = game.model.assemblies[LEG].slots[CROSSOVER]==CABLE and cable.first.is_empty()
+		expect(fitted and game.model.held_item().is_empty() and deployed(couplings()),"second click seats the same harness and deploys the shin branch")
+		return fitted
+	expect(false,"%s: no green target along the inner walkway, %d stands, aim %s, %s"%[socket,stands.size(),game.target.get("socket",game.target.get("sid","")),prompt_text(game)])
+	return false
 
 func harness_and_guard() -> void:
 	if not await clamps_done():return

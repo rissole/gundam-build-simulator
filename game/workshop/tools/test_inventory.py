@@ -242,6 +242,7 @@ ROUTINE = (
     'lower_feeds_input_test',  # V14 from the parts hall to the parked position behind the shin.
     'engine_feeds_input_test',  # E03 and E06 on the bolted engines.
     'knee_harness_input_test',  # V12, V09 both harness collars and all six cable guard bolts from the walkways.
+    'cable_run_input_test',  # V12 shin first, drape, drop, reload and finish on the walkway.
     'knee_feed_input_test',  # V10 both pairs of feed nuts from the outer walkway.
     'thigh_clamps_input_test',  # V08 from the two side clamp drawers through the last clamp bolt.
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.

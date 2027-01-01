@@ -343,7 +343,7 @@ func _add_place(found: Array[Dictionary], candidate: Dictionary, near: bool, sea
 
 func _place_key(candidate: Dictionary) -> String:
 	match candidate.get("type",""):
-		"component":return str(candidate.owner)+"/"+str(candidate.sid)
+		"component":return str(candidate.owner)+"/"+str(candidate.sid)+str(candidate.get("socket",""))
 		"mount":return str(candidate.owner)+"/"+str(candidate.mount)
 		"prep":return str(candidate.station)
 	return ""
@@ -1061,6 +1061,13 @@ func update_ghost(access_result: Variant = null) -> void:
 	if game.target.get("type","") == "component":
 		if not game.components.placement_error(game.target.owner,game.target.sid,game.components.part_for(game.target.owner,game.target.sid)).is_empty():return
 		if not distant and not (game.components.access() if access_result == null else access_result).is_empty():return
+		if game.target.has("socket"):
+			if game.components.cable.first == game.target.socket:return
+			var plug: MeshInstance3D = game.components.cable.plug(game.target.socket)
+			game.ghost.mesh = plug.mesh
+			game.ghost.global_transform = plug.global_transform
+			game.ghost.visible = true
+			return
 		game.ghost.mesh = game.components.preview_mesh(game.model.slot_definition(game.target.owner,game.target.sid).pose_source)
 		game.ghost.global_transform = game.components.slot_pose(game.target.owner,game.target.sid)
 		game.ghost.visible = true
