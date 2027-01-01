@@ -8,11 +8,11 @@ Worktree `.claude/worktrees/BP5` on `swarm/BP12` from `24de1a2a1`. First bell on
 
 Stage 152 and chapter **Bell turnover** (`./play.command -- --stage=booster_bell_turn`). New picker line “Turn the bell onto the cradle, fit the neck seal and roll the bell.” All five pages are new.
 
-1. STEP 1 OF 5 **Bell cradle** opens at load. “Turn the table home. Park the mobile platform clear and pin the cradle rails.”
-2. STEP 2 OF 5 **Lifting jaws**. “Lower the frame over the lip and pull the bar to lock all four jaws.”
+1. STEP 1 OF 5 **Bell cradle** opens at load. “Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.”
+2. STEP 2 OF 5 **Lifting jaws**. “Lower the frame over the lip. Pull the jaw bar and engage the magnets.”
 3. STEP 3 OF 5 **Turnover**. “Lift the bell. Pull down on the pins, select the right cradle and turn the rake wheel.”
 4. STEP 4 OF 5 **Right cradle**. “Land on the rollers. Hold the catch grip, release the magnets and lift the frame clear.”
-5. STEP 5 OF 5 **Neck seal**. “Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.”
+5. STEP 5 OF 5 **Neck seal**. “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
 
 ## Local evidence
 
@@ -23,9 +23,18 @@ Evidence under `game/workshop/verification/BP12/`, on gameplay commit `7d7042b88
 - `cases-20270101T230444.112297Z` passed 35 checks from the generated turnover start. The transfer to the right saddle is supplied in this case. E took BP-276 from the rack. A click from the mobile deck at x3.77, z.30, height 1.65 m inserted the seal. From the floor to the south, 11 separate pulls completed the proof. An isolated save and reload preserved the seal and both carts.
 - `cases-20270101T230249.501249Z` passed 22 checks from generated stage 153 **Backpack delivery** (`./play.command -- --stage=backpack`). Both 154-slot engines remained on their own carts. The fitted bell gained only BP-276 between the two boundaries. Supplying compact delivery and saving then reloading retained all three sets of fitted identities and the locked right saddle. The manual resumed at **Left-arm delivery**, STEP 1 OF 8 “Bring the arm rig to the Limb Bay”. **Arm mast** is a separate standalone demo in the picker.
 - `data.log` records 15 page, 14 layout, 28 review-rule, 3 text and 39 runner checks, all passing before the bed repair. The combined 61.4 s warning remains open. The author check with the repaired asset passed in `author2.log`. Layout regeneration matched byte for byte with 718 solids, 60 equipment frames and six known zone issues. Workshop studies are in `verification/bp12-route/`.
+- The opening chapter cue walk (`cases-20270101T230714.469579Z`) passed four pages and 28 objectives, including ten reloads and four parts taken first. Keep the 82.0 s warning open.
+- Headless geometry before the review corrections passed all six stages. See `geometry-final/<stage>-geometry.json` and `geo-final-<stage>.log` for foot and booster_bell, booster_bell_mouth, booster_bell_fill, booster_bell_shield and booster_bell_turn. The last five used explicitly supplied starts. Counts of placement pages seen were 2, 1, 1, 2 and 1. The turnover stage's other four pages have controls only. Each stage had ten walk warnings. Foot also reported F15. Shield and foot took 62.6 s and 84.6 s. No bell warning or failure.
+- The review correction adds clearance-sensitive cradle targets and keeps the teleporter attached to a partly withdrawn lifting frame even after turning the manual. Recheck the revised turnover inputs and reboarding before integration.
 - These are isolated headless checks. No complete fresh start, rendered inspection or player verdict. The coordinator owns the fresh review, final batch checks and merge.
 
 ## Objective evidence
+
+First review revisions on 2 January changed the first, second and fifth goals to the final wording above. Earlier draft → final changes follow.
+
+- “Turn the table home. Park the mobile platform clear and pin the cradle rails.” → “Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.”
+- “Lower the frame over the lip and pull the bar to lock all four jaws.” → “Lower the frame over the lip. Pull the jaw bar and engage the magnets.”
+- “Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.” → “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
 
 The branch cue walk (`cases-20270101T230529.061788Z`) visited 17 objectives and restored 16 saves across all five pages. Home was already met. Keep the 99.6 s warning open. Save and reload checks accounted for 63.2 s. The walk supplies machine stops between cues. The last column records separate input checks. Empty hands expose the machine cues except for the stock fetch.
 
