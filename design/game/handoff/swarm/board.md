@@ -5,9 +5,64 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**Player feedback (user, 1 January 2027), built and on main, waits for the user to play it: the [chest delivery playtest](../../robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01), CD1 to CD4 and CD6.** The flap last, unclip anywhere, the lift carries a load, a shopping list per chapter, no errors from equipment the step doesn't use. CD5 (a faster way up) waits for the user's design.
+**2 January 08:14 AEDT.** Codex resumed at local main `7ef5a2e68`, game through `ed99e60a2`. Five concurrent department lanes for this run per [.codex/swarm.md](../../../../.codex/swarm.md), replacing earlier limits. No publishing, rendered review or diagnostics. Weekly 83% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. Scheduled 53190779599 failed group 5 on origin/main `7e21bfeb7`. Investigate separately. [Checkpoint](CHECKPOINT.md).
 
-**Running again since 31 December, night.** Read [CHECKPOINT.md](CHECKPOINT.md) first; where it differs from the text below, it is right.
+| Packet in .claude/worktrees on matching swarm branch from local main | Owner and scope | Finish and wait |
+| --- | --- | --- |
+| BP4 | Integration, workshop game and generated data except bell_storage.py. Regenerate layout from Workshop source | b5–6 playable, one Godot slot, hand to review |
+| BP5 | Build Sequence, bell design and rig documents | settle b6 support first, b7–12 through second bell and supported transfer, report with checks |
+| BPstock | Workshop, bell_storage.py | prove bank and hoop stock and carry, hand source to BP4 |
+| BPmodels | Modelling, models/boosters only | verify b5–12 fits, correct blockers, one Blender slot |
+| BPlook | Look, design/visual-design only | trace approved backpack constraints to remaining builds and flag conflicts |
+
+Each lead checkpoints a bounded step, reports blockers immediately and stands down for fresh review. No concurrent edits to shared generators. Tcue, Integration test worker in `.claude/worktrees/Tcue` on `swarm/Tcue`, owns the other Godot slot and cue test harness. Measure and reduce the 180.3 s timeout in `cue_booster_chamber_second_1`, then stop for review. Coordinator checks the results independently before integration.
+
+- **HC1, BP2 and BP3 landed locally.** Chest and power core fitted. Backpack and both arms still use blocks. The neck is empty and all [113 head stand pages](HEAD-resume.md) remain. After Second engine covers, stages 144–145 add [the first 74 bell pieces](BP1-handoff.md) over seven steps. Both engines stay on their carts. Keep compact delivery until the full replacement reaches Left-arm delivery and reloads.
+- **Review cleared.** Four fixed guides close the four 140 mm gaps at the last insert. Skull and Bridge are within the original limits. All 40 selected checks covered across the combined build and correction. Independent report under `game/workshop/verification/BP3/reviewer.md`. All 68 selected edit cases passed across the build and correction. Seven cases passed again after the asset refresh on local main. Performance and walking surface warnings remain open. The remote results below predate this build.
+- **Next** is [b5 on the same table](BP3-interface.md), then b6, [backpack](#2-backpack) before [arms](ARM-join-plan.md). CD1–4 and CD6 await play. The user owns CD5 and head fitting. [Cables](CABLES-task.md) before new cable pages.
+
+**Previous remote checks.** Check for failures on main before dispatch. Scheduled full run 53103378453 passed on `4a4306d1f`. Manual 53106515098 on `dd60d62c1` retried after the saves job hit its limit. Four groups failed on old test expectations. CD7 changed only those tests. Fresh review, all seven selected checks and full run 53112763204 passed after a group 4 timeout and retry. The hoist timing warning stays open. Worktree removed. See [checkpoint](CHECKPOINT.md).
+
+**[Head pages 99–113](HEAD-resume.md)** are playable on the stand. The eyes and fan power up, the face shuts and the crest stays on the bench. No player verdict yet. Four pictures inspected for 80–98 (53106979215 and 53111709820). [Next agent](#next-agent) records the route to backpack and arm delivery. [Cables](CABLES-task.md) before new cable pages.
+
+**Earlier limits** per user on 1 January. Lane and quota limits superseded above. Local headless checks only for new pages, under five minutes per command. Other checks on GitHub. Fresh reviewer per batch. Use the saved push script and inspect ignored files before removing finished worktrees. Claude stops at 90% used. The temporary restriction on modelling and workshop leads ended on 1 January. Check PAUSE and current readings before dispatch.
+
+**Merge rule (30 December).** Stage additions need fresh review, the cases selected by `run_review.py`, their own checks and the recurring shared checks (storage, shelf aim, picker, manual order, objectives, completion, smoke, `runner_contracts`). Run them with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Shared controls, crane, floor hoist, targeting, guidance and saves also need green full and long checks before merge. Main's routine suite is scheduled at 00:17 and 12:17 UTC. The named diagnostic runs separately by explicit request. Check main for failures first.
+
+**Pace (30 Dec):** within the current lane count, a lane starts nothing new until its last batch is in main. Review and the affected tests come before a full run, never after. Shared generated files (layout, part images, lettering) are regenerated after a merge, never merged by hand.
+
+### HS12 verification
+
+Fresh review cleared the locked-page fix. All 13 affected runs, [1,610 routine cases](https://github.com/rissole/gundam-build-simulator/actions/runs/53123479958) and the [333 sequence checks](https://github.com/rissole/gundam-build-simulator/actions/runs/53129503282) passed. Both final runs tested `7e21bfeb7`. The sequence stops at the core boundary. Head evidence comes from staging, cue walks and input cases. Timing and access warnings remain in the [checkpoint](CHECKPOINT.md#head-pages-99-to-113). Local evidence in `game/workshop/verification/HS12`.
+
+## Next agent
+
+HC1 is implemented. Continue at b5 in section 2 after checking Current shift. Read [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) and [Current shift](#current-shift). The user requested the head cleanup. Backpack before arms is the proposed order so the arm trip can be checked against the finished boosters.
+
+### 1. Remove the old head
+
+**Implemented in HC1.** The following was the brief. Give integration ownership of the manual, stage recipes and generators together. Remove the old block and leave the built neck empty. Keep the existing stand in place and preserve all [113 pages](HEAD-resume.md). Stop before fitting, with the yoke on the bench and HD-413 parked. **The robot will put on its own head.** Wait for the user's design of that sequence.
+
+- Remove two picker entries (`head`, `head_sensors`) and three old chapters (`head`, `head_sensors`, `face`, 23 steps at `chest` indices 33–55). Preserve the shared head group and `head_face`. Remove only the old loads, parts, storage, collision, receivers, magnets, crane routes, prompts and completion conditions. Trace `tools/author_head.py`, `author_crane_ride.py` and `author_workshop_blockout.py` through generated data.
+- Reconnect `head_frame` in both the manual and `scripts/build_stages.gd`. Retire `_head`, `_head_closure` and obsolete boundary checks. Replace `head_crown_retained` in `head_stand.gd` and `head_hoist.gd` with actual build readiness. Give `ring_catch.gd` its own safe release condition so the engine work keeps its chambers. Never fake a fitted crown.
+- Verify Head frame starts at the existing stand without the old delivery. Preserve platform, hoist and cable access. Do not add a location picker, movable stand or temporary fitting step.
+- Check `head_crane_test.gd`, `head_closure_test.gd` and `crane_ride_journey_test.gd` for obsolete trips. Keep coverage of shared crane behaviour. Prove fresh play, stage starts, save and reload mid-build, page 113 through `arm_finger` and `complete`, chamber retention and release, and clear floor hoist routes. Check for stale stock, ghosts, invisible blockers and broken cues. Include the head cue walks explicitly. Treat this as shared work under the merge rule.
+
+### 2. Backpack
+
+After [Second engine covers](BE2-handoff.md) both engines stay on their carts. [BP1](BP1-handoff.md) has the inventory and delivery order. The first 74 bell pieces are playable through Seams. Continue at b5 with the cooling banks, then b6 with the three split hoops, following [BP3](BP3-interface.md), [the parts list](../../../torso/backpack/parts/README.md) and [order](../../../torso/backpack/parts/order.py). Preserve the second engine's Swap path.
+
+Follow [the fitting sequence](../../../torso/backpack/direction.md) for the bell cradles, supported transfer into both cups, axle caps, armour and crane trip. Prove the frame reaches the actual chest pads, bolts and plugs, then check the tops, bands and beam through opening and closing. Replace the six compact Backpack delivery steps when the real build can reach Left-arm delivery and reload with both engines attached. Keep private booster history out of published branches.
+
+### 3. Arms and pauldrons
+
+Map the 18 standalone stages from Arm mast through Thumb and first grip to [the arm build](../../../arms/parts/whole.csv). Preserve that work when joining stock, manual progress and saves to the robot. Keep the separate Robot finger stage intact. Prove the left [mast trip](../../rig-redesign/mast_flight.md), retention, hookup, release and withdrawal first. Check the actual ball against CH-825 and the backpack throughout the trip. [The old ball was shortened](SEATS1-handoff.md) to clear the cap.
+
+Then check the right side independently and finish the pauldrons (steps 541–582) and covers (583–584). Replace the two eight-step delivery chapters and eight pauldron steps as their real assemblies reach the robot. Keep the backpack and arm blocks until their replacements can be delivered. The head is the user's exception.
+
+## Previous shift notes through batch 71
+
+The entries below are historical. Older assignments, quotas, open packets and progress do not override Current shift.
 
 **State of 31 December, 9:50 AEDT.** Main is at **merge 68 `b96952166`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**, 68 **the shoulder cup, the head's arms and top**, tests in 24 parts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
@@ -25,10 +80,6 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | Head | none yet | Pages 70 to 98 on main. Next: pages 99 to 113 ([HEAD-resume.md](HEAD-resume.md)); fitting it to the robot stays parked |
 | Joined chest and power core | main | **On main, batch 70 (1 January 2027).** The player builds both and they go onto the robot |
 | Page kit | in main (batch 69) | Shared hand movements (`hand_motion.gd`), 66 pages checked from their data. PK2 retires an old case only once a new check finds what it was written for; waits for the Astra reset |
-
-**Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
-
-**Pace (30 Dec):** at most three lanes with unmerged work; a lane starts nothing new until its last batch is in main. Review and the affected tests come before a full run, never after. Shared generated files (layout, part images, lettering) are regenerated after a merge, never merged by hand.
 
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 

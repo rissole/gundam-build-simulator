@@ -1,6 +1,6 @@
 # Workshop: current state
 
-Updated 2027-01-01. Read this before continuing workshop development. Keep it short:
+Updated 2027-01-02. Read this before continuing workshop development. Keep it short:
 current state, active rules and open decisions. Record player findings in the
 [playtest checklist](robot-workshop-playtest-checklist.md) (its "Open now" index lists what is unresolved). When a
 piece of work finishes, move its narrative and evidence into [history/](history/) and
@@ -11,9 +11,15 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 
 ## Where things stand
 
-- **Head on the stand (2027-01-01).** [Pages 99 to 113](handoff/swarm/HEAD-resume.md) power the eyes and fan, hang and shut the face, close the roof and finish the crest on the bench. [Player checks](robot-workshop-playtest-checklist.md#head-power-face-and-crest-2027-01-01) await play. The chest and power core are fitted. Backpack, both arms and head are blocks on the robot. The user designs how to fit the head.
+- **Head on the stand (2027-01-01).** [Pages 99 to 113](handoff/swarm/HEAD-resume.md) power the eyes and fan, hang and shut the face, close the roof and finish the crest on the bench. [Player checks](robot-workshop-playtest-checklist.md#head-power-face-and-crest-2027-01-01) await play. The chest and power core are fitted. The backpack and both arms are still blocks. [Local build and verification](handoff/swarm/CHECKPOINT.md) through `ed99e60a2`.
 
 - **Chest delivery playtest (user, 2027-01-01):** [CD1 to CD4 and CD6](robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01) are **built and checked**, **awaiting playtest**: the flap last, unclip anywhere, the lifts carry a load, a [shopping list](manual-plan.md#shopping-lists--2027-01-01) per load of pocket parts, and no error before a press. CD5 waits for the user's design.
+
+- **[Head stand after the pauldrons](handoff/swarm/board.md#1-remove-the-old-head) (HC1).** The old block and its fitting steps are removed. Leave the neck empty and stop at page 113 on the fixed stand. **The robot will put on its own head.** The user will design that sequence. [Player checks](robot-workshop-playtest-checklist.md#head-frame-after-the-pauldrons-2027-01-01) await play.
+
+- **First booster bell (BP2–3).** After Second engine covers, both engines stay on their carts. [Booster bell and Booster bell wall](robot-workshop-playtest-checklist.md#booster-bell-2027-01-01) build the first 74 pieces on the turntable. Backpack delivery still uses the compact module. Next are [the cooling banks and hoops](handoff/swarm/BP3-interface.md).
+
+- **Build order.** Finish the backpack from [the two engines on carts](handoff/swarm/BE2-handoff.md), then connect the [standalone left arm build](handoff/swarm/ARM-join-plan.md) to the robot and check [mast clearance](rig-redesign/mast_flight.md) against the fitted backpack. Follow with the right arm and both pauldrons. Keep their blocks until the player can deliver each build. [Cables from a coil](handoff/swarm/CABLES-task.md) remain queued before new cable pages.
 
 - **Equipment studies (2026-12-27).** [Hand cart](rig-redesign/hand_cart.md), [chamber turnover](workshop-upper-body/WB4.md) and [engine cart](rig-redesign/engine_cart.md) cover supported transfers. Check real controls, loads and player access in game.
 
@@ -42,8 +48,8 @@ player response pending. Newest first; full narratives in the
 - **Left calf (batch 34, 2026-12-27).** Left-leg construction ended after 52 steps before V08. [Calf engine](handoff/swarm/EN3-handoff.md) follows on Workbench 2 for 27 steps. In [Left calf](handoff/swarm/EN4-handoff.md), ride the crane from the bench and then from the stand beside Workbench 1. Fit six washer and bolt pairs per engine and both hanger rails before continuing with the stays and armour. The second engine starts assembled with its own 203 pieces. **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#left-calf-engine-installation--2026-12-27)).
 - **Core recovery (batch 33, 2026-12-27).** The crane waits for the complete shell before taking the prepared core from storage. Returning a lifted core remains possible. Loading an earlier delivery clears the rig by moving the partial or finished shell to its stand intact. [Recovery checks](handoff/swarm/core-recovery-handoff.md) covered both orders and the backpack inserts. [Player feedback](robot-workshop-playtest-checklist.md#power-core-shell--2026-12-26) remains open.
 - **Chest and power core on the robot (batch 70, 2027-01-01).** The player builds the whole chest and the core, piece by piece, bolts the
-  chest down and flies the core in. Backpack, arms and head are still blocks and land on the built chest. Checked by staged runs and by real
-  keys for each distinct hand movement; the user hasn't played it yet. Open questions are in the
+  chest down and flies the core in. Backpack and arm blocks still land on the built chest. Checked by staged runs and by real
+  keys for each distinct hand movement. The user played chest delivery on 1 January. See the follow-up checks in the
   [playtest checklist](robot-workshop-playtest-checklist.md).
 - **Chest base (batch 32, 2026-12-27).** All 215 pieces on 49 pages across Chest base, Chest base legs and Chest base floor. The trolley, floor hoist, ridden crane and chest lift share the work. The final floor lowers into the pit. [CP5 handoff](handoff/swarm/CP1-handoff.md) records simplified tool motions and the missing temporary arm clamp. **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#chest-base--2026-12-26)).
 - **Calf engine (batch 32, 2026-12-27).** Build 203 pieces on 27 pages at the workbenches. Test the crank with its retained linkage and the return spring with the chamber secured. The player chose brighter metal only. Batch 34 supplies the second set already assembled. Heavy transfers between benches remain undecided. [EN3 handoff](handoff/swarm/EN3-handoff.md). **Awaiting playtest** ([checklist](robot-workshop-playtest-checklist.md#calf-engine-on-the-workbench--2026-12-26)).
@@ -181,7 +187,7 @@ the manual "Deploy web build" action.
 8. Switch the in-game foot to FA-02 identities (user decisions 2026-12-22): follow the [identity switch plan](fa02-identity-switch-plan.md).
    - Phases 0, 1, 2 (08a arrival, D01 bolts upward), 3 (right-foot shells), 4 (Foot Bay tidy, option A) and 5 (08b arrival) are built and await playtest.
    - Left: the leg-owned flange washers and bolts (W-36, H-36090) stay placeholders until their own Opus modelling job.
-9. Crane ride blockers found by `crane_ride_clearance_test` (2026-12-22): the foot, leg and hip ones are fixed and judged in their own stages (see above). Left in the test's KNOWN table, out of scope until the head, arms and backpack are built: the backpack and three head pickups (the hip gallery's east deck), head_crown's landing approach, the head baseplate's seat at the fixture (the hall's PV-111 shelf), and, judged in the foot world only, the arm pickups and two head store-to-fixture pickups (leg galleries, clear once the legs dock). The right shin's pickup is listed there too: the left spar still waits on its rack in that world; `crane_ride_right_leg_test` judges it in its own stage ([checklist](robot-workshop-playtest-checklist.md#foot-bay-tidy-fa-02-phase-4--2026-12-22)).
+9. Check crane clearance in the stage of each trip. The old placeholder head pickups and landings are retired. Keep the backpack and arm trips covered until their replacements arrive. See the [checklist](robot-workshop-playtest-checklist.md#foot-bay-tidy-fa-02-phase-4--2026-12-22).
 10. From the [2026-12-24 playtest](robot-workshop-playtest-checklist.md#playtest-2026-12-24-rig-looks), in this order (user, 2026-12-24):
     - Foot armour: the FA-405 collar goes in before its washer and screw. **Done 2026-12-24.**
     - Design a wider set of hand controls, then replace repeated levers, starting with docking the leg into the hip.
@@ -267,7 +273,7 @@ the manual "Deploy web build" action.
   or require a teardown in a new build or its tests. Keep history for progress,
   saves and equipment. Before fastening, preserve supported returns where the
   machine permits them. Check the actual seat, support, occupancy, gates and
-  retention. Keep the head-on-neck sequence.
+  retention. Head fitting waits for the user's design.
 - **Riding is shared.** Anything the player stands on carries them and the load in
   their hands as it moves (`EquipmentRegistry.physics`). Equipment treats its rider
   and hand load as part of its moving envelope (`WorkshopEquipment.passengers()`),
