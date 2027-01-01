@@ -13,7 +13,9 @@ from robot_datums import SHOULDER_X
 # the chest's build lift took their ground in the module stores). Each ride
 # platform hangs outboard of its pauldron (left west, right east), so the right
 # one stands a row further north, with only its platform beside it.
-STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -.4, -2.1)}
+# Leave room for the left rider's hanger to pass the right carrier even
+# when the player flies low and straight toward the shoulder.
+STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -.4, -3.4)}
 # Both go round the left lift on its west side, the right one's platform too.
 WEST_OF_LIFT = {"left": -1.9, "right": -4.6}
 
