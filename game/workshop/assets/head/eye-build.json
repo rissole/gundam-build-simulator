@@ -11409,9 +11409,9 @@
           ],
           "load": "",
           "handle": [
-            0.185,
-            1.63,
-            -0.795
+            0.08,
+            1.48,
+            -0.835
           ]
         }
       },
@@ -24621,7 +24621,27 @@
             "HD-314__HD_face_1_005"
           ],
           "page": "face_mask",
-          "label": "HD-313-R · Cheek plate"
+          "label": "HD-313-R · Cheek plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.45,
+                0.533,
+                0.034
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "rotation_degrees": [
+                0,
+                -24.70243,
+                0
+              ]
+            }
+          ]
         },
         "L-08070__HD_face_1_001": {
           "accepts": "l-08070",
@@ -24717,7 +24737,27 @@
             "HD-314__HD_face_1_006"
           ],
           "page": "face_mask",
-          "label": "HD-313-L · Cheek plate"
+          "label": "HD-313-L · Cheek plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.45,
+                0.533,
+                0.034
+              ],
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "rotation_degrees": [
+                0,
+                24.70243,
+                0
+              ]
+            }
+          ]
         },
         "L-08070__HD_face_1_002": {
           "accepts": "l-08070",

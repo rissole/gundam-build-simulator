@@ -83,11 +83,23 @@ func run() -> void:
 					if not error.is_empty():break
 					print("STAGE_FIXTURE ",stage)
 					boundaries.erase(stage)
-					if boundaries.is_empty():break
+				# Keep the same stand between the chapter boundary and its
+				# requested pages. The runner groups these in page order.
+				var resume := -1
+				for recipe in recipes.duplicate():
+					if Recipes.base(recipe)!=stage or not Stages.HEAD_PAGES.has(stage):continue
+					if resume<0:resume = Stages.HEAD_PAGES[stage].x
+					var page := Recipes.head_page(recipe)
+					var error: String = stages._supply_stand(resume,page)
+					_write_recipe(folder,recipe,error)
+					if checks.any(func(c):return not c.passed):break
+					recipes.erase(recipe)
+					resume = page
+				if boundaries.is_empty() or checks.any(func(c):return not c.passed):break
 				seen.clear()
 				watched.on = stage in judged(stages.stages())
 				stages.listed = stage_trips([stage]) if watched.on else []
-				var error: String = stages.complete(stage)
+				var error: String = stages.complete(stage) if resume<0 else stages._supply_stand(resume,Stages.HEAD_PAGES[stage].y)
 				expect(error.is_empty(),stage+" completes: "+error)
 				expect(blocked.is_empty(),stage+": the platform and its rider come in clear with every load: "+"; ".join(blocked))
 				blocked.clear()
@@ -115,13 +127,7 @@ func run() -> void:
 				error = await Recipes.make(game,recipe)
 			else:
 				error = Recipes.advance_head(game,previous,recipe)
-			var problems: Array[String] = []
-			if error.is_empty():problems = Recipes.errors(game,recipe)
-			expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
-			if error.is_empty() and problems.is_empty():
-				error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())
-				expect(error.is_empty(),"the "+recipe+" fixture is written: "+error)
-				if error.is_empty():print("STAGE_FIXTURE ",recipe)
+			_write_recipe(folder,recipe,error)
 			if recipe.begins_with("head_"):
 				previous = recipe
 				continue
@@ -131,3 +137,13 @@ func run() -> void:
 	print("STAGE_FIXTURES ","PASS " if passed else "FAIL ",checks.size()," checks")
 	if game != null:game.free()
 	quit(0 if passed else 1)
+
+
+func _write_recipe(folder: String, recipe: String, error: String) -> void:
+	var problems: Array[String] = []
+	if error.is_empty():problems = Recipes.errors(game,recipe)
+	expect(error.is_empty() and problems.is_empty(),recipe+" is reached: "+error+"; ".join(problems))
+	if error.is_empty() and problems.is_empty():
+		error = Save.new(game,folder.path_join(recipe+".json")).write(game.save.snapshot())
+		expect(error.is_empty(),"the "+recipe+" fixture is written: "+error)
+		if error.is_empty():print("STAGE_FIXTURE ",recipe)

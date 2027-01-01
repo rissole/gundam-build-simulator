@@ -72,7 +72,9 @@ def build(book):
     yoke, *screws = page.ids
     page.load(yoke, "offer_yoke", "Lower the yoke", [0, -1, 0],
               handle=[.185, 1.63, -.795], pick=[-.145, 1.63, -.79468])
-    page.control("tilt_yoke", "Lift the yoke", yoke, [0, 1, 0], handle=[.185, 1.63, -.795])
+    # Once seated, the arm is buried inside the yoke's bounding box.
+    # Lift at the exposed bottom lip of the saddle from the aisle.
+    page.control("tilt_yoke", "Lift the yoke", yoke, [0, 1, 0], handle=[.08, 1.48, -.835])
     page.parts(screws[::2] + screws[1::2][::-1])
     for uid in screws:
         page.slots[uid]["target_offset"] = [0, .052, 0]

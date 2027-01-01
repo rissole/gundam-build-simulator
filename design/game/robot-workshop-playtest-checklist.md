@@ -48,6 +48,81 @@ Load **Chest delivery** (`./play.command -- --stage=chest`).
 - [ ] **CD5 Going up and down to the second floor is boring.** The user finds the lift to the upper gantry tedious because the trip comes so
   often. **No decision: the user wants to design a faster way up. Don't build one yet.** CD4 may save some trips.
 
+## Head power, face and crest, 2027-01-01
+
+These pages end with the crest on the bench. The head on the robot is still a block. All three checks await play.
+
+- [ ] Load **Head power** (`./play.command -- --stage=head_power`). In **Head power**, go to **STEP 3 OF 3**, “Power”. Can you tell when the ring locks and the head comes to life?
+- [ ] Load **Faceplate and mask** (`./play.command -- --stage=head_face`). In **Faceplate and mask**, go to **STEP 8 OF 8**, “Shut the face”. Does pulling the strap and then closing the mask by the cheek feel natural?
+- [ ] Load **Roof and crest** (`./play.command -- --stage=head_crest`). In **Roof and crest**, go to **STEP 4 OF 4**, “Yoke”. Can you reach all four front screws comfortably after tilting the bed?
+
+<details>
+<summary>New wording on pages 99 to 113</summary>
+
+New picker and chapter names, with picker cards
+
+- **Head power** — “Build the neck plug and power the head.”
+- **Faceplate and mask** — “Build, hang and shut the faceplate and mask.”
+- **Roof and crest** — “Close the roof and build the crest on the bench.”
+
+| Step | New page title | New goal | New controls |
+| --- | --- | --- | --- |
+| Head power 1 | Coupling ring | Press the studs into the coupling ring and fit the grip. | — |
+| Head power 2 | Neck plug | Slide the boot and nut onto the cable. Thread the cable through the grip, fit the five pins and wind the nut home. | Draw the neck cable, Thread the cable, Wind the cable nut |
+| Head power 3 | Power | Push the neck plug into the socket and turn the coupling ring. | Push the neck plug, Turn the coupling ring |
+| Faceplate and mask 1 | Mask | Lower the mask and screw on both forks. | Lower the mask |
+| Faceplate and mask 2 | Cheek plates | Fit the standoffs and bolt on each cheek plate. | — |
+| Faceplate and mask 3 | Faceplate | Lower the faceplate, fit both light guides and screw on the forks. | Lower the faceplate |
+| Faceplate and mask 4 | Pull strap | Thread the pull strap and press on the bar. | — |
+| Faceplate and mask 5 | Faceplate on | Hang the faceplate, lock both pins and pull the strap. | Lift the faceplate, Pull the strap |
+| Faceplate and mask 6 | Mask on | Press the tab and pin the mask. Release the faceplate, swing both open and fit the second pin. | Press the tab, Lift the mask, Pull the faceplate release, Swing the mask out |
+| Faceplate and mask 7 | Stop rod | Screw the stop rod through both lugs. | — |
+| Faceplate and mask 8 | Shut the face | Pull the strap, press the yellow tab, then draw the mask by the left cheek. | Pull the strap, Press the tab, Draw the left cheek |
+| Roof and crest 1 | Roof | Lower the roof plate from the mobile platform. Fit the screws and lids. Turn each stud. | Lower the roof plate, Turn the lid stud |
+| Roof and crest 2 | Blade core | Lower each front skin onto the bed, then lay the core inside. | Lower the front skin, Lower the blade core |
+| Roof and crest 3 | Rear skin | Lower each rear skin onto the core and fit the four screws. | Lower the rear skin |
+| Roof and crest 4 | Yoke | Lower the yoke across both blades. Lift the yoke to tilt the bed, then fit the screws from the front. | Lower the yoke, Lift the yoke |
+
+Part names brought into stock from the existing drawings
+
+- HD-206 · Roof plate
+- HD-207 · Lifting eye lid
+- HD-208 · Lid stud
+- HD-301 · Faceplate
+- HD-302-L · Faceplate fork
+- HD-302-R · Faceplate fork
+- HD-303 · Faceplate pin
+- HD-304 · Pull strap
+- HD-305 · Pull strap bar
+- HD-306-L · Lamp light guide
+- HD-306-R · Lamp light guide
+- HD-311 · Mask
+- HD-312-L · Mask fork
+- HD-312-R · Mask fork
+- HD-313-L · Cheek plate
+- HD-313-R · Cheek plate
+- HD-314 · Cheek standoff
+- HD-315 · Mask pin
+- HD-401-L · Blade core
+- HD-401-R · Blade core
+- HD-402-L · Front skin
+- HD-402-R · Front skin
+- HD-403-L · Rear skin
+- HD-403-R · Rear skin
+- HD-412 · Yoke
+- HD-547 · Stop rod
+- HD-731 · Neck cable
+- HD-732 · Cable boot
+- HD-737 · Neck plug shell
+- HD-738 · Wave spring
+- HD-739 · Coupling ring
+- HD-740 · Ring stud
+- HD-741 · Grip
+- L-08070 · M8×70 low screw
+- L-12100 · M12×100 low screw
+
+</details>
+
 ## Cockpit ride and connections, 2026-12-31
 
 Open player checks. Each title and instruction below is new.

@@ -314,6 +314,15 @@ class StageFixtures:
             base = bases[batch[0]]
             if len(batch) > 1:
                 batch.sort(key=lambda r: int(r.rsplit("_p", 1)[1]))
+            # The late stand already passes these pages on the way to the
+            # next stage. Write their snapshots there instead of restoring
+            # the entire workshop and repeating each chapter. Cached
+            # boundaries still need the independent recipe job below.
+            if base in {"head_skull", "head_power", "head_face", "head_crest"}:
+                producer = next((made for _, _, made in result if base in made), None)
+                if producer is not None:
+                    producer.extend(batch)
+                    continue
             result.append((name, "" if self.ready(base) else base, batch))
         return result
 

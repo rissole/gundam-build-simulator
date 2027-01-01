@@ -410,6 +410,16 @@ class RunnerTests(unittest.TestCase):
             saves = runner.StageFixtures(Path(folder), ["head_frame_p8", "head_frame_p5"])
             self.assertEqual(saves.jobs(), [("stage_fixtures_head_frame", "", ["head_frame_p5", "head_frame_p8"])])
 
+    def test_late_stand_pages_use_the_boundary_walk(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "head_bridge.json").touch()
+            saves = runner.StageFixtures(root, ["head_face_p8", "head_power_p3", "head_face_p2"])
+            self.assertEqual(saves.jobs(), [("stage_fixtures_finish_head", "",
+                              ["head_face", "head_power", "head_face_p2", "head_face_p8", "head_power_p3"])])
+            (root / "head_face.json").touch()
+            self.assertIn(("stage_fixtures_head_face", "", ["head_face_p2", "head_face_p8"]), saves.jobs())
+
     def test_missing_output_is_a_setup_failure(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             fixtures = runner.StageFixtures(Path(folder), ['foot'])

@@ -36,7 +36,14 @@ def build(book):
     # The drawing alternates right and left. Finish each cheek on its own
     # standoffs and keep its three nuts accessible behind the open mask.
     for side in (0, 1):
-        p.parts(p.ids[side:6:2] + [p.ids[6+side]])
+        tray = p.ids[6+side]
+        p.parts(p.ids[side:6:2] + [tray])
+        # A square box over the sloping tray fills both sides of the
+        # lower hole. Follow the bent sheet, leaving the nut accessible.
+        p.slots[tray]["collision_shapes"] = [
+            dict(type="box", size=[.45, .533, .034], position=[0, 0, 0],
+                 rotation_degrees=[0, round(degrees(atan(.46)) * (2*side-1), 5), 0])]
+
         for start in (8, 12, 16):
             p.parts([p.ids[start+side], p.ids[start+side+2]])
     p.finish("Fit the standoffs and bolt on each cheek plate.")

@@ -1,6 +1,6 @@
 # Workshop: current state
 
-Updated 2026-12-27. Read this before continuing workshop development. Keep it short:
+Updated 2027-01-01. Read this before continuing workshop development. Keep it short:
 current state, active rules and open decisions. Record player findings in the
 [playtest checklist](robot-workshop-playtest-checklist.md) (its "Open now" index lists what is unresolved). When a
 piece of work finishes, move its narrative and evidence into [history/](history/) and
@@ -10,6 +10,8 @@ narratives: [2026-12-18](history/workshop-state-20261218.md),
 [2026-10-24](history/workshop-state-20261024.md).
 
 ## Where things stand
+
+- **Head on the stand (2027-01-01).** [Pages 99 to 113](handoff/swarm/HEAD-resume.md) power the eyes and fan, hang and shut the face, close the roof and finish the crest on the bench. [Player checks](robot-workshop-playtest-checklist.md#head-power-face-and-crest-2027-01-01) await play. The chest and power core are fitted. Backpack, both arms and head are blocks on the robot. The user designs how to fit the head.
 
 - **Chest delivery playtest (user, 2027-01-01):** [CD1 to CD4 and CD6](robot-workshop-playtest-checklist.md#chest-delivery-played-by-the-user-2027-01-01) are **built and checked**, **awaiting playtest**: the flap last, unclip anywhere, the lifts carry a load, a [shopping list](manual-plan.md#shopping-lists--2027-01-01) per load of pocket parts, and no error before a press. CD5 waits for the user's design.
 
