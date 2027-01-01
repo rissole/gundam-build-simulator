@@ -3,6 +3,44 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Booster bell, 2027-01-01
+
+Load **Booster bell** (`./play.command -- --stage=booster_bell`). Chapter **Booster bell**. Both engines are on their carts. The first bell stays on its turntable through Backpack delivery. No player verdict.
+
+- [ ] **STEP 1 OF 4**, “Neck ring”, appears at load. Can you see where the neck ring will land from the crane?
+- [ ] **STEP 2 OF 4**, “Rollers”. Can you bring each pin within reach by pulling a grip on the rim?
+- [ ] **STEP 3 OF 4**, “Upper ring”. After turning the table, can you find its home position for the second lift?
+- [ ] **STEP 3 OF 4**, “Upper ring”. Once the crane leaves, can you find a clear angle for the first screw? In the input check the lip hid the head from directly outside. Looking along the ring worked.
+- [ ] **STEP 4 OF 4**, “Tube plate”. Is the groove for the plate ring easy to pick out after tapping in the dowel?
+
+New picker text “Build the neck and upper ring of the first bell on the turntable.” New goals in order
+
+1. “Take the crane and lower the neck ring onto the turntable.”
+2. “Press in the four catch eyes. Fit the pins from inside, then the rollers and spring rings. Lower the sleeve.”
+3. “Lay the seal in the groove. Take the crane and lower the upper ring. Drive all twelve screws.”
+4. “Fit both coolant seals and the tube plate. Tap in the dowel, snap the plate ring into place and lay the tube seal.”
+
+New labels include “Bells”, “Bell rings”, “Bell turntable”, “bell rack”, “Turntable”, “Turn”, “Press in the catch eyes”, “Tap in the dowel” and “Turn the table home”. New part names cover BP-251 to BP-258, BP-261 and the three round seals OR-898, OR-884 and OR-1050. New refusals and stage errors include “Finish the second engine”, “Clear the turntable”, “Fit OR-898”, “Land the neck ring”, “Return the upper ring to the rack.” and “Finish the tube plate on the turntable.”
+
+## Booster bell wall, 2027-01-01
+
+Load **Booster bell wall** (`./play.command -- --stage=booster_bell_wall`). Chapter **Booster bell wall**. No player verdict.
+
+- [ ] **STEP 1 OF 3**, “Wall panels”, appears at load. After standing a panel in the ring, is it clear where to feed its screw?
+- [ ] **STEP 2 OF 3**, “Close the wall”. Can you use the driver on the final panel without losing sight of its socket?
+- [ ] **STEP 3 OF 3**, “Seams”. Can you find the last bare seam by turning the bell?
+
+New picker text “Build the bell wall and clip the seams together.” New part labels “BP-259 · Wall panel” and “BP-260 · Seam strip”. New goals “Stand each panel in the ring. Feed a screw into the driver over the rim.”, “Fit the remaining panels and screw down each foot.” and “Snap a strip over each pair of folded edges.” New errors “Feed the panel screw”, “Invalid panel screw.” and “Clip the bell seams together.”
+
+## Head frame after the pauldrons, 2027-01-01
+
+HC1 removes the placeholder head. The head stays on the fixed stand and the crest stays on the bench. Fitting awaits the user's design. No player verdict.
+
+- [ ] Load **Pauldron fitting** (`./play.command -- --stage=pauldrons`). In **Pauldron fitting**, finish **STEP 8 OF 8**, “Right pauldron: rear closure”. Does the next cue lead you to the head stand after you release the last restraint?
+- [ ] Load **Head frame** (`./play.command -- --stage=head_frame`). At **Head frame**, **STEP 1 OF 9**, “Hub and baseplate”, does the first lift from the bench feel clear of the aisle?
+
+Changed refusal “Fit the crown” → “Fit both pauldrons”. A finished ring on its stand points to levelling or using the crane once its chamber is inverted. Removed the “Head fitting” and “Head sensor fitting” picker cards, their chapters and “Face and crown”, the old loads' labels and prompts, and the “Head shells”, “Head hardware” and “Sensors” shelf signs. The old baseplate, shell and crown trips in the earlier notes have been retired.
+
 ## Chest delivery played by the user, 2027-01-01
 
 **CD1 to CD4 and CD6 are built and checked by tests; none has been played yet.** Each names one thing to judge. CD5 waits for your design.
@@ -749,12 +787,14 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 - [ ] New texts on the crane ride: "Steer the crane round the left lift.", "Raise the crane over the head baseplate." (names whatever stands in the way), "The crane hits the head baseplate. Send it back."
 - [x] **Lift landings (user, 2026-12-26): no safety gates.** The four upper landings stay open to the shaft when the car is elsewhere (a fall of about 1 m).
 
-## Open now (as of 2026-12-18)
+## Open now
 
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Chest delivery played by the user](#chest-delivery-played-by-the-user-2027-01-01): 6 open, **before any new build**; CD5 waits for the user's design.
+- [Head frame after the pauldrons](#head-frame-after-the-pauldrons-2027-01-01) has two checks on the transition to the stand.
+- [Booster bell](#booster-bell-2027-01-01) has five checks on the crane, turntable and first fittings. [Booster bell wall](#booster-bell-wall-2027-01-01) has three on the driver and seams.
+- [Chest delivery played by the user](#chest-delivery-played-by-the-user-2027-01-01) has five changes awaiting play. CD5 waits for the user's design.
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
@@ -766,7 +806,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
 - [Crane teleporter — 2026-12-26](#crane-teleporter--2026-12-26): 4 open (the pad, rail and large button in place of the crane console; 2 questions; "console" is "teleporter" in 6 lines)
-- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 8 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest and the head baseplate stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
+- [Crane loads coming down — 2026-12-26](#crane-loads-coming-down--2026-12-26): 7 open (defects: the heavy module rig's jaws, a brace shoe, loads flown by hand through the leg rig, the arm rig's lifting points hidden, the chest stopped at their ghosts' height; 2 to play: calf shells and lamps, thigh spar)
 - [Chest service plugs — 2026-12-25](#chest-service-plugs--2026-12-25): 1 open (both plugs moved to the hip's sides, where a rear rope reaches them; no new text)
 - [Nothing lit on foot STEP 3 — 2026-12-25](#nothing-lit-on-foot-step-3--2026-12-25): 2 open (outer forefoot rail and ankle ring glow and go on; new text)
 - [Power core coils — 2026-12-25](#power-core-coils--2026-12-25): 11 open (coils, leads and earth cap built on the workbenches, winding and quarter-turn locks; new text)
@@ -1421,7 +1461,7 @@ share of the contact a rider sees from the platform's best spot. New text, for a
 the floor." (any load's name as the manual has it: "head baseplate", not "prepared head baseplate"). Where the platform reaches the
 floor before the load, as under the left shin: "Raise the crane platform off the floor." (new; it stopped without a word).
 
-Defects (each needs a rig or stand changed, so nothing was changed):
+Defects as recorded on 26 December. HC1 retired the head trips below and kept the stand. The compact backpack insert has new vertical guides supporting all four jaw backs. They leave 170 mm at either side of the pack. The old finding about the moving pads during descent remains open.
 
 - [ ] **Loads through the heavy module rig's jaws.** The jaws for the chest, core, backpack and head pieces open 250 mm
   straight up (`bulky_fixture.jaw_travel`), into the load's way. They are fully open for the whole descent and close once the load is
@@ -1458,7 +1498,7 @@ Defects (each needs a rig or stand changed, so nothing was changed):
   CHEST DELIVERY · STEP 2 OF 4, "Seat the prepared chest", and fly the lifted chest across level with its ghost or just under it. It
   stops at z 24.6, 1.4 m short, with "Move the component out of the travel area.", which names nothing the player can move. Risen
   0.3 m above the ghost it goes on and lands. The text should say to raise the chest. Not looked into yet.
-- [ ] **The head baseplate hits the open upper gantry at its ghost's height.** Load "Head fitting" (`./play.command -- --stage=head`), go
+- **Retired with HC1.** The old report follows. **The head baseplate hits the open upper gantry at its ghost's height.** Load "Head fitting" (`./play.command -- --stage=head`), go
   to HEAD FITTING · STEP 2 OF 13, "Head baseplate: deliver", and raise the lifted baseplate at its rig to its ghost's height, then fly
   it across. The gantry's open left wing stops it at x 4.1 with "The crane hits the gantry. Send it back."; 0.3 m higher it stops too.
   Crossing at 8 m, then rising in front of the robot, works; nothing says so. Not looked into yet.
@@ -4572,11 +4612,11 @@ the seat. The foot, leg and hip ones are fixed
 ([crane ride clearance](#crane-ride-clearance-foot-legs-and-hip--2026-12-22));
 the rest stay in the test's KNOWN table, out of scope until the head, arms
 and backpack are built (the look demo covers the foot, legs and hip):
-- [ ] Bug, out of scope until the backpack and head are built: the backpack, head baseplate, head top and head crown pickups put the platform into the hip gallery's east deck (x 5.6–6.5, z 12–14.6), in every stage probed.
+- [ ] Backpack pickup (the three head pickups were retired in HC1) put the platform into the hip gallery's east deck (x 5.6–6.5, z 12–14.6), in every stage probed.
 - [x] Bug: hip_bearing and hip_lean put the platform over the socket stands (z 8.6). Flown in `hip_waist`, hip_bearing's descent stalls at deck height 1.16 m. Fixed 2026-12-22: the platform hangs 2.6 m behind the load.
 - [x] Bug: the seated platform overlaps the left leg gallery and shin cradle (shin), a right gallery leaf (fork) and the right gallery (right shin). The crane's final approach doesn't sweep the platform, so those trips finish, through the structure. Fixed 2026-12-22: every leg member's seated deck stands outside the walkways.
-- [ ] Bug, out of scope until the head is built: head_crown's landing approach is blocked, and the seated platform of the head baseplate's trip to the fixture overlaps the hall's PV-111 shelf.
-- [ ] Out of scope until the arms and head are built: the arm pickups and the head top's and crown's store-to-fixture pickups are blocked in the foot world by the leg galleries, which are clear once the legs are docked; judged in the foot world only.
+- **Retired with HC1.** head_crown's landing approach is blocked, and the seated platform of the head baseplate's trip to the fixture overlaps the hall's PV-111 shelf.
+- [ ] Out of scope until the arms are built: the arm pickups are blocked in the foot world by the leg galleries, which are clear once the legs are docked; judged in the foot world only.
 
 Also removed: dead heel-pad code (`active_build = "pad_1"`, `PAD_HOME`).
 
@@ -6021,7 +6061,7 @@ The hip slice is built; see [crane hook ride: hip slice](#crane-hook-ride-hip-sl
   the audit itself was not rerun.
 - [ ] In game: close the backpack, engage both lower latches, close both service
   covers.
-- [ ] **Not audit-caused:** the shared sequence stops in head sensor fitting.
+- **Retired with HC1.** The shared sequence used to stop in head sensor fitting.
   Lifting the head crown off its store (`head_crown_to_fixture`, `service_crane
   up`) collides with `wing_left_20.6_floor`, the upper walkway laid out on
   2026-10-27. Plain `run_to("complete")` stops at the same point. The crown store
