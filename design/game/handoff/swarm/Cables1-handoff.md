@@ -57,4 +57,12 @@ All paths below are under `game/workshop/verification/`.
 
 Timing warnings stay open. Shin first took 98.1 s (13.5 boot, 1.0 restore, 80.2 play). Thigh first took 153.1 s (19.6 boot, 1.2 restore, 128.2 play). Fixture 42.4 s, isolated shelf 3.1 s. The shared checks took 20.0 s. `Cables1/rework-plan.log` lists 29 edit cases for the coordinator to reconcile with review.
 
-Next coordinator to dispatch fresh review. Geometry of V12 and foot, plus the V12 cue walk, are the remaining local checks. Browser behaviour, frame rate, other cable types and interchangeable coils await play. No publishing or merge. Weekly 57% remaining at 09:39 AEDT.
+## Geometry and final cue
+
+The trial code is frozen at `cc3cabf4d`. The old geometry snapshot aimed at the single installation midpoint without naming a socket. All four sampled approaches refused. The snapshot now samples each end as the first click, verifies the actual socket under aim and records separate placement and reach keys while keeping one inventory slot. The fasten-first path is untouched.
+
+- `Cables1/left_leg_build-geometry.json` passed for `left_leg:35` in 48.1 s. The geometry tool accepted 4/4 approach samples at the thigh and 10/10 at the shin. Its reach grid found 13 and 16 passing samples respectively. These measurements are separate from the ten-place standing test above.
+- `Cables1/foot-geometry.json` passed for all 12 pages in 58.0 s on `cc3cabf4d`. Warning for the F15 toe crossmember, 16/18 accepted and two “Wrong side” refusals. Both stages had ten walk warnings on seven rack solids, two gallery ram arms and one slope over 41°. Both snapshots ran in an isolated profile after the first attempt could not open the default user log.
+- `regressions-20270101T224413.650381Z` passed 27 geometry tests and both cue checks. V12 p35.1–4 were supplied. The lever arrows showed at p35.5 and .8, both plug targets turned green at .6 and the collar cue showed at .7. Four saves reloaded across the walk. Fixture 62.2 s (12.7 boot, 46.7 play), cue 83.7 s (16.3 boot, 63.4 play including 20.5 refresh and 12.6 save). Both timing warnings stay open.
+
+Next coordinator to dispatch fresh review and reconcile `Cables1/final-plan.log` against the review plan. Browser behaviour, frame rate, other cable types and interchangeable coils await play. No publishing or merge. Weekly 52% remaining at 09:46 AEDT. No running jobs or Godot slot held. Timing prototype reserved for separate work.

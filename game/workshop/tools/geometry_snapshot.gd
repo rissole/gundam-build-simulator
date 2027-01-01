@@ -801,20 +801,27 @@ func _judge(owner: String, sid: String) -> void:
 	if spec.get("wound",false):return
 	# Nor what only the crane sets down: its rider works it from the platform.
 	if spec.get("source_supports",[]) == ["crane_rigging"]:return
+	# A harness is one slot with two distinct click targets. Sample either
+	# plug first, each against its own sight lines and reach.
+	for socket in spec.get("cable_ends",[""]):
+		_judge_target(owner,sid,page,spec,socket)
+
+func _judge_target(owner: String, sid: String, page: String, spec: Dictionary, socket: String) -> void:
 	var kind := str(spec.accepts)
 	var definition: Dictionary = game.model.definitions.parts.get(kind,{})
 	var carried: bool = str(definition.get("carry_class","")) != "pocket"
-	var point: Vector3 = game.components.slot_point(owner,sid)
+	var point: Vector3 = game.components.slot_point(owner,sid) if socket.is_empty() else game.components.cable.point(socket)
 	var pose: Transform3D = game.components.slot_pose(owner,sid)
 	var record := {"owner":owner,"sid":sid,"page":page,"page_key":str(page_key.get(owner+"|"+sid,"")),"kind":kind,"title":str(definition.get("title",kind)),
 		"carry":"hands" if carried else "pocket","point":_v(point),"pose":_xf(pose),
 		"carry_rotation_deg":definition.get("handling",{}).get("rotation_degrees",[0,0,0]),
 		"shapes":definition.get("collision_shapes",[]),"service_access":game.components.service_access(owner,sid),
 		"sight_depth":game.components.sight_depth(owner,sid)}
+	if not socket.is_empty():record["socket"] = socket
 	if "reach" in checks_wanted or "placement" in checks_wanted:
 		var receivers: Array = game.components.receiving_bodies(owner,sid)
 		record["reach"] = reach_record(point,receivers,game.components.service_access(owner,sid),game.components.sight_depth(owner,sid),carried and "placement" in checks_wanted)
-		if carried and "placement" in checks_wanted:record["placement"] = _placement(owner,sid,spec,record.reach.stands)
+		if carried and "placement" in checks_wanted:record["placement"] = _placement(owner,sid,spec,record.reach.stands,point,socket)
 		var kept: Array = record.reach.stands
 		record.reach.stands = kept.slice(0,ENOUGH)
 	seats.append(record)
@@ -825,24 +832,22 @@ func _judge(owner: String, sid: String) -> void:
 ## walking (looking level towards the seat, then aiming) and stepped in while
 ## already aiming from 0.6 m back. The grip settles for SETTLE_TICKS frames
 ## as play does (apply_carry_intent: swept translation, then rotation).
-func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) -> Dictionary:
+func _placement(owner: String, sid: String, spec: Dictionary, passing: Array, point: Vector3, socket: String) -> Dictionary:
 	var uid := _stock_uid(spec)
 	if uid.is_empty():return {"skipped":"no hand-carried stock in a bin"}
 	if spec.get("support_required",false):return {"skipped":"supported transfer"}
 	# On a page that raises a walkway its player stands up there; places off it are tried
 	# too, for what they show, but aren't the page's own.
-	var at_seat := Vector3(game.components.slot_point(owner,sid))
 	var own := passing.filter(func(stand):return page_deck.is_empty() or str(body_nodes[cbody[stand[4]]].name).begins_with(page_deck))
 	# A walkway lies on one side of the seat: as many places as another part has all round.
-	var nearer: Array = [] if page_deck.is_empty() else _closer(owner,sid,at_seat,own)
-	var picked := _spread(at_seat,own+nearer,BEARINGS if page_deck.is_empty() else BEARINGS*4)
-	var beside: Array = _spread(at_seat,passing.filter(func(stand):return not stand in own)) if own.size() < passing.size() else []
+	var nearer: Array = [] if page_deck.is_empty() else _closer(owner,sid,point,own)
+	var picked := _spread(point,own+nearer,BEARINGS if page_deck.is_empty() else BEARINGS*4)
+	var beside: Array = _spread(point,passing.filter(func(stand):return not stand in own)) if own.size() < passing.size() else []
 	if picked.is_empty() and beside.is_empty():return {"samples":[],"candidates":0,"deck":page_deck}
 	var keep_player: Transform3D = game.player.global_transform
 	var keep_pitch: float = game.camera.rotation.x
 	var error: String = game.model.carry_item(uid)
 	if not error.is_empty():return {"skipped":"cannot take "+uid+": "+error}
-	var point: Vector3 = game.components.slot_point(owner,sid)
 	game.components.hold_at(uid,game.camera.global_transform)
 	var body: WorkshopPart = game.components.held_body
 	var samples: Array = []
@@ -850,9 +855,9 @@ func _placement(owner: String, sid: String, spec: Dictionary, passing: Array) ->
 	var seat := _seat_report(owner,sid,body)
 	for stand in picked:
 		var foot := Vector3(stand[0],stand[1],stand[2])
-		for arrival in ["walk","aim"]:samples.append(_sample(owner,sid,uid,body,foot,point,arrival))
+		for arrival in ["walk","aim"]:samples.append(_sample(owner,sid,uid,body,foot,point,arrival,socket))
 	for stand in beside:
-		var sample := _sample(owner,sid,uid,body,Vector3(stand[0],stand[1],stand[2]),point,"walk")
+		var sample := _sample(owner,sid,uid,body,Vector3(stand[0],stand[1],stand[2]),point,"walk",socket)
 		sample["off_deck"] = true
 		samples.append(sample)
 	game.components.drop(true)
@@ -941,7 +946,7 @@ func _aim(at: Vector3) -> void:
 	game.player.rotation = Vector3(0,atan2(-direction.x,-direction.z),0)
 	game.camera.rotation = Vector3(atan2(direction.y,Vector2(direction.x,direction.z).length()),0,0)
 
-func _sample(owner: String, sid: String, uid: String, body: WorkshopPart, foot: Vector3, point: Vector3, arrival: String) -> Dictionary:
+func _sample(owner: String, sid: String, uid: String, body: WorkshopPart, foot: Vector3, point: Vector3, arrival: String, socket: String) -> Dictionary:
 	var out := {"stand":_v(foot),"arrival":arrival}
 	var excluded: Array[RID] = [body.get_rid()]
 	for exception in body.get_collision_exceptions():excluded.append(exception.get_rid())
@@ -971,9 +976,12 @@ func _sample(owner: String, sid: String, uid: String, body: WorkshopPart, foot: 
 	_forget_approach()
 	game.automation.refresh_target()
 	var targeted: bool = str(game.target.get("type","")) == "component" and str(game.target.get("owner","")) == owner and str(game.target.get("sid","")) == sid
+	if not socket.is_empty():targeted = targeted and game.target.get("socket") == socket
 	var ghost := "hidden"
 	if game.ghost.visible and targeted:ghost = "ready" if game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR) else "distant"
-	if not targeted:game.target = {"type":"component","owner":owner,"sid":sid,"point":point,"radius":.1,"compatible":true}
+	if not targeted:
+		game.target = {"type":"component","owner":owner,"sid":sid,"point":point,"radius":.1,"compatible":true}
+		if not socket.is_empty():game.target.socket = socket
 	_forget_approach()
 	var refusal: String = game.components.access(true)
 	if refusal.is_empty():refusal = game.components.placement_error(owner,sid,uid)
