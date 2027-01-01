@@ -26,7 +26,7 @@ func past_the_chest_lift() -> bool:
 	for solid in lift.boom.get_children():
 		if solid is CollisionShape3D:there=there.merge(solid.global_transform*MotionSweep.local_bounds(solid.shape))
 	var source: Vector3=ride.load_frame.origin
-	if not await fly_legs([[Vector3(stand.x,HIGH,stand.z),"the rise"],[Vector3(post.x,HIGH,stand.z),"the way west"],[Vector3(post.x,HIGH,17),"the way to the chest lift"],[Vector3(post.x,post.y+.5,17),"the way down beside it"]],"left_pauldron, by the chest lift: "):return false
+	if not await fly_legs([[Vector3(source.x,HIGH,source.z),"the rise"],[Vector3(post.x,HIGH,source.z),"the way west"],[Vector3(post.x,HIGH,17),"the way to the chest lift"],[Vector3(post.x,post.y+.5,17),"the way down beside it"]],"left_pauldron, by the chest lift: "):return false
 	await board()
 	game.player.rotation.y=0
 	var stopped:=""

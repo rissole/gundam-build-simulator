@@ -622,7 +622,11 @@ func _check_distance(game: Node, dressing, lifts: Array) -> void:
 			rig.detail(lift.global_position+Vector3.UP*level)
 			for i in rig.chains.size():
 				if rig.chains[i].multimesh!=rig.fine[i]:bad.append("carrier return")
-	expect(seen.size()>=16 and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
+	# Both gate meshes and the pauldron post and pad are shared. Each lift
+	# has its own fixed frame, car and one shoe per carriage.
+	var expected := 4
+	for lift in lifts:expected += 2 + lift._guide_carriages.size()
+	expect(seen.size()>=expected and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
 
 func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) -> void:
 	var box := near_mesh.get_aabb()
