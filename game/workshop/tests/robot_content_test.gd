@@ -308,7 +308,7 @@ func chest_build() -> Dictionary:
 ## The core's coils, leads and earth cap, and the calf engines and booster bands, pumps, chambers, head builds and finger: their own stock, and a first piece in each build.
 func core_builds() -> Dictionary:
 	var made := {"items":[],"builds":[],"parents":[]}
-	for path in ["power-core/core-build.json","leg-engine/engine-build.json","boosters/band.json","boosters/pump.json","boosters/chamber.json","boosters/thrust.json","head/eye-build.json","arms/finger-build.json"]:
+	for path in ["power-core/core-build.json","leg-engine/engine-build.json","boosters/band.json","boosters/pump.json","boosters/chamber.json","boosters/thrust.json","boosters/bell.json","head/eye-build.json","arms/finger-build.json"]:
 		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/"+path))
 		made.items.append_array(file.items);made.builds.append_array(file.builds)
 		made.parents.append_array(Array(file.get("parents",[])))

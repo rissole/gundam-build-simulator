@@ -143,6 +143,7 @@ func run() -> void:
 	commands["axle_nut"] = preload("res://scripts/axle_nut.gd").LABELS.keys()
 	commands["fuel_plug"] = preload("res://scripts/fuel_plug.gd").LABELS.keys()
 	commands["engine_frame"] = preload("res://scripts/engine_frame.gd").LABELS.keys()
+	commands["bell_table"] = ["home"]
 	commands["engine_bed"] = preload("res://scripts/engine_bed.gd").LABELS.keys()
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()

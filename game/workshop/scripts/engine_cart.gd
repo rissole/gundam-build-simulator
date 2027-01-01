@@ -37,6 +37,8 @@ var pins := 0.0
 const SPRINGING := .27
 const DROPS := .05
 var ring_left := 0.0
+## Other spring rings travel along a slot's own local axis. Multiple pins can be in flight.
+var springs := {}
 var star: Array = []
 var driver_owner := ""
 var next_screw := 0.0
@@ -106,6 +108,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	return []
 
 func apply(saved: Dictionary) -> void:
+	springs.clear()
 	star.clear()
 	travel = saved.travel
 	_restore()
@@ -177,6 +180,11 @@ func physics(delta: float) -> void:
 	var previous := way
 	super(delta)
 	if way != previous:_position_carts()
+	for sid in springs.keys():
+		var spring: Dictionary = springs[sid]
+		spring.left = maxf(0.0,spring.left-delta)
+		_show_spring(spring.owner,sid,spring.left)
+		if spring.left == 0.0:springs.erase(sid)
 	if ring_left > 0.0:
 		ring_left = maxf(0.0,ring_left-delta)
 		_show_ring()
@@ -217,9 +225,24 @@ func fitted(id: String, sid: String) -> void:
 			if game.model.assemblies[id].slots[hole].is_empty():star.append(hole)
 		next_screw = .075
 		return
+	if game.model.slot_definition(id,sid).has("spring_travel"):
+		springs[sid] = {"owner":id,"left":SPRINGING}
+		_show_spring(id,sid,SPRINGING)
+		return
 	if id != engine or sid != _ring():return
 	ring_left = SPRINGING
 	_show_ring()
+
+func _show_spring(owner: String, sid: String, left: float) -> void:
+	var slot: Dictionary = game.model.slot_definition(owner,sid)
+	var seat: Transform3D = game.runtime.local_slot_pose(owner,sid)
+	var scale_xz := float(slot.get("spring_scale",1.0)) if left > 0.0 else 1.0
+	for mesh in game.runtime.node(owner).get_children():
+		if mesh is MeshInstance3D and mesh.get_meta("slot_id","") == sid:
+			var spread := sid+"__insertion"
+			mesh.mesh = game.source[spread if left > 0.0 and game.source.has(spread) else sid].mesh
+			mesh.transform = seat.translated_local(AssemblyRuntime.vec(slot.spring_travel)*left/SPRINGING).scaled_local(Vector3(scale_xz,1,scale_xz))
+			break
 
 func _ring() -> String:return str(game.runtime.definition(engine).engine.ring)
 

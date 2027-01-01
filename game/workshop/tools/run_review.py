@@ -68,7 +68,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json", "pump.json", "chamber.json", "thrust.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json", "pump.json", "chamber.json", "thrust.json", "bell.json", "eye-build.json"}
 
 
 def git(*args: str) -> str:
@@ -418,7 +418,7 @@ def walk_result(name: str, tier: dict) -> str:
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
               "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
-              "core_passage", "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber", "author_thrust")
+              "core_passage", "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber", "author_thrust", "author_bell")
 
 
 def code_strings(path: Path) -> str:
@@ -664,6 +664,8 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     commands = {str(o.get("command", "")) for o in objectives if not machine or o.get("machine") == machine}
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
+    if aid == "booster_bell_1":
+        return ROUTINE + ("bell_ride_test" if "service_crane" in machines else "bell_table_test")
     if aid in ("booster_ring_1", "booster_ring_2"):
         return ROUTINE + ("chamber_carry_test chamber_catch_test" if index == 0 else "chamber_ride_test chamber_wedge_test")
     if aid in ("booster_pump_1", "booster_pump_2"):

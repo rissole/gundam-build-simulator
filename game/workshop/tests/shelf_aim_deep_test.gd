@@ -1,6 +1,6 @@
 extends "res://tests/shelf_aim_test.gd"
 ## The other half of shelf_aim_test's looks at the middle of every stocked shelf: the hips', the
-## limbs', the core shell's, the legs' and the booster engines' sections.
+## limbs', the core shell's, the legs', the booster engines' and the bells' sections.
 
 func run() -> void:
 	setup()

@@ -3,7 +3,7 @@ extends "res://tests/parts_hall_test.gd"
 ## 28 looks at its middle from near, far and aside, those that see the part take that part.
 ## shelf_aim_deep_test looks at the other sections' middles, beside this one.
 
-const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
+const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines","booster_bells"]
 ## Their own tests take every piece there: chest_storage_test, chest_racks_test, frame_beams_test.
 const ELSEWHERE = ["orientation","chest","cockpit","chest_racks","engine_hand_rack","fasteners"]
 ## Of the looks in reach that see a part, how many take it, and how many looks may take a part
@@ -78,6 +78,22 @@ func met(near: Array, bin: Node3D, centre: Vector3) -> String:
 		if surfaces.mesh_hit(steel[0],steel[1],eye,way)<nearest:return "divider"
 	return found
 
+## The bell sleeves, plates and seals are hollow. Use the centre of a
+## triangle on the upper rim so the sample rays hit material.
+func rim_point(prop: MeshInstance3D) -> Vector3:
+	var box: AABB = prop.global_transform*prop.mesh.get_aabb()
+	var top := box.get_center()+Vector3.UP*box.size.y*.5
+	var faces := prop.global_transform*prop.mesh.get_faces()
+	var best := INF
+	var point := Vector3.ZERO
+	for i in range(0,faces.size(),3):
+		var middle := (faces[i]+faces[i+1]+faces[i+2])/3.0
+		var distance := top.distance_squared_to(middle)
+		if distance<best:
+			best = distance
+			point = middle
+	return point
+
 func shelf_aim(sections: Array) -> Dictionary:
 	var totals := {}
 	var stocked: Array = game.storage.shelf_kinds.filter(func(kind):return game.bins[kind].get_meta("section")!="orientation" and game.model.count_at(kind,"bin")>0)
@@ -92,7 +108,7 @@ func shelf_aim(sections: Array) -> Dictionary:
 		# Looks that see the part, those that take it, those that take a part they don't see.
 		var count: Array = totals.get_or_add(section,[0,0,0])
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
-		var centre := (prop.global_transform*prop.mesh.get_aabb()).get_center()
+		var centre := rim_point(prop) if section=="booster_bells" else (prop.global_transform*prop.mesh.get_aabb()).get_center()
 		var card: Vector3 = game.storage.aim_point(bin)
 		for distance in [.8,1.2,1.6,2.0]:
 			for side in [-1.2,-.8,-.4,0,.4,.8,1.2]:

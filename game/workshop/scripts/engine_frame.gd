@@ -10,7 +10,7 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
 const LoomClips = preload("res://scripts/loom_clips.gd")
-const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
+const LABELS := {"eyes":"Press in the catch eyes","plate_pin":"Tap in the dowel","fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012

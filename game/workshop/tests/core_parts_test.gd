@@ -83,6 +83,7 @@ func models() -> void:
 			# The engine's are matched to its models' own copies, but for the hardware and the halves turned round.
 			if record.model in ["hardware","rest_hardware","turned","chest_hardware","thruster-unit","boosters_thrust_hardware"] or (path in [Core.CHEST,Core.REST] and record.node != uid):continue
 			if path == Core.THRUST and record.model in ["boosters","engine_hardware"]:continue # its own stock screws
+			if path == Core.BELL and record.model in ["boosters","boosters_bell_hardware"]:continue # one mesh at many seats
 			# The main screen's model stands on its bench, its seat is on the cockpit's door.
 			if path == Core.CHEST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.

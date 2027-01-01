@@ -23,6 +23,27 @@ class LayoutCheck(unittest.TestCase):
     def test_generated_layout_passes_the_zone_check(self):
         workshop_zones.audit(quiet=True)
 
+    def test_bell_skid_and_platform(self):
+        layout, hip_data = workshop_zones.load()
+        workshop = layout["workshop"]
+        drawn = json.loads((workshop_zones.ASSETS / "boosters/rest/booster-rest.json").read_text())["parts"]
+        solids = {s["id"]: s for s in workshop["solids"]}
+        for task, kind in [("bell_neck_1", "bp-251"), ("bell_upper_1", "bp-256")]:
+            lift = layout["crane"]["tasks"][task]
+            pad, = lift["level_contact"]["rests"]
+            lo, hi = workshop_zones.world_box(solids[pad], workshop["groups"])
+            shape, = drawn[kind]["collision_shapes"]
+            x, y, z = lift["source_pose"]["position"]
+            self.assertEqual(lift["source_pose"]["rotation_degrees"], [180, 0, 0])
+            self.assertAlmostEqual(y-shape["position"][1]-shape["size"][1]/2, hi[1], places=4)
+            for axis in [0, 2]:
+                centre = (x if axis == 0 else z)
+                self.assertGreaterEqual(min(centre-lo[axis], hi[axis]-centre), shape["size"][axis]/2)
+        # Reserve a working position on the west of the finished bell for b7.
+        platform = workshop_zones.rect(6.10, 2., *workshop["mobile_platform"]["size"])
+        for unit in workshop_zones.units(layout, hip_data).values():
+            self.assertGreater(min(workshop_zones.gap(platform, q) for q in unit.rects), .05, unit.id)
+
     def test_a_new_violation_fails(self):
         layout, hip_data = workshop_zones.load()
         # A crate dropped in the middle of the hall's front aisle.
@@ -65,8 +86,8 @@ class DeepAisles(unittest.TestCase):
         # Each deep aisle is shelved along both sides and across its end.
         for room in hall["deep"]:
             front = next(s for s in hall["sections"] if s["id"] == room["aisle"])
-            # Aisle 8 has no shallow half. One pitch clears the opening.
-            offset = blockout.COL if room["aisle"] == "booster_engines" else 0
+            # The standalone aisles have no shallow half. One pitch clears the opening.
+            offset = blockout.COL if "corner_posts" in room else 0
             start = round(blockout.WALL_Z + blockout.UNIT - offset, 3)
             if offset:
                 # The two blind corners of the freestanding aisle are
@@ -94,7 +115,7 @@ class DeepAisles(unittest.TestCase):
         data = self.build(self.every_aisle())
         self.check(data)
         rooms = sorted(data["parts_hall"]["deep"], key=lambda r: r["x0"])
-        self.assertEqual([r["walls"] for r in rooms], [["west"], [], [], [], [], ["east"], ["west", "east"]])
+        self.assertEqual([r["walls"] for r in rooms], [["west"], [], [], [], [], ["east"], ["west"], ["east"]])
         stocked = lambda d: {f: (c["x0"], c["z0"]) for c in d["parts_hall"]["columns"] for f in c["families"] if f}
         today, then = stocked(self.build(blockout.DEEP_AISLES)), stocked(data)
         self.assertEqual(set(today), set(then))

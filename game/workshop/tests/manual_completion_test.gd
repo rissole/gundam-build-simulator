@@ -340,6 +340,8 @@ func run() -> void:
 	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.booster_engine_2.location="support:engine_cart_2"
+	game.model.assemblies.booster_bell_1.location="support:bell_table_1"
+	machine(preload("res://scripts/bell_table.gd"),"bell_table")
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking

@@ -43,7 +43,7 @@ FITTED_SEALS = {
     ("pump", "OR-218@return"): "OR-218__return",
     ("chamber", "OR-327@cover"): "OR-327__cover",
 }
-INSERTION_NODES = {("pump", "R-62"): "R-62__squeezed", ("chamber", "OR-410"): "OR-410__turn"}
+INSERTION_NODES = {("bell", "R-16"): "R-16__spread", ("pump", "R-62"): "R-62__squeezed", ("chamber", "OR-410"): "OR-410__turn"}
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "crane": "equipment"}
 PIN = "P-03025"
 

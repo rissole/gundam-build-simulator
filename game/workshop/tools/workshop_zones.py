@@ -218,6 +218,7 @@ SOLID_UNITS = [
     ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
     ("chamber_", "chamber_bed", "module"),
+    ("bell_", "bell_rack", "assembly_stores"),
     ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
     ("backpack_store", "backpack_store", "assembly_stores"),
@@ -262,8 +263,13 @@ def units(layout, hip):
             out[uid] = Unit(uid, zone, title)
         return out[uid]
 
+    import bell_storage
     import chest_intake
     import chest_racks
+    x, y, z = bell_storage.TURN
+    # Reserve the finished nozzle's swept width, including shield studs,
+    # around the 1.2 m table (design/torso/backpack/parts/bell.py).
+    unit("bell_table", "module").add(rect(x, z, 1.724, 1.724), y+1.751)
     unit("intake_stand", "module").add(chest_intake.BED, 1.6)
     for uid, bounds in chest_racks.footprints().items():
         unit(uid, chest_racks.ZONE.get(uid, "assembly_stores")).add(tuple(bounds), 2.2)

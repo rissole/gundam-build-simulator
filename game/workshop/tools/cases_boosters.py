@@ -1,4 +1,7 @@
 ROUTINE = (
+    'bell_fittings_test',
+    'bell_table_test',
+    'bell_ride_test',
     'engine_star_test',
     'engine_swap_test',
     'frame_pump_test',
@@ -65,6 +68,9 @@ ROUTINE = (
 )
 
 STAGED = {
+    'bell_fittings_test': 'booster_bell',
+    'bell_table_test': 'booster_bell',
+    'bell_ride_test': 'booster_bell',
     'engine_star_test': 'booster_axles_second',
     'engine_swap_test': 'booster_covers',
     'crane_ride_crown_test': 'head_sensors',
@@ -112,6 +118,7 @@ STAGED = {
 }
 
 CUE_WALKS = {
+    'cue_booster_bell': 'booster_bell',
     'cue_booster_covers_second': 'booster_covers_second',
     'cue_booster_base_second': 'booster_base_second',
     'cue_booster_engine_pump_second': 'booster_engine_pump_second',

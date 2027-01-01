@@ -152,6 +152,8 @@
       "base_2",
       "service_2",
       "joined_2",
+      "bell_neck_1",
+      "bell_upper_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -4120,6 +4122,52 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "bell_neck_1": {
+          "side": [
+            0,
+            0,
+            -1
+          ],
+          "offset": 1.85,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "bell_upper_1": {
+          "side": [
+            0,
+            0,
+            -1
+          ],
+          "offset": 1.85,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -4510,6 +4558,19 @@
         "title": "Service bed",
         "supports": [
           "service_bed"
+        ]
+      },
+      "bell_rack": {
+        "title": "Bell rings",
+        "supports": [
+          "bell_neck_rack_1",
+          "bell_upper_rack_1"
+        ]
+      },
+      "bell_table_1": {
+        "title": "Bell turntable",
+        "supports": [
+          "bell_table_1"
         ]
       }
     },
@@ -25009,6 +25070,331 @@
             18.5
           ]
         ]
+      },
+      "bell_neck_1": {
+        "payload": "assembly",
+        "title": "Neck ring",
+        "load_uid": "booster_bell_1",
+        "slot": "",
+        "receiver_support": "bell_table_1",
+        "secured": {
+          "milestone": ""
+        },
+        "owner": "booster_bell_1",
+        "source_support": "bell_neck_rack_1",
+        "support": "crane_rigging",
+        "source_equipment": "bell_rack",
+        "receiver_equipment": "bell_table",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_points": {
+          "land_1": [
+            -0.308299,
+            -0.19,
+            0.308299
+          ],
+          "land_2": [
+            -0.308299,
+            -0.19,
+            -0.308299
+          ],
+          "land_3": [
+            0.308299,
+            -0.19,
+            0.308299
+          ],
+          "land_4": [
+            0.308299,
+            -0.19,
+            -0.308299
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.308299,
+            0,
+            -0.308299
+          ],
+          [
+            -0.308299,
+            0,
+            0.308299
+          ],
+          [
+            0.308299,
+            0,
+            -0.308299
+          ],
+          [
+            0.308299,
+            0,
+            0.308299
+          ]
+        ],
+        "rig_clearance": 2.6,
+        "sweep_rig": true,
+        "level_contact": {
+          "lift": 0.06,
+          "seat": 0.15,
+          "rests": [
+            "bell_pad_251"
+          ]
+        },
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "source_pose": {
+          "position": [
+            -11.1,
+            0.5,
+            37.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            7.87,
+            0.265,
+            2.1
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -11.1,
+            0.5,
+            37.5
+          ],
+          [
+            -11.1,
+            1.25,
+            37.5
+          ],
+          [
+            -11.1,
+            10.0,
+            37.5
+          ],
+          [
+            -11.1,
+            10.0,
+            2.1
+          ],
+          [
+            7.87,
+            10.0,
+            2.1
+          ],
+          [
+            7.87,
+            0.965,
+            2.1
+          ],
+          [
+            7.87,
+            0.465,
+            2.1
+          ],
+          [
+            7.87,
+            0.265,
+            2.1
+          ]
+        ]
+      },
+      "bell_upper_1": {
+        "payload": "part",
+        "title": "Upper ring",
+        "load_uid": "BP-256__001",
+        "slot": "BP-256__001",
+        "receiver_place": "bell_table_1",
+        "secured": {
+          "milestone": "bolted",
+          "after": "sealed"
+        },
+        "owner": "booster_bell_1",
+        "source_support": "bell_upper_rack_1",
+        "support": "crane_rigging",
+        "source_equipment": "bell_rack",
+        "receiver_equipment": "bell_table",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "magnetic_points": {
+          "land_1": [
+            -0.389262,
+            -0.0538,
+            0.389262
+          ],
+          "land_2": [
+            -0.389262,
+            -0.0538,
+            -0.389262
+          ],
+          "land_3": [
+            0.389262,
+            -0.0538,
+            0.389262
+          ],
+          "land_4": [
+            0.389262,
+            -0.0538,
+            -0.389262
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.389262,
+            0,
+            -0.389262
+          ],
+          [
+            -0.389262,
+            0,
+            0.389262
+          ],
+          [
+            0.389262,
+            0,
+            -0.389262
+          ],
+          [
+            0.389262,
+            0,
+            0.389262
+          ]
+        ],
+        "rig_clearance": 2.6,
+        "sweep_rig": true,
+        "level_contact": {
+          "lift": 0.06,
+          "seat": 0.15,
+          "rests": [
+            "bell_pad_256"
+          ]
+        },
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "source_pose": {
+          "position": [
+            -9.82,
+            0.3637,
+            37.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            7.87,
+            0.4812,
+            2.1
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -9.82,
+            0.3637,
+            37.5
+          ],
+          [
+            -9.82,
+            1.1137,
+            37.5
+          ],
+          [
+            -9.82,
+            10.0,
+            37.5
+          ],
+          [
+            -9.82,
+            10.0,
+            2.1
+          ],
+          [
+            7.87,
+            10.0,
+            2.1
+          ],
+          [
+            7.87,
+            1.1812,
+            2.1
+          ],
+          [
+            7.87,
+            0.6812,
+            2.1
+          ],
+          [
+            7.87,
+            0.4812,
+            2.1
+          ]
+        ]
       }
     },
     "aside": [
@@ -26979,6 +27365,20 @@
           "z1": -9.05,
           "cx": 18.275,
           "sign_z": -8.63
+        },
+        {
+          "id": "booster_bells",
+          "n": 9,
+          "title": "Bells",
+          "codes": "BP",
+          "colour": "#cf7f7a",
+          "width": 2.85,
+          "x0": 20.9,
+          "x1": 23.75,
+          "z0": -21.05,
+          "z1": -9.05,
+          "cx": 22.325,
+          "sign_z": -8.63
         }
       ],
       "units": [
@@ -27209,6 +27609,30 @@
           "id": "booster_engines_back",
           "x0": 16.85,
           "x1": 19.7,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
+        },
+        {
+          "id": "booster_bells_west",
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -21.05,
+          "z1": -9.05,
+          "spine": "x0"
+        },
+        {
+          "id": "booster_bells_east",
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -21.05,
+          "z1": -9.05,
+          "spine": "x1"
+        },
+        {
+          "id": "booster_bells_back",
+          "x0": 20.9,
+          "x1": 23.75,
           "z0": -21.65,
           "z1": -21.05,
           "spine": "z0"
@@ -32146,8 +32570,7 @@
           "z0": -9.85,
           "z1": -9.05,
           "facing": "east",
-          "left_end": true,
-          "covered_end": true
+          "left_end": true
         },
         {
           "section": "booster_engines",
@@ -32646,6 +33069,301 @@
           ],
           "x0": 17.875,
           "x1": 19.475,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            "BP-252",
+            "BP-253",
+            "BP-254",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "east",
+          "covered_end": true,
+          "left_end": true
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "P",
+          "label": null,
+          "families": [
+            "BP-255"
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -11.45,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "P",
+          "label": null,
+          "families": [
+            "OR-898"
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -13.05,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "P",
+          "label": null,
+          "families": [
+            "OR-884"
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -14.65,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "east"
+        },
+        {
+          "section": "booster_bells",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 20.3,
+          "x1": 20.9,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "east",
+          "right_end": true
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "P",
+          "label": null,
+          "families": [
+            "OR-1050"
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -10.65,
+          "z1": -9.05,
+          "facing": "west",
+          "right_end": true
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "P",
+          "label": null,
+          "families": [
+            "BP-257"
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -12.25,
+          "z1": -10.65,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "P",
+          "label": null,
+          "families": [
+            "BP-258"
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -13.85,
+          "z1": -12.25,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "P",
+          "label": null,
+          "families": [
+            "BP-261"
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -15.45,
+          "z1": -13.85,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -17.05,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "booster_bells",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 23.75,
+          "x1": 24.35,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "west",
+          "left_end": true
+        },
+        {
+          "section": "booster_bells",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": 21.125,
+          "x1": 22.725,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
+        },
+        {
+          "section": "booster_bells",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 22.725,
+          "x1": 23.525,
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
@@ -33308,6 +34026,41 @@
           -120.281
         ],
         "BP-161": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-255": [
+          -90,
+          0,
+          0
+        ],
+        "OR-898": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "OR-884": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "OR-1050": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-257": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-258": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-261": [
           -84.0,
           180.0,
           180.0
@@ -35645,7 +36398,18 @@
           "roof": 3.4,
           "corner_posts": 0.6,
           "walls": [
-            "west",
+            "west"
+          ]
+        },
+        {
+          "aisle": "booster_bells",
+          "x0": 20.3,
+          "x1": 24.35,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "corner_posts": 0.6,
+          "walls": [
             "east"
           ]
         }
@@ -36141,6 +36905,30 @@
           0.2578,
           -0.0798
         ],
+        "OR-898": [
+          0.5894,
+          -0.0186
+        ],
+        "OR-884": [
+          0.5829,
+          -0.0184
+        ],
+        "OR-1050": [
+          0.6912,
+          -0.0212
+        ],
+        "BP-257": [
+          0.716,
+          -0.0289
+        ],
+        "BP-258": [
+          0.7211,
+          -0.0219
+        ],
+        "BP-261": [
+          0.622,
+          -0.0181
+        ],
         "PV-207": [
           0.7645,
           -0.0567
@@ -36167,7 +36955,8 @@
           "core_shell",
           "legs",
           "chest",
-          "booster_engines"
+          "booster_engines",
+          "booster_bells"
         ],
         "drawers": {
           "m": [
@@ -47066,15 +47855,15 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_7",
+        "id": "wall_z-9_8",
         "parent": "",
         "position": [
-          23.075000000000003,
+          25.1,
           12.5,
           -9.0
         ],
         "size": [
-          5.550000000000001,
+          1.5,
           25,
           0.3000000000000007
         ],
@@ -47517,12 +48306,12 @@
         "id": "floor_booster_engines",
         "parent": "",
         "position": [
-          18.275,
+          18.12475,
           -0.15,
           -15.475
         ],
         "size": [
-          4.650000000000002,
+          4.349500000000003,
           0.3,
           12.95
         ],
@@ -47534,22 +48323,6 @@
         "parent": "",
         "position": [
           16.1,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.3000000000000007,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
-        "solid": true
-      },
-      {
-        "id": "wall_booster_engines_east",
-        "parent": "",
-        "position": [
-          20.450000000000003,
           1.8,
           -15.55
         ],
@@ -47582,6 +48355,86 @@
         "parent": "",
         "position": [
           18.275,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.049000000000003,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "wall_z-9_over_booster_bells",
+        "parent": "",
+        "position": [
+          22.325000000000003,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.049000000000003,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_booster_bells",
+        "parent": "",
+        "position": [
+          22.475250000000003,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.349500000000003,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_booster_bells_east",
+        "parent": "",
+        "position": [
+          24.5,
+          1.8,
+          -15.55
+        ],
+        "size": [
+          0.3000000000000007,
+          3.6,
+          12.799999999999999
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "wall_booster_bells_back",
+        "parent": "",
+        "position": [
+          22.325000000000003,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.049000000000003,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_booster_bells",
+        "parent": "",
+        "position": [
+          22.325000000000003,
           3.5,
           -15.399999999999999
         ],
@@ -49855,6 +50708,102 @@
         "material": "yellow",
         "solid": true,
         "hidden": true
+      },
+      {
+        "id": "bell_web_0",
+        "parent": "",
+        "position": [
+          -12.14,
+          0.115,
+          37.5
+        ],
+        "size": [
+          0.12,
+          0.23,
+          1.44
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "bell_web_1",
+        "parent": "",
+        "position": [
+          -10.5,
+          0.115,
+          37.5
+        ],
+        "size": [
+          0.12,
+          0.23,
+          1.44
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "bell_web_2",
+        "parent": "",
+        "position": [
+          -9.26,
+          0.115,
+          37.5
+        ],
+        "size": [
+          0.12,
+          0.23,
+          1.44
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "bell_skid",
+        "parent": "",
+        "position": [
+          -10.7,
+          0.255,
+          37.5
+        ],
+        "size": [
+          3.0,
+          0.05,
+          1.44
+        ],
+        "material": "steel",
+        "solid": true
+      },
+      {
+        "id": "bell_pad_251",
+        "parent": "",
+        "position": [
+          -11.1,
+          0.295,
+          37.5
+        ],
+        "size": [
+          0.96,
+          0.03,
+          0.96
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "bell_pad_256",
+        "parent": "",
+        "position": [
+          -9.82,
+          0.295,
+          37.5
+        ],
+        "size": [
+          1.16,
+          0.03,
+          1.16
+        ],
+        "material": "dark",
+        "solid": true
       },
       {
         "id": "foot_kit_table",

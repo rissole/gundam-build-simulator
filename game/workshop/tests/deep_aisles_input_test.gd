@@ -7,7 +7,7 @@ extends "res://tests/kit/stage_section.gd"
 ## The part must stay in the hands the whole way: one that catches on a header
 ## falls behind its carry target, then jumps back to it. LG-512 is the longest
 ## hand part, carried upright: deep_aisles_longest_input_test takes it.
-const TRIPS := {"hip_2":"CH-702-R","foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512","head":"CH-130","booster_engines":"BP-108"}
+const TRIPS := {"hip_2":"CH-702-R","foot_1":"FA-105","foot_2":"PC-406","hip_1":"PV-102-R","limbs_torso":"LG-512","head":"CH-130","booster_engines":"BP-108","booster_bells":"BP-257"}
 const LONGEST := "LG-512"
 ## Eyes on the sign over the way out, radians up.
 const UP := .4
@@ -26,10 +26,11 @@ func run() -> void:
 
 ## The aisles this case walks; deep_aisles_longest_input_test has the longest part's.
 func walked() -> Array:
-	var aisles:=TRIPS.keys().filter(func(aisle):return TRIPS[aisle]!=LONGEST)
+	var aisles:=TRIPS.keys().filter(func(aisle):return TRIPS[aisle]!=LONGEST and aisle!="booster_bells")
 	var selected: Array=[]
 	for i in 3:
-		if test_part(["west","middle","east"][i]):selected.append_array(aisles.slice(i*2,i*2+2))
+		if test_part(["west","middle","east"][i]):selected.append_array(aisles.slice(i*aisles.size()/3,(i+1)*aisles.size()/3))
+	if test_part("bells"):selected.append("booster_bells")
 	return selected
 
 func hall_checks(hall: Dictionary) -> void:
@@ -106,6 +107,8 @@ func carry(family: String, way: String, point: Vector3, up: float) -> void:
 func trip(hall: Dictionary, room: Dictionary, family: String) -> void:
 	var x: float=(room.x0+room.x1)/2
 	var front:=Vector3(x,.01,hall.hall.z1+.9 if family==LONGEST else room.z1+2.0);var end:=Vector3(x,.01,room.z0+hall.columns[0].x1-hall.columns[0].x0+1.8)
+	# Carry the wide ring down the passage between the right arm and foot.
+	if room.aisle=="booster_bells":front.x=21.65
 	var kind: String=game.storage.by_family[family]
 	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)
 	expect(point.z<room.z1 and point.z>room.z0,family+" has its place in the new half")

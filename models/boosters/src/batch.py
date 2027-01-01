@@ -1,6 +1,6 @@
 """The boosters' round, plain and small parts, a set at a time and without a modeller, by the chest's shapes (models/chest/src/made.py, outlines.py, small.py, cables.py).
 
-  blender --background --factory-startup --python models/boosters/src/batch.py -- SET [152 ...]      with numbers: check only those, nothing saved
+  blender --background --factory-startup --python models/boosters/src/batch.py -- SET [--no-sheet] [152 ...]      with numbers: check only those, nothing saved
 
 SETS in batch_sets.py: number -> how it is made. Writes models/boosters/boosters_SET.blend and output/boosters_SET.glb and .jpg.
   ''                   the design's own solids, every outward edge broken as far as the check allows
@@ -107,7 +107,11 @@ def shape(r, o):
 
 
 if __name__ == '__main__':
-    sys.stdout.reconfigure(line_buffering=True); NAME, *some = sys.argv[sys.argv.index('--')+1:]; mine = SETS[NAME]; prepare(mine); O.ALL.clear(); C.CABLE.clear()
+    sys.stdout.reconfigure(line_buffering=True)
+    NAME, *some = sys.argv[sys.argv.index('--')+1:]
+    sheet = '--no-sheet' not in some
+    if not sheet: some.remove('--no-sheet')
+    mine = SETS[NAME]; prepare(mine); O.ALL.clear(); C.CABLE.clear()
     for k, how in mine.items():
         if how and how[0] == 'coil': M.COIL['BP-'+k] = how[1:]; LIMIT.setdefault(k, 120*math.ceil(how[2])+260)
         elif how and how[0] == 'cable': C.CABLE[k] = how[1:]; LIMIT.setdefault(k, 1900)
@@ -141,4 +145,4 @@ if __name__ == '__main__':
         ended(bad)
     else:
         for u in M.apart(r): r.bad.append('cables %.1f mm in each other: %s %s at %s' % u)
-        r.finish(small=True, grow={'BP-'+k: GROWN.get(k, .025) for k in mine if k in C.CABLE or k in GROWN})
+        r.finish(small=True, sheet=sheet, grow={'BP-'+k: GROWN.get(k, .025) for k in mine if k in C.CABLE or k in GROWN})

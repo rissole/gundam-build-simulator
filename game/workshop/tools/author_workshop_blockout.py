@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bell_storage  # noqa: E402  bell skid and aisle 9
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
 import thrust_storage  # noqa: E402  its end wall
@@ -472,10 +473,12 @@ def aisle_furniture(hall):
         axis = "x" if facing == "south" else "z"
         run.sort(key=lambda c: c[axis+"0"], reverse=facing == "east")
         run[0]["left_end"] = run[-1]["right_end"] = True
-        if facing == "west" and run[-1]["section"] != "foot_1":
-            run[-1]["paired_end"] = True
-        if facing == "east" and run[0]["section"] != "head":
-            run[0]["covered_end"] = True
+        # Only pairs of runs sharing an end take the wide end panel.
+        if facing == "west":
+            end = run[-1]
+            for other in runs.get((end["x1"], "east"), []):
+                if other["z1"] == end["z1"]:
+                    end["paired_end"] = other["covered_end"] = True
         if facing == "south":
             aisle = next(a for a in hall["sections"] if a["id"] == run[0]["section"])
             run[0]["return_left"] = round(run[0]["x0"]-aisle["x0"], 3)
@@ -585,6 +588,11 @@ def parts_hall():
     out["sections"].append(section)
     out["units"].extend(units)
     out["columns"].extend(bins)
+    room, section, units, bins = deep_half(bell_storage.AISLE, bell_storage.RUN, [], bell_storage.STOCK, standalone=True)
+    out["deep"].append(room)
+    out["sections"].append(section)
+    out["units"].extend(units)
+    out["columns"].extend(bins)
     tray = next(c for c in out["columns"] if c["section"] == "cockpit" and c["face"] == "east" and c["z1"] == -9.85)
     assert tray["type"] == "L" and not any(tray["families"])
     tray["receives"] = "pedal_plate"
@@ -645,6 +653,7 @@ def parts_hall():
     shelved.update(chamber_storage.shelved(rings))
     shelved["BP-151"] = chamber_storage.ring_shelf(rings)
     shelved.update(thrust_storage.shelved(json.loads((ASSETS / "boosters/thrust.json").read_text())))
+    shelved.update(bell_storage.shelved(json.loads((ASSETS / "boosters/bell.json").read_text())))
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
@@ -1217,6 +1226,7 @@ def contract():
     # The leg rig's table, bogie, portal, headstock, galleries and towers are
     # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
     chamber_storage.bed(data, box)
+    bell_storage.rack(box)
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig(data)
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
@@ -2752,6 +2762,8 @@ def delivery_inputs(layout, data):
     chamber_crane.crane_tasks(layout,data,park)
     import engine_crane
     engine_crane.crane_tasks(layout,park)
+    import bell_crane
+    bell_crane.crane_tasks(layout,park)
     chest_base_tasks(layout,data,park)
     import chest_on_waist
     chest_on_waist.flight(layout["crane"], robot, data["crane"]["console"], park)

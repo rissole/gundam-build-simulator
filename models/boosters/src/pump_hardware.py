@@ -110,10 +110,12 @@ def ring(squeezed):
     # Draw the open spring as a strip of constant neutral length rolled
     # around two radii. The installation state passes through the 62 mm
     # bore. Both bored tips move towards one another during this stroke.
-    p = Part('R-62' + ('__squeezed' if squeezed else ''), 'K.Chrome')
-    radius = 27.95 if squeezed else 31.15
-    half, height = 2.65, 1.4
-    span = 31.15 * math.radians(320)
+    circlip('R-62' + ('__squeezed' if squeezed else ''), 27.95 if squeezed else 31.15,
+            2.65, 1.4, 31.15 * math.radians(320), 1)
+
+
+def circlip(name, radius, half, height, span, hole_radius):
+    p = Part(name, 'K.Chrome')
     start = (math.tau - span/radius) / 2
 
     def point(s, y, z):
@@ -130,13 +132,13 @@ def ring(squeezed):
 
     for side in (1, -1):
         centre = half if side == 1 else span-half
-        # Eight sectors from the 2 mm plier hole out to the strip edges.
+        # Eight sectors from the plier hole out to the strip edges.
         border, hole = [], []
         for i in range(8):
             s, y = math.cos(i*math.pi/4), math.sin(i*math.pi/4)
             k = half/max(abs(s),abs(y))
             border.append((centre+k*s, k*y))
-            hole.append((centre+s, y))
+            hole.append((centre+s*hole_radius, y*hole_radius))
         for i in range(8):
             for z in (0, height):
                 p.face(point(*border[i-1],z), point(*border[i],z),
@@ -163,7 +165,11 @@ def main():
     seal('OR-218', 106.1, 109.3, 2.5, 48, 48)
     # BP-124's actual underside is at −621.8 mm, 0.2 above the datum.
     seal('OR-218__return', 106.1, 109.3, 2.7, 48, 48, stock=2.5)
-    path = str((ROOT / (NAME+'.blend')).resolve())
+    export_stock(NAME)
+
+
+def export_stock(name):
+    path = str((ROOT / (name+'.blend')).resolve())
     # The appended kit starts at //textures. Resolve it relative to
     # this model before the first save and check the packed source.
     for image in bpy.data.images:
@@ -175,7 +181,7 @@ def main():
     save(path)
     sys.argv = ['blender', '--', path]
     runpy.run_path('models/tools/blend_clean.py')
-    bpy.ops.export_scene.gltf(filepath=str((ROOT/'output'/(NAME+'.glb')).resolve()),
+    bpy.ops.export_scene.gltf(filepath=str((ROOT/'output'/(name+'.glb')).resolve()),
                               export_format='GLB', export_extras=True, export_image_format='NONE')
 
 

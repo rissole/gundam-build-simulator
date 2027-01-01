@@ -1011,6 +1011,13 @@
       "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
     },
     {
+      "id": "booster_bell",
+      "title": "Booster bell",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the neck and upper ring of the first bell on the turntable."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

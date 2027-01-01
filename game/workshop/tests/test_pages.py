@@ -57,6 +57,43 @@ class PageContracts(unittest.TestCase):
             self.assertEqual(len(stroke["axis"]), 3, name)
             self.assertTrue(all(component in (-1, 0, 1) for component in stroke["axis"]), name)
 
+    def test_bell_stock_and_order(self):
+        registry = self.source.json("assets/boosters/rest/booster-rest.json")
+        bell = self.source.json("assets/boosters/bell.json")
+        for unit, parent in enumerate(bell["parents"], 1):
+            owner = parent["id"]
+            assembly = self.content.definitions["assemblies"][owner]
+            root, slots = assembly["root_slot"], assembly["slots"]
+            pages = [p for p in registry["order"] if p["sub"] == "bell" and p["unit"] == unit]
+            # Stock is always a whole prefix of the design, even when one
+            # design page has separate crane and assembly steps in the manual.
+            planned = []
+            for page in pages:
+                planned.extend(page["slots"])
+                if len(planned) >= len(slots):
+                    break
+            self.assertCountEqual(planned, list(slots))
+            self.assertEqual(root, parent["base"])
+            seen = [root]
+            for page in assembly["manual"]:
+                fired = []
+                for step in page["objectives"]:
+                    if step["op"] in ("fit", "seat"):
+                        fired.extend(step.get("slots", [step.get("slot")]))
+                self.assertCountEqual(fired, page["slots"], page["title"])
+                for sid in fired:
+                    self.assertLessEqual(set(slots[sid]["requires"]), set(seen), sid)
+                    seen.append(sid)
+            self.assertCountEqual(seen, planned)
+            for sid in planned:
+                self.assertEqual(slots[sid]["pose_source"], sid)
+                model = registry["sources"][sid]
+                self.assertEqual(slots[sid]["accepts"], model["family"].lower())
+                for field in ("node", "position", "quaternion"):
+                    self.assertEqual(bell["sources"][sid][field], model[field], sid)
+        self.assertCountEqual([item["instance_id"] for item in bell["items"]],
+                              [sid for build in bell["assemblies"].values() for sid in build["slots"]])
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)

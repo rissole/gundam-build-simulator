@@ -1,0 +1,170 @@
+"""Nozzle bell on the turntable, b1 and b2. Run after author_booster_parts.py."""
+import argparse
+from collections import defaultdict
+import json
+import math
+import sys
+
+sys.dont_write_bytecode = True
+import bell_crane as crane
+from author_chamber import vec
+from author_pump import ROOT, HERE, ASSETS, OUT, text
+from author_thrust import chapter, screw_stars
+from glb_io import refinish, subset
+
+STAGE, TITLE = "booster_bell", "Booster bell"
+# The assembled meshing still uses each seat's pose_source. The pocket is shared.
+SHARED = {"h-12035", "d-08020", "r-16"}
+BRIGHT = {"BP-251": {"K.Steel": "K.Machined"}, "BP-256": {"K.Frame": "K.Cast"}}
+# Axial limits, inner and outer radii. Leave the mouth open all the way through.
+WALLS = {
+    "BP-251": [(-.160, -.125, .408, .455), (-.125, .206, .4395, .455), (.206, .220, .40, .455)],
+    "BP-255": [(-.210, .2045, .401, .405), (-.160, -.1568, .405, .418)],
+    "BP-256": [(-.176, -.160, .407, .466), (-.160, -.1325, .4565, .466),
+               (-.150, -.1325, .466, .556), (-.240, -.150, .545, .556),
+               (-.2165, -.203, .520, .545), (-.2165, -.176, .4378, .447)],
+    "BP-257": [(-.2345, -.2165, .4378, .5445)], "BP-258": [(-.2385, -.2347, .532, .5494)],
+    "BP-261": [(-.2359, -.2345, .450, .4738)], "OR-898": [(-.160, -.156, .445, .449)],
+    "OR-884": [(-.2165, -.2126, .4402, .4440)], "OR-1050": [(-.2165, -.2126, .5225, .5265)]}
+
+
+def collision(s):
+    x, y, z = s["position"]
+    return [dict(type="ring", position=vec([-x, (a+b)/2-y, -z]), height=round(b-a, 7), bore=r, radius=outer)
+            for a, b, r, outer in WALLS[s["family"]]]
+
+
+def trip(uid):
+    task = crane.TASK[uid]
+    done = dict(machine="service_crane", task=task, phase="released")
+    def ride(cmd):
+        return dict(op="operate", machine="service_crane", command="ride_"+cmd, task=task, completed_by=done)
+    seat = ride("land") if uid == crane.NECK else dict(op="seat", slot=uid, task=task, completed_by=done,
+                                                      via=dict(machine="service_crane", command="ride_seat"))
+    seat["requires_state"] = dict(done, phase="arrived")
+    return [ride("call"), ride("pickup"), ride("engage"), ride("carry"), seat, ride("release")]
+
+
+def build(doc, first, second, chest):
+    source = doc["sources"]
+    slots, manual, groups = {}, [], defaultdict(list)
+    for uid in first+second:
+        kind = source[uid]["family"].lower()
+        groups[kind].append(uid)
+        part = (chest if kind in SHARED else doc["parts"])[kind]
+        slots[uid] = dict(accepts=kind, label=part["title"], pose_source=uid, requires=[])
+        if source[uid]["family"] in WALLS:
+            slots[uid]["collision_shapes"] = collision(source[uid])
+    root, sleeve = first[0], first[-1]
+    eyes, pins, rollers, rings = [groups[k] for k in ("bp-252", "bp-253", "bp-254", "r-16")]
+    seal, upper, *screws, inner, outer, plate, dowel, lock, top = second
+    assert (root, upper) == (crane.NECK, crane.UPPER)
+
+    def radial(uid):
+        x, _, z = source[uid]["position"]
+        length = math.hypot(x, z)
+        return vec([x/length, 0, z/length])
+
+    for eye, pin, roller, ring in zip(eyes, pins, rollers, rings):
+        slots[eye].update(requires=[root], render="separate", sight_depth=.03)
+        slots[pin].update(requires=[root], target_offset=[-.027, 0, 0], sight_depth=.03)
+        slots[roller].update(requires=[pin], target_offset=[.01, -.012, 0], sight_depth=.03)
+        slots[ring].update(requires=[roller], render="separate", sight_depth=.03, spring_travel=[0, .032, 0])
+    slots[sleeve].update(requires=eyes+rings)
+    slots[seal].update(requires=[sleeve])
+    slots[upper].update(requires=[seal], support_required=True, source_supports=["crane_rigging"])
+    for uid in screws:
+        slots[uid].update(requires=[upper], sight_depth=.03)
+    for uid in (inner, outer):
+        slots[uid].update(requires=screws)
+    slots[plate].update(requires=[inner, outer])
+    slots[dowel].update(requires=[plate], render="separate", sight_depth=.03)
+    slots[lock].update(requires=[dowel], render="separate", spring_travel=[0, -.05, 0], spring_scale=.99)
+    slots[top].update(requires=[lock])
+    # Target the rim of every annulus, including each seal, never empty space.
+    for uid, radius in ((sleeve, .403), (seal, .447), (inner, .442), (outer, .5245), (plate, .50), (lock, .54), (top, .463)):
+        # The sleeve runs down inside the entire neck. Its only exposed surface is the mouth.
+        height = round(-.21-source[uid]["position"][1], 6) if uid == sleeve else 0
+        slots[uid].update(target_offset=[radius, height, 0], sight_depth=.03)
+    moves = dict(eyes=dict(how="push", pieces=eyes, name="Catch eye", verb="Press", far=.012,
+                           rim=.012, near=.035, outs={uid: radial(uid) for uid in eyes}),
+                 plate_pin=dict(how="tap", pieces=[dowel], name="Dowel", out=[0, -1, 0], far=.012, grip=[0, 0, 0]))
+    def fit(ids):
+        return dict(op="fit", slots=ids)
+    def move(key):
+        return dict(op="operate", machine="engine_frame", command=key, completed_by=dict(machine="engine_frame", owner="@self", turned=key))
+    def add(title, goal, ids, actions, context, offsets, **kwargs):
+        shown = ids or [root]
+        view = dict(title=title, sources=shown, context=context, offsets=offsets, direction=[.6, -1, -.7], up=[0, -1, 0], context_padding=.04)
+        manual.append(dict(title=title, goal=goal, slots=ids, view="components", objectives=actions, diagram_views=[view], **kwargs))
+    add("Neck ring", "Take the crane and lower the neck ring onto the turntable.", [], trip(root), [], {},
+        machine_scope=dict(service_crane=dict(task=crane.TASK[root])), completed_by=trip(root)[-1]["completed_by"])
+    spread = {uid: vec(far*x for x in radial(uid)) for pieces, far in ((eyes, .11), (pins, -.12), (rollers, .10), (rings, .17)) for uid in pieces}
+    add("Rollers", "Press in the four catch eyes. Fit the pins from inside, then the rollers and spring rings. Lower the sleeve.",
+        first[1:], [fit(eyes), move("eyes"), fit(pins), fit(rollers), fit(rings), fit([sleeve])], [root], {**spread, sleeve: [0, -.45, 0]})
+    home = dict(op="operate", machine="bell_table", command="home", hide_when_met=True, completed_by=dict(any=[
+        dict(machine="bell_table", state=dict(home=True)), dict(owner=crane.BELL, slot=upper)]))
+    add("Upper ring", "Lay the seal in the groove. Take the crane and lower the upper ring. Drive all twelve screws.",
+        [seal, upper, *screws], [fit([seal]), home, *trip(upper), fit(screws)], first,
+        {seal: [0, -.10, 0], upper: [0, -.25, 0], **{uid: [0, -.38, 0] for uid in screws}},
+        machine_scope=dict(service_crane=dict(task=crane.TASK[upper])),
+        completed_by=dict(all=[dict(owner=crane.BELL, slot=upper), trip(upper)[-1]["completed_by"]]))
+    end = [inner, outer, plate, dowel, lock, top]
+    add("Tube plate", "Fit both coolant seals and the tube plate. Tap in the dowel, snap the plate ring into place and lay the tube seal.",
+        end, [fit([inner, outer]), fit([plate]), fit([dowel]), move("plate_pin"), fit([lock]), fit([top])], [upper, *screws],
+        {uid: [0, -by, 0] for uid, by in zip(end, (.10, .10, .22, .32, .40, .48))})
+    parent = dict(id=crane.BELL, definition=crane.BELL, label="Booster bell", base=root, location="support:"+crane.RACK[root],
+                  home=crane.position(root, source), home_rotation_degrees=crane.TURNED)
+    doc["parents"] = [parent]
+    doc["assemblies"] = {crane.BELL: dict(
+        title="Booster bell", carry_class="equipment", interaction="components", root_slot=root, frame_source=root, render_groups=True,
+        milestones=dict(sealed=first+[seal], bolted=first+[seal, upper, *screws], plated=first+second),
+        slots=slots, manual=manual, engine=dict(moves=moves))}
+    screw_stars(doc["assemblies"][crane.BELL], {"Upper ring": [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11]})
+
+
+def generate():
+    reg = json.loads((OUT/"rest/booster-rest.json").read_text())
+    pages = [page["slots"] for page in reg["order"] if page["sub"] == "bell" and page["unit"] == 1 and page["page"] in ("b1", "b2")]
+    files, keep = {}, defaultdict(dict)
+    doc = dict(version=1, about="Generated by tools/author_bell.py", table=crane.TURN, models={}, parts={}, sources={}, items=[], builds=[])
+    for uid in sum(pages, []):
+        s = doc["sources"][uid] = reg["sources"][uid]
+        family = s["family"]
+        kind = family.lower()
+        keep[s["model"]][s["node"]] = s["node"]
+        if "insertion_node" in s:
+            node = s["insertion_node"]
+            keep[s["model"]][node] = node
+            doc["sources"][uid+"__insertion"] = dict(s, node=node)
+        if kind not in SHARED:
+            part = doc["parts"][kind] = dict(reg["parts"][kind])
+            if family in WALLS:
+                part["collision_shapes"] = collision(s)
+        location = "support:"+crane.RACK[uid] if uid == crane.UPPER else "bin"
+        doc["items"].append(dict(instance_id=uid, source_id=uid, part_id=family, kind=kind, location=location))
+    for key, wanted in keep.items():
+        path = OUT/(key.replace("boosters_", "").replace("boosters", "fasteners")+".glb")
+        if not path.name.startswith("bell"):
+            path = OUT/("bell_"+path.name)
+        files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
+        doc["models"][key] = "res://"+path.relative_to(HERE.parent).as_posix()
+    build(doc, *pages, json.loads((ASSETS/"chest/chest-parts.json").read_text())["parts"])
+    crane.register(doc)
+    files[OUT/"bell.json"] = text(doc).encode()
+    chapters = ASSETS/"manual-chapters.json"
+    steps = [[crane.BELL, i] for i in range(len(doc["assemblies"][crane.BELL]["manual"]))]
+    files[chapters] = chapter(chapters.read_text(), STAGE, TITLE, "booster_covers_second", steps).encode()
+    return files
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    for path, data in generate().items():
+        if args.check:
+            assert path.exists() and path.read_bytes() == data, path
+        else:
+            path.write_bytes(data)
+    print("BELL", "OK" if args.check else "written")
