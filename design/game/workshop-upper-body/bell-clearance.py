@@ -138,17 +138,42 @@ def separation(polygon, rect):
     return max(sep(u, v) for u, v in axes())
 
 
+TROLLEY = zones.rect(6.10, -2.60, .90, 1.30)
+
+
+def trolley(units):
+    # From the east handle, push west, turn the cart on the spot so the
+    # player faces north, then push into aisle 5. Include walk_cart.gd's
+    # .55 m stand-off and parts_trolley.gd's -.10 m handle offset.
+    home, x, z, end = 8.15, 6.10, -.58, -2.60
+    half, depth, behind, bar, person = .65, .45, 1.20, .10, .26
+    turn = math.hypot(half, depth)
+    hand = math.hypot(behind, bar)
+    # Axis-aligned bounds of each continuous sweep, with the cart empty.
+    cart = [(x-half, home+half, z-depth, z+depth),
+            (x-turn, x+turn, z-turn, z+turn),
+            (x-depth, x+depth, end-half, z+half)]
+    pusher = [(x+behind, home+behind, z-bar, z-bar),
+              (x, x+hand, z-bar, z+behind),
+              (x+bar, x+bar, end+behind, z+behind)]
+    for name, boxes, radius in (("Trolley", cart, 0), ("Pusher", pusher, person)):
+        gap = min((zones.gap(sweep, q)-radius, k)
+                  for k, unit in units.items() for q in unit.rects for sweep in boxes)
+        print(name, gap)
+        assert gap[0] > .01
+
+
 def drive(work, units):
     # Folding the new cradles leaves the original stand in place. Compare
     # the two direct approaches from the south with the old table datum.
-    old = zones.rect(base.TURN[0], base.TURN[2], 1.724, 1.724)
+    old = zones.rect(7.87, 2.10, 1.724, 1.724)
     for name in ("cradle_rack", "heavy_part_rack"):
         d = min(zones.gap(old, r) for r in units[name].rects)
         print("Old table to", name, round(d, 3), "m, cradles folded or up")
     # The trolley rolls clear into the aisle before the turn. Engines on both
     # carts and the raised service bed stay west of the approach from parking.
     obstacles = [(k, q) for k, unit in units.items() if k != "mobile_platform" for q in unit.rects]
-    obstacles += [("trolley", zones.rect(6.1, -2.6, 1.3, .9)),
+    obstacles += [("trolley", TROLLEY),
                   ("service bed and engines", (-1.6, 2.5, 14.9, 21.2))]
     x, _, z = work["mobile_platform"]["parking"]
     cross = 5.84-.63/math.tan(math.radians(12))
@@ -200,7 +225,7 @@ def bank(work, units):
 def carries(doc, units, homes):
     # X east, yaw 0 looks south. Walk with the gripped box centred on the eye.
     blocks = [(key, r) for key, u in units.items() if key != "mobile_platform" for r in u.rects]
-    blocks.append(("trolley", zones.rect(6.1, -2.6, 1.3, .9)))
+    blocks.append(("trolley", TROLLEY))
     for f in [*lip.HANDLING, "BP-276-left"]:
         left = f == "BP-276-left"
         f = f.removesuffix("-left")
@@ -260,6 +285,7 @@ if __name__ == "__main__":
     homes = inventory(doc)
     layout, hip = zones.load()
     units = overlay(layout, hip)
+    trolley(units)
     bank(layout["workshop"], units)
     carries(doc, units, homes)
     drive(layout["workshop"], units)

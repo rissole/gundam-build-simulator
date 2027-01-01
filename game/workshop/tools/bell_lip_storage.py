@@ -1,4 +1,4 @@
-"""Proposed homes for both bells, b7–12. Import only when the new trips are enabled."""
+"""Aisle 9, the six ring pads, platform stops and ridden routes for both bells."""
 
 import bell_storage as base
 import core_storage
@@ -14,12 +14,21 @@ BACK = [("T", ["BP-275"]), ("L", ["BP-274", "BP-276"])]
 RUN = dict(base.RUN, west=WEST, east=EAST, back=BACK)
 STOCK = [f for _, row in WEST+EAST+BACK for f in row if f]
 # Use the same turntable datum for all six crane trips.
-TURN = [7.00, base.TURN[1], base.TURN[2]]
+TURN = base.TURN
 CRADLES = (.06, 4.79, 1.20, 2.98)
 # Floor centre and yaw in degrees. The gate faces the walk from aisle nine.
 STOPS = [(x, .30, 90) for x in (TURN[0], 3.77, 1.08)]
 # Back out of the working stops before picking up a completed bell.
 TURNOVER_PARK = (10.30, .30, 90)
+
+
+def stock(doc):
+    """One home per family from the start, leaving pitches for later builds."""
+    families = {p["family"] for p in doc["parts"].values()}
+    assert set(base.STOCK) | set(PADS[1]) <= families, "missing bell stock"
+    hand = families - PADS[1].keys()
+    assert hand <= set(STOCK), ("no place kept in aisle 9", hand-set(STOCK))
+    return hand
 
 
 def shelved(doc):
@@ -36,8 +45,10 @@ def shelved(doc):
              "BP-275": [-62.377, 174.812, 95.851]}
     for family in ("BP-271", "BP-272"):
         poses[family][1] -= 180
-    out = core_storage.shelved(doc, BACK, {"BP-276"})
-    out.update({family: dict(rotation=rotation, lean=True) for family, rotation in poses.items()})
+    supplied = {p["family"] for p in doc["parts"].values()}
+    out = core_storage.shelved(doc, BACK, {"BP-276"} & supplied)
+    out.update({family: dict(rotation=rotation, lean=True) for family, rotation in poses.items()
+                if family in supplied})
     for family, stands in out.items():
         if stands["lean"]:
             stands["rail"] = leg_engine_storage.bearing(family, stands, doc)
@@ -58,7 +69,7 @@ def rest(family, unit):
 
 
 def rack(box):
-    """Replace base.rack, keeping the names of the two earlier rests."""
+    """Keep both original rests, with a stepped edge for the spine foot rider."""
     for i, (a, b, c, d) in enumerate(PLATES):
         for j, x in enumerate((a+.06, .2, 1.70, b-.06)):
             box(f"bell_web_{i}_{j}", [x, .115, (c+d)/2], [.12, .23, d-c], "dark")
