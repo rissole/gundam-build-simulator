@@ -148,7 +148,7 @@ func saves(what: String) -> void:
 	expect(differs.is_empty() and other.ride.carrying()==ride.carrying() and (not ride.carrying() or other.ride.load_frame.is_equal_approx(ride.load_frame) and other.ride._move(Vector3(0,.1,0)).is_empty()),"and loads the same, a beam on the magnets free to fly on: "+"; ".join(differs).left(300))
 	twin.get_parent().free();DirAccess.remove_absolute(path)
 
-## With the first beam in place, Down on the pendant
+## With the first beam in place, Down pressed on the pendant
 ## says what the lift waits for.
 func stays_put() -> void:
 	ride.controls_ui.shut()
@@ -156,7 +156,8 @@ func stays_put() -> void:
 	var button: Vector3=hoist.pendant.global_transform*hoist.RigKit.at("lift_pendant","Down").origin
 	await driver.stage_aim("in front of the lift's pendant",button,post+(hoist._rest.origin-hoist.boom.position)*Vector3(1,0,1)*2.0)
 	driver.look(button);await frames(3)
-	var said: String=game.hud.target_label.text+" / "+game.hud.target_action_label.text if game.hud.target_panel.visible else ""
-	expect(str(game.target.get("action",""))=="down" and said.contains(FULL),"Down says what it waits for: "+said)
-	driver.key(KEY_E);await frames(20);driver.key(KEY_E,false);await frames(2)
+	expect(str(game.target.get("action",""))=="down" and not game.hud.target_panel.visible,"Down is quiet while the crane brings the beams: "+game.hud.target_label.text)
+	driver.key(KEY_E);await frames(20)
+	expect(game.hud.toast_label.text.contains(FULL),"pressed, it says what it waits for: "+game.hud.toast_label.text)
+	driver.key(KEY_E,false);await frames(2)
 	expect(hoist.height==float(hoist.data.head[1]) and not hoist.moving,"and moves nothing")

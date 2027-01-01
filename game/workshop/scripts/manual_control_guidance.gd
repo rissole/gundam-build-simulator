@@ -163,6 +163,8 @@ func asked_entries() -> Array:
 func uses(entry: Dictionary) -> bool:
 	var equipment: Object = entry.get("controller")
 	if equipment == null or equipment == machine or equipment in _cued:return true
+	# A swap is the aimed build's own offer, whatever machine makes it.
+	if str(entry.get("action","")).begins_with("swap:"):return true
 	for taken in [game.desktop_input.held_control(),game.desktop_input.dragged()]:
 		if taken.get("controller") == equipment:return true
 	# Under way, held up, or with its load in the player's hands: this is the work.
