@@ -45,10 +45,10 @@ def build(stock, frame, homes, rows):
             if run[0] not in homes:
                 objectives.append(dict(op="fit", slots=run))
 
-    def instrument(owner, label):
+    def instrument(owner, label, after):
         root = stock["order"][{"head_eye":22, "head_second":79, "head_range":58}[owner]]["slots"][0]
         slots[root] = dict(assembly=owner, milestone="ready", pose_source=root, label=label,
-                           requires=list(slots)[-1:], page="bridge")
+                           requires=after, page="bridge")
         objectives.append(dict(op="fit", slots=[root]))
         return root
 
@@ -84,12 +84,14 @@ def build(stock, frame, homes, rows):
                 parts([shell,insert])
             plugs = ids[:3]
         elif key == "eyes":
+            # The two look alike on their deck: either may be carried over first.
+            after = list(slots)[-1:]
             for owner, side in (("head_eye","right"), ("head_second","left")):
-                root = instrument(owner, "Camera")
+                root = instrument(owner, "Camera", after)
                 control("drop_"+side, "Lower the camera", root, [0,-1,0], child=owner, part="HD-648")
                 control("lock_"+side, "Turn the camera", root, child=owner, part="HD-648")
         elif key == "finder":
-            finder = instrument("head_range", "Range finder")
+            finder = instrument("head_range", "Range finder", list(slots)[-2:])
             control("pull_mast", "Pull the knob", finder, [1,0,0], child="head_range", part="HD-672")
             control("fold_mast", "Fold the mast", finder, [0,-1,1], child="head_range", part="HD-694")
             control("seat_finder", "Lower the finder", finder, [0,-1,0], child="head_range", part="HD-661")

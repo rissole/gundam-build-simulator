@@ -167,8 +167,8 @@ pages = [
  Page("mounts", "Rubber mounts", "stack, then bolt", "bench", "Set the plate on its rubber mounts.", "Press the plate: it gives and comes back", waits=["pads", "latch"]),
  Page("plug", "Rear plug", "press on", "bench", "Build the rear plug.", "Ten bright pins between two bronze mouths", waits=["pads"]),
  Page("angle", "Cables", "snap", "bench", "Put the plugs on the cables.", "Three black cables side by side, three yellow plugs"),
- Page("eyes", "Eyes on the bridge", "drop in and turn", "bench", "Lock both cameras on the bridge.", "Each camera turns 30 degrees and its yellow pin drops", kind="move", extra=40, waits=["mounts", "angle"]),
- Page("finder", "Range finder on the bridge", "lay down, then bolts", "bench", "Lay the mast down, then screw on the range finder.", "The mast lies flat between the two eyes", extra=30, waits=["mounts", "angle"]),
+ Page("eyes", "Eyes on the bridge", "drop in and turn", "bench", "Lower both eyes onto the bridge and turn them to lock.", "Each camera turns 30 degrees and its yellow pin drops", kind="move", extra=40, waits=["mounts", "angle"]),
+ Page("finder", "Range finder on the bridge", "lay down, then bolts", "bench", "Set the range finder on its pad. Pull the yellow knob, fold the mast down, then drive the four screws.", "The mast lies flat between the two eyes", extra=30, waits=["mounts", "angle"]),
  Page("lift", "Into the rails", "both hands", "stand", "Set the bridge in its rails.", "You let go and it stays, drawn out", kind="move", extra=30, waits=["eyes", "finder", "keepers"]),
  Page("leads", "Three plugs", "plug in", "stand", "Push the three plugs in from below.", "Three clicks; the cables hang in their clips", kind="move", extra=20),
  Page("home", "Bridge home", "push", "stand", "Push the bridge home.", "The wings tilt, both snap level; the plug has gone in by itself", kind="test", extra=15)]

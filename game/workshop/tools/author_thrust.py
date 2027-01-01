@@ -109,7 +109,7 @@ def axle(reg, sources, parts, number, unit):
                    diagram_views=view("Axle nut", [ring, nut, *screws, lock, lock_screw], [root, key, plate],
                                       {ring: .06, nut: .13, **{uid: .22 for uid in screws}, lock: .10, lock_screw: .17}))]
     if unit == 3:
-        manual[1]["goal"] = manual[1]["goal"].replace("Drive its five screws", "Fit one screw to drive the star from your pocket")
+        manual[1]["goal"] = manual[1]["goal"].replace("Drive its five screws", "Drive one screw and the other four follow")
     return dict(title="Axle", carry_class="two_hand", crane_when_ready=True, interaction="components", root_slot=root, frame_source=root, work_locations=["station"],
                 only_station="axle_"+str(unit), milestones=dict(ready=mine), station_hold=dict(rotation_degrees=angles(UPRIGHT), position=vec([0, AXLE_TOP-sources[root]["position"][0], 0])),
                 handling=dict(distance=1.0), slots=slots, manual=manual, axle=dict(plate=plate, ring=ring, nut=nut, screws=screws))

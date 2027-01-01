@@ -1,6 +1,8 @@
 extends "res://tests/axle_build_test.gd"
 ## One click at the axle block drives a star. The next pocket stops a sweep.
 const START := "booster_axle_3"
+const NEXT := "booster_engine_2"
+const SCREW := "H-12040__BP028"
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -27,5 +29,34 @@ func run() -> void:
 			expect(not hit.is_empty() and open.all(func(sid):return filled(START,sid)),"one more click drives every remaining screw")
 			expect(count-game.model.count_at("h-10040","pocket") == spec.screws.size(),"one pocket identity per hole")
 			expect(not machine.finished(START),"the lock is still required")
+	await washers(stages)
 	expect(game.model.integrity_errors().is_empty(),"the physical ledger balances")
 	finish("ENGINE_STAR")
+
+## Screws that each need their own washer: the sweep drives the ones that can go in and says nothing of the rest.
+func washers(stages: Node) -> void:
+	for part in ["_booster_axles","_booster_frame","_booster_beams","_booster_base"]:
+		var error: String = str(stages.call(part,1))
+		expect(error.is_empty(),"setup: "+part+" "+error)
+	var definition: Dictionary = game.runtime.definition(NEXT)
+	stages.fill_whole(NEXT,definition.milestones.bracketed+["pump"])
+	var star: Array = definition.screw_stars.filter(func(holes):return SCREW in holes)[0]
+	var under: Array = star.map(func(sid):return game.model.slot_definition(NEXT,sid).requires.filter(func(below):return str(below).begins_with("W-"))[0])
+	stages._fill(NEXT,[under[0]])
+	await frames(3)
+	var kind: String = game.model.slot_definition(NEXT,star[0]).accepts
+	game.model.stock_pocket(kind)
+	game.selected_kind = kind
+	await sweep(star[0],kind)
+	expect(star.filter(func(sid):return filled(NEXT,sid)) == [star[0]] and toast().is_empty(),"one washer down takes one screw, and no refusal: "+toast())
+	stages._fill(NEXT,under.slice(1))
+	await frames(3)
+	await sweep(star[1],kind)
+	expect(star.all(func(sid):return filled(NEXT,sid)) and toast().is_empty(),"with every washer down one screw brings the others: "+toast())
+
+func sweep(sid: String, kind: String) -> void:
+	game.hud.toast_time = 0
+	await frames(2)
+	expect(game.model.install(NEXT,sid,game.model.find_item(kind,"pocket")).ok,"the screw goes in")
+	game.equipment.get_equipment("engine_cart").fitted(NEXT,sid)
+	await frames(60)

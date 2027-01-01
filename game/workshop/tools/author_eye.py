@@ -54,7 +54,7 @@ def build(eye, finder=False, second=False):
         owner, title, machine = "head_second", "Second eye", "second_drive"
         goals = ["Fit the lock pin, table and worm.", "Fit the saddle, glass and board plate.",
                  "Fit the iris and barrel.", "Fit the picture board, rods and focus screw.",
-                 "Fit the gears, housing and lamp carrier.", "Test the eye and carry the eye to aisle 6."]
+                 "Fit the gears, housing and lamp carrier.", "Fit the lamps, signal board and rear cap. Test the eye and carry it to aisle 6."]
     kinds = {item["instance_id"]: item["kind"] for item in eye["items"]}
     root = pages[0]["slots"][0]
     slots, manual, shown, triggers = {}, [], [], {}

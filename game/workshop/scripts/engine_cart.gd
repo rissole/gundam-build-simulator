@@ -191,19 +191,20 @@ func _drive(delta: float) -> void:
 	if star.is_empty():return
 	next_screw -= delta
 	if next_screw > 0.0:return
-	var sid: String = star.pop_front()
-	var kind: String = game.model.slot_definition(driver_owner,sid).accepts
+	var kind: String = game.model.slot_definition(driver_owner,star[0]).accepts
 	var uid: String = game.model.find_item(kind,"pocket")
-	if uid.is_empty() or game.selected_kind != kind or not game.equipment.placement_error(driver_owner,sid).is_empty():
+	if uid.is_empty() or game.selected_kind != kind:
 		star.clear()
 		return
-	var result: Dictionary = game.model.install(driver_owner,sid,uid)
-	if not result.ok:
-		star.clear()
-		game.hud.toast(result.error)
-		return
+	# A hole still short of its washer is no mistake of the player's: it waits for its own click.
+	while not star.is_empty() and not _takes(star[0],uid):star.pop_front()
+	if star.is_empty():return
+	game.model.install(driver_owner,star.pop_front(),uid)
 	game.components.sync(driver_owner)
 	next_screw = .075
+
+func _takes(sid: String, uid: String) -> bool:
+	return game.equipment.placement_error(driver_owner,sid).is_empty() and game.model.placement_error(driver_owner,sid,uid).is_empty()
 
 func fitted(id: String, sid: String) -> void:
 	star.clear()

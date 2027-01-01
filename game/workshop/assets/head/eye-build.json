@@ -20505,7 +20505,7 @@
           "pose_source": "HD-601__HD_camera_2_001",
           "label": "Camera",
           "requires": [
-            "HD-601__HD_camera_1_001"
+            "HD-726__HD_bridge_1_003"
           ],
           "page": "bridge"
         },
@@ -20515,6 +20515,7 @@
           "pose_source": "HD-661__HD_range_1_001",
           "label": "Range finder",
           "requires": [
+            "HD-601__HD_camera_1_001",
             "HD-601__HD_camera_2_001"
           ],
           "page": "bridge"
@@ -46052,7 +46053,7 @@
         },
         {
           "title": "Eyes on the bridge",
-          "goal": "Lock both cameras on the bridge.",
+          "goal": "Lower both eyes onto the bridge and turn them to lock.",
           "slots": [
             "HD-601__HD_camera_1_001",
             "HD-601__HD_camera_2_001"
@@ -46260,7 +46261,7 @@
         },
         {
           "title": "Range finder on the bridge",
-          "goal": "Lay the mast down, then screw on the range finder.",
+          "goal": "Set the range finder on its pad. Pull the yellow knob, fold the mast down, then drive the four screws.",
           "slots": [
             "HD-661__HD_range_1_001",
             "L-08020__HD_bridge_1_001",
@@ -52014,7 +52015,7 @@
         },
         {
           "title": "Second camera test",
-          "goal": "Test the eye and carry the eye to aisle 6.",
+          "goal": "Fit the lamps, signal board and rear cap. Test the eye and carry it to aisle 6.",
           "slots": [
             "HD-651__HD_camera_2_001",
             "HD-651__HD_camera_2_002",
