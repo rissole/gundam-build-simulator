@@ -3,11 +3,43 @@ extends "res://tests/knee_feed_input_test.gd"
 ## the trunk fitted as the shin crossover replaces the parked hank.
 const CABLE := "LG-511__001"
 const CROSSOVER := "crossover_harness"
+var collar_aims := {}
 
 func run() -> void:
 	await harness_and_guard()
 	preload("res://scripts/workshop_save.gd").delete(PATH)
 	finish_as("KNEE_HARNESS_INPUT")
+
+## The input driver refreshes the target on each look. During the extra
+## recovery rides the handle and the deck run on their ordinary physics ticks.
+func recovery_ride(notch: int, label: String) -> bool:
+	print("TEST_PHASE recovery_ride")
+	game.set_process(false)
+	var moved:=await throw_walkway("l",notch,label)
+	game.set_process(true);await frames(2)
+	print("TEST_PHASE play")
+	return moved
+
+func saved(walkways_at: Array, holds: Callable, at: String) -> void:
+	print("TEST_PHASE roundtrip")
+	await super(walkways_at,holds,at)
+	print("TEST_PHASE play")
+
+## worked() reads this prompt immediately before pressing E. Check the
+## actual control marker at that instant without a second approach.
+func prompt() -> Dictionary:
+	var result:=super()
+	var action: String=game.target.get("action","")
+	if action in ["thigh_collar","shin_collar"] and result.key=="E" and not collar_aims.has(action):
+		var marker=game.manual_cue_marker
+		var lines:=couplings()
+		var marked: bool=game.manual_control_guidance.marked==lines.nodes[action].end and marker.pointed is Vector3 and marker.pointed.is_equal_approx(lines.point(action))
+		expect(marked and game.target.controller==lines and result.detail.is_empty(),action+": aimed control has the arrow and an available E prompt")
+		collar_aims[action]=true
+	return result
+
+func harness_page() -> int:
+	return game.runtime.definition(LEG).manual.find_custom(func(page):return page.get("step_id")=="V12")
 
 func deployed(lines: Node) -> bool:
 	var trunks: Array=lines.game.runtime.node(LEG).get_children().filter(func(node):return node.get_meta("slot_id","")=="harness")
@@ -23,11 +55,11 @@ func seated(sid: String) -> bool:
 	return true
 
 func lever_first(workshop: Node, socket: String) -> bool:
-	var page: int=workshop.runtime.definition(LEG).manual.find_custom(func(p):return p.get("step_id")=="V12")
-	workshop.manual_progress.unpin()
-	workshop.manual_progress.pin(LEG,page)
+	# Read the default step on reload before anyone opens the manual.
+	var step: Dictionary=workshop.manual_progress.tracked()
 	var cues: Array=workshop.manual_control_guidance.asked_entries().map(func(entry):return entry.controller.equipment_id+" "+entry.action)
-	return workshop.components.cable.first==socket and workshop.loose.has(CABLE) and workshop.manual_placement_guidance.pickup_sources().is_empty() and cues==["leg_rail kit:walkway_l"]
+	print("CABLE_LOW ",socket," ",step.get("title","")," ",cues)
+	return step.get("owner")==LEG and step.get("page")==harness_page() and workshop.components.cable.first==socket and workshop.loose.has(CABLE) and workshop.manual_placement_guidance.pickup_sources().is_empty() and cues==["leg_rail kit:walkway_l"]
 
 func lower_parked(socket: String) -> bool:
 	driver.tap(KEY_Q);await frames(5)
@@ -36,12 +68,15 @@ func lower_parked(socket: String) -> bool:
 	if not await walked(Vector3(lever.x,0,lever.z),300):
 		expect(false,"walk back to the lever while the coil stays on "+socket)
 		return false
-	if not await throw_walkway("l",1,"lower with "+socket+" attached"):return false
+	if not await recovery_ride(1,"lower with "+socket+" attached"):return false
+	game.manual_progress.unpin();await frames(2)
+	expect(lever_first(game,socket),socket+": the default cue on LOW is the walkway lever")
+	game.manual_progress.pin(LEG,harness_page());await frames(2)
 	expect(on_deck("l",1.5) and asks(CROSSOVER)=="gallery_l:high" and lever_first(game,socket),socket+": reopening on LOW lights the lever first, "+str(lights()))
 	return true
 
 func recover_parked(socket: String) -> bool:
-	if not await throw_walkway("l",2,"ride up to "+socket):return false
+	if not await recovery_ride(2,"ride up to "+socket):return false
 	var stands:=places_near(game.components.cable.point(socket),true).filter(func(feet):return feet.x<rail.index_x)
 	stands.sort_custom(func(a,b):return a.distance_to(game.loose[CABLE].global_position)<b.distance_to(game.loose[CABLE].global_position))
 	if stands.is_empty() or not await walked(stands[0],300):
@@ -62,6 +97,17 @@ func take_coil(socket: String) -> bool:
 	var taken: bool=game.model.held_item()==CABLE and game.components.held_body==body
 	expect(taken,"E takes the hanging coil from the walkway: "+prompt_text(game))
 	return taken
+
+func green_socket(socket: String) -> bool:
+	var marker=game.manual_cue_marker
+	var cable=game.components.cable
+	var preview: bool=game.target.get("socket")==socket and game.ghost.visible and game.ghost.mesh==cable.plug(socket).mesh and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR)
+	# Under the HUD the direction arrow moves to the screen edge. The
+	# plug preview must be green in both cases.
+	var shown: bool=marker.marker.visible and marker.marker.color==marker.READY
+	var arrow: bool=marker.pointed is Vector3 and marker.pointed.is_equal_approx(cable.point(socket)) and (shown or marker.edge_arrow.visible)
+	if not (preview and arrow):print("CABLE_AIM ",socket," at ",game.player.global_position," target ",game.target.get("socket","")," preview ",preview," arrow ",marker.pointed," visible ",marker.marker.visible," color ",marker.marker.color)
+	return preview and arrow
 
 func click_socket(socket: String) -> bool:
 	var cable = game.components.cable
@@ -85,9 +131,8 @@ func click_socket(socket: String) -> bool:
 	for feet in stands.slice(0,5):
 		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		await frames(8);driver.look(at);await frames(10)
-		if game.target.get("socket")!=socket or not game.ghost.visible:continue
-		if not game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR):continue
-		expect(on_deck("l",3.2) and game.ghost.mesh == cable.plug(socket).mesh,socket+" turns green from the inner walkway")
+		if not green_socket(socket):continue
+		expect(on_deck("l",3.2),socket+" preview turns green with an arrow to that plug from the inner walkway")
 		print("CABLE ",socket," from ",game.player.global_position," to ",at)
 		driver.click();await frames(4)
 		if first:
@@ -108,7 +153,7 @@ func harness_and_guard() -> void:
 	expect(game.equipment.slot_state_error(LEG,"crossover_harness")=="Tighten the thigh feed nut","no harness over a loose feed nut")
 	var error: String=stages._join_couplings(LEG)
 	expect(error.is_empty() and asks("crossover_feed")=="done","feed nuts all tight before the crossover: "+error)
-	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return page.get("step_id")=="V12"))
+	game.manual_progress.pin(LEG,harness_page())
 	await frames(3)
 	var lit:=lights()
 	expect(lit.shelves==["lg-511"] and lit.levers.is_empty(),"empty hands light only the harness shelf: %s"%lit)
@@ -127,6 +172,7 @@ func harness_and_guard() -> void:
 	lit=lights()
 	expect(lit.levers==["line_couplings shin_collar"],"only the open collar lights: %s"%lit)
 	if not await worked("shin_collar"):return
+	expect(collar_aims.has("thigh_collar") and collar_aims.has("shin_collar"),"the player aimed at both fitted collars")
 	if not await down("crossover_harness","l"):return
 	expect(asks("crossover_harness")=="done","the harness stays done with the walkway down")
 	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return page.get("step_id")=="V09"))
@@ -141,11 +187,14 @@ func harness_and_guard() -> void:
 	expect(not lines.validate(invalid).is_empty(),"a save with an unreachable loose joint is refused")
 	var bolt: String=game.model.find_item("lg-h12230","pocket")
 	expect(not game.model.placement_error(LEG,"cable_guard/bolt_1",bolt).is_empty(),"the bolt needs its washer first")
+	print("TEST_PHASE guard_holes")
 	if not await guard_holes([1,2,3]):return
 	await saved([1,2],func(loaded):
 		var slots: Dictionary=loaded.model.assemblies[LEG].slots
 		return deployed(loaded.equipment.get_equipment("line_couplings")) and not slots["cable_guard/bolt_3"].is_empty() and slots["cable_guard/bolt_4"].is_empty(),"guard fitted, three bolts in")
+	print("TEST_PHASE guard_holes")
 	if not await guard_holes([4,5,6]):return
+	print("TEST_PHASE play")
 	if not await down("cable_guard","r"):return
 	expect(asks("cable_guard")=="done" and game.model.milestone(LEG,"cable_guard_secured") and game.model.integrity_errors().is_empty(),"all six bolts in and both walkways down")
 
