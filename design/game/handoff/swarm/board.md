@@ -5,21 +5,26 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 08:14 AEDT.** Codex resumed at local main `7ef5a2e68`, game through `ed99e60a2`. Five concurrent department lanes for this run per [.codex/swarm.md](../../../../.codex/swarm.md), replacing earlier limits. No publishing, rendered review or diagnostics. Weekly 83% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. Scheduled 53190779599 failed group 5 on origin/main `7e21bfeb7`. Investigate separately. [Checkpoint](CHECKPOINT.md).
+**2 January 09:09 AEDT.** Five concurrent departments for this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local main `3b76b569a`, game through `ed99e60a2`. Local headless only, no publishing, rendered review or diagnostics. Weekly 66% left, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
 | Packet in .claude/worktrees on matching swarm branch from local main | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP4 | Integration, workshop game and generated data except bell_storage.py. Regenerate layout from Workshop source | b5–6 playable, one Godot slot, hand to review |
-| BP5 | Build Sequence, bell design and rig documents | settle b6 support first, b7–12 through second bell and supported transfer, report with checks |
-| BPstock | Workshop, bell_storage.py | prove bank and hoop stock and carry, hand source to BP4 |
-| BPmodels | Modelling, models/boosters only | verify b5–12 fits, correct blockers, one Blender slot |
-| BPlook | Look, design/visual-design only | trace approved backpack constraints to remaining builds and flag conflicts |
+| BP4 | Integration, workshop game and generated data except bell_storage.py. Regenerate layout from Workshop source | `5be24628f` input and review. late saves in verification/BP4/supplied. Foot and all bell geometry passed. Shared checks in progress |
+| BP5 | Build Sequence, bell design and rig documents | `fc13a3b24` approved, independent lifts clear the guide |
+| BPrig in BP5 | Build Sequence, Codex modelling under models/rigs/bell-turnover | from `c6902bfd4`, captive attachment and control per bell-astra. One Blender after nose |
+| BPstock | Workshop, bell_storage.py | `35f01f389` integrated into BP4, original worktree retired. Review stock with BP4 |
+| BPmodels → BPjoin | Modelling then coordinator | `1904388fb` cleared on recheck. Combined branch `swarm/BPjoin` in BPmodels at `7dc0b60c8` |
+| BPlook | Look, design/visual-design only | merged locally in `726c8c93a`. Left cheek and key sit on the wrong side |
+| BProute → BP7 | Workshop, clearance, layout and stock. Integration, game and outputs | `d20fbe0ae` reviewed. BP7 in BProute through `9811268eb`, b7–11 including table move and revised trips |
+| BPhardware → BPframe | Modelling and Build Sequence, then coordinator for offline sources | `cfeea7090` registers 16 and retains nut pairs. Prepared on BPjoin in `56e20b4b7` |
+| Cables1 | Integration, one plain cable, inventory and isolated player trial in game/workshop | from `3b76b569a`, wait for one Godot slot, stop for play before expansion |
+| BPnose | Build Sequence then Modelling, nose_a/b/c | `209885e3e` design approved. Model and registry `9ae8cd3e4` in review |
 
-Each lead checkpoints a bounded step, reports blockers immediately and stands down for fresh review. No concurrent edits to shared generators. Tcue, Integration test worker in `.claude/worktrees/Tcue` on `swarm/Tcue`, owns the other Godot slot and cue test harness. Measure and reduce the 180.3 s timeout in `cue_booster_chamber_second_1`, then stop for review. Coordinator checks the results independently before integration.
+**Resources.** BP7 and coordinator have the Godot slots. Rig in Blender. Eight trees. Look idle after `726c8c93a` until the next appearance decision. Test speedups reviewed and merged locally. Older remote schedule 53190779599 failed on `7e21bfeb7`. Retain timing warnings.
 
-- **HC1, BP2 and BP3 landed locally.** Chest and power core fitted. Backpack and both arms still use blocks. The neck is empty and all [113 head stand pages](HEAD-resume.md) remain. After Second engine covers, stages 144–145 add [the first 74 bell pieces](BP1-handoff.md) over seven steps. Both engines stay on their carts. Keep compact delivery until the full replacement reaches Left-arm delivery and reloads.
-- **Review cleared.** Four fixed guides close the four 140 mm gaps at the last insert. Skull and Bridge are within the original limits. All 40 selected checks covered across the combined build and correction. Independent report under `game/workshop/verification/BP3/reviewer.md`. All 68 selected edit cases passed across the build and correction. Seven cases passed again after the asset refresh on local main. Performance and walking surface warnings remain open. The remote results below predate this build.
-- **Next** is [b5 on the same table](BP3-interface.md), then b6, [backpack](#2-backpack) before [arms](ARM-join-plan.md). CD1–4 and CD6 await play. The user owns CD5 and head fitting. [Cables](CABLES-task.md) before new cable pages.
+**Next.** Verify [BP4](CHECKPOINT.md#active-run-2-january-0817-aedt) at the combined candidate. Keep the seven copies unstaged in BP4. Then [b7–11](#2-backpack), turnover, second bell, remaining backpack and [arms](ARM-join-plan.md). Keep both engine carts, compact Backpack delivery and both arm blocks until delivery works. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play. [Trial](CABLES-task.md) before wider cable work.
+
+## Earlier evidence and operating notes
 
 **Previous remote checks.** Check for failures on main before dispatch. Scheduled full run 53103378453 passed on `4a4306d1f`. Manual 53106515098 on `dd60d62c1` retried after the saves job hit its limit. Four groups failed on old test expectations. CD7 changed only those tests. Fresh review, all seven selected checks and full run 53112763204 passed after a group 4 timeout and retry. The hoist timing warning stays open. Worktree removed. See [checkpoint](CHECKPOINT.md).
 
@@ -37,7 +42,7 @@ Fresh review cleared the locked-page fix. All 13 affected runs, [1,610 routine c
 
 ## Next agent
 
-HC1 is implemented. Continue at b5 in section 2 after checking Current shift. Read [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) and [Current shift](#current-shift). The user requested the head cleanup. Backpack before arms is the proposed order so the arm trip can be checked against the finished boosters.
+HC1 is implemented. For section 2 check the latest bell stage in Current shift. Read [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery) and [Current shift](#current-shift). The user requested the head cleanup. Backpack before arms is the proposed order so the arm trip can be checked against the finished boosters.
 
 ### 1. Remove the old head
 

@@ -32,6 +32,25 @@ Load **Booster bell wall** (`./play.command -- --stage=booster_bell_wall`). Chap
 
 New picker text “Build the bell wall and clip the seams together.” New part labels “BP-259 · Wall panel” and “BP-260 · Seam strip”. New goals “Stand each panel in the ring. Feed a screw into the driver over the rim.”, “Fit the remaining panels and screw down each foot.” and “Snap a strip over each pair of folded edges.” New errors “Feed the panel screw”, “Invalid panel screw.” and “Clip the bell seams together.”
 
+## Bell cooling tubes, 2027-01-02
+
+Load **Bell cooling tubes** (`./play.command -- --stage=booster_bell_tubes`). Chapter **Bell cooling tubes**. In the input test a bank fitted between two installed neighbours and the last screw remained reachable from the floor. No player verdict.
+
+- [ ] **STEP 1 OF 2**, “Tube banks”, appears at load. Is the hook position on the seal clear while carrying a bank?
+- [ ] **STEP 2 OF 2**, “Finish the tubes”. Can you see where the screw goes between the tubes of the last bank?
+
+New picker text “Hook the tube banks onto the bell and screw them down.” New part label “BP-262 · Tube bank”. New goals “Hook each bank onto the seal. Drive a screw through the foot.” and “Fit the remaining banks and screw down each foot.” New errors “Invalid bell fitting.” and “Screw down the tube banks.”
+
+## Bell hoops, 2027-01-02
+
+Load **Bell hoops** (`./play.command -- --stage=booster_bell_hoops`). Chapter **Bell hoops**. No player verdict.
+
+- [ ] **STEP 1 OF 3**, “Small hoop”, appears at load. Can you tell what holds the first half while you fetch its mate?
+- [ ] **STEP 2 OF 3**, “Middle hoop”. Is it clear when both ends are secure enough for the supports to fold away?
+- [ ] **STEP 3 OF 3**, “Large hoop”. Can you carry the largest half out of aisle 9 without catching the shelves?
+
+New picker text “Hang three hoops around the cooling tubes and bolt them shut.” New part labels “BP-263 · Small hoop”, “BP-264 · Middle hoop” and “BP-265 · Large hoop”. New goals “Hang both halves. Fit a washer, screw and nut at each joint.”, “Hang the middle hoop and bolt both ends together.” and “Fit the large hoop and tighten both joints.” New errors “Invalid hoop support.” and “Bolt the hoops shut.” The two chapters reuse “H-08025 · M8 × 25 screw”, “H-10050 · M10 × 50 screw”, “W-10 · M10 washer” and “N-10 · M10 nut”.
+
 ## Head frame after the pauldrons, 2027-01-01
 
 HC1 removes the placeholder head. The head stays on the fixed stand and the crest stays on the bench. Fitting awaits the user's design. No player verdict.
