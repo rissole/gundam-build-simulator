@@ -12,6 +12,7 @@ import sys
 
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -185,10 +186,13 @@ def pose(lift=1., span=1., pins=1., fold=0., retract=0., float_mm=0., empty=0., 
             move("Foot_"+key, "leg", -.59871*Y, fly)
             for j in range(1, 4):
                 move(f"Tie_{key}{j}", "collapse", -sign*bed.TIE_STEP*j*Z, 1-span)
+    # The last 15% of closure drives the pin with the shaft at rest.
+    unlatch = min(1., retract/.15)
+    retract = max(0., (retract-.15)/.85)
     for s in bed.SIGN:
         move("Carriage_"+s, "lower", -.200*np.array(bed.axes(s)[1]), lower)
         turn("Catch_"+s, "open", 0, 49, retract)
-        move("Index_"+s, "open", .014*X, retract)
+        move("Index_"+s, "unlatch", .014*X, unlatch)
         for i in range(3):
             k = s+str(i)
             _, _, _, angle, _ = bed.station(s, i)
@@ -261,6 +265,126 @@ def park():
          f"{1000*(.200-bed.TIE_STEP):.2f} mm per stage.")
 
 
+def jack_clearance(parked):
+    # Every lift triangle crossing the sleeve at any elevation starts
+    # below its top. Bound those whole triangles by a cylinder. For each
+    # fixed triangle a radial supporting plane bounds the bore from below.
+    lift = parked["Lift"][rig.faces["Lift"]]
+    gaps = []
+    for half, z in bed.RAIL.items():
+        name = "Jacks_"+half
+        for x in (.310, 4.540):
+            centre = np.array([x, 0, z])
+            shell = parked[name][rig.faces[name]]
+            shell = shell[flat(shell.mean(1)-centre) < .1]
+            radial = (shell-centre)*[1, 0, 1]
+            directions = radial/np.linalg.norm(radial, axis=2)[:, :, None]
+            normal = directions.min(1)+directions.max(1)
+            normal /= np.linalg.norm(normal, axis=1)[:, None]
+            bore = (radial*normal[:, None, :]).sum(2).min()
+            foot, rim = shell[:, :, 1].min(), shell[:, :, 1].max()
+            ram = lift[((lift.max(1) >= centre-.064)[:, [0, 2]] &
+                        (lift.min(1) <= centre+.064)[:, [0, 2]]).all(1)]
+            below = ram[ram[:, :, 1].min(1) <= rim]
+            bottom = below[:, :, 1].min()
+            reach = flat(below.reshape(-1, 3)-centre).max()
+            gaps.append((bore-reach, bottom-foot, rim-bottom-bed.LIFT))
+    radial, bottom, overlap = np.min(gaps, 0)*1000
+    assert radial > 2 and bottom > 69 and overlap > 59, gaps
+    note(f"All four jacks over the full lift. At least {radial:.2f} mm radial clearance, "
+         f"{bottom:.2f} mm to pit bottom and {overlap:.2f} mm engagement at full rise.")
+
+
+def slide_gap(a, b, start, end, frame=I):
+    # Continuous translation. Hold A fixed, sweep every B triangle's
+    # bounding box through its full relative stroke. Positive separation
+    # on any axis is enough, even with the other two projections crossing.
+    left = (start[a] @ frame)[rig.faces[a]]
+    right = (start[b] @ frame)[rig.faces[b]]
+    da, db = end[a]-start[a], end[b]-start[b]
+    expect(da, da[0])
+    expect(db, db[0])
+    delta = (db[0]-da[0]) @ frame
+    lo = right.min(1)+np.minimum(0, delta)
+    hi = right.max(1)+np.maximum(0, delta)
+    gap = 1.
+    for low, high in zip(left.min(1), left.max(1)):
+        gap = min(gap, np.maximum(low-hi, lo-high).max(1).min())
+    assert gap > TOL, (a, b, gap)
+    return gap
+
+
+def guides():
+    stowed, _ = pose(span=0, pins=0, fold=1, retract=1, empty=1)
+    free, _ = pose(pins=0, fold=1, retract=1, empty=1)
+    raised, _ = pose(fold=1, retract=1, empty=1)
+    jack_clearance(pose(lift=0, span=0, pins=0, fold=1, retract=1, empty=1)[0])
+    keys, rails = [], []
+    for half in bed.HALF:
+        key = "Keys_"+half
+        expect(free[key][:, 1].max(), .555)
+        expect(raised[key][:, 1].max(), .574)
+        for a, b in ((stowed, free), (free, raised)):
+            for j in range(1, 4):
+                rails.append(slide_gap(key, f"Bar_{half}{j}", a, b))
+            for s in bed.SIGN:
+                keys.append(slide_gap(key, "Beam_"+s+half, a, b))
+    note(f"Through extension and pinning, key clearance at least {min(rails)*1000:.2f} mm "
+         f"to the nested bars and {min(keys)*1000:.2f} mm to the saddle cheeks and beams.")
+
+    opened, _ = pose(retract=1)
+    lap, _ = pose(float_mm=1)
+    gaps = []
+    for s in bed.SIGN:
+        for i in range(3):
+            k = s+str(i)
+            frame = W["Spring_"+k][0]
+            for a, b in (("Dog", "Slide"), ("Dog", "Nose"), ("Dog", "Tyre"),
+                         ("Slide", "Nose"), ("Slide", "Tyre")):
+                for c in (opened, lap):
+                    gaps.append(slide_gap(a+"_"+k, b+"_"+k, V, c, frame))
+    note(f"All six pairs of slideways, tongues and centring rollers through the full "
+         f"closing and relief strokes. Minimum triangle box separation {min(gaps)*1000:.3f} mm.")
+
+
+def catches():
+    for f in np.r_[np.linspace(0, .15, 8), np.linspace(.15, 1, 50)]:
+        cloud, tr = pose(retract=f)
+        for s, sign in bed.SIGN.items():
+            pin, lug, stand = "Index_"+s, "Catch_"+s, "Gear_"+s
+            trees = {n: BVHTree.FromPolygons(cloud[n], rig.faces[n], all_triangles=True)
+                     for n in (pin, lug, stand)}
+            for a, b in ((pin, lug), (pin, stand), (lug, stand)):
+                assert not trees[a].overlap(trees[b]), (a, b, f)
+            # The pin must enter the crank, stay in its fixed guide and
+            # leave the lug completely before the shaft can rotate.
+            basis, at = tr[pin]
+            tip = (at[0]-tr[lug][1][0])*-sign
+            expect(basis[:, 0], -sign*X)
+            expect(tip, .074+.014*min(f/.15, 1))
+            if f == 0:
+                # Probe both bored walls on axis and the pierced faces
+                # just outside each bore. The lug ends at 83 mm, giving
+                # 9 mm insertion and 5 mm withdrawal past the lug.
+                along = basis[:, 0]
+                for name, start, end in ((lug, -.001, .009), (stand, .012, .030)):
+                    centre = at+along*(start+end)/2
+                    for ray in (Y, Z, -Y, -Z):
+                        gap = trees[name].ray_cast(centre, ray)[3]
+                        assert .0055 < gap < .0058, (name, gap)
+                    for ray, edge in ((along, start), (-along, end)):
+                        hit = trees[name].ray_cast(at+.007*Z+edge*along-.001*ray, ray)[3]
+                        expect(hit, .001)
+            eye = np.array([2.425+sign, 1.63, 3.48])
+            direction = at+.036*basis[:, 0]-eye
+            first = min((tree.ray_cast(eye, direction)[3] or 100., n) for n, tree in trees.items())
+            assert first[1] == pin, (pin, f, first)
+    note("Both bored lugs have 9 mm pin insertion and 5 mm withdrawal clearance. "
+         "At eight pin positions and 50 grip angles "
+         "the pin, shaft and housing surfaces stay separate and each cap is exposed "
+         "from the south operating point.")
+
+
 def bell():
     reg = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())
     selected = {}
@@ -318,6 +442,10 @@ def pressures():
                 patch = nose[abs(nose[:, 1]-h) < TOL]
                 assert patch[:, 0].min() <= -.061 and patch[:, 0].max() >= -.058-TOL
                 expect(extent(patch[:, 2]), [-.008, .008])
+                # The tongue must never enter the lip underneath the
+                # bearing face. Its travel and the axle stay in the bore.
+                below = nose[nose[:, 1] < h-TOL]+.800*X
+                assert flat(below).max() < .735, (k, flat(below).max())
             expect(local("Brake")[:, 0].min(), .006)
             expect(local("Brake", lap)[:, 0].min(), .009)
     # Sweep the actuators after all three heel rollers are loaded.
@@ -329,6 +457,11 @@ def pressures():
             for i in range(3):
                 k = s+str(i)
                 dog = radius(all_points(c, rig.under("Dog_"+k)), s)
+                carrier = "Spring_"+k
+                fixed = BVHTree.FromPolygons(c[carrier], rig.faces[carrier], all_triangles=True)
+                for name in rig.under("Dog_"+k):
+                    moving = BVHTree.FromPolygons(c[name], rig.faces[name], all_triangles=True)
+                    assert not fixed.overlap(moving), (name, carrier, f)
                 if f == 0:
                     crown = max(crown, flat(dog).max())
                 if f == 1:
@@ -338,7 +471,7 @@ def pressures():
     note("Six loaded wheel contacts at r800 mm with 2 mm crown and 2 mm spring travel. "
          "Three dogs per side at h1751 mm, relief 1 mm and brake gap 3 mm during proof. "
          f"Closed slides before folding reach r{1000*crown:.2f} mm over the corners. "
-         f"At 19 angles the folding envelope stays within r{1000*inside:.2f} mm. "
+         f"At 19 angles the folding dogs clear the forks and stay within r{1000*inside:.2f} mm. "
          "The folded noses and centring rollers clear the tread plane.")
 
 
@@ -406,15 +539,21 @@ def transport(load):
 
 def land(load):
     yoke = Asset(YOKE)
-    moves = {}
-    for i in range(4):
-        for n, d in (("Guide", -.0275*X), ("Slide", -.055*X), ("Lock", .016*Y),
-                     ("PadNear", .004*Z), ("PadFar", -.004*Z)):
-            moves[f"{n}_{i}"] = d
+    nodes = json.loads(YOKE.with_name("manifest.json").read_text())["nodes"]
+    assert set(nodes) == set(yoke.data)
+    motion = {n: e["motion"] for n, e in nodes.items() if "motion" in e}
+    strokes = {n: m for n, m in motion.items() if m["type"] == "metres"}
+    assert set(strokes) == {f"{part}_{i}" for part in ("Guide", "Slide", "Lock", "PadNear", "PadFar")
+                            for i in range(4)}
     for s in bed.SIGN:
         axis, at = W["Mouth_"+s]
         yaw, rake, roll = bed.ANGLES[s]
-        turns = dict(Slew=rotation(1, yaw), Rake=rotation(2, -rake), Roll=rotation(0, roll))
+        turns = {}
+        for name, angle in dict(Slew=yaw, Rake=rake, Roll=roll, Pinion=-3*yaw, Sector=(roll-180)/2).items():
+            vector = motion[name]["axis_local"]
+            j = np.argmax(np.abs(vector))
+            expect(np.abs(vector), I[j])
+            turns[name] = rotation(j, vector[j]*angle)
         pivot = at+.875*axis[:, 1]
         # The entire collar and carried yoke separate from the seats by an
         # inclined plane. The three dogs above that plane lie in the bore.
@@ -427,8 +566,10 @@ def land(load):
         lateral = min((((load @ b.T+p)[:, 0]-at[0])*(-bed.SIGN[s])).min(),
                       ((all_points(V, rig.under("Saddle_"+other))[:, 0]-at[0])*(-bed.SIGN[s])).min())
         min_y, min_x = 10, 10
-        for locked in (True, False):
-            pts, xform = yoke.pose(moves if locked else {}, turns, (I, pivot))
+        for phase in np.linspace(0, 3, 13):
+            moves = {n: np.array(m["axis_local"])*m["travel"]*np.clip(phase+1-m["order"], 0, 1)
+                     for n, m in strokes.items()}
+            pts, xform = yoke.pose(moves, turns, (I, pivot))
             expect(xform["Roll"][0], axis)
             relative = radius(all_points(pts), s)
             min_y = min(min_y, relative[:, 1].min()-base[:, 1].max())
@@ -437,13 +578,12 @@ def land(load):
             assert all_points(pts)[:, 1].min() > .620
         assert min_y > .015 and min_x > 0, (min_y, min_x)
         note(f"{s} landing with other receiver occupied. Yoke clearance {min_x*1000:.1f} mm "
-             f"across X. Open and locked yoke at least {min_y*1000:.2f} mm above "
+             f"across X. At 13 poses on the turnover manifest axes the yoke stays at least "
+             f"{min_y*1000:.2f} mm above "
              "the heel supports along the inclined axis. Deployed dogs remain inside the collar.")
 
 
 def rotor_clearance():
-    from mathutils.bvhtree import BVHTree
-
     for free, c in ((True, pose(float_mm=1)[0]), (False, pose(empty=1, retract=1, fold=1)[0])):
         for s in bed.SIGN:
             for i in range(3):
@@ -463,6 +603,8 @@ def main():
     rotor_clearance()
     source_check()
     park()
+    guides()
+    catches()
     pressures()
     load = bell()
     transport(load)
@@ -470,7 +612,9 @@ def main():
     manifest = dict(asset="bell-bed.glb", units="metres", basis="workshop, X east, Y up, Z south",
                     rest="Raised, both saddles pinned and loaded, dogs locked, brakes engaged.",
                     motion="Add local translations in the rest basis. Postmultiply local rotations. "
-                           "Use fractions of the named states, separately for R and L after landing.",
+                           "Use fractions of the named states, separately for R and L after landing. "
+                           "To open, run unlatch over the first 15%, then open over the last 85%. "
+                           "Reverse these phases to close.",
                     nodes=rig.data)
     (HERE/"manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     note("Model dimensions and motion interfaces only. No physics, rendered inspection or player trial.")
