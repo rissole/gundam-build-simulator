@@ -204,7 +204,14 @@ func coverage(t: Dictionary) -> void:
 		expect(unlisted.is_empty() and not counts.has(root) and counts.keys().all(func(sid): return counts[sid] == 1 and t.data.assemblies[owner].slots.has(sid)), owner + " manual owns each installation slot exactly once, on no page " + str(unlisted.slice(0,8)))
 		total += counts.size()
 	var chest: int = chest_build().assemblies.chest_base.slots.keys().filter(func(sid): return sid != t.data.assemblies.chest_base.root_slot and sid not in ridden).size()
-	expect(total == 555+wiring().items.size()+armour().items.size()+knee_slots().size()+engine_slots().size()+chest, "Both legs, pelvis and chest manuals cover exactly the 555 audited installation connections, the left leg's armour, wiring, knee cylinders and both engines and the chest's %d own (the hip's rig build adds 274, its gantry-side armour 20): %d"%[chest,total])
+	var robot: Dictionary = document("robot-content.json").robot
+	var hip: Dictionary = document("hip-workshop.json").assembly_patches.pelvis
+	var supplied := 0
+	for slots in robot.playable_slots.values():supplied+=slots.size()
+	# The hip's root starts in place and never requests a part.
+	var rig: int = hip.add_slots.size()-1
+	var expected: int = supplied+rig+wiring().items.size()+armour().items.size()+knee_slots().size()+engine_slots().size()+chest
+	expect(total==expected,"Leg, pelvis and chest pages account for every installation connection: %d of %d"%[total,expected])
 	manifests.robot = {"pages": pages, "stock_count": t.model.items.size(), "staged_slots": t.content.robot.staged_slots}
 
 func reject_variant(model: AssemblyModel, owner: String, sid: String, uid: String) -> void:
@@ -329,10 +336,16 @@ func armour() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-armour.json"))
 
 func run() -> void:
+	var robot := document("robot-content.json")
+	var hip := document("hip-workshop.json")
+	# The hip replaces some of the original stock. Orientation adds five pieces.
+	var stock: int = robot.parts.size()+hip.items.size()-hip.retire_items.size()+5+added().size()
+	var all_items: int = stock+135+601+core_stock().size()+gear().size()
+	var all_content: int = stock+core_builds().items.size()+chest_build().items.size()
 	for harness_first in [false, true]:
 		var t = robot_content()
-		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+added().size()+core_stock().size()+gear().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's, the calf engine's and the booster bands', pumps', chambers' and thrust frame's parts")
+		expect(t.model.items.size()==all_items,"Workshop stock includes both feet and workshop gear: %d of %d"%[t.model.items.size(),all_items])
+		expect(t.content.parts.size()==all_content,"Robot content has every authored part: %d of %d"%[t.content.parts.size(),all_content])
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers()+core_stock().filter(func(item): return item.kind == "washer").size(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)

@@ -1,6 +1,7 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## Both loads from the skid to the turntable. The ring may be put back
 ## while travelling. Fitted hardware keeps each landed load in place.
+const Refusal = preload("res://scripts/refusal.gd")
 const BELL := "booster_bell_1"
 const UPPER := "BP-256__001"
 
@@ -25,7 +26,41 @@ func run() -> void:
 
 func deliver(trip: String) -> bool:
 	var home := AssemblyRuntime.vec(crane.tasks[trip].source_pose.position)
-	return await ride_route(trip,20.0,Vector3.ZERO,10.0,[] as Array[Vector2],[] as Array[String],return_load.bind(home))
+	return await ride_route(trip,NAN,Vector3.ZERO,10.0,[Vector2(-3.2,home.z), Vector2(-3.2,20.0)] as Array[Vector2],[] as Array[String],return_load.bind(home))
+
+## Space on the platform always leaves a landed load in place. Separately,
+## the service crane can still return an unfastened load on the same four
+## magnets. Exercise the machine commands with the rider off the platform.
+func on_magnets() -> void:
+	var trip: String = crane.task
+	var identity: String = crane.uid
+	var before: Dictionary = game.model.assemblies[BELL].slots.duplicate()
+	var said := await heard([KEY_SPACE],6)
+	expect(Refusal.MAGNETS_OFF in said and crane._installed() and crane.attached_count()==4 and crane.hardware_count()==0,
+		trip+" stays seated and asks the rider to release the magnets "+str(said))
+	ride.controls_ui.shut()
+	game.player.global_position = PlayerDriver.on_pad(crane)
+	game.player.velocity = Vector3.ZERO
+	await frames(3)
+	var error: String = stages.gantry_front("upper",true)
+	if error.is_empty():error = stages.command(crane,"up")
+	expect(error.is_empty() and crane._crane_owned() and not crane._installed() and crane.attached_count()==4,
+		trip+" lifts back off the table before any fasteners "+error)
+	if error.is_empty():error = stages.command(crane,"go:source")
+	if error.is_empty():error = stages.command(crane,"down")
+	expect(error.is_empty() and game.model.support_occupant(crane.source_support)==identity and crane.attached_count()==4
+		and crane.load_pose().is_equal_approx(crane.source_pose),trip+" returns to its own skid from the turntable "+error)
+	for action in ["up","go:receiver","down"]:
+		if not error.is_empty():break
+		error = stages.command(crane,action)
+	expect(error.is_empty() and crane.uid==identity and crane._installed() and crane.attached_count()==4
+		and crane.load_pose().is_equal_approx(crane.receiver_pose) and game.model.assemblies[BELL].slots==before,
+		trip+" seats the same load again with every fitted piece retained "+error)
+	expect(game.model.integrity_errors().is_empty(),trip+" keeps each physical identity in one place")
+	if error.is_empty():
+		error = stages.gantry_front("upper",false)
+		expect(error.is_empty(),trip+" closes the gantry after the return "+error)
+		await board()
 
 func return_load(home: Vector3) -> bool:
 	await board()

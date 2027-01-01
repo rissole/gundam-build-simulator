@@ -66,7 +66,7 @@ ANCHORS = {
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
     "torso_stores": (-7, 27.5),        # the chest store (5.8 m wide, 5.2 m tall); core and backpack south of it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
-    "pauldrons": (-.9, 32.75),         # the left pauldron's stand, behind the gantry
+    "pauldrons": (.43, 31.80),         # the left pauldron's stand, behind the gantry
 }
 
 

@@ -8,7 +8,10 @@ from workshop_zones import ASSETS
 # The completed bell sweeps a .862 m radius inside the module's east edge
 # (8.75). The space on its west side is for the 1.6 x 3.6 m platform.
 TURN = [7.87, .075, 2.1]
-SOURCES = {"BP-251": [-11.10, .31, 37.50], "BP-256": [-9.82, .31, 37.50]}
+# The rear strip west of the backpack must stay open for the spine pickups.
+# Keep this skid east of their rider and well behind the pauldron stands.
+SKID_X, SKID_Z = 1.70, 35.95
+SOURCES = {"BP-251": [round(SKID_X-.64, 2), .31, SKID_Z], "BP-256": [round(SKID_X+.64, 2), .31, SKID_Z]}
 RESTS = {number: ["bell_pad_"+number[-3:]] for number in SOURCES}
 
 # The deep room backing onto aisle 8. Pocket parts at its mouth, then each
@@ -37,9 +40,9 @@ def shelved(doc):
 
 def rack(box):
     """Clear of the north wind post and the crane column foot. Open to the aisle."""
-    for n, x in enumerate([-12.14, -10.50, -9.26]):
-        box(f"bell_web_{n}", [x, .115, 37.50], [.12, .23, 1.44], "dark")
-    box("bell_skid", [-10.7, .255, 37.50], [3., .05, 1.44])
+    for n, dx in enumerate([-1.30, 0, 1.30]):
+        box(f"bell_web_{n}", [SKID_X+dx, .115, SKID_Z], [.12, .23, 1.44], "dark")
+    box("bell_skid", [SKID_X, .255, SKID_Z], [2.72, .05, 1.44])
     for family, (x, top, z) in SOURCES.items():
         span = {"BP-251": .96, "BP-256": 1.16}[family]
         box(RESTS[family][0], [x, round(top-.015, 3), z], [span, .03, span], "dark")

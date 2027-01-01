@@ -15,7 +15,7 @@ from robot_datums import SHOULDER_X
 # one stands a row further north, with only its platform beside it.
 # Leave room for the left rider's hanger to pass the right carrier even
 # when the player flies low and straight toward the shoulder.
-STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -.4, -3.4)}
+STORES = {"left": workshop_zones.at("pauldrons"), "right": workshop_zones.at("pauldrons", -1.73, -2.45)}
 # Both go round the left lift on its west side, the right one's platform too.
 WEST_OF_LIFT = {"left": -1.9, "right": -4.6}
 
