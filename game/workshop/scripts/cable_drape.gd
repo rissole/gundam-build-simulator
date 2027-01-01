@@ -18,7 +18,8 @@ func _init() -> void:
 
 func update(a: Vector3, b: Vector3, length: float, space: PhysicsDirectSpaceState3D, coil: RID, delta: float) -> void:
 	var distance := a.distance_to(b)
-	if points.is_empty() or points[0].distance_to(a) > .5 or points[-1].distance_to(b) > .6:
+	# Keep the last position for the contact sweep even on a sudden turn or snap.
+	if points.is_empty():
 		points.resize(SEGMENTS+1)
 		for i in SEGMENTS+1:points[i] = a.lerp(b,float(i)/SEGMENTS)
 		previous = points.duplicate()
@@ -46,7 +47,35 @@ func update(a: Vector3, b: Vector3, length: float, space: PhysicsDirectSpaceStat
 		if hit.is_empty():continue
 		points[i] = hit.position+hit.normal*RADIUS
 		previous[i] = points[i]-move.slide(hit.normal)*.5
+	_edges(space)
 	_draw()
+
+## Two clear points can still cut through the corner of a shelf. The two
+## faces hit along the chord give a bend outside both, one radius clear.
+func _edges(space: PhysicsDirectSpaceState3D) -> void:
+	for i in SEGMENTS:
+		ray.from = points[i]
+		ray.to = points[i+1]
+		var entry := space.intersect_ray(ray)
+		if entry.is_empty():continue
+		ray.from = points[i+1]
+		ray.to = points[i]
+		var exit := space.intersect_ray(ray)
+		if exit.is_empty() or exit.rid != entry.rid or exit.shape != entry.shape:continue
+		var axis: Vector3 = exit.normal.slide(entry.normal)
+		if axis.length_squared() < .01:
+			# A fast swing can pass through both faces of a thin shelf.
+			# Keep paying out along the first face until the edge clears.
+			var index := i+1 if i+1<SEGMENTS else i
+			var face := entry if index==i+1 else exit
+			points[index] += face.normal*(RADIUS-face.normal.dot(points[index]-face.position))
+			previous[index] = points[index]
+			continue
+		var corner: Vector3 = entry.position+entry.normal*RADIUS
+		corner += axis*((RADIUS-exit.normal.dot(corner-exit.position))/axis.length_squared())
+		var n := i if i>0 and (i==SEGMENTS-1 or points[i].distance_squared_to(corner)<points[i+1].distance_squared_to(corner)) else i+1
+		points[n] = corner
+		previous[n] = corner
 
 func _draw() -> void:
 	mesh.clear_surfaces()

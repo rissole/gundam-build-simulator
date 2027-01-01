@@ -16,9 +16,52 @@ func deployed(lines: Node) -> bool:
 
 func seated(sid: String) -> bool:
 	if sid != CROSSOVER:return await super(sid)
-	if not await click_socket("thigh_collar") or not await click_socket("shin_collar"):return false
+	if not await click_socket("thigh_collar") or not await lower_parked("thigh_collar"):return false
+	await saved([1,1],func(loaded):return lever_first(loaded,"thigh_collar"),"thigh plug on LOW, use the lever first")
+	if not await recover_parked("thigh_collar") or not await click_socket("shin_collar"):return false
 	await look_again()
 	return true
+
+func lever_first(workshop: Node, socket: String) -> bool:
+	var page: int=workshop.runtime.definition(LEG).manual.find_custom(func(p):return p.get("step_id")=="V12")
+	workshop.manual_progress.unpin()
+	workshop.manual_progress.pin(LEG,page)
+	var cues: Array=workshop.manual_control_guidance.asked_entries().map(func(entry):return entry.controller.equipment_id+" "+entry.action)
+	return workshop.components.cable.first==socket and workshop.loose.has(CABLE) and workshop.manual_placement_guidance.pickup_sources().is_empty() and cues==["leg_rail kit:walkway_l"]
+
+func lower_parked(socket: String) -> bool:
+	driver.tap(KEY_Q);await frames(5)
+	expect(game.loose.has(CABLE) and game.components.cable.first==socket and not game.model.hands_occupied(),socket+": Q parks the coil")
+	var lever: Vector3=rail.kit.stand("walkway_l")
+	if not await walked(Vector3(lever.x,0,lever.z),300):
+		expect(false,"walk back to the lever while the coil stays on "+socket)
+		return false
+	if not await throw_walkway("l",1,"lower with "+socket+" attached"):return false
+	expect(on_deck("l",1.5) and asks(CROSSOVER)=="gallery_l:high" and lever_first(game,socket),socket+": reopening on LOW lights the lever first, "+str(lights()))
+	return true
+
+func recover_parked(socket: String) -> bool:
+	if not await throw_walkway("l",2,"ride up to "+socket):return false
+	var stands:=places_near(game.components.cable.point(socket),true).filter(func(feet):return feet.x<rail.index_x)
+	stands.sort_custom(func(a,b):return a.distance_to(game.loose[CABLE].global_position)<b.distance_to(game.loose[CABLE].global_position))
+	if stands.is_empty() or not await walked(stands[0],300):
+		expect(false,"walk to the parked coil at "+socket)
+		return false
+	return await take_coil(socket)
+
+func take_coil(socket: String) -> bool:
+	if not game.loose.has(CABLE):
+		expect(false,"the loose coil remains at "+socket)
+		return false
+	var body: WorkshopPart=game.loose[CABLE]
+	expect(not filled(CROSSOVER) and game.components.cable.first==socket and game.model.count_at("lg-511","bin")==0 and game.manual_placement_guidance.pickup_sources().any(func(source):return source.get("loose")==CABLE),"the cue finds the same coil on the first plug")
+	for side in [Vector3.RIGHT,Vector3.BACK,Vector3.LEFT,Vector3.FORWARD]:
+		driver.look(body.global_transform*(side*.094));await frames(3)
+		if game.target.get("uid")==CABLE:break
+	driver.tap(KEY_E);await frames(10)
+	var taken: bool=game.model.held_item()==CABLE and game.components.held_body==body
+	expect(taken,"E takes the hanging coil from the walkway: "+prompt_text(game))
+	return taken
 
 func click_socket(socket: String) -> bool:
 	var cable = game.components.cable
@@ -29,8 +72,15 @@ func click_socket(socket: String) -> bool:
 	var targets: Array = guide.placements().map(func(goal):return goal.get("socket",""))
 	var amber: Color = guide.material.get_shader_parameter("glow_color")
 	expect(targets == (["thigh_collar","shin_collar"] if first else [socket]) and amber.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and guide.component_ghosts.any(func(g):return g.visible and g.mesh==cable.plug(socket).mesh),"open sockets glow amber: "+str(targets))
-	var at: Vector3 = couplings().point(socket)
-	var stands := places_near(at).filter(func(feet):return feet.x<rail.index_x and shows(feet,at))
+	# Compare both sockets on the same 10 cm grid across the walkway cutout.
+	var at: Vector3 = cable.point(socket)
+	var within := places_near(at,true).filter(func(feet):return feet.x<rail.index_x)
+	var allowed: Array = game.components.receiving_bodies(LEG,CROSSOVER)
+	var service: bool = game.components.service_access(LEG,CROSSOVER)
+	var depth: float = game.components.sight_depth(LEG,CROSSOVER)
+	var stands := within.filter(func(feet):return shows(feet,at) and game.targeting.can_see(at,allowed,service,depth,feet+Vector3.UP*STAND))
+	print("CABLE_SIGHT %s %d of %d places"%[socket,stands.size(),within.size()])
+	expect(stands.size()>=10,"%s visible from at least ten stands, got %d"%[socket,stands.size()])
 	stands.sort_custom(func(a,b):return a.distance_to(here)<b.distance_to(here))
 	for feet in stands.slice(0,5):
 		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)

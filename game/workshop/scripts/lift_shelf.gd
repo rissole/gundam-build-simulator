@@ -45,6 +45,7 @@ func size_of(uid: String, model: AssemblyModel = null) -> int:
 
 func capacity_error(uid: String) -> String:
 	if not game.model.items.has(uid) or game.model.items[uid].location != "held":return Refusal.EMPTY_HANDED
+	if preload("res://scripts/cable_run.gd").connected(game,uid):return Refusal.CONNECTED
 	if game.model.definitions.parts[game.model.items[uid].kind].carry_class not in ["hand","two_hand"]:return Refusal.POCKETS_IT
 	var used = 0
 	for occupant in occupants():

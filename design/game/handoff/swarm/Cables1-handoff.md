@@ -20,7 +20,7 @@ Families from the game definitions, including rest stock and arm units. Check ea
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). In **Left-leg construction**, **STEP 56 OF 58** “Knee crossover harness”, does the cable follow your aim naturally between the two sockets? Verified via `build-stages.json`, materialised V12 manual index 35 and `manual-chapters.json`. Earlier foot routes have guides and the shin's far plug sits inside the foot. LG-511 has two exposed ends above the hoses on the raised inner walkway. Its two collars stay separate.
 
-The next picker stage, Calf engine, already supplies the fastened cable guard. No later picker start leaves LG-511 to fit. Goal “Fit the harness across the knee and turn the collars at both ends.” → “Click each harness socket, then turn both collars.” Reuses “Already fitted” on a repeat click.
+The next picker stage, Calf engine, already supplies the fastened cable guard. No later picker start leaves LG-511 to fit. Goal “Fit the harness across the knee and turn the collars at both ends.” → “Click each harness socket, then turn both collars.” Reuses “Already fitted” on a repeat click. New refusal “Plug in both ends” for attempts to store the attached coil on a lift shelf or trolley.
 
 Code in `scripts/cable_run.gd`, `cable_drape.gd` and the shared component, guidance, targeting, loose-body and save paths. `tools/author_leg_armour.py` regenerated `assets/leg-armour.json`. The two sockets share one physical slot. Drop, walking too far and loading a first plug leave the loose coil on that same fitting for pickup by E. Click two installs the original route.
 
@@ -41,4 +41,20 @@ Code in `scripts/cable_run.gd`, `cable_drape.gd` and the shared component, guida
 
 `verification/regressions-20270101T221245.226937Z` has 36 shin-first input checks (42 s, 76 s including fixture). `verification/regressions-20270101T221405.694786Z` has 93 thigh-first and guard checks (80 s). The same run passed `cue_left_leg_build_7_end` (77 s), including both green socket targets at p35.6, HIGH and LOW arrows at p35.5 and p35.8 and four reloads overall. Both fixture producers passed. The cold editor import reported missing B612 caches before building them. Routine runs succeeded with unchanged inputs. The 60 s warnings remain open. Most time went to play, including 19.6 s cue refresh and 10.6 s saves.
 
-Next coordinator to dispatch fresh review and shared targeting and save checks in an allocated slot. Browser behaviour, frame rate, other cable types and interchangeable coils await play. No publishing or merge. Weekly 62% remaining at 09:17 AEDT. No running jobs.
+## Recovery and access recheck
+
+First review returned `1d6a03f19`. The earlier socket test counted just five clear places at the thigh when the ten-place check was restored. The abrupt movement test also found a segment cutting through a thin shelf. The new socket point is on the loose plug’s near lip. The collar-turn grip remains where it was. The drape retains particle history during a sudden turn and bends around the two faces encountered by a segment.
+
+Both orders now check at least ten standing places per socket against visible triangles and game aim. The same 10 cm grid spans the two sockets on the 3.2 m inner walkway. Other tests retain their original grid origins. Tests use the same reach margin and capsule clearance throughout.
+
+All paths below are under `game/workshop/verification/`.
+
+| Run | Evidence |
+| --- | --- |
+| `regressions-20270101T223402.771545Z` | Shin first, 51 checks. Clear stands were shin 41/50 and thigh 11/11. Q, walking away and saving in hand kept the first plug. Q again, ride to LOW, reopen V12, save and load. Only the lever lit. Rode up after reload, walked back and took the same hanging coil with E. Trolley and both shelves refused storage by machine request. The isolated shelf case also passed, checking every drape segment over 24 ticks after a 72 cm movement. |
+| `regressions-20270101T223634.841748Z` | Thigh first, 106 checks. Clear stands were thigh 11/11 and shin 40/50. Q and the ride to LOW, V12 reopened and reloaded with only the lever lit. Rode up on the original save, took the coil with E, finished both plugs and collars, fitted and secured the guard. |
+| `regressions-20270101T223915.653459Z` | Passed guidance 107, targeting 22, save slot gate 52, model writes 1, shelf storage 140 and player text 3. |
+
+Timing warnings stay open. Shin first took 98.1 s (13.5 boot, 1.0 restore, 80.2 play). Thigh first took 153.1 s (19.6 boot, 1.2 restore, 128.2 play). Fixture 42.4 s, isolated shelf 3.1 s. The shared checks took 20.0 s. `Cables1/rework-plan.log` lists 29 edit cases for the coordinator to reconcile with review.
+
+Next coordinator to dispatch fresh review. Geometry of V12 and foot, plus the V12 cue walk, are the remaining local checks. Browser behaviour, frame rate, other cable types and interchangeable coils await play. No publishing or merge. Weekly 57% remaining at 09:39 AEDT.

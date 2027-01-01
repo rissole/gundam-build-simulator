@@ -677,6 +677,8 @@ func _part_sources(kind: String) -> Array[Dictionary]:
 	for uid in game.loose:
 		var body = game.loose[uid]
 		if is_instance_valid(body) and body.is_visible_in_tree() and game.model.items[uid].kind==kind and game.model.items[uid].location=="loose":
+			# A parked coil rides with the work. Raise the walkway to it first.
+			if preload("res://scripts/cable_run.gd").connected(game,uid) and _climbs(current_objective(game.manual_progress.tracked())):continue
 			result.append({"loose":uid,"node":body,"point":body.global_position})
 	return result
 

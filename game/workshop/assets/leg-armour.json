@@ -79265,6 +79265,11 @@
     "gallery_l",
     2
    ],
+   "socket_aim": [
+    -0.044,
+    6.07,
+    0.556
+   ],
    "covered_by": "cable_guard"
   },
   "shin_feed_nut_1": {
@@ -79411,6 +79416,11 @@
    "walkway": [
     "gallery_l",
     2
+   ],
+   "socket_aim": [
+    0.095,
+    4.61,
+    0.814
    ],
    "covered_by": "cable_guard"
   }

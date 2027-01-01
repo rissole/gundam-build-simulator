@@ -16,8 +16,18 @@ var fixed: MeshInstance3D
 var drape: Drape
 var coils := {}
 
+## Attached stock stays on the fitting even when the player parks its loose end.
+static func connected(workshop: Node, item: String) -> bool:
+	if item.is_empty() or workshop.get("components") == null:return false
+	var run = workshop.components.get("cable")
+	return run != null and run.uid == item
+
 func lines() -> Node:return game.equipment.get_equipment("line_couplings")
-func point(socket: String) -> Vector3:return lines().point(socket)
+func point(socket: String) -> Vector3:
+	var node: Dictionary = lines().nodes[socket]
+	var aim: Vector3 = AssemblyRuntime.vec(lines().specs[socket].socket_aim)
+	return node.root.global_transform*(node.into*aim)
+
 func plug(socket: String) -> MeshInstance3D:return lines().nodes[socket].end
 
 func refusal(target: Dictionary, spec: Dictionary) -> String:
@@ -96,9 +106,11 @@ func _show_coil(body: WorkshopPart, turns: int) -> void:
 	if turns > 0:visual.mesh = coils[turns]
 
 func physics(delta: float) -> void:
+	var body: WorkshopPart = game.loose.get(uid)
+	if body == null and game.model.held_item() == uid:body = game.components.held_body
+	if not is_instance_valid(body) or body.uid != uid:return
 	fixed.global_transform = plug(first).global_transform
 	var start_at: Vector3 = fixed.global_transform*fixed.mesh.get_aabb().get_center()
-	var body: WorkshopPart = game.loose.get(uid,game.components.held_body)
 	# Past the player's reach plus the paid-out length, leave the free
 	# coil on the fitting. Walking back and taking it uses ordinary E.
 	if body.held and start_at.distance_to(game.camera.global_position) > length+game.REACH:

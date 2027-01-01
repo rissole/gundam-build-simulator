@@ -218,6 +218,9 @@ def _couplings():
         add(f"{side}_collar", "crossover_harness", "LG-511__001", "crossover_collars", "ring", f"{side.capitalize()} harness collar",
             "Turn the crossover collars", [x[0], y - .017, z - .017], [x[1], y + .017, z + .017],
             [sign, 0, 0], .005, [-sign * .084, y, z + .016], .25, walkway=["gallery_l", 2])
+        # Click the loose plug's near lip from the inner walkway. The turn
+        # still uses the grip on the ring after the cable goes in.
+        out[f"{side}_collar"]["socket_aim"] = [round(x[1] + sign * .005, 4), round(y + .010, 4), round(z + .012, 4)]
     for end in out.values():
         if not end.get("front_up"):
             end["covered_by"] = "crossover_harness" if end["group"] == "feed_nuts" else "cable_guard"
