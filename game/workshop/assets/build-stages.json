@@ -1032,6 +1032,13 @@
       "you_do": "Hook the tube banks onto the bell and screw them down."
     },
     {
+      "id": "booster_bell_hoops",
+      "title": "Bell hoops",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Hang three hoops around the cooling tubes and bolt them shut."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

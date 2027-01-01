@@ -169,6 +169,31 @@ class PageContracts(unittest.TestCase):
                 self.assertEqual(page["fasten_first"][bank], screw)
         self.assertCountEqual(assembly["milestones"]["tubed"], assembly["milestones"]["walled"] + banks + screws)
 
+    def test_bell_hoops(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        assembly = bell["assemblies"]["booster_bell_1"]
+        slots = assembly["slots"]
+        before = [sid for sid in assembly["milestones"]["tubed"] if slots[sid]["accepts"] == "h-08025"]
+        added = set(assembly["milestones"]["hooped"]) - set(assembly["milestones"]["tubed"])
+        pages = [page for page in assembly["manual"] if added.intersection(page["slots"])]
+        self.assertEqual(len(pages), 3)
+        for page in pages:
+            grips, first, opposite = [step["slots"] for step in page["objectives"]]
+            self.assertEqual(len(grips), 2)
+            self.assertEqual(slots[grips[0]]["accepts"], slots[grips[1]]["accepts"])
+            for half in grips:
+                self.assertCountEqual(slots[half]["requires"], before)
+                self.assertTrue(any(s["type"] == "convex" for s in slots[half]["collision_shapes"]))
+            before = []
+            for end in (first, opposite):
+                washer, bolt, nut = end
+                self.assertEqual([slots[sid]["accepts"] for sid in end], ["w-10", "h-10050", "n-10"])
+                self.assertTrue(all(bell["sources"][sid]["model"] == "hardware" for sid in end))
+                self.assertCountEqual(slots[washer]["requires"], grips)
+                self.assertEqual(slots[bolt]["requires"], [washer])
+                self.assertEqual(slots[nut]["requires"], [bolt])
+                before.append(nut)
+
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS
         places = rules.page_places(self.content)

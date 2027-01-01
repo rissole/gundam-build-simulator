@@ -56,7 +56,7 @@ func bank() -> void:
 	expect(game.player.is_on_floor() and target().get("sid")==SCREW and not game.automation.access_error().is_empty(),"The screw hole is visible before fetching the screw "+told())
 	click()
 	await frames(2)
-	expect(not filled(BELL,SCREW) and game.hud.refusal_tag.visible and not toast().is_empty(),"The empty press explains what to fetch "+toast())
+	expect(not filled(BELL,SCREW) and game.hud.refusal_tag.visible and toast()=="Get the H-08025 screw","The empty press explains what to fetch "+toast())
 	if not await taken(SCREW):return
 	await aim("at the foot of the last bank",point,centre+side*1.16)
 	expect(game.player.is_on_floor() and aimed("component","sid",SCREW),"The visible head can be driven between all twelve banks "+told())

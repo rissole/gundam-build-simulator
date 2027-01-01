@@ -44,7 +44,9 @@ func _pose(sid: String) -> Transform3D:
 		start = above
 	var left := 1.0-inverse_lerp(float(way.get("slide",0.0)),float(way.duration),elapsed)
 	if way.has("turns"):
-		seat.basis = seat.basis.rotated(seat.basis.y.normalized(),left*TAU*float(way.turns))
+		# The bank screw travels 1 mm straight down to touch the hole.
+		var wind := minf(1.0,left*start.length()/float(way.thread)) if way.has("thread") else left
+		seat.basis = seat.basis.rotated(seat.basis.y.normalized(),wind*TAU*float(way.turns))
 	return seat.translated(start*left)
 
 func physics(delta: float) -> void:

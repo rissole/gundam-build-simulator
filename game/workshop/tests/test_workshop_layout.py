@@ -89,11 +89,17 @@ class LayoutCheck(unittest.TestCase):
         # A panel, its seam and its brazed tube bank for every sector.
         sectors = sum(item["part_id"] == "BP-259" for item in bell["items"])
         self.assertGreater(sectors, 0)
-        for family, across, pitch in [("BP-259", 3, .040), ("BP-260", 4, .040), ("BP-262", 4, .055)]:
+        # Two halves of each hoop stand on their lugs in a tall bay.
+        halves = 2*len(bell["parents"])
+        for family, across, pitch, required in [
+            ("BP-259", 3, .040, sectors), ("BP-260", 4, .040, sectors), ("BP-262", 4, .055, sectors),
+            ("BP-263", 1, .065, halves), ("BP-264", 1, .065, halves), ("BP-265", 1, .065, halves),
+        ]:
             bay, = [c for c in hall["columns"] if family in c["families"]]
-            self.assertEqual((bay["section"], bay["type"]), (aisle["id"], "P"))
+            tall = across == 1
+            self.assertEqual((bay["section"], bay["type"]), (aisle["id"], "T" if tall else "P"))
             copies = sum(item["part_id"] == family for item in bell["items"])
-            self.assertEqual(copies, sectors, family)
+            self.assertEqual(copies, required, family)
             # Look at the drawn surfaces in the actual rack pose. At each
             # height a copy must end before the next, even across the folds.
             basis = workshop_zones.euler_basis(hall["rotations"][family])
@@ -114,14 +120,20 @@ class LayoutCheck(unittest.TestCase):
             for depths in slices.values():
                 self.assertLess(max(depths)-min(depths)+.010, pitch, family)
             width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
-            self.assertLess((width+.01)*across, bay["z1"]-bay["z0"]-.05)
-            self.assertLess(height, 1.74)
+            margin = .01 if tall else .05
+            self.assertLess((width+.01)*across, bay["z1"]-bay["z0"]-margin, family)
+            self.assertLess(height, 1.70 if tall else 1.74, family)
             self.assertLess(depth/2+pitch*(math.ceil(copies/across)-1), .25)
             # An upright hand part turns about the eye, its box centred
             # on the camera axis. Even a pitched turn fits mid-aisle.
             part = bell["parts"][family.lower()]
-            w, h, d = part["collision_shapes"][0]["size"]
-            reach = part.get("handling", {}).get("distance", 1.1)
+            # SolidHandling.carry_offset uses the rotated loose box and
+            # suspends wide parts farther out, including the upright hoops.
+            handling = part.get("handling", {})
+            box = part["collision_shapes"][0]["size"]
+            grip = workshop_zones.euler_basis(handling.get("rotation_degrees", [0, 0, 0]))
+            w, h, d = [sum(abs(a)*b for a, b in zip(row, box)) for row in grip]
+            reach = handling.get("distance", 1.1) + .65*max(0., max(w, d)-.8)
             radius = math.hypot(w/2, h/2, reach+d/2)
             self.assertLess(radius, aisle["width"]/2)
             self.assertLess(1.64+radius, hall["header"][0])

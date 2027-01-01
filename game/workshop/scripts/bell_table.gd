@@ -3,6 +3,7 @@ extends CraneParticipant
 ## turn to bring another roller to hand. The yellow key marks crane zero.
 const Core = preload("res://scripts/core_parts.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Hangers = preload("res://scripts/bell_hangers.gd")
 const Fit = preload("res://scripts/bell_fit.gd")
 const Driver = preload("res://scripts/bell_driver.gd")
 const Shape = preload("res://scripts/rig_kit_shape.gd")
@@ -17,6 +18,7 @@ const HEIGHT := .075
 var deck: AnimatableBody3D
 var driver: Driver
 var fit: Fit
+var hangers: Hangers
 var handles: Array[MeshInstance3D] = []
 var key: MeshInstance3D
 var ghost: Target
@@ -78,6 +80,9 @@ func setup(workshop: Node) -> void:
 	deck.add_child(driver)
 	driver.setup(game,ID)
 	fit = Fit.new(game,ID)
+	hangers = Hangers.new()
+	deck.add_child(hangers)
+	hangers.setup()
 	settle()
 
 func _loaded() -> bool:return game.model.assemblies[ID].location == SEAT
@@ -140,11 +145,12 @@ func _hook() -> String:
 func supplied(owner: String, sid: String) -> void:
 	if owner!=ID or driver==null:return
 	fit.supplied()
+	if fit.routes.has(sid):hangers.sync(game.model.assemblies[ID].slots,true)
 	if driver.active==sid:driver.clear()
 
 func placement_error(owner: String, sid: String) -> String:
 	if owner!=ID:return ""
-	if driver.feeding or not fit.active.is_empty():return Refusal.MOVING
+	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty() and sid!=driver.active:return Driver.RELOAD
 	if not _loaded():return "Land the neck ring"
 	return Refusal.MOVING if moving else _hook()
@@ -161,7 +167,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(_action: String) -> String:
 	if not raised or not _loaded():return "Land the neck ring"
-	if driver.feeding or not fit.active.is_empty():return Refusal.MOVING
+	if driver.feeding or not fit.active.is_empty() or hangers.moving:return Refusal.MOVING
 	if not driver.active.is_empty():return Driver.RELOAD
 	if moving and not pulling and blocked_reason.is_empty():return Refusal.MOVING
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
@@ -180,7 +186,10 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 func physics(delta: float) -> void:
 	if deck == null or game.paused:return
 	driver.physics(delta)
-	fit.physics(delta)
+	hangers.physics(delta)
+	if not fit.active.is_empty():
+		fit.physics(delta)
+		if fit.active.is_empty():hangers.sync(game.model.assemblies[ID].slots)
 	if not raised:
 		if _engine_ready():
 			var query := PhysicsShapeQueryParameters3D.new()
@@ -209,6 +218,7 @@ func physics(delta: float) -> void:
 func _sweep(next: float) -> String:
 	var ignored: Array[RID] = hardware.duplicate()
 	var shapes: Array[Dictionary] = []
+	hangers.sweep(shapes)
 	var from := deck.global_transform
 	for member in [game.assembly_node(ID)]+passengers():
 		MotionSweep.collect_rids(member,ignored)
@@ -236,13 +246,15 @@ func refresh_ghost() -> void:
 func capture() -> Dictionary:
 	# The save format compares equipment keys to the idle machine on boot.
 	return {"index":index, "driver":driver.capture() if driver!=null else {},
-		"fit":fit.capture() if fit!=null else {}}
+		"fit":fit.capture() if fit!=null else {}, "hangers":hangers.capture() if hangers!=null else {}}
 
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if data is Dictionary and data.get("driver",{})!={}:
 		if driver==null or not driver.valid(data.driver,_candidate if _candidate!=null else game.model):return ["Invalid panel screw."]
 	if data is Dictionary and data.get("fit",{})!={}:
 		if data.get("driver",{})!={} or fit==null or not fit.valid(data.fit,_candidate if _candidate!=null else game.model):return ["Invalid bell fitting."]
+	if data is Dictionary and data.get("hangers",{})!={}:
+		if hangers==null or not hangers.valid(data.hangers):return ["Invalid hoop support."]
 	if data is Dictionary and (data.get("index") is float or data.get("index") is int):
 		if data.index == floorf(data.index) and data.index >= 0 and data.index < 4:return []
 	return ["Invalid turntable position."]
@@ -250,7 +262,9 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 func apply(data: Dictionary) -> void:
 	index = int(data.index)
 	if driver!=null:driver.apply(data.get("driver",{}))
-	if fit!=null:fit.apply(data.get("fit",{}))
+	if fit!=null:
+		fit.apply(data.get("fit",{}))
+		hangers.apply(game.model.assemblies[ID].slots,fit.active,data.get("hangers",{}))
 	pulling = false
 	offset = 0.0
 	want = 0.0
