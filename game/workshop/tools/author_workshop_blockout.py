@@ -1079,6 +1079,7 @@ def contract():
         chest_stands=chest_stands(),
         floor_hoist=floor_hoist(),
         engine_bed=engine_stands.bed(),
+        bell_bed=bell_lip_storage.bed(),
         engine_cart=engine_stands.cart(),
         engine_rack=engine_stands.rack(),
         engine_hand_rack=engine_stands.hand_rack(),

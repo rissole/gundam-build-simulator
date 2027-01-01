@@ -266,6 +266,8 @@ def units(layout, hip):
     # Reserve the finished nozzle's swept width, including shield studs,
     # around the 1.2 m table (design/torso/backpack/parts/bell.py).
     unit("bell_table", "module").add(rect(x, z, 1.724, 1.724), y+1.751)
+    # The paired saddles come up through the chamber bed after both engines leave.
+    unit("chamber_bed", "module").add(tuple(W["bell_bed"]["bounds"]), 2.62)
     unit("intake_stand", "module").add(chest_intake.BED, 1.6)
     for uid, bounds in chest_racks.footprints().items():
         unit(uid, chest_racks.ZONE.get(uid, "assembly_stores")).add(tuple(bounds), 2.2)

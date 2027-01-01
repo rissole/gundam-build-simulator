@@ -22,6 +22,12 @@ STOPS = [(x, .30, 90) for x in (TURN[0], 3.77, 1.08)]
 TURNOVER_PARK = (10.30, .30, 90)
 
 
+def bed():
+    """A single rig over the two chamber stations. The GLB uses workshop metres."""
+    return dict(origin=[0, 0, 0], bounds=list(CRADLES), platform_park=list(TURNOVER_PARK),
+                platform_stops=[list(stop) for stop in STOPS])
+
+
 def stock(doc):
     """One home per family from the start, leaving pitches for later builds."""
     families = {p["family"] for p in doc["parts"].values()}
@@ -46,6 +52,14 @@ def shelved(doc):
     for family in ("BP-271", "BP-272"):
         poses[family][1] -= 180
     supplied = {p["family"] for p in doc["parts"].values()}
+    # The playable seal has a bore. Size its shelf by the outer diameter,
+    # retaining the annular collision shape for handwork and the groove.
+    seal = doc["parts"].get("bp-276")
+    if seal and seal["collision_shapes"][0]["type"] == "ring":
+        ring = seal["collision_shapes"][0]
+        diameter = 2*ring["radius"]
+        shell = dict(seal, collision_shapes=[dict(size=[diameter, ring["height"], diameter])])
+        doc = dict(doc, parts={**doc["parts"], "bp-276": shell})
     out = core_storage.shelved(doc, BACK, {"BP-276"} & supplied)
     out.update({family: dict(rotation=rotation, lean=True) for family, rotation in poses.items()
                 if family in supplied})

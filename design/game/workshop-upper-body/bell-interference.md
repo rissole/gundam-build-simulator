@@ -1,8 +1,17 @@
-# BP7 · Clearance of the two bell builds
+# BP12 · Clearance of the two bell builds
 
-Run `python3 -B design/game/workshop-upper-body/bell-interference.py` from the checkout with the active BP7 layout and BP5 design. The calculation reads the layout, registered meshes, model collision nodes and [proposed second set](bell-placement.md). It checks the three active routes against their source and projects the same work for the second bell. There is no stock refill.
+Run `python3 -B design/game/workshop-upper-body/bell-interference.py` from the checkout with the generated BP12 layout and BP5 attachment. The calculation reads the layout, registered meshes, model collision nodes and [reserved second set](bell-placement.md). It checks the three ring flights and the first turnover against their sources and projects the same work for the second bell.
 
-The script reads `models/rigs/bell-turnover` when present. For a separate BP5 checkout alongside BProute, run `python3 -B design/game/workshop-upper-body/bell-interference.py --rig ../BP5/models/rigs/bell-turnover`. It prints the GLB and manifest hashes and checks that neither changed during the sweep. Without either source it prints a warning and runs the earlier estimates only.
+The script reads `models/rigs/bell-turnover`. Use `--rig` to point to another export directory. It prints the GLB and manifest hashes and checks that neither changed during the sweep.
+
+## First turnover
+
+The generated layout SHA-256 was `b8c04a3e8df21a35060ae77a863f90d4f4658042f899af696f2665acf0992289`. The two game rig GLBs matched the source exports. The turntable, six ring pads, chamber stools, existing rides and hand-authored restraints are unchanged. Distances use workshop metres with Y up.
+
+1. Park the lowered platform at (10.30, .30) facing west. Leave by the east gate, turn south at X 12.50 and west at Z 1.65. Pass the empty foot rack on its west at X 9.25. Follow Z 3.43 west to the cradle. Stand at X .40 then 2.10 on Z 3.48. The walk from the ramp approach leaves 99 mm. Both engines must be off the bed. Finish every mallet stroke and park the mallet in its clip before raising the rails. The [bed check](../../../models/rigs/bell-bed/fit.md) includes all thirty stools and guides, clip and parked mallet. North and south rise clearances are 10 and 20.5 mm.
+2. The rider boards at (8.25, 1.55, 20). The open attachment already hangs on the hook, with its pivot at (8.25, .95, 17.40) and the beam 2.80 above. Raise the beam to 7.50 before crossing to (7, 2.10). Centre within the 400 mm pickup circle at 1.25–1.50 above the final height, then descend vertically. The full capture square clears. Centred pickup leaves 20.65 mm between the dry bell and the open frame. The parked platform clears the fork by 180 mm. The hanger clears the future frame by 89 mm.
+3. Lift the pivot to Y 10. Hold there through roll, yaw and rake. Travel west then north and descend vertically to (3.822063, 1.668665, 1.993701). In the generated route, the neck travels around the pivot during the turn. The layout test compares the actual loaded mouth to the bed GLB at all three axes, with a 0.002 mm position tolerance.
+4. Open the jaws only once the dogs hold the load. Withdraw at the same tilt to pivot height 5.30 before returning the platform to the bed. Even an operator on the fully raised platform has at least 202 mm above their head. After [fitting the seal](bell-placement.md#handling) the south walk to the proof lap leaves 59 mm. The revolving envelope includes all 200 pieces, six extra millimetres at the seal and every angle. The first bell stays in place during the second flight. The compact backpack stays at least 9.954 m from the occupied bed throughout both loaded trips.
 
 ## Results
 
@@ -31,9 +40,7 @@ The left fork passes the intake stand with 38.49 mm remaining on descent and emp
 
 ## Limits and live checks
 
-Straight swept boxes and angular envelopes are conservative. Platform turns subtract the maximum travel between a sample and the nearest checked orientation. External gaps include 1 mm margin. The shared 30 mm collision floor clears the boarding floor by 5 mm before margin. The visual hanger drops extend 65 mm below it at the standard 35 mm boarding height. Raising boarding to 101 mm would clear those mesh tips if the boarding step is rechecked.
-
-Assume the bridge waits at the table, with 1.2 m from the pads to the beam. The provisional fallback used 60 mm square stiles, retracted blades and catches, a sector at Z 2.18 m and the specified 1.34 m turning envelope. Use the export for the deck, fork and inclined withdrawal checks. Internal bearing fits and intentional contact with load, table and cradle are separate BP5 checks.
+Straight swept boxes and angular envelopes are conservative. Platform turns subtract the maximum travel between a sample and the nearest checked orientation. External gaps include 1 mm margin. The starting height of 1.55 applies only to this attachment. The check assumes the hook carries the open frame and keeps the magnetic pads 1.20 below the beam. Internal bearing fits and intentional contact with load, table and cradle are separate BP5 and bed checks.
 
 Live stages still need pickup and guided seating, the trolley, platform and ramp, the actual rider view and control reach, both wing stops, obstruction and recovery, unfastened returns, retention and reload. Recheck the earlier rear trips and compact delivery in their own stages. No rendered review or player verdict.
 
