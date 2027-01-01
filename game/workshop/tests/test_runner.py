@@ -404,6 +404,23 @@ class RunnerTests(unittest.TestCase):
         self.assertNotEqual(keys["core"], changed["core"])
         self.assertNotEqual(keys["complete"], changed["complete"])
 
+    def test_booster_walk_saves_its_trip_start_without_rewinding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'booster_turnover.json').touch()
+            bell = runner.StageFixtures(root, ['booster_bell', 'booster_bell_wall'])
+            job = runner.FIXTURE_HANDOVERS['booster_turnover']
+            made = ['booster_bell', 'booster_bell_wall', 'booster_frame_second']
+            self.assertEqual(bell.jobs(), [(job, '', made)])
+            # An explicit trip request does not duplicate the extra save.
+            self.assertEqual(runner.StageFixtures(root, made).jobs(), bell.jobs())
+            # Resuming closer to the bell must never replay either engine.
+            (root / 'booster_covers_second.json').touch()
+            self.assertEqual(bell.jobs(), [(job, '', bell.stages)])
+            (root / 'booster_frame_second.json').touch()
+            self.assertEqual(runner.StageFixtures(root, ['booster_frame_second']).jobs(), [])
+            self.assertEqual(bell.jobs(), [(job, '', bell.stages)])
+
     def test_head_snapshots_share_one_ordered_walk(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "head_frame.json").touch()
