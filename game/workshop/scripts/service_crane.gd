@@ -1240,12 +1240,16 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
-## Whether the hook is still down at what it put down and the manual's page has it raised before it goes on.
+## Keep an empty chuck on its receiver until its collar is physically
+## clear. The ride starts flying on the first press of Space, well before
+## the collar is clear, and turning the manual cannot finish that lift.
 func still_down() -> bool:
-	if station != "receiver" or raised:return false
+	if station != "receiver":return false
+	var rig := _adapter()
+	if rig != null and rig.raised_target() != null:return true
+	if raised:return false
 	var progress: Variant = game.get("manual_progress")
 	var page: Dictionary = progress.tracked() if progress != null else {}
-	var rig := _adapter()
 	return rig != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return rig.wants_raised(row,task,str(page.owner)))
 
 ## The trip the manual's page asks for, while its load still waits; else "".

@@ -26,9 +26,9 @@ def pages(doc, manual, slots, seal, root, lips, add, fit):
     def bed(verb):
         return control("bell_bed", verb)
 
-    add("Bell cradle", "Turn the table home. Park the mobile platform clear and pin the cradle rails.",
+    add("Bell cradle", "Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.",
         [], [control("bell_table", "home", hide_when_met=True), bed("rise"), bed("pin")], rim, {})
-    add("Lifting jaws", "Lower the frame over the lip and pull the bar to lock all four jaws.",
+    add("Lifting jaws", "Lower the frame over the lip. Pull the jaw bar and engage the magnets.",
         [], [ride("call"), ride("pickup"), frame("grip"), ride("engage")], rim, {},
         machine_scope=scope, completed_by=released)
     add("Turnover", "Lift the bell. Pull down on the pins, select the right cradle and turn the rake wheel.",
@@ -43,6 +43,6 @@ def pages(doc, manual, slots, seal, root, lips, add, fit):
                        requires_state=clear, state_refusal="Lift the frame clear",
                        target_offset=[-.426, .0125, 0], sight_depth=.035,
                        approach=dict(start=[0, .20, 0], duration=.5, extension=.006))
-    add("Neck seal", "Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.",
+    add("Neck seal", "Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.",
         [seal], [fit([seal]), bed("lap")], [root], {seal: [0, .20, 0]})
     manual[-1]["diagram_views"][0].update(direction=[-.65, 1, .45], up=[0, 1, 0])
