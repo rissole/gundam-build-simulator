@@ -1025,6 +1025,13 @@
       "you_do": "Build the bell wall and clip the seams together."
     },
     {
+      "id": "booster_bell_tubes",
+      "title": "Bell cooling tubes",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Hook the tube banks onto the bell and screw them down."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

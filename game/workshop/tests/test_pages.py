@@ -139,11 +139,35 @@ class PageContracts(unittest.TestCase):
         for page in bell["manual"]:
             if set(panels).intersection(page["slots"]):
                 self.assertEqual(page["fasten_first"], dict(zip(panels, screws)))
-            else:
+            elif not any(slots[sid]["accepts"] == "bp-262" for sid in page["slots"]):
                 self.assertNotIn("fasten_first", page)
         pairs = [step["slots"] for page in bell["manual"] for step in page["objectives"]
                  if step.get("op") == "fit" and set(step["slots"]).intersection(panels)]
         self.assertEqual(pairs, [[panel, screw] for panel, screw in zip(panels, screws)])
+
+    def test_bell_banks(self):
+        bell = self.source.json("assets/boosters/bell.json")
+        assembly = bell["assemblies"]["booster_bell_1"]
+        slots = assembly["slots"]
+        seams = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-260"]
+        banks = [sid for sid, slot in slots.items() if slot["accepts"] == "bp-262"]
+        screws = [sid for sid, slot in slots.items() if slot["accepts"] == "h-08025"]
+        self.assertEqual(len(banks), len(seams))
+        self.assertEqual(len(banks), len(screws))
+        for bank, screw in zip(banks, screws):
+            self.assertCountEqual(slots[bank]["requires"], seams)
+            self.assertEqual(slots[screw]["requires"], [bank])
+            self.assertEqual(bell["sources"][screw]["model"], "engine_hardware")
+            self.assertTrue(all(s["type"] == "convex" for s in slots[bank]["collision_shapes"]))
+        pages = [page for page in assembly["manual"] if set(page["slots"]).intersection(banks)]
+        self.assertEqual(len(pages), 2)
+        for page in pages:
+            self.assertEqual(page["fasten_first"], dict(zip(banks, screws)))
+            self.assertEqual(len(page["objectives"]), len(banks) // 2)
+            for step in page["objectives"]:
+                bank, screw = step["slots"]
+                self.assertEqual(page["fasten_first"][bank], screw)
+        self.assertCountEqual(assembly["milestones"]["tubed"], assembly["milestones"]["walled"] + banks + screws)
 
     def test_pickups_have_a_trip_check(self):
         from test_inventory import TRIP_GROUPS

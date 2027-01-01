@@ -12,6 +12,7 @@ import sys
 import json
 import math
 import unittest
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -85,25 +86,32 @@ class LayoutCheck(unittest.TestCase):
         hall = workshop_zones.load()[0]["workshop"]["parts_hall"]
         bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
         aisle, = [a for a in hall["sections"] if a["id"] == "booster_bells"]
-        for family, across in [("BP-259", 3), ("BP-260", 4)]:
+        # A panel, its seam and its brazed tube bank for every sector.
+        sectors = sum(item["part_id"] == "BP-259" for item in bell["items"])
+        self.assertGreater(sectors, 0)
+        for family, across, pitch in [("BP-259", 3, .040), ("BP-260", 4, .040), ("BP-262", 4, .055)]:
             bay, = [c for c in hall["columns"] if family in c["families"]]
             self.assertEqual((bay["section"], bay["type"]), (aisle["id"], "P"))
             copies = sum(item["part_id"] == family for item in bell["items"])
-            self.assertGreater(copies, 0)
+            self.assertEqual(copies, sectors, family)
             # Look at the drawn surfaces in the actual rack pose. At each
             # height a copy must end before the next, even across the folds.
             basis = workshop_zones.euler_basis(hall["rotations"][family])
             faces = [[tuple(sum(a*b for a, b in zip(row, v)) for row in basis)
                       for v in face] for face in leg_engine_storage.triangles(family, bell)]
             points = set(p for face in faces for p in face)
-            edges = {(a, b) for face in faces for a, b in zip(face, face[1:]+face[:1]) if a[1] < b[1]}
-            # Include the other winding too. Slice extrema between vertex
-            # heights follow straight edges, so checking their ends suffices.
-            edges |= {(b, a) for face in faces for a, b in zip(face, face[1:]+face[:1]) if b[1] < a[1]}
-            pitch = .040
-            for y in {p[1] for p in points}:
-                depths = [p[2] for p in points if p[1] == y]
-                depths.extend(a[2]+(y-a[1])*(b[2]-a[2])/(b[1]-a[1]) for a, b in edges if a[1] < y < b[1])
+            # Slice extrema between vertex heights follow straight edges.
+            # Visit only the planes crossed by each edge of the tube mesh.
+            slices = {}
+            for _, y, z in points:
+                slices.setdefault(y, []).append(z)
+            heights = sorted(slices)
+            edges = {(a, b) if a[1] < b[1] else (b, a) for face in faces
+                     for a, b in zip(face, face[1:]+face[:1]) if a[1] != b[1]}
+            for a, b in edges:
+                for y in heights[bisect_right(heights, a[1]):bisect_left(heights, b[1])]:
+                    slices[y].append(a[2]+(y-a[1])*(b[2]-a[2])/(b[1]-a[1]))
+            for depths in slices.values():
                 self.assertLess(max(depths)-min(depths)+.010, pitch, family)
             width, height, depth = (max(axis)-min(axis) for axis in zip(*points))
             self.assertLess((width+.01)*across, bay["z1"]-bay["z0"]-.05)
