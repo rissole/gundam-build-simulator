@@ -65,9 +65,8 @@ ANCHORS = {
     "structural_stock": (-10.5, 18.5), # the left shin rack
     "arms": (14.1, -8.35),             # arm parking: the parked cassette's shoulder
     "torso_stores": (-7, 27.5),        # the chest store (5.8 m wide, 5.2 m tall); core and backpack south of it
-    "head_stores": (-.7, 33.5),        # the head sides' store, behind the gantry between the left lift and the torso stores; the other head stores round it
     "right_foot": (20.0, -6.0),        # the right foot's store, in the staging area
-    "pauldrons": (-.9, 31.45),         # the left pauldron's stand, north of the head stores
+    "pauldrons": (-.9, 32.75),         # the left pauldron's stand, behind the gantry
 }
 
 
@@ -225,9 +224,6 @@ SOLID_UNITS = [
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),
     ("left_pauldron_store", "pauldron_stores", "assembly_stores"), ("right_pauldron_store", "pauldron_stores", "assembly_stores"),
-    ("head_baseplate_store", "head_baseplate_store", "assembly_stores"), ("head_left_store", "head_left_store", "assembly_stores"),
-    ("head_right_store", "head_right_store", "assembly_stores"), ("head_top_store", "head_top_store", "assembly_stores"),
-    ("head_crown_store", "head_crown_store", "assembly_stores"),
     ("gantry_", "gantry", "assembly"),
     ("wing_", "gantry_access", "assembly"), ("rope_", "gantry_access", "assembly"),
 ]

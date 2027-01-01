@@ -190,7 +190,7 @@ func run() -> void:
 	var names := {}
 	for kind in game.model.definitions.parts:
 		if pocketed(kind):names[Names.pocket_part(game.model,kind)] = kind
-	expect(["H-24060 bolt","W-24 washer","H-24070 clevis bolt","HD-W24 washer","PD-H20120-A carrier bolt","FA-524-A clearance collar half","FA-527-B eye retaining ring","BP-P60 hinge pin"].all(func(name):return names.has(name)),"parts are named as their action bar cards: number, then noun")
+	expect(["H-24060 bolt","W-24 washer","H-24070 clevis bolt","SH-W24 shoulder washer","PD-H20120-A carrier bolt","FA-524-A clearance collar half","FA-527-B eye retaining ring","BP-P60 hinge pin"].all(func(name):return names.has(name)),"parts are named as their action bar cards: number, then noun")
 	var passed=checks.all(func(c):return c.passed)
 	print("WRONG_PART_REFUSAL ","PASS " if passed else "FAIL ",checks.size()," checks in %d ms"%(Time.get_ticks_msec()-started))
 	game.free();quit(0 if passed else 1)

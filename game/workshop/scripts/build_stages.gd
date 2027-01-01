@@ -448,16 +448,12 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"right_arm","support:right_arm_store")
 		"pauldrons":
 			for side in ["left","right"]:_need(errors,_equipment(side+"_shoulder").secured(),"Secure the "+side+" shoulder.")
-		"head":
+		"head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","head_power","head_face","head_crest","arm_finger","complete":
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest_base",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","head_power","head_face","head_crest","arm_finger","complete":
-			for uid in ["head_baseplate","head_left","head_right","head_top"]:
-				_need(errors,model.milestone("chest_base",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
-				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
-			_need(errors,model.milestone("chest_base","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
+			for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
 	if stage in ["head_arms","head_range","head_skull","head_second","head_bridge"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
 	if stage=="head_bridge":_need(errors,_equipment("second_drive").stored(),"Carry the second eye to aisle 6")
 	var after_bridge := stage in ["head_power","head_face","head_crest","arm_finger","complete"]
@@ -471,13 +467,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.milestone("head_frame","signals"),"Fit the bridge keepers")
 	if after_bridge or stage in ["head_range","head_skull","head_second","head_bridge"]:
 		_need(errors,model.milestone("head_frame","arms"),"Fit the brow arms")
-	if after_bridge or stage in ["head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge"]:
-		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
-			_need(errors,model.milestone("chest_base",uid+"_retained"),"Retain "+uid+".")
-		_need(errors,model.milestone("chest_base","head_sensors_connected"),"Connect the sensor carrier power/data.")
-		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
-		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
-	if after_bridge or stage in ["right_arm","pauldrons","head","head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge"]:
+	if SEQUENCE.find(stage)>=SEQUENCE.find("right_arm"):
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	if SEQUENCE.find(stage)>SEQUENCE.find("chest"):
 		_need(errors,model.assemblies.chest_base.parent=="pelvis" and model.milestone("pelvis","chest_connected"),"Connect the chest to the waist.")
@@ -620,8 +610,6 @@ func complete(stage: String) -> String:
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
 		"pauldrons":return _pauldrons()
-		"head":return _head()
-		"head_sensors":return _head_closure()
 		"head_frame","head_signals","head_arms","head_skull","head_bridge","head_power","head_face","head_crest":
 			var span: Vector2i = HEAD_PAGES[stage]
 			return _supply_stand(span.x,span.y)
@@ -873,8 +861,7 @@ func _transfer(task: String) -> String:
 	# The player's console path: the crane's next pickup must be this stage's load.
 	var crane=_equipment("service_crane")
 	if crane.next_route()!=task:return "service_crane: next pickup is "+crane.next_route()+", not "+task+"."
-	# Open, the upper leaves fold a wing over the crown's store, as in the manual.
-	var error=gantry_front("upper",task!="head_crown_to_fixture")
+	var error=gantry_front("upper",true)
 	if error.is_empty() and crane.tasks[task].get("leg_clamps","")=="open":error=hold_by_ends(_equipment("leg_rail"))
 	if error.is_empty() and crane.tasks[task].get("leg_pose","")=="rear_up":error=turn_rear_up(_equipment("leg_rail"))
 	if not error.is_empty():return error
@@ -2182,65 +2169,6 @@ func _pauldrons() -> String:
 			error=receiver.request("release:"+operation.id)
 			if not error.is_empty():return side+" "+operation.id+": "+error
 	return ""
-
-func _head() -> String:
-	for uid in ["head_baseplate","head_left","head_right","head_top"]:
-		var receiver=_equipment(uid+"_receiver")
-		var error=command(_equipment("module_supports"),"template:"+uid)
-		if not error.is_empty():return error
-		error=_transfer(uid+"_to_fixture")
-		if not error.is_empty():return error
-		error=_park()
-		if not error.is_empty():return error
-		error=_transfer(uid)
-		if not error.is_empty():return error
-		_fill(receiver.spec.owner,receiver.spec.retention_slots)
-		error=_park()
-		if not error.is_empty():return error
-	return ""
-
-func _shelf_item(sid: String, side: String = "left") -> String:
-	var slot=game.model.slot_definition("chest_base",sid);var uid: String=slot.pose_source
-	var shelf=_equipment(side+"_shelf");var lift=_equipment(side+"_lift")
-	var error="" if is_equal_approx(lift.height,lift.stops[0]) else command(lift,"ground")
-	if not error.is_empty():return error
-	error=game.model.carry_item(uid)
-	if not error.is_empty():return sid+": "+error
-	game.components.hold_at(uid,shelf._pose(uid,0).translated(Vector3.UP*.10))
-	error=shelf.request("store")
-	if not error.is_empty():return sid+" shelf: "+error
-	error=command(lift,"stop"+str(lift.stops.size()-1))
-	if not error.is_empty():return error
-	error=shelf.request("take:0")
-	if not error.is_empty():return error
-	error=game.components.placement_error("chest_base",sid,uid)
-	if not error.is_empty():return error
-	var result: Dictionary=game.model.install("chest_base",sid,uid)
-	if not result.ok:return sid+": "+result.error
-	game.components.held_body.free();game.components.held_body=null;game.components.sync("chest_base")
-	return ""
-
-func _head_closure() -> String:
-	for uid in ["head_sensors","head_faceplate","head_mask"]:
-		var receiver=_equipment(uid+"_receiver")
-		var error=_shelf_item(uid)
-		if not error.is_empty():return error
-		for sid in receiver.spec.get("captive_slots",[]):
-			error=receiver.request("fasten:"+sid)
-			if not error.is_empty():return error
-		_fill("chest_base",receiver.spec.retention_slots)
-		if not receiver.retained():return uid+": Retain and connect the seated hand-carried piece."
-	var error=command(_equipment("module_supports"),"template:head_crown")
-	if not error.is_empty():return error
-	error=_transfer("head_crown_to_fixture")
-	if not error.is_empty():return error
-	error=_park()
-	if not error.is_empty():return error
-	error=_transfer("head_crown")
-	if not error.is_empty():return error
-	_fill("chest_base",_equipment("head_crown_receiver").spec.retention_slots)
-	return _park()
-
 
 # ---------------------------------------------------------------- frame-up left foot
 ## Foot stage boundaries (FA-02 build design): S1–S2 frame, S3–S4 ankle and pitch

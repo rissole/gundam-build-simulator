@@ -282,7 +282,7 @@ class RunReviewPlan(unittest.TestCase):
         self.assertEqual(sorted(stages), sorted(ids[ids.index("foot"):ids.index("chest")]))
         self.assertTrue(all(pages == set() for pages in stages.values()))  # whole stages
         self.assertNotIn("orientation", stages)
-        self.assertNotIn("head_sensors", stages)
+        self.assertNotIn("head_frame", stages)
 
     def test_geometry_review_is_called_per_stage_with_its_pages(self):
         with tempfile.TemporaryDirectory() as folder:

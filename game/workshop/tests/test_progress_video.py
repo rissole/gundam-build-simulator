@@ -20,12 +20,12 @@ class ProgressVideoTests(unittest.TestCase):
     def setUp(self):
         self.document = json.loads(video.SHOT_FILE.read_text())
 
-    def test_replacement_finishes_the_robot_and_removes_rejected_preset(self):
-        self.assertEqual(set(self.document["sequences"]), {"crown", "pelvis", "leg"})
-        crown = self.document["sequences"]["crown"]
-        self.assertEqual(crown["final_stage"], "complete")
-        self.assertEqual(crown["expect"]["service_crane"]["station"], "park")
-        self.assertEqual(crown["parents"]["head_crown"], "chest")
+    def test_sequences_start_at_real_stages(self):
+        self.assertEqual(set(self.document["sequences"]), {"pelvis", "leg"})
+        stages = json.loads((video.PROJECT / "assets" / "build-stages.json").read_text())
+        ids = {stage["id"] for stage in stages["stages"]}
+        for sequence in self.document["sequences"].values():
+            self.assertIn(sequence["stage"], ids)
 
     def test_edits_cover_exactly_ten_seconds_at_both_rates(self):
         for fps in (30, 60):
@@ -84,10 +84,10 @@ class ProgressVideoTests(unittest.TestCase):
     def test_rejects_edit_drift_and_static_shots(self):
         for field, value in (("seconds", 2.51), ("speed", 1.5), ("target", [float("nan"), 0, 0])):
             bad = copy.deepcopy(self.document)
-            bad["sequences"]["crown"]["shots"][0][field] = value
+            bad["sequences"]["pelvis"]["shots"][0][field] = value
             with self.assertRaises(ValueError):
                 video.validate(bad, 30)
-        shot = self.document["sequences"]["crown"]["shots"][0]
+        shot = self.document["sequences"]["pelvis"]["shots"][0]
         shot["eye_to"] = shot["eye_from"]
         with self.assertRaises(ValueError):
             video.validate(self.document, 30)

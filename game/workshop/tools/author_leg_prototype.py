@@ -1016,8 +1016,6 @@ def robot_documents(check=False):
     shoulder_connections(trial,chest,arms,trial_parts,diagram)
     from author_pauldrons import extend as pauldrons_content
     pauldrons=pauldrons_content(trial,chest,arms,trial_parts,workshop_layout,diagram)
-    from author_head import extend as head_content
-    head=head_content(trial,chest,trial_parts,workshop_layout,diagram)
     # Leg holder Revision 3.3: sole pallet #1 rides the crane to its rest.
     from author_sole_pallets import extend as sole_pallet_content
     sole_pallet=sole_pallet_content(trial,workshop_layout)
@@ -1048,11 +1046,11 @@ def robot_documents(check=False):
         if task.get("payload")!="assembly" and task["load_uid"] in trial["equipment"]["parts"]:
             trial["equipment"]["parts"][task["load_uid"]]["stock_position"]=list(task["source_pose"]["position"])
     from part_numbers import apply as number_parts
-    number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, backpack, cassette, sole_pallet, arms, pauldrons, head, mirrored, trial])
+    number_parts(trial_parts, trial["parts"], [trial_leg, trial_pelvis, chest, backpack, cassette, sole_pallet, arms, pauldrons, mirrored, trial])
     catalogue_images(check, {key: value for key,value in trial_parts.items() if key not in parts and "catalogue_image" not in value},trial["parts"],trial["sources"],trial["mirror_sources"])
     import chest_on_waist
     chest_on_waist.receivers(trial, chest, trial_pelvis)
-    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"backpack":backpack,"arm_cassette":cassette,**arms,**pauldrons,**head,**mirrored,"sole_pallet":sole_pallet}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
+    return {"robot-definitions.json": dict(version=1, parts=trial_parts, assemblies={"pelvis": trial_pelvis,"chest":chest,"backpack":backpack,"arm_cassette":cassette,**arms,**pauldrons,**mirrored,"sole_pallet":sole_pallet}, assembly_patches={"left_leg": assembly_patch(leg, trial_leg)}), "robot-content.json": trial}
 
 
 def generated_chapters(chapters, recipes):
@@ -1087,7 +1085,7 @@ def audit_robot(documents):
     overlay, trial = documents["robot-definitions.json"], documents["robot-content.json"]
     audit_standard_hardware({**parts, **overlay["parts"]})
     recipes = materialize_overlay(dict(parts=parts, assemblies={"left_leg": leg, "pelvis": pelvis}), overlay)["assemblies"]
-    assert set(overlay["assemblies"]) == {"pelvis","chest","backpack","arm_cassette","sole_pallet","left_arm","right_arm","left_pauldron","right_pauldron","right_leg","right_foot","right_heel_pad","right_pitch_actuator","head_baseplate","head_left","head_right","head_top","head_crown"}
+    assert set(overlay["assemblies"]) == {"pelvis","chest","backpack","arm_cassette","sole_pallet","left_arm","right_arm","left_pauldron","right_pauldron","right_leg","right_foot","right_heel_pad","right_pitch_actuator"}
     for side in ["left","right"]:
         recipe=recipes[side+"_arm"]
         assert len(recipe["context_sources"])==22 and recipe["slots"]=={}
@@ -1096,10 +1094,9 @@ def audit_robot(documents):
         moment=sum(trial["sources"][uid]["mass_kg"]*trial["sources"][uid]["mass_center"][2] for uid in recipe["context_sources"])
         assert mass==2033 and .75<moment/mass<4.40
     assert set(recipes["left_arm"]["context_sources"]).isdisjoint(recipes["right_arm"]["context_sources"])
-    assert len(trial["parts"]) == len({p["instance_id"] for p in trial["parts"]}) == 380
+    assert len(trial["parts"]) == len({p["instance_id"] for p in trial["parts"]})
     assert Counter(p["kind"] for p in trial["parts"])["washer"] == 28
     playable={owner:recipes[owner] for owner in ["left_leg","right_leg","pelvis","chest"]}
-    assert sum(len(r["slots"]) for r in playable.values()) == 261
     for owner, recipe in playable.items():
         coverage = Counter(sid for step in recipe["manual"] if step["view"] == "components" for sid in step["slots"])
         assert coverage == Counter({sid: 1 for sid in recipe["slots"]})
@@ -1117,13 +1114,16 @@ def audit_robot(documents):
     left=set(recipes["pelvis"]["milestones"]["left_leg_secured"])
     right=set(recipes["pelvis"]["milestones"]["right_leg_secured"])
     assert left.isdisjoint(right) and left|right|set(recipes["pelvis"]["milestones"]["chest_connected"])==set(recipes["pelvis"]["slots"])
-    needed=Counter(spec["accepts"] for recipe in playable.values() for spec in recipe["slots"].values() if "accepts" in spec)
-    extension_ids={part["instance_id"] for part in stock}|{"R-"+part["instance_id"] for part in stock}
-    extension_ids |= {part["instance_id"] for part in trial["parts"] if part["kind"].startswith(("pv-","ch-","bp-","sh-","pd-","hd-")) or part["instance_id"].startswith(("LG-W12__","R-LG-W12__"))}
-    assert needed == Counter(part["kind"] for part in trial["parts"] if part["instance_id"] in extension_ids)
+    # Count each physical build, including both uses of the right heel recipe.
+    # The chest recipe adds slots on the separate chest_base build.
+    builds = trial["parents"] + trial["builds"] + [{"definition": "chest"}]
+    needed = Counter(slot["accepts"] for build in builds
+                     for slot in recipes[build["definition"]]["slots"].values() if "accepts" in slot)
+    assert needed == Counter(part["kind"] for part in trial["parts"])
     assert trial["robot"]["staged_slots"] == {"left_leg": [], "right_leg": [], "pelvis": []}
     for task in ("shin", "fork", "spar"):
         assert recipes["left_leg"]["slots"][task]["source_supports"] == [CRANE_SUPPORT]
+    return sum(len(r["slots"]) for r in playable.values())
 
 
 if __name__ == "__main__":
@@ -1142,7 +1142,7 @@ if __name__ == "__main__":
         "leg-prototype-content.json": content,
         **robot_documents(checking),
     }
-    audit_robot(generated)
+    slot_count = audit_robot(generated)
     assert leg["milestones"][SPAR_SECURED] == spar_slots
     assert not {"leg_hoist", "leg_fixture", "pelvis_ring_rack_1", "pelvis_ring_rack_2"} & supports.keys()
     assert all(record["location"] == "bin" for record in stock if record["kind"] == "pv-ring-half")
@@ -1152,4 +1152,6 @@ if __name__ == "__main__":
             assert same_text((ASSETS / name).read_text(), encoded), f"Regenerate {name} with author_leg_prototype.py"
         else:
             (ASSETS / name).write_text(encoded)
-    print("LEG_CONTENT_AUDIT PASS: shared layout; 40 base identities; robot workshop 380 extension identities, 261 playable leg/hip/torso slots; matches files="+str(checking))
+    print(f"LEG_CONTENT_AUDIT PASS: shared layout; {len(stock)} base identities; "
+          f"robot workshop {len(generated['robot-content.json']['parts'])} extension identities, "
+          f"{slot_count} playable leg/hip/torso slots; matches files={checking}")

@@ -85,7 +85,7 @@ STAGED = {
     'head_braces_input_test': 'head_frame',
     'head_hub_input_test': 'head_frame',
     "eye_start_test": "head_eye",
-    "eye_bench_test": "head_sensors",
+    "eye_bench_test": "head_frame",
 }
 
 STAGED_RANGE = {
@@ -192,12 +192,6 @@ CUE_WALKS = {
     "cue_head_range_4": "head_range:9:10",
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
-}
-
-CUE_WALKS_DELIVERY = {
-    'cue_head_1': 'head:1:7',
-    'cue_head_2': 'head:8:9999',
-    'cue_head_sensors': 'head_sensors',
 }
 
 PARTS = {

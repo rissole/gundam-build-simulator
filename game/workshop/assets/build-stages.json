@@ -1190,20 +1190,6 @@
       "you_do": "Fit both pauldrons and their shelf-carried panels, then release the local restraints."
     },
     {
-      "id": "head",
-      "title": "Head fitting",
-      "group": "head",
-      "modules": ["head"],
-      "you_do": "Crane on the head baseplate, sides and top; retain them and connect the central loom."
-    },
-    {
-      "id": "head_sensors",
-      "title": "Head sensor fitting",
-      "group": "head",
-      "modules": ["head"],
-      "you_do": "Fit the sensors and faceplate, connect them, then crane on the crown."
-    },
-    {
       "id": "head_frame",
       "title": "Head frame",
       "group": "head",

@@ -52,6 +52,6 @@ func sequence(game: Node, stages: Stages, part: Array) -> void:
 		await process_frame
 	expect(landed.size()>20 and floating.is_empty(),"on every one of %d trips the landing lamps stand on something as the load is down: %s"%[landed.size(),floating.keys()])
 	var passed=checks.all(func(check):return check.passed)
-	write_evidence("res://verification/stage-sequence.json",{"scope":"shared supplied happy path through the complete retained/connected head and parked crane; no walking/access/rendered review","checks":checks})
+	write_evidence("res://verification/stage-sequence.json",{"scope":"supplied progress up to the start of "+HALF+"; no walking/access/rendered review","checks":checks})
 	print("STAGE_SEQUENCE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)

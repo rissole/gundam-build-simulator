@@ -622,7 +622,11 @@ func _check_distance(game: Node, dressing, lifts: Array) -> void:
 			rig.detail(lift.global_position+Vector3.UP*level)
 			for i in rig.chains.size():
 				if rig.chains[i].multimesh!=rig.fine[i]:bad.append("carrier return")
-	expect(seen.size()>=16 and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
+	# Both gate meshes and the pauldron post and pad are shared. Each lift
+	# has its own fixed frame, car and one shoe per carriage.
+	var expected := 4
+	for lift in lifts:expected += 2 + lift._guide_carriages.size()
+	expect(seen.size()>=expected and bad.is_empty(),"Low stands, lift profiles and rope controls keep their outline, openings and colours: %d %s"%[seen.size(),bad])
 
 func _compare_profiles(id: String, near_mesh: Mesh, far_mesh: Mesh, bad: Array) -> void:
 	var box := near_mesh.get_aabb()
@@ -698,7 +702,7 @@ func _check_low_stands(world: Node3D) -> void:
 	var ties := 0
 	var bad_stands := []
 	for id: String in world.pieces:
-		if not ("_pauldron_store_" in id or id.begins_with("head_") and "_store_" in id):continue
+		if "_pauldron_store_" not in id:continue
 		var piece: Dictionary=world.pieces[id]
 		stores+=1
 		groups.get_or_add(id.get_slice("_store_",0),[]).append(piece)
@@ -714,8 +718,8 @@ func _check_low_stands(world: Node3D) -> void:
 			continue
 		for mesh in [piece.visual.mesh,piece.visual.mesh.get_meta("far_profile")]:
 			if not mesh.get_aabb().is_equal_approx(solid):bad_stands.append([id,mesh.get_aabb(),solid])
-	expect(skids==7 and ties==13,"Five single skids and two four-sided frames at floor level: %d / %d"%[skids,ties])
-	expect(stores==36 and bad_stands.is_empty(),"All seven stores keep post and pad extents: "+str(stores)+" "+str(bad_stands.slice(0,2)))
+	expect(skids==2 and ties==2,"Each pauldron stand has a single skid at floor level: %d / %d"%[skids,ties])
+	expect(groups.size()==2 and groups.values().all(func(parts):return parts.size()==4) and bad_stands.is_empty(),"Both pauldron stores keep post and pad extents: "+str(stores)+" "+str(bad_stands.slice(0,2)))
 
 	var motion=preload("res://scripts/empty_stands.gd").new()
 	for members in groups.values():

@@ -17,7 +17,6 @@ ROUTINE = (
     'engine_trips_test',
     'service_ride_test',
     'chamber_vanes_test',
-    'crane_ride_crown_test',
     'chamber_ride_test',
     'chamber_wedge_test',
     'chamber_second_test',  # The second chamber ring on stand H by hand: its catch pulled, turned level, its four screws in.
@@ -73,7 +72,6 @@ STAGED = {
     'bell_ride_test': 'booster_bell',
     'engine_star_test': 'booster_axles_second',
     'engine_swap_test': 'booster_covers',
-    'crane_ride_crown_test': 'head_sensors',
     'turbine_way_test': 'booster_armoured',
     'engine_covers_test': 'booster_armoured',
     'engine_leads_test': 'booster_covers',

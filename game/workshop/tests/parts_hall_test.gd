@@ -736,7 +736,7 @@ func rails() -> void:
 			if gap<-.0026 or gap>(.13 if kind in HOLLOW else .005) or bin.to_local(face.origin).y<half.y:wrong.append("%s %s: %.1f mm off, %.0f mm up"%[kind,rail.name,gap*1000,bin.to_local(face.origin).y*1000])
 	expect(seen>40 and wrong.is_empty(),"All %d rails parts lean on are over their decks, touching the part and not in it: %s"%[seen,str(wrong)])
 	var cut := []
-	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642","BP-151","BP-255","OR-898","OR-884","OR-1050","BP-257","BP-258","BP-261"]:
+	for family in ["PD-100-A","PV-520","LG-441","LG-455-B","LG-642","BP-151","BP-255","OR-898","OR-884","OR-1050","BP-257","BP-258","BP-261"]:
 		var prop: MeshInstance3D = game.bins[game.storage.by_family[family]].get_node("ShelfPart")
 		var around: AABB = prop.global_transform*prop.mesh.get_aabb()
 		for batch in game.storage.fitting_batches:
@@ -763,14 +763,14 @@ func panel_racks() -> void:
 		"Both BP-151 rings clear each other and the front lip at 6 degrees: %s front %.5f + %.5f, thickness %.5f, rail %s"%[rbox,rbox.end.z,spacing,2*depth,rings.has_node("LeanRail")])
 	# Each on its column's low deck, at the column's centre.
 	var locations := {}
-	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120","PV-520"]:
+	for family in ["PD-100-A","PD-100-B","PV-520"]:
 		var column: Dictionary = column_of(family)
 		locations[family] = Vector3((column.x0+column.x1)/2,.21,(column.z0+column.z1)/2)
-	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==5,"Four single-panel racks, and the shin harness stood against a fifth")
+	expect(game.storage.find_children("PanelRail","MeshInstance3D",true,false).size()==3,"Rails on the front pauldron panel, centre skirt and shin harness")
 	for family in locations:
 		var bin: Node3D = game.bins[game.storage.by_family[family]]
 		var rail: MeshInstance3D = bin.get_node_or_null("PanelRail")
-		var panel: bool = family in ["PD-100-A","HD-110","HD-100","PV-520"]
+		var panel: bool = family in ["PD-100-A","PV-520"]
 		expect(bin.global_position.is_equal_approx(locations[family]) and is_instance_valid(rail)==panel,family+" has the assigned low deck and aisle position")
 		if not panel or not rail:continue
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
@@ -1037,7 +1037,7 @@ func run() -> void:
 	builds()
 	recover_motor()
 	collect_from_shelf("FA-510-A","FA-510__001")
-	collect_from_shelf("HD-110","HD-MASK__001")
+	collect_from_shelf("PV-520","PV-520__001")
 	collect_from_shelf("LG-512","LG-512__001") # In aisle 5's new half.
 	# The calf's side stays from their end bays, solid only while they stand there; its hatches from their shelves.
 	for family in ["LG-482-L","LG-483-L"]:

@@ -1,6 +1,6 @@
 extends "res://tests/hip_rig_look_test.gd"
-## The hip rig as drawn with each other module's insert on it (chest,
-## backpack and the head's five): the hip's saddles, columns, jaws and their hoses go with
+## The hip rig as drawn with each other module's insert on it (chest and
+## backpack): the hip's saddles, columns, jaws and their hoses go with
 ## the hip's insert, every piece still reaches the floor, the insert's rails stand
 ## on drawn seats, and nothing drawn passes through the insert or its module.
 ## The inserts themselves are the blockout's boxes until those modules are built.
@@ -8,7 +8,7 @@ const SEATS := {"chest":["bulky_chest_rail_","chest_seat"],"core":["bulky_insert
 ## The keel drawer, pushed in, stands where the inserts and modules above it need
 ## to be, as its rails, plate and arm did before they were drawn like this: the
 ## layout never set it aside for them. Read apart, so nothing else joins it.
-const DRAWER := {"chest":["pull_arm"],"core":["keel_saddle_","carriage_","pull_arm"],"head_baseplate":["bed_channel_","bed_stiffener","drawer_stop_","slide_","carriage_rail_"],"head_crown":["carriage_","pull_arm"]}
+const DRAWER := {"chest":["pull_arm"],"core":["keel_saddle_","carriage_","pull_arm"]}
 
 func run() -> void:
 	game=await boot_workshop("pelvis")
@@ -59,8 +59,7 @@ func _insert(template: String) -> void:
 func _aside(template: String, hits: Dictionary) -> void:
 	var held: Array=[]
 	for id in hits.keys():
-		# The heads' posts stand on the floor, down through the deck.
-		if DRAWER.get(template,[]).any(func(start):return id.begins_with(start)) or template.begins_with("head_") and id.begins_with("sill_") and id.ends_with("_post"):held.append(id);hits.erase(id)
+		if DRAWER.get(template,[]).any(func(start):return id.begins_with(start)):held.append(id);hits.erase(id)
 	if not held.is_empty():print("HIP_RIG_LOOK_INSERTS %s stands in: "%template,", ".join(held))
 
 func crossing_boxes(groups: Array, boxes: Array, hits: Dictionary) -> void:

@@ -16,7 +16,7 @@ adds chamfered steel, recessed anchors, tread plates and level stencils across
 the portal, access platforms and side lifts, preserving the measured blockout and
 moving clearances. Geometry/control checks and startup smoke pass (52 + 29);
 the user approves its appearance; detailed checks and measured FPS remain open. Use
-`./play.command -- --stage=complete` to inspect it around the completed robot.
+`./play.command -- --stage=complete` to inspect it around the robot with its neck empty.
 Sound and console screens remain deferred.
 
 `./play.command` opens the robot workshop, the one game. It begins with the
@@ -25,7 +25,8 @@ left foot. That is **135 playable physical identities** from the preserved
 745-piece source inventory. The foot rests in a turning fixture in the hangar's
 foot bay, standing in for the left foot's store. Four workbenches with magnetic stands stand in the Foot Bay; the parts hall's six aisles run in build order from the Foot Bay end. Once the upright foot is complete, the build continues in the
 same session: hip assembly → both legs → chest → core → backpack → both arms →
-pauldrons → head → crown. The right foot stays supplied complete.
+pauldrons → head on the stand → robot finger. The head stays on its fixed stand
+with the crest on the bench. The neck stays empty until the fitting sequence is designed. The right foot stays supplied complete.
 
 Read the [current workshop state](../../design/game/workshop-state.md)
 before continuing development. The workshop awaits playtest with the
@@ -212,8 +213,8 @@ Layout keys: `workshop.rail` from `tools/author_workshop_blockout.py`.
 
 **Moving things in the hangar.** The places the crane serves (Heavy Module Bay,
 stores, leg racks, arm parking, the transfer lane) are constants at the top of
-[author_workshop_blockout.py](tools/author_workshop_blockout.py); head and
-pauldron stores are in their own authors. Change one and regenerate: the rig, the
+[author_workshop_blockout.py](tools/author_workshop_blockout.py).
+[The pauldron author](tools/author_pauldrons.py) sets the two pauldron stores. Change one and regenerate: the rig, the
 crane trips to and from it ([crane_routes.py](tools/crane_routes.py) plans lift,
 carry and approach) and the ride's boarding spots, lamps and call paths follow.
 Stage setup drives every trip through the crane's collision sweep, so a carry
@@ -525,7 +526,7 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 
 ## Implemented behavior
 
-- Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso, arm and head blockouts.
+- Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso and arm assemblies. The [head](assets/head/eye-build.json) uses the stand and bench.
 - One final-assembly hangar hosts the whole build: parts hall and workbenches, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
 - Firm two-handed carrying. A collision-aware kinematic grip follows the camera without a spring or angular momentum. Translation is swept against scenery and turning checks intermediate orientations. Dropping restores normal rigid-body physics. Placement still checks the swept approach and destination against scenery and loose obstacles.
 - Work on each workbench stand turns freely in the hand (`scripts/work_stands.gd`) and is saved as it was turned; an empty stand goes back as it was. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
@@ -697,7 +698,7 @@ For a focused repair, append `-- --review-pages=pitch-04,foot-06` to the capture
 
 ## Scope and current limits
 
-The workshop delivers the foot build and the robot's structural blockout: hip assembly, both legs, torso, arms and head. Detailed powered mechanisms, armor and AR remain future work. Manual saving is implemented (see [workshop state](../../design/game/workshop-state.md)).
+The chest and core are fitted. The backpack and arms still use prepared modules. Head assembly ends on the stand. Manual saving is implemented (see [workshop state](../../design/game/workshop-state.md)).
 
 The reusable construction model owns prerequisites, inventory, carrying capacity, milestones and supported returns. `component_interaction.gd` projects arbitrary authored component slots into desktop collection, grip, placement, and service views. Pad connections retain their established four-opening adapter. The generic model supports the new content without requiring pad-shaped rules.
 
@@ -732,7 +733,7 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [assembly-definitions.json](assets/assembly-definitions.json): part types, child and parent slots, prerequisites, milestone sets, work locations, geometry references, and manual steps.
 - [heel-pads.json](assets/heel-pads.json): 26 source identities, physical build instances, starting positions, and parent destinations.
 - [pitch-workshop.json](assets/pitch-workshop.json) and [pitch-actuator-definitions.json](assets/pitch-actuator-definitions.json): 135-piece scenario and the actuator/parent recipe overlay. Regenerate with `python3 game/workshop/tools/author_pitch_actuator.py`; it reads the FA-02 foot sources (`assets/foot-fa02/sources.json`) and authors prerequisites separately from animation phases.
-- [leg-prototype-content.json](assets/leg-prototype-content.json), [leg-prototype-definitions.json](assets/leg-prototype-definitions.json), [robot-content.json](assets/robot-content.json) and [robot-definitions.json](assets/robot-definitions.json): structural leg/hip assembly base and the robot's torso, arm and head extension, with support permissions, physical source descriptors and manuals. Regenerate and audit with `python3 game/workshop/tools/author_leg_prototype.py` (`--check` only compares). Never hand-edit them: component authors write crane pages as console trips, `author_manual_progress.py` and `author_gantry_manual.py` bind evidence and gantry fronts, and `author_crane_ride.py` turns them into ride steps. After a layout or part change, regenerate in this order: `author_foot_sources.py` (the FA-02 foot sources: part frames, placeholders and the game's model GLB copies), `author_workshop_blockout.py`, `author_pitch_actuator.py`, `author_leg_prototype.py`, `author_foot_build.py`, `author_hip_build.py` (it reads the robot files), `author_orientation.py`, `author_visual_models.py`. The blockout reads the foot kit from `foot-build-content.json`, so a foot change can need a second pass; every `--check` then passes.
+- [leg-prototype-content.json](assets/leg-prototype-content.json), [leg-prototype-definitions.json](assets/leg-prototype-definitions.json), [robot-content.json](assets/robot-content.json) and [robot-definitions.json](assets/robot-definitions.json): structural leg/hip assembly base and the robot's torso and arm extension, with support permissions, physical source descriptors and manuals. Regenerate and audit with `python3 game/workshop/tools/author_leg_prototype.py` (`--check` only compares). Never hand-edit them: component authors write crane pages as console trips, `author_manual_progress.py` and `author_gantry_manual.py` bind evidence and gantry fronts, and `author_crane_ride.py` turns them into ride steps. After a layout or part change, regenerate in this order: `author_foot_sources.py` (the FA-02 foot sources: part frames, placeholders and the game's model GLB copies), `author_workshop_blockout.py`, `author_pitch_actuator.py`, `author_leg_prototype.py`, `author_foot_build.py`, `author_hip_build.py` (it reads the robot files), `author_orientation.py`, `author_visual_models.py`. The blockout reads the foot kit from `foot-build-content.json`, so a foot change can need a second pass; every `--check` then passes.
 - [heel-pad.json](assets/heel-pad.json): original 13-piece model-test scenario metadata.
 - [FA-02 foot sources](assets/foot-fa02/sources.json) ([identity switch plan](../../design/game/fa02-identity-switch-plan.md)), the [FA-01 model package](../../models/foot-fa01/README.md) (identity history only), [game design](../../GAME_DESIGN.md), and [prototype plan](../../design/game/foot-prototype-plan.md).
 
@@ -832,7 +833,7 @@ Attached assemblies use the [static freeze mode](https://docs.godotengine.org/en
 
 ## Progress videos
 
-From the repository root, record three **10-second, 1080p/30 MP4s**:
+From the repository root, record two **10-second, 1080p/30 MP4s**:
 
 ```sh
 python3 game/workshop/tools/record_progress.py
@@ -849,7 +850,6 @@ disabled, and each sequence boots the normal workshop with supplied stage progre
 
 | Sequence | Edit |
 | --- | --- |
-| `crown` | Final crown approach → seating close-up → crane release → assembled robot reveal. |
 | `pelvis` | Gantry platforms open → tracking hoist → suspended delivery → seating and platform closure. |
 | `leg` | Rear decks fold → rail travel → horizontal-to-upright turn → hip docking. |
 
@@ -862,7 +862,7 @@ does not currently animate. Clips are silent, with clean cuts and no title cards
 
 ```sh
 python3 game/workshop/tools/record_progress.py --list
-python3 game/workshop/tools/record_progress.py crown            # just one film
+python3 game/workshop/tools/record_progress.py leg            # just one film
 python3 game/workshop/tools/record_progress.py --draft          # quick 960×540 videos
 python3 game/workshop/tools/record_progress.py --storyboard     # 3 stills per shot
 python3 game/workshop/tools/record_progress.py --check          # mechanical replay only
@@ -882,10 +882,6 @@ Edit cameras, durations, playback rates and action cues in
 [tools/progress_shots.json](tools/progress_shots.json). Camera coordinates are
 world metres; `anchor` adds the live assembly origin to both eye and target.
 `before` completes setup between cuts, while `start` launches motion on camera.
-The crown sequence supplies earlier head parts through the existing shelf path
-and supplies crown retention between the seating and crane-release shots; the
-fastener work is omitted by the cut. Its final state must satisfy the normal
-`complete` stage contract.
 Equipment always advances in 1/60-second steps. A blocked machine or incorrect
 end state aborts capture rather than silently producing a stalled film.
 Godot's known Forward+ "indexing did not unpair geometries from light" message

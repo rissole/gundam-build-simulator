@@ -70,15 +70,13 @@ func _show(id: String) -> void:
 		var mesh := _mesh(id,key)
 		if mesh!=null:mesh.transform = _pose(id,key)
 
-# The engine work keeps both pairs parked. Once the crown is retained,
-# the next workbench build may clear a completed pair by hand.
-func _released(model: AssemblyModel, id: String) -> bool:
-	return model.milestone(id,"ready") and model.milestone("chest_base","head_crown_retained")
-
+# Ready rings are crane-only. The catch lets the crane fetch them once
+# the matching chamber is inverted and the stand has caught level.
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if rings.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
-		if _released(game.model,id):return _crane_error(id)
+		if _can_lift(id):
+			return Refusal.use("crane") if lifting(id) else LEVEL
 		return "Finish the chamber"
 	return ""
 
@@ -361,9 +359,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not saved.get("stroke") is float or not is_finite(saved.stroke) or saved.stroke<0.0 or saved.stroke>1.0:return bad
 		var a: Dictionary = model.assemblies[id]
 		if saved.made.has("lift") and not model.milestone(id,"ready"):return bad
-		if a.location in ["held","loose"] and _released(model,id):
-			if saved.stroke!=0.0:return bad
-		elif a.location!="station:"+rings[id].stand:
+		if a.location!="station:"+rings[id].stand:
 			# Finished, it goes to its chamber by crane.
 			if a.location in ["support:crane_rigging","parent"] and model.milestone(id,"ready") and saved.stroke==0.0:continue
 			if not saved.made.is_empty() or saved.stroke!=0.0 or not a.history.is_empty():return bad

@@ -38,6 +38,32 @@ class PageContracts(unittest.TestCase):
         self.assertGreater(pages, 0)
         print(f"STANDALONE {len(books)} manuals, {pages} pages (data only)")
 
+    def test_head_begins_on_stand_after_pauldrons(self):
+        stages = [stage["id"] for stage in self.content.stages["stages"]]
+        chapters = {chapter["id"]: chapter for chapter in self.content.chapters}
+        self.assertEqual(stages[stages.index("pauldrons") + 1], "head_frame")
+        self.assertEqual(chapters["head_frame"]["after"], ["pauldrons"])
+        self.assertFalse({"head", "head_sensors", "face"} & (set(stages) | set(chapters)))
+
+        # A removed page must not leave a pickup, a carrier or an invisible store.
+        old = {"head_baseplate", "head_left", "head_right", "head_top", "head_crown",
+               "head_sensors", "head_faceplate", "head_mask"}
+        layout = self.source.json("assets/workshop-layout.json")
+        crane, workshop = layout["crane"], layout["workshop"]
+        self.assertFalse(old.intersection(self.content.instances))
+        self.assertFalse(old.intersection(self.content.definitions["assemblies"]["chest_base"]["slots"]))
+        self.assertFalse(old.intersection(workshop["bulky_fixture"]["templates"]))
+        self.assertFalse({f"{uid}_receiver" for uid in old}.intersection(self.content.receivers))
+        routes = old | {f"{uid}_to_fixture" for uid in old}
+        self.assertFalse(routes.intersection(crane["tasks"]))
+        self.assertFalse(routes.intersection(crane["ride"]["routes"]))
+        stores = tuple(f"{uid}_store" for uid in old)
+        self.assertFalse([s["id"] for s in workshop["solids"] if s["id"].startswith(stores)])
+        stock = self.source.json("assets/robot-content.json")["parts"]
+        removed = {"hd-mask", "hd-faceplate", "hd-sensors", "hd-loom", "hd-sensor-loom", "hd-w24",
+                   "hd-m24-160", "hd-m12-100", "hd-m12-160", "hd-m8", "hd-m10-80", "hd-m10-160"}
+        self.assertFalse(removed.intersection(item["kind"] for item in stock))
+
     def test_head_actions_and_slots(self):
         head = self.content.definitions["assemblies"]["head_frame"]
         slots, commands = [], []

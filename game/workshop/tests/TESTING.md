@@ -163,15 +163,11 @@ These named diagnostics already failed before the 2026-12-18 cleanup and refacto
 (checked on the pre-change commit `9767a7f`); the refactor added no new failing
 checks. Don't treat them as regressions:
 
-- **Crane can't rise at the 20.6 m walkway (real game bug):** stage preparation for
-  `head_sensors` stops with "service_crane up: Motion did not settle … wing left
-  20.6 floorSolid", so `--stage=complete`, `stage_sequence_test` and
-  `save_roundtrip_stages_test` fail. `core_delivery_test` and `backpack_delivery_test`
-  fail on the related "Open the upper gantry" resume. (`backpack_preflight_test`
-  passes since 2026-12-26: it left the upper gantry shut, and swept another
-  build's rig once the idle crane had moved on to its next trip.)
-- **Stale manual expectations:** `pauldron_delivery_test` and `head_crane_test`
-  expect page/supply lists from before the 2026-10-25 manual redesign.
+- **Upper gantry:** `core_delivery_test` and `backpack_delivery_test` failed on
+  "Open the upper gantry" on resume. The old crown delivery and its walkway
+  obstruction were removed in HC1.
+- **Stale manual expectations:** `pauldron_delivery_test` expects page and
+  supply lists from before the 2026-10-25 manual redesign.
 
 Expensive investigations require an explicit user request and named cases:
 
@@ -421,9 +417,9 @@ passing. The fixture setup is supplied state, not evidence of player access.
 | workshop_launch | Replaced by workshop_smoke: one actual startup, explicit initialized/paused state, equipment registration, ownership, initial manual, fresh boundary and Escape input. |
 | stage_flag | Redundant replay deleted. stage_contract tests actual orchestration with controlled completion, failure/invalid boundary stopping, unknown-stage rejection and paused handover restoring both input modes. Actual complete-boundary checks remain in diagnostic stage_sequence; CLI argument launch remains stage_launch. |
 | crane_pickup | Routine crane_policy checks actual authored ordering, refusal without skipping, carry/delivery/put-back menus, interrupted Stop/Resume, incomplete rig rejection and exact reacquisition. Full physical transfer/beam continuity remains a diagnostic. |
-| pelvis_delivery, chest_delivery, core_delivery, backpack_delivery, arm_delivery, pauldron_delivery, head_crane, head_closure | Routine receiver_contract checks real model seating, wrong source/occupied-zone rejection, actual mounted transform, retention, partial rig, release and closure gates. Specialized controller behavior, complete delivery sequences, correction paths and full-scene interactions remain named diagnostics. |
+| pelvis_delivery, chest_delivery, core_delivery, backpack_delivery, arm_delivery, pauldron_delivery | Routine receiver_contract checks real model seating, wrong source/occupied-zone rejection, actual mounted transform, retention, partial rig, release and closure gates. Specialized controller behavior, complete delivery sequences, correction paths and full-scene interactions remain named diagnostics. |
 | arm_cassette, backpack_fixture, indexed_leg_rail | Named diagnostics retain their unique shared fixture, clamp and rail sequence coverage. They are not silently substituted with fake controller decisions. |
-| backpack_preflight, pauldron_preflight, head_preflight, core_content | Named diagnostics retain full payload/rig paths and unique obstruction/clocking checks. |
+| backpack_preflight, pauldron_preflight, core_content | Named diagnostics retain full payload/rig paths and unique obstruction/clocking checks. |
 | mirrored_leg_content, stock | Named diagnostics retain physical source contacts, holder switching, canonical runtime stock bodies and task-switch identity checks. |
 | parent_sequence, pitch_desktop, pitch_swapped_desktop, pockets_desktop, manual_candidates | Named diagnostics retain full desktop/manual integration. Pitch build helper stays available to explicitly requested visual review. manual_candidates retired with the manual browser (2026-10-25). |
 | robot_workshop, wide_foundation, wide_access, stage_sequence, stage_launch | Named diagnostics retain stage journeys, actual equipment integration and full-blockout motion. Startup and local controller coverage are routine; long sequence success is not inferred. `stage_sequence_test` takes about 250 s alone on the Mac and meets its 360 s limit on GitHub: run it on the Mac. |

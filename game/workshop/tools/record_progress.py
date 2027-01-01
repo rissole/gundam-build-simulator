@@ -208,7 +208,7 @@ def capture(args, name: str, sequence: dict, base: Path, ffmpeg: str | None) -> 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("sequences", nargs="*", help="crown, pelvis, leg; default all three")
+    parser.add_argument("sequences", nargs="*", help="pelvis, leg; default both")
     parser.add_argument("--list", action="store_true", help="Show the sequences and shot timings")
     parser.add_argument("--draft", action="store_true", help="960×540 instead of 1920×1080")
     mode = parser.add_mutually_exclusive_group()

@@ -41,7 +41,6 @@ CARD_NAMES = {
     'Shoulder screw-drive cartridge': 'Shoulder screw drive',
     'Left keyed neutral service brace': 'Left service brace',
     'Right keyed neutral service brace': 'Right service brace',
-    'Prepared two-camera / range-sensor carrier': 'Camera and sensor carrier',
     'M16 × 30 low-head bolt': 'M16 × 30 low head bolt',
 }
 STENCIL = ImageFont.truetype(FONTS / 'SairaStencilOne-Regular.ttf', 144)
