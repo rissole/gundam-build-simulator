@@ -1,5 +1,14 @@
 # Checkpoint, 2 January 2027
 
+## 2 January, 16:30 AEDT
+
+[Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). All work local. No player or rendered verdict. Delivery blocks remain on both arms and the backpack. The head stays on its stand. Preserve the cable play gate.
+
+- BP14 `2c94eb2fb` now covers the 21 selected routine cases across revisions. Hall and smoke passed 1,839 and 120 checks. Fresh correction review cleared five walks over 40 objectives with 25 reloads. See BPmodels game/workshop/verification/BP14/walk-roof.log and walk-shelf.log. Both batches exceeded 60 s, no case above 37.5 s. control-index.json covers 94 extra filtered page keys and the whole foot. 18/21 passed. Inspect control-2.log. The parked hook blocked both back plates at all 122 tested positions. The left slant rib on the middle plate allowed 3/18. Keep thresholds. Revisit only the affected stages after diagnosis.
+- BP15 initial independent review held `a0c42597d` for the guide pointing at another screw on a wrong turn and all eight colliders projecting 21 mm. Review cleared `e6d5ed788` after 70 checks, including partway turns, brake, identity exchange and reload, in 54.4 s. BP15/supplied/run-1798867580540450000. The local BP15/quick/run.py staged 20 starts from verified BP14 data in 7.53 s. These are isolated inputs only. Check the earlier plan review-20270102T161914 and bring both fixes into BP16, which started before this repair.
+- BP16 Workshop `51fe450e9` moves the metre-wide walkway 650 mm north. 19 layout tests and all 153 earlier routes checked. Verify both corners against the web on the straight 250 mm stroke. The first proximity is 160.7 mm before seating. Protect the 340 mm entry bypass and retain the crane through each fourth dowel.
+- BPfin reviewer rejected `b82485258` on the rib gaps, unset tails, screw heads, neck jaws and tilted skin. Corrected drawing `dfffead30` moves 28 screw seats. Check formed tails before joining. Register `d5a48d29d` isolated preview covered both fin states and four tie washers. No activation. BPspineplan hook roots still need physical clearance.
+
 ## Resumed 2 January, 16:20 AEDT
 
 [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). User authorised the run to 0% and confirmed continuation. The earlier stop is historical. No push or visual review. The backpack and both arms still have delivery blocks. Head on the stand.
