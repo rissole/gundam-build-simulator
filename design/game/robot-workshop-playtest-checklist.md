@@ -157,6 +157,20 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right upright, 2027-01-02
+
+**Do not play yet.** The new shelves hide the first beam flange, so STEP 1 cannot be started standing up. Fix [queued](handoff/swarm/CHECKPOINT.md#on-resume-in-this-order).
+
+On `swarm/BP20` in `.claude/worktrees/BPnose`. Aisle 9 has two additional shelves. The bush, flange and diaphragm shelves have moved down 10, 30 and 5 mm respectively. Headless checks only.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**. The preceding ten steps retain their order.
+
+- [ ] **STEP 11 OF 11** · **Upright**. Can you tell when to stop pushing the long screw and start turning the wrench?
+
+New wording includes “Upright”, “BP-372 · Upright plate”, “Upright plate”, “Upright plates”, “H-24170 · Screw M24×170”, “Screw M24×170”, “Upright screw”, “Upright screws”, “Push the upright plates in” and “Feed and tighten the long screws”.
+
+- “Push both plates along the stem. Feed each long screw through the plates and tighten the screw.”
+
 ## Right engine cups, 2027-01-02
 
 On `swarm/BP19` in `.claude/worktrees/BPhardware`. The earlier beam, corners, cheeks and hinge retain steps 1–8. Headless checks only.
@@ -1011,6 +1025,10 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 
 - [Head frame after the pauldrons](#head-frame-after-the-pauldrons-2027-01-01) has two checks on the transition to the stand.
 - [Booster bell](#booster-bell-2027-01-01) has five checks on the crane, turntable and first fittings. [Booster bell wall](#booster-bell-wall-2027-01-01) has three on the driver and seams.
+- [Knee crossover trial](#knee-crossover-trial-2027-01-02) has two checks. **Play this first:** other cables wait for it.
+- First bell, continued: [cooling tubes](#bell-cooling-tubes-2027-01-02), [hoops](#bell-hoops-2027-01-02), [lower ring](#lower-bell-ring-2027-01-02), [coolant](#bell-coolant-2027-01-02), [heat shield](#bell-heat-shield-2027-01-02), [lip](#bell-lip-2027-01-02) and [turnover](#bell-turnover-2027-01-02).
+- [Second booster bell](#second-booster-bell-2027-01-02) by hand or with Swap.
+- Right swing arm, **not on main yet, wait for the merge**: [front beam](#right-front-beam-2027-01-02), [beam screws](#right-beam-screws-2027-01-02), [corner blocks](#right-corner-blocks-2027-01-02), [cheeks](#right-swing-arm-cheeks-2027-01-02), [hinge](#right-swing-arm-hinge-2027-01-02), [engine cups](#right-engine-cups-2027-01-02) and [upright](#right-upright-2027-01-02) (blocked).
 - [Chest delivery played by the user](#chest-delivery-played-by-the-user-2027-01-01) has five changes awaiting play. CD5 waits for the user's design.
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
