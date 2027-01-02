@@ -2,6 +2,8 @@ extends "res://tests/workshop_surfaces_test.gd"
 ## The inter-object surface audit cannot see inside a single baked draw.
 ## Inspect the original GLBs and each unique generated draw, including LODs.
 const LIMIT := .0001
+## How deep a layer of faces is compared at a time.
+const BIN := .02
 const DEPTH := .0005
 var scanned := {}
 var problems := []
@@ -105,30 +107,37 @@ func _scan(id: String, mesh: Mesh, deck := false) -> void:
 			var key := axis*2+int(normal[axis]>0)
 			# Sort on the longest span, and bracket candidates by depth.
 			# Broad faces are inserted into every bin their bounds touch.
-			var lo := floori((face.box.position[axis]-DEPTH)/.05)
-			var hi := floori((face.box.end[axis]+DEPTH)/.05)
+			var lo := floori((face.box.position[axis]-DEPTH)/BIN)
+			var hi := floori((face.box.end[axis]+DEPTH)/BIN)
 			face.first=lo
+			# Where it lies on the axis its bins are swept along.
+			var along: int=sweep if sweep!=axis else (axis+1)%3
+			face.from=face.box.position[along]
+			face.to=face.box.end[along]
 			for bin in range(lo,hi+1):
 				buckets.get_or_add(Vector2i(key,bin),[]).append(face)
 	var patches := {}
 	for k in buckets:
 		var faces: Array=buckets[k]
 		if faces.size()<2 or faces.all(func(f):return f.paint==faces[0].paint):continue
-		var along: int=sweep if sweep!=k.x/2 else (k.x/2+1)%3
-		faces.sort_custom(func(a,b):return a.box.position[along]<b.box.position[along])
+		# Sorted as plain pairs, several times faster than asking a function for each comparison.
+		var order := []
+		for i in faces.size():order.append([faces[i].from,i])
+		order.sort()
 		# Many teeth, rods and holes may occupy one plane, all of
 		# the same paint. Only visit active spans of another paint.
 		var active := {}
-		for i in faces.size():
-			var a: Dictionary=faces[i]
+		for entry in order:
+			var a: Dictionary=faces[entry[1]]
 			var bounds: AABB=a.box.grow(DEPTH+.000001)
+			var start: float=a.from-DEPTH-.000001
 			active.get_or_add(a.paint,[]).append(a)
 			for paint in active:
 				if paint==a.paint:continue
 				var spans: Array=active[paint]
 				for j in range(spans.size()-1,-1,-1):
 					var b: Dictionary=spans[j]
-					if b.box.end[along]<bounds.position[along]:
+					if b.to<start:
 						spans.remove_at(j)
 						continue
 					if not bounds.intersects(b.box) or a.normal.dot(b.normal)<.9999:continue
