@@ -157,6 +157,25 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right front beam, 2027-01-02
+
+Only on `swarm/BP14` in `.claude/worktrees/BPmodels`. Headless checks only. Local main ends the booster build after the second bell.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
+
+- [ ] **STEP 1 OF 2** · **Front beam** opens on load. Can you find the push targets from the floor after centring the beam?
+- [ ] **STEP 2 OF 2** · **Front web**. With the rear web in place, can you tell when to release the magnets?
+
+New picker and manual text
+
+- **Booster swing arm**. “Build the right arm’s front beam on Workbench 4.”
+- **Front beam**. “Hang a flange on Workbench 4. Push in the upper flange and both diaphragms, then crane the rear web onto the tabs.”
+- **Front web**. “Use the crane to slide the front web onto the tabs.”
+
+New names and actions include “BP-380 · Beam flange”, “BP-381 · Beam diaphragm”, “BP-379 · Beam web”, “Beam flange”, “Beam diaphragm”, “Beam web”, “Beam webs”, “Workbench 4”, “Push the top flange in” and “Push the diaphragms in”.
+
+New refusals and save checks include “Finish both bells”, “Clear Workbench 4”, “Return the web”, “Finish the front beam”, “Centre the beam”, “Hang the flange”, “Release the beam”, “Fit the diaphragms”, “Bench holds the beam”, “Invalid swing arm brake.” and “swing arm brake”. When the upper flange is missing, “Fit the diaphragms” → “Fit the upper flange”. Once the upper flange is seated, the original diaphragm instruction applies.
+
 ## Head frame after the pauldrons, 2027-01-01
 
 HC1 removes the placeholder head. The head stays on the fixed stand and the crest stays on the bench. Fitting awaits the user's design. No player verdict.
