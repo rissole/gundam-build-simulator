@@ -9,7 +9,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Order | Work and tree under .claude/worktrees | Done when |
 | --- | --- | --- |
-| 1 | Main, Workshop and Integration | The [12 failed cases](CHECKPOINT.md#on-resume-in-this-order) of run 53262891841 fixed on local main, full run green |
+| 1 | Main, Coordinator | The 12 failed cases are [fixed](CHECKPOINT.md#changed-after-the-swarm-stopped). GitHub's `main` pushed once the user says yes |
 | 2 | BP20 in BPnose, Workshop then Integration | The first flange can be picked up standing in aisle 9, `swing_beam_test` and every moved pickup pass, fresh review clear |
 | 3 | BP14join in BPmodels, Coordinator | BP20 joined, combined review finished, merged to main |
 | 4 | BP4, BP5, BPhardware (BP17, BP18, BP19) | Kept until 3 merges, then removed with evidence saved |
