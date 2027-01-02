@@ -157,6 +157,16 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right beam screws, 2027-01-02
+
+On `swarm/BP15` in `.claude/worktrees/BPhardware` only. Headless checks only. Front beam and Front web become STEP 1 OF 3 and STEP 2 OF 3.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
+
+- [ ] **STEP 3 OF 3** · **Beam screws**. Can you find and fully tighten all four heads on each face?
+
+New wording includes “Beam screws”, “Fit and tighten four screws on each web.”, “H-12025-A · Recessed screw M12×25”, “Recessed screw M12×25”, “Beam screw”, “Tighten the beam screws”, “Rear web” and “Front web”.
+
 ## Right front beam, 2027-01-02
 
 Only on `swarm/BP14` in `.claude/worktrees/BPmodels`. Headless checks only. Local main ends the booster build after the second bell.

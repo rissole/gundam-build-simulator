@@ -1,5 +1,20 @@
 # Checkpoint, 2 January 2027
 
+## Resumed 2 January, 16:20 AEDT
+
+[Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). User authorised the run to 0% and confirmed continuation. The earlier stop is historical. No push or visual review. The backpack and both arms still have delivery blocks. Head on the stand.
+
+- BP14 `2c94eb2fb` corrected the crouch probe, shelf approach and three roof grips. BProute drafts preserved. In BPmodels, game/workshop/verification/BP14/review-index.json covers the original 69 starts, including four superseding reports. All pass with access warnings. See shelf-final.log for 15 floor checks, lead-fixes.log for five more cases plus setup and lead-access-new.log for eight plus setup. The latter took 91.6 seconds. Extra setup took 74.3 seconds. Keep both performance warnings. Complete the expanded review-20270102T161429 plan using control-review.py, then check right shelf and roof cues. No player verdict.
+- BP15 `a0c42597d` is based on `8c3bf0307`. Keep separate pending independent review and reconciliation with BP14. BPhardware game/workshop/verification/BP15 holds the eight-screw input, cue and delivery evidence. Start BP16 routes on that branch tip in BPnose. Preserve compact delivery.
+- Review BPfin `b82485258` before offline reconciliation. Four fin pad lands now meet at 120.8 mm. Recheck new rivets against the register. Keep BPspineplan ties held until exported stock and registry agree with the 2.5 mm drawing.
+
+## Weekly stop, 2 January 11:47 AEDT
+
+20% live. No automatic restart. See [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Local main `a61169f25` plus this stop record and board. No jobs left. BPmodels `8c3bf0307` remains separate. Fresh review confirmed both beam pages and held shared geometry. All 69 starts exist. BPmodels game/workshop/verification/BP14/ready-geo contains 61 passing and four failed stage reports. Sessions 10109 and 62208 stopped between stages in ready-14.log and ready-16.log. Remaining stages are hatch_frame, chest_bearing, chest_halves and left_chest_cup.
+
+- First on authorised resume, preserve and inspect BProute `956fdae64` dirty game/workshop/tools/geometry_snapshot.gd. The probe used 0.93 m where the actual manual lowers the view to 0.45 m. In BPmodels regressions-20270102T004426.195885Z all 59 chest_cup_inside_input_test checks passed despite the four H-20100 sight failures. The proposed page-specific correction has only a diff check and plan. Verify test_geometry_review and both cup snapshots before acceptance.
+- front_left rejected the bottom shelf from five of nine stands and the lower from all six. See BP14/shelf-diagnosis.md. The ordinary cue passed 11 objectives and seven reloads in regressions-20270102T004515.363416Z. Check actual crouched carry and the first collider at the armour forks before any gameplay change. top_frame roof_f3 and top_collar roof_c1 and roof_c2 also failed reach. Check those controls in their actual stage and revisit the independent review. Do not weaken the thresholds. No rendered or player verdict.
+
 **The swarm runs again** (user, 31 December: resume from the checkpoint, decide implementation questions yourself, follow
 the new test strategy in [TESTING.md](../../../../game/workshop/tests/TESTING.md)). **The chest and the power core are on main (batch 70), and so are the second
 engine, head pages 70 to 98 and the chest delivery feedback (batch 71).**

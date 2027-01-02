@@ -5,18 +5,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 11:35 AEDT.** Five concurrent departments this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local game `7425595ab`, bell audit `52d4c340f`. Headless only, no publishing, rendered review or diagnostics. Weekly 21% at 11:35, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 16:20 AEDT.** User authorised 0% weekly for this run, reconfirmed on resume. 16% live at 16:17, resets 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments under [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below the old 20% limit. Local headless only. No publishing, rendered review or diagnostics. Local main through `a61169f25`. [Checkpoint](CHECKPOINT.md).
 
 | Packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP14 in BPmodels | Integration, game/workshop Swing. Workshop, shelves, web rack and crane. Helper, catalogue and stages | `8c3bf0307` includes the bell audit. All 56 selections passed across revisions. All 69 starts ready. Coordinator checking geometry. Keep shared review before screws and merge |
-| BPfin in BP4 | Build Sequence, brow and fin interface. Modelling, M30 and M31 specific files | `740565b4b` records hold on `f78d4b906` for fin tip fasteners, panel restraint, spring contacts and neck shelf at least. No private history |
-| BPregister in Cables1 | Integration, booster source generator, tests, registry and handoff | `2b536689d` strengthens shoulder and bore checks. 4,243 identities including provisional fins. Keep offline through fit fixes and recheck |
-| BPfan in BPnose and BPrings in BP5 | Modelling, Build Sequence and Workshop. Offline only | `9213a7dee` and `1327b9824` reviewed. Revised R-62 and OR-288 each seat on both sides. Recheck the pump clip before its next change |
-| BP13 in BPhardware | Integration. Finished locally, retain evidence | `835c4926a` joined at `52d4c340f`. Both 200-piece builds and both cradles on local main. No play verdict |
-| BP14scope in BProute | Integration and timing worker, verification only | `956fdae64`. Retain broad crane checks. No safe local shortcut for pickup order |
+| BP14 in BPmodels | Coordinator, review shared access and beam | `2c94eb2fb` all original 69 stages passed across revisions. Finish expanded armour controls plan and cue evidence for independent review. No merge yet |
+| BP15 in BPhardware | Integration, game/workshop and handoff | `a0c42597d` eight screws from the floor, partial save, delivery. Independent review underway. Wait for BP14 |
+| BP16 in BPnose | Workshop, layout and flight generators, BP16-route handoff | From BP15. Two right corner blocks and eight dowels. Check both trips and reversal before integration. Fan branch `9213a7dee` retained |
+| BPfin in BP4 then BPregister in Cables1 | Sequence and Modelling complete. Review then Integration owns registry | `b82485258` fin and shelf export review. Reconcile into `639c6c316` and check 4,251 offline positions. No activation |
+| BPspineplan in BP5 | Sequence then Modelling, booster models and handoff | `f45bb1ad5` covers 180 parts and one crane. Fix four 0.30 mm tie overlaps before review |
 
-**Resources.** Eight trees. Look idle after `726c8c93a` until the next appearance decision. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
+**Resources.** Eight trees. Preserve BProute `956fdae64` with two local drafts incorporated in BP14. Look idle after `726c8c93a` until a new appearance decision. Report after 10–12 minutes or a dependency and stand down. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
 
 **Next.** Verify [bell two](BP13-handoff.md) in play. [One cable](Cables1-handoff.md) awaits [play](../../robot-workshop-playtest-checklist.md#knee-crossover-trial-2027-01-02) before expansion. Continue right beam, remaining backpack, then [arms](ARM-join-plan.md). Retain compact delivery, both carts and both arm blocks. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play.
 
