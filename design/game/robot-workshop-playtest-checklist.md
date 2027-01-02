@@ -113,6 +113,50 @@ New commands are “Raise the cradle”, “Pin the crossbars”, “Pull the ja
 
 Direct refusal and validation lines are “Finish the lip”, “Move the mobile platform”, “Lower the mobile platform”, “Step off the platform”, “Wait for the jaws”, “Turn the bell”, “Already there”, “Engage the magnets”, “Wrong side”, “Finish the second engine”, “Wait for the mallet”, “Land the bell”, “Get on the platform”, “Fit BP-276”, “Lower the platform”, “Lift the frame clear”, “Invalid lifting frame position.”, “Invalid bell cradle position.” and “Roll the bell a full turn.” Existing shared refusals remain in use.
 
+## Second booster bell, 2027-01-02
+
+Both routes start with the neck ring. Swap supplies the assembly through the lip. Fit the seal after turnover.
+
+Load **Second booster bell** (`./play.command -- --stage=booster_bell_second`). Chapter **Second booster bell**.
+
+- [ ] **STEP 1 OF 4**, “Neck ring”, appears at load. Can you tell which neck ring to pick up while the first bell stays on its cradle?
+- [ ] **STEP 2 OF 4**, “Rollers”. Is the choice between swapping and building by hand clear before you press a catch eye in?
+- [ ] **STEP 2 OF 4**, “Rollers”. If you swap, does the stock left on the shelves match what you expect?
+- [ ] **STEP 2 OF 4**, “Rollers”. Does “Finished bell” make the remaining seal work clear enough? The alternative raised in review was “Swap in a bell with the lip fitted”.
+- [ ] **STEP 2 OF 4**, “Rollers”. If Swap asks you to step back, can you find a clear spot without losing the target?
+
+Load **Second lower bell ring** (`./play.command -- --stage=booster_bell_mouth_second`). Chapter **Second lower bell ring**.
+
+- [ ] **STEP 2 OF 2**, “Wedges”. Can you reach all twelve wedge positions from the mobile platform?
+
+Load **Second bell lip** (`./play.command -- --stage=booster_bell_lip_second`). Chapter **Second bell lip**.
+
+- [ ] **STEP 3 OF 3**, “Finish the lip”. Can you see the remaining screw heads from the mobile platform?
+
+Load **Second bell turnover** (`./play.command -- --stage=booster_bell_turn_second`). Chapter **Second bell turnover**.
+
+- [ ] **STEP 1 OF 4**, “Lifting jaws”, appears at load. With the rails already up, is it clear how to attach the lifting frame?
+- [ ] **STEP 2 OF 4**, “Turnover”. Can you tell which side the selector will send the bell to?
+- [ ] **STEP 3 OF 4**, “Left cradle”. Can you see when the left cradle holds the bell securely enough to release the magnets?
+- [ ] **STEP 4 OF 4**, “Neck seal”. Does the first delivery become obvious after the last lap?
+
+New picker titles and instructions follow in order, with changed page goals. Other page goals repeat the first bell.
+
+- **Second booster bell**. “Land the second neck ring. Swap for a finished bell or build from the rollers up.”
+  - “Rollers”. “Swap in a finished bell or press in the eyes. Fit the pins, rollers, spring rings and sleeve.”
+- **Second bell wall**. “Fit opposite wall panels and clip the seams together.”
+- **Second bell cooling tubes**. “Fit opposite tube banks and screw them down.”
+- **Second bell hoops**. “Hang three hoops around the cooling tubes and bolt them shut.”
+- **Second lower bell ring**. “Fit the seal over the tubes, land the lower ring and drive the wedges.”
+- **Second bell coolant**. “Fill the cooling tubes and plug both ports.”
+- **Second bell heat shield**. “Fit opposite petals and turn their studs.”
+- **Second bell lip**. “Hook the ribs onto the bell and screw down the lip.”
+- **Second bell turnover**. “Land the second bell on the left cradle, fit the neck seal and roll the bell.”
+  - “Lifting jaws”. “Turn the table home and park the platform clear. Lower the frame, pull the jaw bar and engage the magnets.”
+  - “Turnover”. “Lift the bell. Pull down on the pins, select the left cradle and turn the rake wheel.”
+
+New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
+
 ## Head frame after the pauldrons, 2027-01-01
 
 HC1 removes the placeholder head. The head stays on the fixed stand and the crest stays on the bench. Fitting awaits the user's design. No player verdict.

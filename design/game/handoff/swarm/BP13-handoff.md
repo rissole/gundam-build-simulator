@@ -12,11 +12,23 @@ Verification in `game/workshop/verification/BP13/`. The isolated setup `seed.py`
 
 The local author checks passed for both bell registries and the layout. Bed SHA-256 `ab1564e2980febeecca6797eebf21c964a9bc62d2f7a325144bdd2dbb204097e`. Data and text evidence in `verification/regressions-20270101T230635.526704Z` covers 15 page, 28 review, 14 layout and 2 launcher tests. Workshop geometry in `verification/bp13-route/`.
 
-The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, the shared table 30, Swap 21, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. With a loose BP-258 on the platen a pin outside the roller path stopped the second turn. Lifting the stop let the same stroke finish. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
+The staged sequence ran 68 checks from the supplied second neck into Backpack delivery. The six ring routes and both turnovers matched the independent Workshop sweep on a second run. On live controls the neck and upper ring passed 53 checks, the lower ring 26, the shared table 30, Swap 29, the hand option 9, the left turnover 77, the seal and lap 35 and engine retention 30. With a loose BP-258 on the platen a pin outside the roller path stopped the second turn. Lifting the stop let the same stroke finish. The console returned to the partly raised yoke after a page change and reload. A blocked catch stayed amber and quiet until E, then the unobstructed grip stayed green through travel.
 
 At `5d5e8c57b` the final shelf levels are 0.21 and 1.05 m, leaving 33 mm above both BP-276 seals and keeping the 24 BP-274 ribs on the lower shelf. The layout SHA-256 is `a9c773c1e1ce83949c65fee6432ba777de9ee1c9d540894f4cee2b1838daa2bc`. The documented earlier sweep predates the 60 mm shelf adjustment. The updated shelf study is in `clearance2.log`. The repeated sweep in `interference2.log` matches the earlier result exactly. The coordinator confirmed 1,831 parts hall checks in `verification/regressions-20270101T233032.477944Z`. The repeated layout, pages, wording, axes and geometry tool checks passed 15, 15, 28, 3 and 27 tests in `verification/regressions-20270101T232703.372123Z`. The 77.4 s batch retains its warning. The bell recipe check covered 29 catalogue images. The leg and lettering recipes matched.
 
 The first two walks preceded the second deck passenger fix. The remaining cue walks used the revised deck. The second table test explicitly checks that the loose ring now stops travel. The live motion checks preceded the shelf change. Cue and geometry evidence uses supplied progress as indicated. After an initial runner contract failure the two ride tests now select their own unit. All 39 runner contract cases passed in `verification/regressions-20270101T233246.217658Z`. No old saves were converted. No remote jobs, interactive playtest or rendered review were performed here.
+
+The nine cue walks and geometry reports were completed by `78458b9c5`. The Swap clearance correction is at `1964345df`. The combined candidate `60925c4ef` landed locally at `7425595ab`. The independent recheck cleared the Swap obstruction. The first two rides passed 52 and 26 checks on the joined tree. The revised second turnover passed 79. See BProute verification/BP13join, main verification/BP13/join.json and the [playtest checklist](../../robot-workshop-playtest-checklist.md#second-booster-bell-2027-01-02).
+
+Earlier geometry in BPhardware verification/BP13/earlier/run-final covered 16 stage snapshots with 1,210 passes and 173 warnings across 23 distinct findings. The four control pages had no fitting seats. The snapshot and cue counts are separate. Timing, mobile platform access, remote testing and player impressions remain open.
+
+All nine second stages passed geometry with unchanged inputs. See `geom1.log`, `geom2.log`, `geom3.log` and `geometry/*.report.json`. The snapshots visited 20 fitting pages. Neck ring, Lifting jaws, Turnover and Left cradle were covered by cue walk and input, outside the fitting pages. Across 737 passes and 477 informational observations there were zero failures and 112 warnings. Each stage repeats ten walk warnings for seven core rack shelves, both gallery ram arms and one steep floor sample. No step needed an inaccessible deck. The other 22 warnings are points where the reach samples needed the mobile platform. They cover BP-268__013 through 024 in Wedges and H-08025__BP104, 107, 109, 110, 112, 113, 116, 117, 118 and 119 in Lip segments and Finish the lip. Rig support chains belong to the separate foot stage. Each geometry snapshot took 24.4 to 49.5 s. All three geometry batches exceeded 60 s.
+
+### Swap clearance after join review
+
+In **Second booster bell**, stage 153 (`./play.command -- --stage=booster_bell_second`), STEP 2 OF 4 **Rollers**, Swap checks each new solid at the final lip build pose before spending stock. Existing shared messages appear on E only. At (7, 0, 3), 0.90 m south of the table axis, the player cleared the bare neck but crossed the future lower manifold. Aim stayed quiet and E showed “Step back”. At 1.20 m south a held seal gave “Hands full” on the action check. A loose seal crossing the future bell wall gave “Something's in the way” on E. The same seal inside the open bore allowed the exchange. No blocked attempt consumed stock. The successful exchange used the exact loose plate ring and debited 198 identities, including 30 H-08025. Reload resumed at **Lifting jaws** with the first indexed assembly preserved.
+
+The targeted `bell_swap_test` in `cases-20270101T235632.596840Z` passed 29 checks in 40.3 s with unchanged inputs. Initial crane placement, loose part positions and the change between floor positions were supplied. The check used real E presses for the player refusal, loose obstruction and successful exchange. World and equipment bodies use the same query. No separate equipment obstruction case ran in this correction. Earlier walk, stage and geometry results predate the clearance fix.
 
 ### Input and staging evidence
 
@@ -28,7 +40,7 @@ Each case used the registered runner, a temporary profile and one staged save. M
 | bell_turnover_second_test | 77 | 76.3 | cases-20270101T232342.129522Z |
 | bell_seal_second_test | 35 | 52.3 | cases-20270101T231108.695955Z |
 | bell_swap_hand_test | 9 | 33.0 | cases-20270101T231108.695955Z |
-| bell_swap_test | 21 | 50.6 | cases-20270101T231317.937094Z |
+| bell_swap_test | 29 | 40.3 | cases-20270101T235632.596840Z |
 | engine_trips_test | 30 | 52.5 | cases-20270101T231317.937094Z |
 | bell_ride_second_test | 53 | 77.8 | cases-20270101T231317.937094Z |
 | bell_lower_ride_second_test | 26 | 42.8 | cases-20270101T231648.107728Z |
@@ -40,22 +52,31 @@ Cue walks supply work between observations. “met” means a step was already s
 
 | Stage | Steps | Objectives | Saves loaded | Ready placements | Cue seconds | Geometry pages seen | Geometry warnings |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Second booster bell | 4 | 27 | 10 | 18 of 18 | 97.9 | pending | pending |
-| Second bell wall | 3 | 7 | 2 | 26 of 26 | 62.3 | pending | pending |
-| Second bell cooling tubes | 2 | 6 | 1 | 24 of 24 | 82.4 | pending | pending |
-| Second bell hoops | 3 | 9 | 1 | 24 of 24 | 61.4 | pending | pending |
-| Second lower bell ring | 2 | 10 | 8 | 3 of 3 | 74.3 | pending | pending |
-| Second bell coolant | 1 | 3 | 2 | 3 of 3 | 38.5 | pending | pending |
-| Second bell heat shield | 2 | 8 | 2 | 24 of 24 | 56.4 | pending | pending |
-| Second bell lip | 3 | 7 | 2 | 20 of 20 | 47.9 | pending | pending |
+| Second booster bell | 4 | 27 | 10 | 18 of 18 | 97.9 | 3 | 10 |
+| Second bell wall | 3 | 7 | 2 | 26 of 26 | 62.3 | 3 | 10 |
+| Second bell cooling tubes | 2 | 6 | 1 | 24 of 24 | 82.4 | 2 | 10 |
+| Second bell hoops | 3 | 9 | 1 | 24 of 24 | 61.4 | 3 | 10 |
+| Second lower bell ring | 2 | 10 | 8 | 3 of 3 | 74.3 | 2 | 22 |
+| Second bell coolant | 1 | 3 | 2 | 3 of 3 | 38.5 | 1 | 10 |
+| Second bell heat shield | 2 | 8 | 2 | 24 of 24 | 56.4 | 2 | 10 |
+| Second bell lip | 3 | 7 | 2 | 20 of 20 | 47.9 | 3 | 20 |
+| Second bell turnover | 4 | 15 | 14 | 1 of 1 | 52.6 | 1 | 10 |
 
-Observed 77 objectives across 20 pages with 28 saved states loaded and 142 of 142 placements green. Geometry snapshots in `geometry/` visited 0 pages.
+Observed 92 objectives across 24 pages with 42 saved states loaded and 143 of 143 placements green. Geometry snapshots in `geometry/` visited 20 pages.
 
 Timing warnings remain open for batches over 60 s. Individual runs over 60 s include `bell_ride_second_test` 77.8 s, `cue_booster_bell_second` 97.9 s, `cue_booster_bell_wall_second` 62.3 s, `bell_turnover_second_test` 76.3 s, `cue_booster_bell_tubes_second` 82.4 s, `cue_booster_bell_hoops_second` 61.4 s, `cue_booster_bell_mouth_second` 74.3 s.
 
 ## New player text and step locations
 
 The control reads “Finished bell” with “Swap”. Its manual action reads “Swap in the finished bell”. The new selector action is “Select the left cradle” and the crane destination is “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. The remaining machine labels and part numbers are shared with the first bell.
+
+### Bell turnover
+
+Stage 152, `./play.command -- --stage=booster_bell_turn`. The following BP12 wording changes also apply in this worktree. See the [first turnover evidence](BP12-handoff.md).
+
+- STEP 1 OF 5 **Bell cradle** opens at load. “Turn the table home. Park the mobile platform clear and pin the cradle rails.” → “Turn the table home and park the mobile platform clear. Raise the cradle and pin the crossbars.”
+- STEP 2 OF 5 **Lifting jaws**. “Lower the frame over the lip and pull the bar to lock all four jaws.” → “Lower the frame over the lip. Pull the jaw bar and engage the magnets.”
+- STEP 5 OF 5 **Neck seal**. “Press the seal into the groove from the mobile platform. Step down and pull the rim one full turn.” → “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
 
 ### Second booster bell
 
@@ -242,6 +263,26 @@ Stage 161, `./play.command -- --stage=booster_bell_turn_second`. New picker line
 - STEP 2 OF 4 **Turnover**. “Lift the bell. Pull down on the pins, select the left cradle and turn the rake wheel.”
 - STEP 3 OF 4 **Left cradle**. “Land on the rollers. Hold the catch grip, release the magnets and lift the frame clear.”
 - STEP 4 OF 4 **Neck seal**. “Press the seal into the groove from the mobile platform. Lower the platform, step off and pull the rim one full turn.”
+
+Cue walk in `cases-20270101T233242.483843Z/cue_booster_bell_turn_second.log`.
+
+| Step and objective | Action | Fetch | Target or control | Green |
+| --- | --- | --- | --- | --- |
+| 1.1 | home | - | met | - |
+| 1.2 | ride_call | - | service_crane ride:teleport | - |
+| 1.3 | ride_pickup | - | service_crane ride:operate | - |
+| 1.4 | grip | - | bell_turnover_2 grip | - |
+| 1.5 | ride_engage | - | service_crane ride:magnets | - |
+| 2.1 | roll | - | service_crane ride:operate | - |
+| 2.2 | slew | - | bell_turnover_2 slew | - |
+| 2.3 | rake | - | bell_turnover_2 rake | - |
+| 3.1 | ride_carry | - | service_crane ride:operate | - |
+| 3.2 | ride_land | - | service_crane ride:operate | - |
+| 3.3 | lock | - | bell_bed_2 lock | - |
+| 3.4 | ride_release | - | service_crane ride:magnets | - |
+| 3.5 | clear | - | service_crane ride:operate | - |
+| 4.1 | fit | bp-276 | lit | 1 of 1 |
+| 4.2 | lap | - | bell_bed_2 lap | - |
 
 ### Backpack delivery
 
