@@ -59,8 +59,12 @@ class LayoutCheck(unittest.TestCase):
     def test_bell_skid_and_platform(self):
         layout, hip_data = workshop_zones.load()
         workshop = layout["workshop"]
-        drawn = json.loads((workshop_zones.ASSETS / "boosters/rest/booster-rest.json").read_text())["parts"]
+        registry = json.loads((workshop_zones.ASSETS / "boosters/rest/booster-rest.json").read_text())
         bell = json.loads((workshop_zones.ASSETS / "boosters/bell.json").read_text())
+        expected = [uid for page in registry["order"] if page["sub"] == "bell" for uid in page["slots"]]
+        items = {item["instance_id"]: item for item in bell["items"]}
+        self.assertEqual(len(items), len(bell["items"]))
+        self.assertCountEqual(items.keys(), expected)
         self.assertEqual(bell["table"], bell_lip_storage.TURN)
         # The complete playable inventory gets one home each before the first pickup.
         homes = [f for bay in workshop["parts_hall"]["columns"] if bay["section"] == "booster_bells"
@@ -68,19 +72,54 @@ class LayoutCheck(unittest.TestCase):
         rings = {"BP-251", "BP-256", "BP-267"}
         families = {item["part_id"] for item in bell["items"] if item["kind"] in bell["parts"]}
         self.assertCountEqual(homes, families-rings)
+        hall = workshop["parts_hall"]
+        drawers = [d["family"] for d in hall["fasteners"]["drawers"]]
+        all_homes = drawers+[f for bay in hall["columns"] for f in bay["families"]]
+        for family in {item["part_id"] for item in items.values()}-rings:
+            self.assertEqual(all_homes.count(family), 1, family)
+        self.assertEqual({uid for uid, item in items.items() if item["location"] != "bin"},
+                         set(bell["crane_parts"]))
         solids = {s["id"]: s for s in workshop["solids"]}
-        for task, kind in [("bell_neck_1", "bp-251"), ("bell_upper_1", "bp-256"), ("bell_lower_1", "bp-267")]:
-            lift = layout["crane"]["tasks"][task]
-            pad, = lift["level_contact"]["rests"]
-            lo, hi = workshop_zones.world_box(solids[pad], workshop["groups"])
-            shape, = drawn[kind]["collision_shapes"]
-            x, y, z = lift["source_pose"]["position"]
-            self.assertEqual(lift["source_pose"]["rotation_degrees"], [180, 0, 0])
-            self.assertEqual(lift["receiver_pose"]["position"][::2], bell["table"][::2])
-            self.assertAlmostEqual(y-shape["position"][1]-shape["size"][1]/2, hi[1], places=4)
-            for axis in [0, 2]:
-                centre = (x if axis == 0 else z)
-                self.assertGreaterEqual(min(centre-lo[axis], hi[axis]-centre), shape["size"][axis]/2)
+        crane = layout["crane"]
+        trips = []
+        pads = []
+        for unit in (1, 2):
+            for role, family in (("neck", "BP-251"), ("upper", "BP-256"), ("lower", "BP-267")):
+                task = f"bell_{role}_{unit}"
+                trips.append(task)
+                uid = f"{family}__{unit:03d}"
+                owner = f"booster_bell_{unit}"
+                lift = crane["tasks"][task]
+                self.assertEqual(lift["owner"], owner)
+                pad, = lift["level_contact"]["rests"]
+                pads.append(pad)
+                lo, hi = workshop_zones.world_box(solids[pad], workshop["groups"])
+                shape, = registry["parts"][family.lower()]["collision_shapes"]
+                x, y, z = lift["source_pose"]["position"]
+                self.assertEqual(lift["source_pose"]["rotation_degrees"], [180, 0, 0])
+                self.assertEqual(lift["receiver_pose"]["position"][::2], bell["table"][::2])
+                self.assertAlmostEqual(y-shape["position"][1]-shape["size"][1]/2, hi[1], places=4)
+                for axis in [0, 2]:
+                    centre = x if axis == 0 else z
+                    self.assertGreaterEqual(min(centre-lo[axis], hi[axis]-centre), shape["size"][axis]/2)
+                support = lift["source_support"]
+                if role == "neck":
+                    parent, = [a for a in bell["parents"] if a["id"] == owner]
+                    self.assertEqual(parent["base"], uid)
+                    self.assertEqual(parent["home"], [x, y, z])
+                    self.assertEqual(parent["location"], "support:"+support)
+                    self.assertEqual(bell["supports"][support]["assembly_ids"], [owner])
+                else:
+                    self.assertEqual(lift["load_uid"], uid)
+                    self.assertEqual(items[uid]["location"], "support:"+support)
+                    self.assertEqual(bell["supports"][support]["item_ids"], [uid])
+                    part = bell["crane_parts"][uid]
+                    self.assertEqual((part["owner"], part["slot"], part["support"]), (owner, uid, support))
+                    self.assertEqual(part["stock_position"], [x, y, z])
+            trips.append(f"bell_over_{unit}")
+        self.assertCountEqual(pads, [name for name in solids if name.startswith("bell_pad_")])
+        self.assertEqual([key for key in crane["order"] if key in trips], trips)
+        self.assertCountEqual(bell["supports"]["bell_table_1"]["assembly_ids"], bell["assemblies"].keys())
         # The rear wall holds the chest armour. The loaded skid must leave
         # room to approach that stock, including before the first pickup.
         units = workshop_zones.units(layout, hip_data)
@@ -95,21 +134,34 @@ class LayoutCheck(unittest.TestCase):
             for unit in units.values():
                 self.assertGreater(min(workshop_zones.gap(platform, q) for q in unit.rects), .05, unit.id)
         # At the lower ring's seat the rider's floor passes over the lowered basket.
-        lower = layout["crane"]["tasks"]["bell_lower_1"]
-        rider = layout["crane"]["ride"]["routes"]["bell_lower_1"]
-        top = lower["receiver_pose"]["position"][1] - min(p[1] for p in lower["magnetic_points"].values())
-        floor = top + lower["rig_clearance"] + rider["deck_y"] - .03
-        self.assertGreater(floor - (workshop["mobile_platform"]["heights"][0] + 1.10), .10)
+        for task in ("bell_lower_1", "bell_lower_2"):
+            lower = crane["tasks"][task]
+            rider = crane["ride"]["routes"][task]
+            top = lower["receiver_pose"]["position"][1] - min(p[1] for p in lower["magnetic_points"].values())
+            floor = top + lower["rig_clearance"] + rider["deck_y"] - .03
+            self.assertGreater(floor - (workshop["mobile_platform"]["heights"][0] + 1.10), .10)
 
     def test_bell_turnover(self):
-        from foot_sources import quat_matrix
         from glb_io import read
 
         layout, _ = workshop_zones.load()
         crane = layout["crane"]
-        trip = crane["tasks"]["bell_over_1"]
-        self.assertEqual(trip["source_pose"], crane["tasks"]["bell_neck_1"]["receiver_pose"])
-        self.assertFalse(crane["ride"]["routes"]["bell_over_1"]["seat_holds"])
+        bed, _ = read(workshop_zones.ASSETS/"rig-kit/bell-bed.glb")
+        nodes = {n["name"]: n for n in bed["nodes"]}
+        for unit, side in ((1, "R"), (2, "L")):
+            task = f"bell_over_{unit}"
+            trip = crane["tasks"][task]
+            neck = crane["tasks"][f"bell_neck_{unit}"]
+            self.assertEqual(trip["source_pose"], neck["receiver_pose"])
+            self.assertEqual(trip["source_support"], neck["receiver_support"])
+            self.assertEqual(trip["load_uid"], neck["load_uid"])
+            self.assertEqual(trip["receiver_support"], f"bell_bed_{unit}")
+            self.assertFalse(crane["ride"]["routes"][task]["seat_holds"])
+            self.check_mouth(trip, nodes, side)
+
+    def check_mouth(self, trip, nodes, side):
+        from foot_sources import quat_matrix
+
         # The neck moves around the fixed pivot during the turn. The next
         # stroke must start from that pivot, then approach the bed vertically.
         path = trip["pivot_route"]
@@ -122,11 +174,9 @@ class LayoutCheck(unittest.TestCase):
         self.assertTrue(all(p[::2] == path[-1][::2] for p in path[-3:]))
         # The full 875 mm from trunnion to lip must meet the actual inclined
         # mouth in the game's pinned bed. Its ancestors are at the workshop origin.
-        bed, _ = read(workshop_zones.ASSETS/"rig-kit/bell-bed.glb")
-        nodes = {n["name"]: n for n in bed["nodes"]}
-        for name in ("Foundation","Lift","Saddle_R","Carriage_R"):
+        for name in ("Foundation", "Lift", "Saddle_"+side, "Carriage_"+side):
             self.assertFalse(nodes[name].keys() & {"matrix","rotation","scale","translation"})
-        seat = nodes["Mouth_R"]
+        seat = nodes["Mouth_"+side]
         self.assertLess(math.dist([p-.875*row[1] for p,row in zip(path[-1], basis)], seat["translation"]), 2e-6)
         for row, expected in zip(basis, quat_matrix(seat["rotation"])):
             self.assertLess(math.dist(row, expected), 1e-6)
@@ -168,6 +218,7 @@ class LayoutCheck(unittest.TestCase):
         for family, across, pitch, required in [
             ("BP-259", 3, .040, sectors), ("BP-260", 4, .040, sectors), ("BP-262", 4, .055, sectors),
             ("BP-263", 1, .065, halves), ("BP-264", 1, .065, halves), ("BP-265", 1, .065, halves),
+            ("BP-271", 3, .055, sectors//2), ("BP-272", 3, .055, sectors//2),
         ]:
             bay, = [c for c in hall["columns"] if family in c["families"]]
             tall = across == 1
@@ -197,7 +248,10 @@ class LayoutCheck(unittest.TestCase):
             margin = .01 if tall else .05
             self.assertLess((width+.01)*across, bay["z1"]-bay["z0"]-margin, family)
             self.assertLess(height, 1.70 if tall else 1.74, family)
-            self.assertLess(depth/2+pitch*(math.ceil(copies/across)-1), .25)
+            rear = hall["furniture"]["forward"].get(family, 0)
+            self.assertGreater(rear-depth/2, -.28, family)
+            self.assertLess(rear+depth/2+pitch*(math.ceil(copies/across)-1), .25, family)
+            self.assertGreater(hall["rails"][family][1]-.035, -.288, family)
             # An upright hand part turns about the eye, its box centred
             # on the camera axis. Even a pitched turn fits mid-aisle.
             part = bell["parts"][family.lower()]

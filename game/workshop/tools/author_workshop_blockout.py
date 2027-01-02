@@ -439,6 +439,10 @@ def aisle_furniture(hall):
         hall["furniture"]["forward"][family] = depth
         if family in hall["rails"]:
             hall["rails"][family][1] = r(hall["rails"][family][1]+depth)
+    # Keep the back copy against its stop when making room for bell two.
+    for family, setback in bell_lip_storage.SETBACK.items():
+        hall["furniture"]["forward"][family] = -setback
+        hall["rails"][family][1] = round(hall["rails"][family][1]-setback, 4)
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}

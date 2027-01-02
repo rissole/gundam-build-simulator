@@ -9,6 +9,9 @@ const Refusal = preload("res://scripts/refusal.gd")
 const INLET := "BP-269__001"
 const VENT := "BP-269__002"
 const VALVE := "BP-270__001"
+var inlet := INLET
+var vent_id := VENT
+var valve := VALVE
 const FINISH := "Finish filling the bell"
 const FLOW := 4.0
 const TIP := -PI/3
@@ -40,6 +43,10 @@ var held := false
 func setup(machine: Node, id: String) -> void:
 	table = machine
 	bell = id
+	if id=="booster_bell_2":
+		inlet = "BP-269__003"
+		vent_id = "BP-269__004"
+		valve = "BP-270__002"
 	_make_tool()
 	HoldButton.set_hold_handler(neck,_hold)
 	visible = false
@@ -109,8 +116,8 @@ func _port(sid: String) -> Vector3:
 	return p
 
 func _seat() -> Transform3D:
-	var p := _port(INLET)
-	var out := (p-_port(VENT)).normalized()
+	var p := _port(inlet)
+	var out := (p-_port(vent_id)).normalized()
 	return Transform3D(Basis(Vector3.UP.cross(out),Vector3.UP,out),p)
 
 func _posed() -> void:
@@ -120,7 +127,7 @@ func _posed() -> void:
 	at.origin.y += .22*(smoothstep(0,.20,travel)-smoothstep(.80,1,travel))
 	head.global_transform = at
 	neck.rotation.x = TIP*tip
-	var length := lerpf(.13,seat.origin.distance_to(_port(VENT)),smoothstep(.20,.80,travel))
+	var length := lerpf(.13,seat.origin.distance_to(_port(vent_id)),smoothstep(.20,.80,travel))
 	vent.position = Vector3.FORWARD*length
 	hose.scale.z = length
 	liquid.scale.y = maxf(.01,seconds/FLOW)
@@ -131,21 +138,21 @@ func _posed() -> void:
 func _sealed(model: AssemblyModel) -> bool:
 	# The generated milestone includes both manifolds, the two seals and
 	# every bank and wedge. The mallet must separately prove all strokes.
-	return not model.assemblies[bell].slots.get(VALVE,"").is_empty() and model.milestone(bell,"wedged")
+	return not model.assemblies[bell].slots.get(valve,"").is_empty() and model.milestone(bell,"wedged")
 
 func _open_ports(slots: Dictionary) -> bool:
-	return slots.get(INLET,"").is_empty() and slots.get(VENT,"").is_empty()
+	return slots.get(inlet,"").is_empty() and slots.get(vent_id,"").is_empty()
 
 func action_error() -> String:
 	var slots: Dictionary = table.game.model.assemblies[bell].slots
 	if filled or not _open_ports(slots):return Refusal.FITTED
-	if slots.get(VALVE,"").is_empty():return "Relief valve first"
+	if slots.get(valve,"").is_empty():return "Relief valve first"
 	var frame: Node = table.game.equipment.get_equipment("engine_frame")
 	if not _sealed(table.game.model) or not frame.manual_proves({"owner":bell,"turned":"wedges"}):return "Finish the wedges"
 	if table.moving or platform.moving or seconds==FLOW:return Refusal.MOVING
 	if platform.global_position.distance_to(table.global_position)>3.0:return Refusal.move("mobile platform")
 	if table.index!=1:return table.ask("home","Turn the bell")
-	if _clip().origin.distance_to(_port(INLET))>1.0:return Refusal.machine("mobile platform","Move the mobile platform closer")
+	if _clip().origin.distance_to(_port(inlet))>1.0:return Refusal.machine("mobile platform","Move the mobile platform closer")
 	if platform.rider()==null:return Refusal.machine("mobile platform","Get on the platform")
 	return ""
 
@@ -171,7 +178,7 @@ func _hold(on: bool, _delta: float) -> void:
 
 func physics(delta: float) -> void:
 	var slots: Dictionary = table.game.model.assemblies[bell].slots
-	visible = not slots.get("BP-267__001","").is_empty() and _open_ports(slots)
+	visible = not slots.get(table.lower_id,"").is_empty() and _open_ports(slots)
 	if not visible:return
 	if held and seconds<FLOW:
 		var error: String = table.action_error("fill")

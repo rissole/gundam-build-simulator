@@ -1,4 +1,4 @@
-"""Nozzle bell on the turntable, b1 through b12. Run after author_booster_parts.py."""
+"""Both nozzle bells on the shared turntable, b1 through b12. Run after author_booster_parts.py."""
 import argparse
 from collections import defaultdict
 import json
@@ -12,6 +12,7 @@ import bell_wall
 import bell_mouth
 import bell_shield
 import bell_turn
+import check_bell_pair
 from author_chamber import vec
 from author_pump import ROOT, HERE, ASSETS, OUT, text
 from author_thrust import chapter, screw_stars
@@ -48,13 +49,17 @@ def trip(uid):
     done = dict(machine="service_crane", task=task, phase="released")
     def ride(cmd):
         return dict(op="operate", machine="service_crane", command="ride_"+cmd, task=task, completed_by=done)
-    seat = ride("land") if uid == crane.NECK else dict(op="seat", slot=uid, task=task, completed_by=done,
+    seat = ride("land") if uid in crane.NECKS.values() else dict(op="seat", slot=uid, task=task, completed_by=done,
                                                       via=dict(machine="service_crane", command="ride_seat"))
     seat["requires_state"] = dict(done, phase="arrived")
     return [ride("call"), ride("pickup"), ride("engage"), ride("carry"), seat, ride("release")]
 
 
-def build(doc, first, second, panels, seams, banks, hoops, mouth, coolant, shield, ribs, lips, neck_seal, chest):
+def build(doc, unit, pages, chest):
+    first, second, panels, seams, banks, hoops, mouth, coolant, shield, ribs, lips, neck_seal = pages
+    owner = crane.BELLS[unit]
+    table = crane.machine("bell_table", unit)
+    repeat = unit == 2
     source = doc["sources"]
     slots, manual, groups = {}, [], defaultdict(list)
     hooped = first+second+panels+seams+banks+hoops
@@ -71,7 +76,7 @@ def build(doc, first, second, panels, seams, banks, hoops, mouth, coolant, shiel
     root, sleeve = first[0], first[-1]
     eyes, pins, rollers, rings = [groups[k] for k in ("bp-252", "bp-253", "bp-254", "r-16")]
     seal, upper, *screws, inner, outer, plate, dowel, lock, top = second
-    assert (root, upper) == (crane.NECK, crane.UPPER)
+    assert (root, upper, mouth[1]) == crane.RINGS[unit]
 
     def radial(uid):
         x, _, z = source[uid]["position"]
@@ -113,48 +118,57 @@ def build(doc, first, second, panels, seams, banks, hoops, mouth, coolant, shiel
     add("Neck ring", "Take the crane and lower the neck ring onto the turntable.", [], trip(root), [], {},
         machine_scope=dict(service_crane=dict(task=crane.TASK[root])), completed_by=trip(root)[-1]["completed_by"])
     spread = {uid: vec(far*x for x in radial(uid)) for pieces, far in ((eyes, .11), (pins, -.12), (rollers, .10), (rings, .17)) for uid in pieces}
-    add("Rollers", "Press in the four catch eyes. Fit the pins from inside, then the rollers and spring rings. Lower the sleeve.",
-        first[1:], [fit(eyes), move("eyes"), fit(pins), fit(rollers), fit(rings), fit([sleeve])], [root], {**spread, sleeve: [0, -.45, 0]})
-    home = dict(op="operate", machine="bell_table", command="home", hide_when_met=True, completed_by=dict(any=[
-        dict(machine="bell_table", state=dict(home=True)), dict(owner=crane.BELL, slot=upper)]))
+    opening = fit(eyes)
+    goal = "Press in the four catch eyes. Fit the pins from inside, then the rollers and spring rings. Lower the sleeve."
+    if repeat:
+        opening.update(machine=table, command="swap")
+        goal = "Swap in a finished bell or press in the eyes. Fit the pins, rollers, spring rings and sleeve."
+    add("Rollers", goal, first[1:], [opening, move("eyes"), fit(pins), fit(rollers), fit(rings), fit([sleeve])],
+        [root], {**spread, sleeve: [0, -.45, 0]})
+    home = dict(op="operate", machine=table, command="home", hide_when_met=True, completed_by=dict(any=[
+        dict(machine=table, state=dict(home=True)), dict(owner=owner, slot=upper)]))
     add("Upper ring", "Lay the seal in the groove. Take the crane and lower the upper ring. Drive all twelve screws.",
         [seal, upper, *screws], [fit([seal]), home, *trip(upper), fit(screws)], first,
         {seal: [0, -.10, 0], upper: [0, -.25, 0], **{uid: [0, -.38, 0] for uid in screws}},
         machine_scope=dict(service_crane=dict(task=crane.TASK[upper])),
-        completed_by=dict(all=[dict(owner=crane.BELL, slot=upper), trip(upper)[-1]["completed_by"]]))
+        completed_by=dict(all=[dict(owner=owner, slot=upper), trip(upper)[-1]["completed_by"]]))
     end = [inner, outer, plate, dowel, lock, top]
     add("Tube plate", "Fit both coolant seals and the tube plate. Tap in the dowel, snap the plate ring into place and lay the tube seal.",
         end, [fit([inner, outer]), fit([plate]), fit([dowel]), move("plate_pin"), fit([lock]), fit([top])], [upper, *screws],
         {uid: [0, -by, 0] for uid, by in zip(end, (.10, .10, .22, .32, .40, .48))})
-    bell_wall.wall(doc, slots, panels, seams, top, add, fit)
-    bell_cooling.tubes(doc, slots, banks, seams, add, fit)
+    bell_wall.wall(doc, slots, panels, seams, top, add, fit, repeat)
+    bell_cooling.tubes(doc, slots, banks, seams, add, fit, repeat)
     bell_cooling.hoops(doc, slots, hoops, banks, add, fit)
-    bell_mouth.mouth(doc, slots, mouth, hoops, add, fit, trip, moves, move)
-    bell_mouth.coolant(slots, coolant, mouth, add, fit)
-    bell_shield.shield(doc, slots, shield, coolant, add, fit)
-    bell_shield.ribs(doc, slots, ribs, shield, add, fit)
-    bell_shield.lips(doc, slots, lips, ribs, add, fit)
-    bell_turn.pages(doc, manual, slots, neck_seal[0], root, lips, add, fit)
-    parent = dict(id=crane.BELL, definition=crane.BELL, label="Booster bell", base=root, location="support:"+crane.RACK[root],
+    bell_mouth.mouth(doc, slots, mouth, hoops, add, fit, trip, moves, move, owner, table)
+    bell_mouth.coolant(slots, coolant, mouth, add, fit, table)
+    bell_shield.shield(doc, slots, shield, coolant, add, fit, groups, table, repeat)
+    bell_shield.ribs(doc, slots, ribs, groups, add, fit)
+    bell_shield.lips(doc, slots, lips, ribs, add, fit, mouth[1])
+    turn = len(manual)
+    bell_turn.pages(doc, manual, slots, neck_seal[0], root, lips, add, fit, unit)
+    parent = dict(id=owner, definition=owner, label="Booster bell", base=root, location="support:"+crane.RACK[root],
                   home=crane.position(root, source), home_rotation_degrees=crane.TURNED)
-    doc["parents"] = [parent]
-    doc["assemblies"] = {crane.BELL: dict(
+    doc["parents"].append(parent)
+    doc["assemblies"][owner] = dict(
         title="Booster bell", carry_class="equipment", interaction="components", root_slot=root, frame_source=root, render_groups=True,
         milestones=dict(sealed=first+[seal], bolted=first+[seal, upper, *screws], plated=first+second, walled=first+second+panels+seams,
                         tubed=first+second+panels+seams+banks, hooped=hooped, gasket=hooped+mouth[:1], wedged=hooped+mouth, closed=closed,
                         outer_locked=shield[12::2], inner_locked=shield[13::2], shielded=shielded, lipped=complete, ready=complete+neck_seal),
-        slots=slots, manual=manual, engine=dict(moves=moves))}
-    screw_stars(doc["assemblies"][crane.BELL], {"Upper ring": [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11]})
+        slots=slots, manual=manual, engine=dict(moves=moves))
+    screw_stars(doc["assemblies"][owner], {"Upper ring": [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5, 11]})
+    return turn
 
 
 def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
-    pages = [page["slots"] for page in reg["order"] if page["sub"] == "bell" and page["unit"] == 1]
+    pages = {unit: [p["slots"] for p in reg["order"] if p["sub"] == "bell" and p["unit"] == unit]
+             for unit in crane.BELLS}
     chest = json.loads((ASSETS/"chest/chest-parts.json").read_text())
     files, keep = {}, defaultdict(dict)
-    doc = dict(version=1, about="Generated by tools/author_bell.py", table=crane.TURN, models={}, parts={}, sources={}, items=[], builds=[])
-    for uid in sum(pages, []):
-        s = doc["sources"][uid] = reg["sources"][uid]
+    doc = dict(version=1, about="Generated by tools/author_bell.py", table=crane.TURN,
+               models={}, parts={}, sources={}, items=[], builds=[], parents=[], assemblies={})
+    for uid in (sid for drawings in pages.values() for drawing in drawings for sid in drawing):
+        s = doc["sources"][uid] = dict(reg["sources"][uid])
         family = s["family"]
         kind = family.lower()
         if kind == "h-08025":
@@ -181,33 +195,41 @@ def generate():
             path = OUT/("bell_"+path.name)
         files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
         doc["models"][key] = "res://"+path.relative_to(HERE.parent).as_posix()
-    build(doc, *pages, chest["parts"])
+    chapters = ASSETS/"manual-chapters.json"
+    text_in = chapters.read_text()
+    after = "booster_covers_second"
+    for unit, drawings in pages.items():
+        turn = build(doc, unit, drawings, chest["parts"])
+        owner = crane.BELLS[unit]
+        for name, title, rows in sections(owner, doc["assemblies"][owner]["manual"], drawings, turn):
+            if unit == 2:
+                title = "Second bell wall" if name == bell_wall.STAGE else "Second "+title.lower()
+                name += "_second"
+            text_in = chapter(text_in, name, title, after, rows)
+            after = name
     for name in ("bell-turnover", "bell-bed"):
         glb = name+".glb"
         files[ASSETS/"rig-kit"/glb] = (ROOT/"models/rigs"/name/glb).read_bytes()
     crane.register(doc)
+    check_bell_pair.audit(reg, doc, json.loads(text_in))
     files[OUT/"bell.json"] = text(doc).encode()
-    chapters = ASSETS/"manual-chapters.json"
-    manual = doc["assemblies"][crane.BELL]["manual"]
-    steps = [[crane.BELL, i] for i in range(len(manual))]
-    def start(page):
-        return next(i for i, row in enumerate(manual) if pages[page][0] in row["slots"])
-    turn = next(i for i, row in enumerate(manual) if row["title"] == "Bell cradle")
-    text_in = chapters.read_text()
-    after = "booster_covers_second"
-    for name, title, rows in ((STAGE, TITLE, steps[:start(2)]),
-                              (bell_wall.STAGE, bell_wall.TITLE, steps[start(2):start(4)]),
-                              (bell_cooling.STAGE, bell_cooling.TITLE, steps[start(4):start(5)]),
-                              (bell_cooling.HOOP_STAGE, bell_cooling.HOOP_TITLE, steps[start(5):start(6)]),
-                              (bell_mouth.STAGE, bell_mouth.TITLE, steps[start(6):start(7)]),
-                              (bell_mouth.FILL_STAGE, bell_mouth.FILL_TITLE, steps[start(7):start(8)]),
-                              (bell_shield.STAGE, bell_shield.TITLE, steps[start(8):start(9)]),
-                              (bell_shield.LIP_STAGE, bell_shield.LIP_TITLE, steps[start(9):turn]),
-                              (bell_turn.STAGE, bell_turn.TITLE, steps[turn:])):
-        text_in = chapter(text_in, name, title, after, rows)
-        after = name
     files[chapters] = text_in.encode()
     return files
+
+
+def sections(owner, manual, pages, turn):
+    steps = [[owner, i] for i in range(len(manual))]
+    def start(page):
+        return next(i for i, row in enumerate(manual) if pages[page][0] in row["slots"])
+    return ((STAGE, TITLE, steps[:start(2)]),
+            (bell_wall.STAGE, bell_wall.TITLE, steps[start(2):start(4)]),
+            (bell_cooling.STAGE, bell_cooling.TITLE, steps[start(4):start(5)]),
+            (bell_cooling.HOOP_STAGE, bell_cooling.HOOP_TITLE, steps[start(5):start(6)]),
+            (bell_mouth.STAGE, bell_mouth.TITLE, steps[start(6):start(7)]),
+            (bell_mouth.FILL_STAGE, bell_mouth.FILL_TITLE, steps[start(7):start(8)]),
+            (bell_shield.STAGE, bell_shield.TITLE, steps[start(8):start(9)]),
+            (bell_shield.LIP_STAGE, bell_shield.LIP_TITLE, steps[start(9):turn]),
+            (bell_turn.STAGE, bell_turn.TITLE, steps[turn:]))
 
 
 if __name__ == "__main__":

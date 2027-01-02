@@ -664,6 +664,18 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
     commands = {str(o.get("command", "")) for o in objectives if not machine or o.get("machine") == machine}
     fits = not machine and any(o.get("op") in ("fit", "seat") for o in objectives)
     stage = stages[0] if stages else ""
+    if aid == "booster_bell_2":
+        if "booster_bell_turn_second" in stages:
+            return ROUTINE + ("bell_seal_second_test" if fits or "lap" in commands else "bell_turnover_second_test")
+        if "home" in commands and "booster_bell_second" in stages:
+            return ROUTINE + "bell_table_second_test bell_ride_second_test"
+        if "swap" in commands:
+            return ROUTINE + "bell_swap_test bell_swap_hand_test"
+        if "service_crane" in machines:
+            return ROUTINE + ("bell_lower_ride_second_test" if "booster_bell_mouth_second" in stages else "bell_ride_second_test")
+        # The paired hand groups use the original table, tools and slot dependencies.
+        stages = [key.removesuffix("_second") for key in stages]
+        aid = "booster_bell_1"
     if aid == "booster_bell_1":
         if "booster_bell_turn" in stages:
             return ROUTINE + ("bell_seal_test" if fits or "lap" in commands else "bell_turnover_test")

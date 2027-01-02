@@ -321,7 +321,8 @@ class PageContracts(unittest.TestCase):
         seal, = [sid for sid, spec in slots.items() if spec["accepts"] == "bp-276"]
         self.assertCountEqual(stages["ready"], stages["lipped"] + [seal])
         self.assertCountEqual(stages["ready"], slots.keys())
-        self.assertCountEqual([item["instance_id"] for item in bell["items"]], slots.keys())
+        self.assertCountEqual([item["instance_id"] for item in bell["items"]],
+                              [sid for assembly in bell["assemblies"].values() for sid in assembly["slots"]])
         lip_screws = [sid for sid, spec in slots.items()
                       if any(slots[req]["accepts"] == "bp-275" for req in spec["requires"])]
         self.assertTrue(lip_screws)

@@ -1,22 +1,37 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## Supply through the last lip screw. Work the real floor palm and crossbars,
 ## then the crane's rail attachments, drives, magnets and remote dog grip.
-const BELL := "booster_bell_1"
+var BELL := "booster_bell_1"
 const Target = preload("res://scripts/rig_target.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
-const TRIP := "bell_over_1"
+var TRIP := "bell_over_1"
 var cradle: Node
 var frame: Node
 var slots: Dictionary
+var suffix := ""
+var direction := 1
+var fixed := {}
+var first_pose: Transform3D
 
 func run() -> void:
-	if await begin("booster_bell_turn"):
+	if test_part("second") and not test_part("first"):
+		suffix = "_2"
+		direction = -1
+		BELL = "booster_bell_2"
+		TRIP = "bell_over_2"
+	if await begin("booster_bell_turn" if suffix=="" else "booster_bell_turn_second"):
 		bind()
 		pace = 4
-		cradle = game.equipment.get_equipment("bell_bed")
-		frame = game.equipment.get_equipment("bell_turnover")
+		cradle = game.equipment.get_equipment("bell_bed"+suffix)
+		frame = game.equipment.get_equipment("bell_turnover"+suffix)
 		slots = game.model.assemblies[BELL].slots.duplicate()
-		if await rails() and await chuck() and await turn_over():await land_bell()
+		if suffix!="":
+			fixed = game.model.assemblies.booster_bell_1.duplicate(true)
+			first_pose = game.assembly_node("booster_bell_1").global_transform
+			expect(cradle.pinned and not cradle.locked and not cradle.proved and crane.next_trip()==TRIP,"Open left saddle on pinned rails")
+		if await prepare_table() and await chuck() and await turn_over():await land_bell()
+		if suffix!="":
+			expect(game.model.assemblies.booster_bell_1==fixed and game.assembly_node("booster_bell_1").global_transform.is_equal_approx(first_pose),"First bell never leaves its index")
 	finish_as("BELL_TURNOVER")
 
 func aimed_at(machine: Node, action: String, point: Vector3, ready := true) -> bool:
@@ -62,11 +77,12 @@ func home_table(table: Node) -> bool:
 	mobile.apply(parked)
 	return table.home()
 
-func rails() -> bool:
-	var table: Node = game.equipment.get_equipment("bell_table")
+func prepare_table() -> bool:
+	var table: Node = game.equipment.get_equipment("bell_table"+suffix)
 	expect(game.model.milestone(BELL,"lipped") and not game.model.milestone(BELL,"ready") and table.home() and table._loaded(),"Lip secured on the keyed table")
-	expect(not table.placement_error(BELL,"BP-276__001").is_empty(),"Seal stays out until the transfer")
+	expect(not table.placement_error(BELL,cradle.SEAL).is_empty(),"Seal stays out until the transfer")
 	if not await home_table(table):return false
+	if suffix!="":return true
 	await frames(5)
 	cue("rise")
 	driver.look(cradle._cap()+Vector3.RIGHT)
@@ -186,7 +202,7 @@ func turn_over() -> bool:
 		return false
 	# Before turnover the same four shoes can set the bell down again.
 	await hold_key(KEY_C,func():return not ride.carrying() and crane.motion.is_empty(),270)
-	var restored: bool = game.equipment.get_equipment("bell_table")._loaded()
+	var restored: bool = game.equipment.get_equipment("bell_table"+suffix)._loaded()
 	expect(restored and crane.attached_count()==4 and frame.grip==1 and game.model.assemblies[BELL].slots==slots,"The keyed table supports a return "+panel_said)
 	if not restored:return false
 	await hold_key(KEY_SPACE,frame.turn_ready,800)
@@ -201,7 +217,7 @@ func turn_over() -> bool:
 	for i in 6:
 		if frame.roll==1:break
 		var before: float = frame.roll
-		var limit := minf(1,before+34.0/182.21096)
+		var limit := minf(1,before+34.0/(180.0-rad_to_deg(frame.stop.z)))
 		if not await stroke(frame,"roll",Vector2(0,195),125,func():return frame.roll>=limit-.00001):return false
 		expect((ride.load_frame*frame.pivot).distance_to(axis)<.001 and game.assembly_node(BELL).global_transform.is_equal_approx(ride.load_frame),"Grip %d rotates the load on the fixed pivot "%i+str(axis)+" to "+str(ride.load_frame*frame.pivot)+" load "+str(game.assembly_node(BELL).global_transform.origin)+" frame "+str(ride.load_frame.origin))
 		if i==1:
@@ -219,13 +235,13 @@ func turn_over() -> bool:
 	driver.key(KEY_E)
 	await frames(2)
 	var event := InputEventMouseMotion.new()
-	event.relative = Vector2(-100,0)
+	event.relative = Vector2(-100*direction,0)
 	game.automation.send(event)
 	await frames(3)
-	expect(frame.slew==0 and frame.notch==0 and frame.blocked_reason=="Wrong side","Only the right cradle is open")
+	expect(frame.slew==0 and frame.notch==0 and frame.blocked_reason=="Wrong side","Only the assigned cradle is open")
 	driver.key(KEY_E,false)
 	await frames(3)
-	if not await stroke(frame,"slew",Vector2(100,0),200,func():return frame.slew==1):return false
+	if not await stroke(frame,"slew",Vector2(100*direction,0),200,func():return frame.slew==1):return false
 	cue("rake")
 	if not await stroke(frame,"rake",Vector2.ZERO,150,frame.oriented):return false
 	expect(ride.load_frame.basis.is_equal_approx(crane.receiver_pose.basis),"Both detents agree with the cradle")
@@ -241,9 +257,9 @@ func land_bell() -> void:
 	expect(crane._installed(),"Landed on three rollers "+panel_said+" "+crane.blocked_reason)
 	if not crane._installed():return
 	cue("lock")
-	var table: Node = game.equipment.get_equipment("bell_table")
-	expect(not table.placement_error(BELL,"BP-276__001").is_empty() and game.assembly_node(BELL).global_transform.is_equal_approx(cradle.seat),"Seat on the rollers before fitting the seal")
-	var barrier := obstacle(cradle.bed.stops[0].transform.origin)
+	var table: Node = game.equipment.get_equipment("bell_table"+suffix)
+	expect(not table.placement_error(BELL,cradle.SEAL).is_empty() and game.assembly_node(BELL).global_transform.is_equal_approx(cradle.seat),"Seat on the rollers before fitting the seal")
+	var barrier := obstacle(cradle.bed.stops[cradle.side][0].transform.origin)
 	if not await aimed_at(cradle,"lock",control(cradle,"lock").point,false):
 		barrier.free()
 		return
@@ -266,7 +282,7 @@ func land_bell() -> void:
 	expect(crane.attached_count()==0 and frame.opening and not frame.clear_of_bed(),"Magnets off before blades retract")
 	if not await resume_extraction():return
 	await hold_key(KEY_SPACE,frame.clear_of_bed,450)
-	expect(frame.clear_of_bed() and frame.grip==0 and cradle.locked and table.placement_error(BELL,"BP-276__001").is_empty(),"Frame lifts clear of the neck "+panel_said)
+	expect(frame.clear_of_bed() and frame.grip==0 and cradle.locked and table.placement_error(BELL,cradle.SEAL).is_empty(),"Frame lifts clear of the neck "+panel_said)
 	expect(game.model.assemblies[BELL].slots==slots and game.model.integrity_errors().is_empty(),"Transfer retains every fitted identity")
 
 func resume_extraction() -> bool:

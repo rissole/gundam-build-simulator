@@ -42,7 +42,7 @@ func _needed(build: String) -> Dictionary:
 	var result := {}
 	for sid in slots:
 		if not _allowed(build).is_empty() and sid not in _allowed(build) or slots[sid].has("assembly"):continue
-		if sid in racked and game.model.items[sid].location.begins_with("support:plate_rack_"):continue
+		if sid in racked and game.model.items[sid].location==game.part_defs[sid].location:continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -121,12 +121,19 @@ func exchange(builds: Array, work: Callable) -> String:
 func empty_hands() -> void:
 	if not game.model.held_item().is_empty():game.model.set_item_location(game.model.held_item(),"bin")
 
+## Only these bodies disappear on exchange. The rest must clear a finished build.
+func lying_stock(build: String) -> Array:return _from_floor(_needed(build))
+
+func _from_floor(needed: Dictionary) -> Array:
+	var lying: Array = []
+	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
+	return lying
+
 ## Fills `build` within an exchange. Parts come off the shelves and out of the pockets, then off the floor.
 func fill(build: String) -> String:
 	var needed := _needed(build)
 	if needed.has(game.model.items.get(game.model.held_item(),{}).get("kind","")):empty_hands()
-	var lying: Array = []
-	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
+	var lying := _from_floor(needed)
 	# The fill takes any free piece: nothing else lying about may go.
 	var elsewhere: Array = game.model.items.keys().filter(func(uid):return game.model.items[uid].owner.is_empty() and not game.model.items[uid].location in ["bin","pocket"] and not uid in lying and not uid in racked).map(func(uid):return game.model.items[uid])
 	for item in elsewhere:item.owner = "elsewhere"

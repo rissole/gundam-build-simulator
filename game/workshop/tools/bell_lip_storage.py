@@ -15,6 +15,9 @@ RUN = dict(base.RUN, west=WEST, east=EAST, back=BACK)
 STOCK = [f for _, row in WEST+EAST+BACK for f in row if f]
 # Use the same turntable datum for all six crane trips.
 TURN = base.TURN
+# Two rows of six lip segments, 264 mm apart. Both neck seals fit
+# behind the lip of the upper deck with their centres 190 mm apart.
+SETBACK = {**base.SETBACK, "BP-275": .142, "BP-276": .035}
 CRADLES = (.06, 4.79, 1.20, 2.98)
 # Floor centre and yaw in degrees. The gate faces the walk from aisle nine.
 STOPS = [(x, .30, 90) for x in (TURN[0], 3.77, 1.08)]

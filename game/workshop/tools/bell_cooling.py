@@ -1,6 +1,6 @@
-"""Tube banks around the wall of the first bell. Angles follow the drawing."""
+"""Tube banks around each bell wall. Angles follow the drawing."""
 from author_chamber import vec
-from bell_wall import radial
+from bell_wall import radial, sector_pages
 
 STAGE, TITLE = "booster_bell_tubes", "Bell cooling tubes"
 
@@ -30,7 +30,7 @@ def tube_solids(first):
     return shapes
 
 
-def tubes(doc, slots, pieces, seams, add, fit):
+def tubes(doc, slots, pieces, seams, add, fit, repeat):
     banks, screws = pieces[:len(seams)], pieces[len(seams):]
     assert len(banks) == len(seams) == len(screws)
     doc["parts"]["bp-262"]["handling"] = dict(distance=1.)
@@ -46,15 +46,10 @@ def tubes(doc, slots, pieces, seams, add, fit):
                                           slide=.20, duration=.85, thread=.025, turns=20))
     # Each bank hooks independently. If a bank on the other page was fitted
     # first, light its missing screw before sending the player back for more.
-    for n, (title, goal) in enumerate([
+    sector_pages(banks, screws, seams, [
             ("Tube banks", "Hook each bank onto the seal. Drive a screw through the foot."),
-            ("Finish the tubes", "Fit the remaining banks and screw down each foot.")]):
-        group = range(n*6, n*6+6)
-        pairs = [[banks[i], screws[i]] for i in group]
-        offsets = {banks[i]: radial(i*30+15, .16, -.20) for i in group}
-        offsets.update({screws[i]: radial(i*30+15, .30, -.12) for i in group})
-        add(title, goal, sum(pairs, []), [fit(pair) for pair in pairs], [*seams, *banks[:n*6]], offsets,
-            fasten_first=dict(zip(banks, screws)))
+            ("Finish the tubes", "Fit the remaining banks and screw down each foot.")],
+        ((.16, -.20), (.30, -.12)), repeat, add, fit)
 
 HOOP_STAGE, HOOP_TITLE = "booster_bell_hoops", "Bell hoops"
 

@@ -1074,6 +1074,69 @@
       "you_do": "Turn the bell onto the cradle, fit the neck seal and roll the bell."
     },
     {
+      "id": "booster_bell_second",
+      "title": "Second booster bell",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Land the second neck ring. Swap for a finished bell or build from the rollers up."
+    },
+    {
+      "id": "booster_bell_wall_second",
+      "title": "Second bell wall",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit opposite wall panels and clip the seams together."
+    },
+    {
+      "id": "booster_bell_tubes_second",
+      "title": "Second bell cooling tubes",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit opposite tube banks and screw them down."
+    },
+    {
+      "id": "booster_bell_hoops_second",
+      "title": "Second bell hoops",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Hang three hoops around the cooling tubes and bolt them shut."
+    },
+    {
+      "id": "booster_bell_mouth_second",
+      "title": "Second lower bell ring",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the seal over the tubes, land the lower ring and drive the wedges."
+    },
+    {
+      "id": "booster_bell_fill_second",
+      "title": "Second bell coolant",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fill the cooling tubes and plug both ports."
+    },
+    {
+      "id": "booster_bell_shield_second",
+      "title": "Second bell heat shield",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit opposite petals and turn their studs."
+    },
+    {
+      "id": "booster_bell_lip_second",
+      "title": "Second bell lip",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Hook the ribs onto the bell and screw down the lip."
+    },
+    {
+      "id": "booster_bell_turn_second",
+      "title": "Second bell turnover",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Land the second bell on the left cradle, fit the neck seal and roll the bell."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
