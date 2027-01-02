@@ -157,6 +157,18 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right swing arm hinge, 2027-01-02
+
+On `swarm/BP14join` in `.claude/worktrees/BPmodels` at `e6f8b42e5`. Headless checks only. The seven earlier steps retain their order in the eight-step chapter.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
+
+- [ ] **STEP 8 OF 8** · **Hinge block**. When the bronze rim stops halfway, is it clear how to finish the press?
+
+New wording includes “Hinge block”, “BP-375-R · Hinge block”, “BP-376 · Sleeve bush”, “G-02 · Grease nipple M8”, “Sleeve bush”, “Sleeve bushes”, “Grease nipple”, “Grease nipple M8”, “Press”, “Press each bush twice”, “Screw in the grease nipple”, “Return the hinge block” and “Finish both cheeks”.
+
+- “Crane the hinge block beside the stem. Press each bush twice and screw in the grease nipple.”
+
 ## Right swing arm cheeks, 2027-01-02
 
 On `swarm/BP17` in `.claude/worktrees/BP4`. The shared rack extends 1.22 m south for two opposed lifts. Headless checks only.

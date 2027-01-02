@@ -5,15 +5,16 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 17:01 AEDT.** User authorised 0% weekly for this run and reconfirmed. 5% live at 17:00, reset 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments per [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below 20%. Local only. No publishing, rendered review or diagnostics. [Checkpoint](CHECKPOINT.md).
+**2 January 17:06 AEDT.** User authorised 0% weekly for this run and reconfirmed. 5% live at 17:05, reset 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments per [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below 20%. Local only. No publishing, rendered review or diagnostics. [Checkpoint](CHECKPOINT.md).
 
 | Packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP14join in BPmodels | Coordinator, reviewed game files and handoffs | `0c8cd7d7d` seven pages, 34 pieces through the cheeks. Shared verification remains open |
-| BP15 in BPhardware and BP16 in BPnose | Integration, Workshop and reviews done | `e6d5ed788` and `87d3bbcd2` retained with supplied starts. 50 trips and six geometry stages checked for BP16 |
+| BP14join in BPmodels | Coordinator, reviewed game files and handoffs | `e6f8b42e5` eight pages, 38 pieces. Worker prepares supplied inputs under verification/BP18/quick. Shared checks open |
+| BP15 retained and BP16 in BPnose | Integration, Workshop and reviews done | `e6d5ed788` and `87d3bbcd2` retained with supplied starts. 50 trips and six geometry stages checked for BP16 |
 | BP17 in BP4 | Workshop, Integration and review done | `6ee0f54d4` 85 grip and 68 ride checks. Retain both tests |
-| BP18 in BP5 | Workshop and Integration, game/workshop, generated assets and handoff | From `283e0c945`. Check stem clearance, two presses per bush and grease fitting. Integration has both Godot slots. Fresh review next |
-| BPswivelplan in Cables1 | Build Sequence, design/game/rig-redesign only | From `46cb3a768` reviewed topframe washers. Verify drive sequence offline. No activation |
+| BP18 in BP5 | Workshop and Integration, game/workshop, generated assets and handoff | `9460a8a08` review passed. Combined geometry and cheek checks passed. BP19 has both Godot slots after 17:07 |
+| BP19 in BPhardware | Workshop and Integration, game/workshop including generated assets and BP19 handoffs | From `9460a8a08`. Prove opposed cup routes, four screws before release on each, then stop |
+| BPswivelplan in Cables1 | Build Sequence, design/game/rig-redesign only | `f3af7c208` review held the spring. Prove radial capture and spread poses. No activation |
 
 **Resources.** Eight trees. Preserve BProute `956fdae64` with two local drafts incorporated in BP14. Look idle after `726c8c93a` until a new appearance decision. Modelling waits for drive interfaces. Report after 10–12 minutes or a dependency and stand down. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
 

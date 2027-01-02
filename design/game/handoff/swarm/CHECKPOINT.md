@@ -1,5 +1,13 @@
 # Checkpoint, 2 January 2027
 
+## 2 January, 17:06 AEDT
+
+[Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Local `swarm/BP14join` at `e6f8b42e5` in BPmodels now has eight steps, 38 parts and all [hinge words and playtest directions](../../robot-workshop-playtest-checklist.md#right-swing-arm-hinge-2027-01-02). Five local commits from `87a3d0f9f`. Privacy scan passed across 256 distinct file versions. No publish, player or rendered verdict. Main still has both bells and the LG-511 trial. Keep compact delivery, both arm blocks, both carts and the stand head.
+
+- BP5 `swarm/BP18` at `9460a8a08` reviewed from `283e0c945`. The first sleeve approach caught BP-371-R by 23.35 mm. A robot-aligned stem box covers 1,566 triangles with 61.84 mm clearance at the 350 mm boundary. Ride 25, grip 34, 10 objectives, three cue reloads and 21 layout checks passed. G-02 is the M8 stock alias for G-01__BP001. Separate live wrong-turn and out-of-order opening evidence remains absent for this step.
+- Joined 37 reviewed paths, preserving both cheek ride registrations and changing that test to use the cheeks milestone. BPmodels game/workshop/verification/BP18/control-swing.log covers all eight pages, zero failures in 155 findings. Supplied starts under supplied/ passed 69 cheek ride, 85 cheek grip and 34 hinge checks. These include the brake and half-depth lower bush reload. Leg and hip generators passed with Godot set. The 33 case and 69 stage BP18 review remains incomplete. New quick inputs are separate from shared caches.
+- BPhardware is now on `swarm/BP19` from `9460a8a08`. Preserve the extra cheek ride when reconciling. BP15 evidence retained. Cables1 `swarm/BPswivelplan` at `f3af7c208` requires positive radial engagement of the spring. Its nominal inside radius equalled the shoulder radius at 56 angles. Recheck the groove, axial pull and boss before modelling.
+
 ## 2 January, 17:01 AEDT
 
 [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). 5% live. Main gameplay remains at bell two and one cable. All work local. Keep both arm blocks and compact backpack, head on stand and LG-511 play gate. No rendered or player verdict.
