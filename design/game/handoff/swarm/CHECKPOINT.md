@@ -13,7 +13,7 @@ Read [Current shift](board.md#current-shift) and [Dispatch and recovery](../../c
 | `swarm/BP14join` `a2cf042ef`, in BPmodels | Swing arm pages 1 to 10, 48 pieces, each packet reviewed. Combined review **not finished**. Not on main |
 | `swarm/BP20` `903349484`, in BPnose | Page 11, Upright. **Blocked**, see below. BPmodels holds the same change as 28 uncommitted files (only `cases_boosters.py` differs) |
 | `swarm/BPswiveldrawing` `d9dd2b58e`, in Cables1 | Swivel drawing corrected, independent review unfinished. No modelling yet |
-| GitHub | `main` is still `7e21bfeb7`. Local main is on test branch `test/main-20270102` with a full run started, see below |
+| GitHub | `main` is still `7e21bfeb7`. Local main is on test branch `test/main-20270102` at `cde71ed2c`. [Full run 53262891841](https://github.com/rissole/gundam-build-simulator/actions/runs/53262891841) started 2 January, result not recorded yet |
 
 ## On resume, in this order
 
