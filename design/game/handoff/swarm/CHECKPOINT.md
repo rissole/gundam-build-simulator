@@ -13,11 +13,24 @@ Read [Current shift](board.md#current-shift) and [Dispatch and recovery](../../c
 | `swarm/BP14join` `a2cf042ef`, in BPmodels | Swing arm pages 1 to 10, 48 pieces, each packet reviewed. Combined review **not finished**. Not on main |
 | `swarm/BP20` `903349484`, in BPnose | Page 11, Upright. **Blocked**, see below. BPmodels holds the same change as 28 uncommitted files (only `cases_boosters.py` differs) |
 | `swarm/BPswiveldrawing` `d9dd2b58e`, in Cables1 | Swivel drawing corrected, independent review unfinished. No modelling yet |
-| GitHub | `main` is still `7e21bfeb7`. Local main is on test branch `test/main-20270102` at `cde71ed2c`. [Full run 53262891841](https://github.com/rissole/gundam-build-simulator/actions/runs/53262891841) attempt 1 ran no tests: the saves job hit its 20 minute limit and cached what it finished. Attempt 2 started 2 January, result not recorded yet |
+| GitHub | `main` is still `7e21bfeb7`. Local main is on test branch `test/main-20270102` at `cde71ed2c`. [Full run 53262891841](https://github.com/rissole/gundam-build-simulator/actions/runs/53262891841) attempt 1 ran no tests: the saves job hit its 20 minute limit and cached what it finished. Attempt 2 is **red: 12 of 1,651 cases failed**, listed below |
 
 ## On resume, in this order
 
-1. **Read the GitHub run above.** Fix failures on main first. If the saves job times out again, rerun it: it
+1. **Fix local main's 12 failed cases**, then repeat them with `-f only="..."` and a fresh full run. Log:
+   `game/workshop/verification/main-full-53262891841/full.log.gz`. Causes below are read from the error lines, not yet
+   reproduced. Decide for each whether the game or the test is wrong. Do not loosen a check to pass.
+   - **The bell equipment blocks the chest rack** (`bell_web_1_0Solid`), likely a real fault for the player:
+     `floor_hoist_slot_input_test` (CH-919-B), `floor_hoist_roof_input_test` (CH-930-R), `chest_rack_ways_test` (CH-919-B).
+   - **Crane with the bell:** `crane_ride_arm_rig_test` (an extra reason, "Blocked by the booster bell"),
+     `crane_ride_routes_test` (`bell_over_1` boards away from the teleporter), `chamber_ride_test` (no pickup marks on
+     `bell_over_1` and `bell_over_2` for landing).
+   - **Operate at 92 degrees from the load:** `crane_controls_test`, `crane_controls_hatch_test`,
+     `crane_neck_controls_test`.
+   - **Single faults:** `workshop_paint_test` (148 shared faces), `lift_load_right_input_test` (AR-557 left behind on the
+     right lift), `engine_swap_test` (expects the backpack straight after the engine, perhaps outdated by the bells).
+
+   If the saves job times out again, rerun it: it
    carries on from the cache. The scheduled runs test the old `7e21bfeb7` until main is pushed. They are intermittent there:
    53190779599 failed on `cue_booster_chamber_second_1` (180 s limit, shortened on local main) and 53258790898 passed.
    A scheduled run makes every save afresh, so once main is pushed it is likely to hit the 20 minute limit too. Split or
