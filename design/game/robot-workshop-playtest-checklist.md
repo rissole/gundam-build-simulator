@@ -157,6 +157,20 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right swing arm cheeks, 2027-01-02
+
+On `swarm/BP17` in `.claude/worktrees/BP4`. The shared rack extends 1.22 m south for two opposed lifts. Headless checks only.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**. The earlier beam and corner steps are now steps 1–5 of 7.
+
+- [ ] **STEP 6 OF 7** · **Outer cheek**. Can you reach both pairs of screw heads from the near corner of the bench?
+- [ ] **STEP 7 OF 7** · **Inner cheek**. Can you tell when to return to the crane to release the magnets?
+
+New labels and prompts include “BP-383-R · Outer cheek”, “BP-384-R · Inner cheek”, “Outer cheek”, “Inner cheek”, “Cheek screws”, “Cheek screw”, “Tighten the cheek screws”, “Finish both corners” and “Return the cheek”. The screws share the existing H-20060 drawer.
+
+- “Crane the outer cheek onto the corner and tighten four screws before releasing the magnets.”
+- “Crane the inner cheek onto the corner and tighten four screws before releasing the magnets.”
+
 ## Right corner blocks, 2027-01-02
 
 On `swarm/BP16` in `.claude/worktrees/BPnose`. The two webs share their saddle with the new corner rack. Its north end extends another 1.12 m. The metre-wide aisle beside the bench moved 650 mm north. Headless checks only.
@@ -173,7 +187,7 @@ Rack wording “Beam webs” → “Swing arm”. New words include “Shoulder 
 
 ## Right beam screws, 2027-01-02
 
-On `swarm/BP15` in `.claude/worktrees/BPhardware` only. Headless checks only. Front beam and Front web become STEP 1 OF 3 and STEP 2 OF 3.
+Three-page version at `e6d5ed788` on `swarm/BP15`. Headless checks only. Front beam and Front web become STEP 1 OF 3 and STEP 2 OF 3.
 
 Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
 

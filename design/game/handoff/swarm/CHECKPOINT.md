@@ -1,5 +1,14 @@
 # Checkpoint, 2 January 2027
 
+## 2 January, 17:01 AEDT
+
+[Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). 5% live. Main gameplay remains at bell two and one cable. All work local. Keep both arm blocks and compact backpack, head on stand and LG-511 play gate. No rendered or player verdict.
+
+- Candidate BPmodels `swarm/BP14join` at `0c8cd7d7d` adds 33 checked paths from BP4 `6ee0f54d4` to the earlier five pages. Seven pages, 34 parts. Fresh review passed [both cheeks](../../robot-workshop-playtest-checklist.md#right-swing-arm-cheeks-2027-01-02). BP4 game/workshop/verification/BP17 holds 85 grip checks, 68 paired ride checks, 16 objectives, four restores, 12 staging and 35 delivery checks. I confirmed all 6,500 shoulder triangles remain enclosed with all 16 screw rays clear after dividing the collision boxes. The swing geometry report passed 150 findings on the gameplay revision. Prior access warnings remain.
+- BPnose game/workshop/verification/BP16/quick includes 50/50 trips across five groups, four staged cases, six shared cases and six of 69 stages. The full review of changed shared geometry and the CI gates remain open. No approval inferred for skipping repeats.
+- BP18 starts before the separate cheek ride test. On reconciliation preserve it and check the cheeks milestone instead of ready. Verify the stem approach and retry on frozen inputs. BP5 game/workshop/verification/BP18 has the supplied starter. Check all changed files and privacy before any candidate commit.
+- Cables1 BPtopwashers `46cb3a768` passed fresh review and 106 Python checks. The 16 W-12 seats now fit 23.6 × 2.5 mm washers. All 4,251 identities and 4,193 prior approaches retained. No offline registry activation. Build Sequence checking the swivels next.
+
 ## 2 January, 16:50 AEDT
 
 [Current shift](board.md#current-shift) and [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Local candidate `swarm/BP14join` in BPmodels at `f3da4560d` has five [Booster swing arm pages](../../robot-workshop-playtest-checklist.md#right-corner-blocks-2027-01-02) and 24 pieces. It starts from `87a3d0f9f` with 125, 20 and 40 reviewed files, each scan clear. No private history, no publication, no new player verdict or rendered review. Main game still ends the backpack build after the second bell. The backpack and both arms keep delivery blocks. The head stays on its stand. One cable trial only.

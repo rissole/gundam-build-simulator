@@ -5,17 +5,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 16:50 AEDT.** User authorised 0% weekly for this run and reconfirmed. 8% live at 16:47, reset 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments per [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below 20%. No publishing, rendered review or diagnostics. Local main through `87a3d0f9f`. [Checkpoint](CHECKPOINT.md).
+**2 January 17:01 AEDT.** User authorised 0% weekly for this run and reconfirmed. 5% live at 17:00, reset 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments per [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below 20%. Local only. No publishing, rendered review or diagnostics. [Checkpoint](CHECKPOINT.md).
 
 | Packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP14join in BPmodels | Coordinator, local reviewed files only | `f3da4560d` five playable pages, BP14 fixes and BP15 screws reconciled. Candidate only. Shared verification remains open |
-| BP15 in BPhardware | Integration and reviewer done | `e6d5ed788` 34 selected cases across revisions, 16 geometry stages. Preserve supplied inputs |
-| BP16 in BPnose | Coordinator, clearance and geometry | `87d3bbcd2` review passed. 20/20 trips checked. Swing and foot geometry passed. Check shared effects |
-| BP17 in BP4 | Workshop and Integration, game/workshop and handoffs | `505bf0a1e` stock and rides. Verify shoulder clearance, both cheeks and eight screws |
-| BPtopwashers in Cables1 | Modelling and Integration, models/boosters, register and checks | `bb6fd22d8` offline register reviewed. Fit 16 topframe washers. BP5 `f56896fed` spine reviewed and retained |
+| BP14join in BPmodels | Coordinator, reviewed game files and handoffs | `0c8cd7d7d` seven pages, 34 pieces through the cheeks. Shared verification remains open |
+| BP15 in BPhardware and BP16 in BPnose | Integration, Workshop and reviews done | `e6d5ed788` and `87d3bbcd2` retained with supplied starts. 50 trips and six geometry stages checked for BP16 |
+| BP17 in BP4 | Workshop, Integration and review done | `6ee0f54d4` 85 grip and 68 ride checks. Retain both tests |
+| BP18 in BP5 | Workshop and Integration, game/workshop, generated assets and handoff | From `283e0c945`. Check stem clearance, two presses per bush and grease fitting. Integration has both Godot slots. Fresh review next |
+| BPswivelplan in Cables1 | Build Sequence, design/game/rig-redesign only | From `46cb3a768` reviewed topframe washers. Verify drive sequence offline. No activation |
 
-**Resources.** Eight trees. Preserve BProute `956fdae64` with two local drafts incorporated in BP14. Look idle after `726c8c93a` until a new appearance decision. Report after 10–12 minutes or a dependency and stand down. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
+**Resources.** Eight trees. Preserve BProute `956fdae64` with two local drafts incorporated in BP14. Look idle after `726c8c93a` until a new appearance decision. Modelling waits for drive interfaces. Report after 10–12 minutes or a dependency and stand down. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
 
 **Next.** Verify [bell two](BP13-handoff.md) in play. [One cable](Cables1-handoff.md) awaits [play](../../robot-workshop-playtest-checklist.md#knee-crossover-trial-2027-01-02) before expansion. Continue right beam, remaining backpack, then [arms](ARM-join-plan.md). Retain compact delivery, both carts and both arm blocks. Bare neck, 113 head stand pages. User owns head fitting and CD5. CD1–4 and CD6 await play.
 
