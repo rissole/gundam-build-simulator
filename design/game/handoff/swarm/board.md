@@ -5,15 +5,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 16:30 AEDT.** User authorised 0% weekly for this run, reconfirmed on resume. 13% live at 16:27, resets 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments under [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below the old 20% limit. Local headless only. No publishing, rendered review or diagnostics. Local main through `a7c2415d7`. [Checkpoint](CHECKPOINT.md).
+**2 January 16:50 AEDT.** User authorised 0% weekly for this run and reconfirmed. 8% live at 16:47, reset 8 January 18:27 AEDT. Keep pause, staleness and checkpoint guards. Five departments per [.codex/swarm.md](../../../../.codex/swarm.md), written role fallback below 20%. No publishing, rendered review or diagnostics. Local main through `87a3d0f9f`. [Checkpoint](CHECKPOINT.md).
 
 | Packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP14 in BPmodels | Integration checks hoist setup. Workshop checks rib approach. Coordinator owns final patch | `2c94eb2fb` beam, roof and shelf review clear. 18/21 additional geometry stages passed. Back skins and middle rib held |
-| BP15 in BPhardware | Integration complete. Coordinator owns test plan | `e6d5ed788` revised grip and collision review clear. 70 screw checks passed. Reconcile after BP14 |
-| BP16 in BPnose | Workshop and Integration, swing workshop, runtime, tests and generated assets | `51fe450e9` routes. Integration verifying both trips, 340 mm bypass, reverse and eight dowels. Reconcile BP15 fixes before review |
-| BPfin in BP4 then BPregister in Cables1 | Sequence and Modelling, then Integration | `dfffead30` addresses review blockers. Verify exports and seated rivets before joining register `d5a48d29d`. 4,251 positions in preview only |
-| BPspineplan in BP5 | Sequence and Modelling, booster models and handoff | `3115440a0` isolated 2.5 mm washers pass. Check hook roots before joining |
+| BP14join in BPmodels | Coordinator, local reviewed files only | `f3da4560d` five playable pages, BP14 fixes and BP15 screws reconciled. Candidate only. Shared verification remains open |
+| BP15 in BPhardware | Integration and reviewer done | `e6d5ed788` 34 selected cases across revisions, 16 geometry stages. Preserve supplied inputs |
+| BP16 in BPnose | Coordinator, clearance and geometry | `87d3bbcd2` review passed. 20/20 trips checked. Swing and foot geometry passed. Check shared effects |
+| BP17 in BP4 | Workshop and Integration, game/workshop and handoffs | `505bf0a1e` stock and rides. Verify shoulder clearance, both cheeks and eight screws |
+| BPtopwashers in Cables1 | Modelling and Integration, models/boosters, register and checks | `bb6fd22d8` offline register reviewed. Fit 16 topframe washers. BP5 `f56896fed` spine reviewed and retained |
 
 **Resources.** Eight trees. Preserve BProute `956fdae64` with two local drafts incorporated in BP14. Look idle after `726c8c93a` until a new appearance decision. Report after 10–12 minutes or a dependency and stand down. Older schedule 53190779599 failed on `7e21bfeb7`. Timing and access warnings remain open.
 

@@ -157,6 +157,20 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right corner blocks, 2027-01-02
+
+On `swarm/BP16` in `.claude/worktrees/BPnose`. The two webs share their saddle with the new corner rack. Its north end extends another 1.12 m. The metre-wide aisle beside the bench moved 650 mm north. Headless checks only.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**. Front beam, Front web and Beam screws now occupy steps 1–3 of 5.
+
+- [ ] **STEP 4 OF 5** · **Shoulder block**. Can you reach all four dowels from the floor while the magnets hold the block?
+- [ ] **STEP 5 OF 5** · **Inner corner**. Can you see when the tongue lines up during the sideways approach?
+
+Rack wording “Beam webs” → “Swing arm”. New words include “Shoulder block”, “Inner corner”, “Dowels”, “BP-371-R · Shoulder block”, “BP-382-R · Inner corner”, “D-24090 · Dowel 24×90”, “Dowel”, “Tap in the dowels” and “Return the corner block”. The existing “Finish the front beam” applies before pickup.
+
+- “Crane the shoulder block into the beam. Tap four dowels flush before releasing the magnets.”
+- “Crane the inner corner into the beam. Tap four dowels flush before releasing the magnets.”
+
 ## Right beam screws, 2027-01-02
 
 On `swarm/BP15` in `.claude/worktrees/BPhardware` only. Headless checks only. Front beam and Front web become STEP 1 OF 3 and STEP 2 OF 3.
@@ -169,7 +183,7 @@ New wording includes “Beam screws”, “Fit and tighten four screws on each w
 
 ## Right front beam, 2027-01-02
 
-Only on `swarm/BP14` in `.claude/worktrees/BPmodels`. Headless checks only. Local main ends the booster build after the second bell.
+Two-page version at `f1e12a159` in the local candidate. Headless checks only. Local main ends the booster build after the second bell.
 
 Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
 
