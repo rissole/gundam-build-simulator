@@ -72,13 +72,14 @@ def shelved(doc):
     return out
 
 
-# Pad tops, in build order. A narrower step at the north-west corner keeps
-# the rider of the chest's spine foot clear. No ring is stacked on another.
-PADS = {1: {**base.SOURCES, "BP-267": [-.40, .31, 36.10]},
-        2: {"BP-251": [-.29, .31, 34.68], "BP-256": [.79, .31, 33.90],
-            "BP-267": [2.29, .31, 34.11]}}
-SIDES = {"BP-251": .96, "BP-256": 1.16, "BP-267": 1.68}
-PLATES = [(-1.27, 3.15, 35.22, 36.96), (-.79, 3.15, 33.24, 35.22)]
+# Pad tops, in build order. The skid stands east of the floor hoist's ground before
+# the chest's back and roof racks, its west edge clear of the driver turning behind the
+# bar. The step is the walk past the pauldron stands. No ring is stacked on another.
+PADS = {1: {**base.SOURCES, "BP-267": [2.40, .31, 36.05]},
+        2: {"BP-251": [2.40, .31, 32.98], "BP-256": [.95, .31, 34.20],
+            "BP-267": [2.40, .31, 34.33]}}
+SIDES = {"BP-251": .93, "BP-256": 1.14, "BP-267": 1.66}
+PLATES = [(.36, 3.25, 33.48, 36.91), (1.82, 3.25, 32.49, 33.48)]
 
 
 def rest(family, unit):
@@ -86,9 +87,9 @@ def rest(family, unit):
 
 
 def rack(box):
-    """Keep both original rests, with a stepped edge for the spine foot rider."""
+    """Two joined plates on webs, and a rest for each ring."""
     for i, (a, b, c, d) in enumerate(PLATES):
-        for j, x in enumerate((a+.06, .2, 1.70, b-.06)):
+        for j, x in enumerate((a+.06, round(a+(b-a)/3, 3), round(b-(b-a)/3, 3), b-.06)):
             box(f"bell_web_{i}_{j}", [x, .115, (c+d)/2], [.12, .23, d-c], "dark")
         box(f"bell_skid_{i}", [(a+b)/2, .255, (c+d)/2], [b-a, .05, d-c])
     for unit, row in PADS.items():
@@ -105,7 +106,7 @@ def flight(start, end):
 
 
 def rider(unit, family):
-    """Keep both second-row small loads south of the pauldron stands."""
+    """North of the ring. The second neck's and upper ring's go south, clear of the pauldron stands."""
     south = unit == 2 and family != "BP-267"
     return dict(side=[0, 0, 1 if south else -1], offset=1.85, deck_y=-1.45 if south else -1.7)
 

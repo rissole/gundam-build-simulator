@@ -12,11 +12,14 @@ func run() -> void:
 			if not await deliver(i):break
 	finish_as("CHAMBER_RIDE")
 
-## The plates that mark a waiting lift lie on it, for every lift of the crane.
+## The plates that mark a waiting lift lie on it, for every lift of the crane. A finished bell is taken
+## by its lip, the last ring it gets: bell_turnover_test looks for its plates once the lip is on.
+const BY_THE_LIP := ["bell_over_1","bell_over_2"]
 func check_marks() -> void:
 	var now: String=crane.task
 	var bare := []
 	for key in crane.tasks:
+		if key in BY_THE_LIP:continue
 		crane._select_route(key)
 		var lying: Dictionary=ride.marks.poses()
 		for id in crane.POINT_IDS:

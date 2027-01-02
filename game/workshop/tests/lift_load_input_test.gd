@@ -62,11 +62,12 @@ func put(kind: String, way: String) -> String:
 		"over the shelf":driver.look(shelf.to_global(Vector3(0,.5,0)));await frames(4);driver.tap(KEY_Q)
 		"on the deck":driver.look(lift.deck.to_global(Vector3(0,.3,1.1)));await frames(4);driver.tap(KEY_Q)
 		"at the shelf's foot":driver.look(shelf.to_global(Vector3(0,-.5,.3)));await frames(4);driver.tap(KEY_Q)
-	for tick in 90:
+	# A long part may topple and roll first; the lift waits for it, so its trip starts from rest.
+	for tick in 600:
 		await frames(1)
-		if tick>20 and game.loose.has(uid) and game.loose[uid].freeze:break
+		if tick>20 and (not game.loose.has(uid) or game.loose[uid].freeze):break
 	if way=="on the shelf":expect(uid in shelf.occupants(),"a click puts %s on the shelf: %s"%[kind,prompt_text(game).replace("\n"," | ")])
-	else:expect(game.loose.has(uid),kind+" is let go "+way)
+	else:expect(game.loose.has(uid) and game.loose[uid].freeze,kind+" is let go "+way+" and comes to rest")
 	return uid
 
 func at(uid: String) -> Vector3:return (shelf.cargo[uid] if uid in shelf.occupants() else game.loose[uid]).global_position

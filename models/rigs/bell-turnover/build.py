@@ -5,6 +5,7 @@ blender -b --factory-startup --python-exit-code 1 -P models/rigs/bell-turnover/b
 Source coordinates are Blender metres relative to the common gimbal centre.
 Use the kit constructors that produce rig-kit/output, including their finishes.
 """
+import runpy
 import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from math import cos, pi, radians, sin, tau
@@ -63,7 +64,7 @@ def reuse(builder, mapping):
     """
     before = set(bpy.data.objects)
     builder()
-    for obj in set(bpy.data.objects) - before:
+    for obj in sorted(set(bpy.data.objects) - before, key=lambda o: o.name):
         if obj.type == 'MESH':
             carrier, transform = mapping[obj.name]
             # Transfer material indices before appending the BMesh.
@@ -276,15 +277,16 @@ def gimbal(slew):
 
 def race(p):
     # The four cartridge mouths are genuine gaps in an otherwise welded
-    # annulus. Each sector has 24 flats and two narrow weld lands.
+    # annulus. Each sector has 24 flats and two narrow weld lands. Its faces lie
+    # 2 mm inside the lands, tags and housings, which set the collar's height.
     for i in range(4):
         with p.frame(R(Z, 90*i)):
             rings = []
             for k in range(25):
                 a = radians(6.5 + 77*k/24)
                 rings.append([(r*cos(a), r*sin(a), z) for r, z in
-                              ((.880, -.848), (.882, -.850), (.938, -.850), (.940, -.848),
-                               (.940, -.792), (.938, -.790), (.882, -.790), (.880, -.792))])
+                              ((.880, -.846), (.882, -.848), (.938, -.848), (.940, -.846),
+                               (.940, -.794), (.938, -.792), (.882, -.792), (.880, -.794))])
             p.loft(rings, S)
             for a in (10, 25, 45, 65, 80):
                 with p.frame(R(Z, a)):
@@ -307,7 +309,7 @@ def housing(p, i):
             else:
                 # A relieved seat behind the lens keeps the lower edge
                 # of the round face visible from the deck.
-                p.span(D, (.881, .0235, -.829), (.932, .112, -.811), .001)
+                p.span(D, (.882, .025, -.829), (.932, .112, -.811), .001)
             p.span(S, (.881, .0235, -.813), (.932, .112, -.790), .001)
             p.span(D, (.882, .083, -.843), (.932, .112, -.811), .002)
             for x in (.883, .931):
@@ -439,3 +441,6 @@ if __name__ == "__main__":
                                 relative_remap=False, compress=True)
     kit.export("bell-turnover")
     print(len(bpy.context.scene.objects), "nodes", kit.triangles(), "triangles")
+    # Factory browser history can retain a local directory. Scrub the saved file.
+    sys.argv = ["blender", "--", str(HERE / "bell-turnover.blend")]
+    runpy.run_path(str(MODELS / "tools/blend_clean.py"))

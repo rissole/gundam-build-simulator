@@ -64,7 +64,7 @@ jobs:
           key: stage-saves-none
           restore-keys: stage-saves-
       - name: Staged saves
-        run: python3 game/workshop/tools/run_regressions.py --full --make-saves
+        run: python3 game/workshop/tools/run_regressions.py --full --jobs 4 --make-saves
       # Also after the time limit, never after a failure: only saves whose setup job passed are kept.
       - id: kept
         if: ${{ !failure() }}

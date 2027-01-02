@@ -10,7 +10,7 @@ Four bare 100 mm pads have their top at 1.600 m. Collar radius 879.655 to 940.00
 
 Each jaw passed 61 positions from open to locked. Sliding noses 880 → 825 mm. Blade width 32 mm. Entry clearance 4 mm per lip. Spread ±4 mm to zero gap at the eight 848–851 mm strips. Minimum moving clearance inside the 940 mm limit 6.73 mm, guide engagement 23.50 mm and key gap 0.25 mm. Reverse the same paths after unloading.
 
-Radial maxima from the common pivot are 1.26598 m through roll and 1.33336 m through rake, leaving 6.64 mm to the 1.34 m sphere. The roll clears the hoop by at least 9.03 mm. Roll stub radial running clearance 1.74 mm. The hanging forks and bridge are outside this rotating assembly.
+Radial maxima from the common pivot are 1.26560 m through roll and 1.33336 m through rake, leaving 6.64 mm to the 1.34 m sphere. The roll clears the hoop by at least 9.41 mm. Roll stub radial running clearance 1.74 mm. The hanging forks and bridge are outside this rotating assembly.
 
 Checked 128 bearing positions across full travel. Rake journal radial clearance 2.84 mm. Only the stock slew ring seat touches the bridge within radius 111 mm at heights 1.496–1.520 m. The test excludes internal hydraulic piston and pinion engagement.
 
@@ -26,9 +26,9 @@ Rig-only rays from the eye at (0, −2.30, 2.23) reach the near pickup throat, a
 
 Home bounds (-1.31900, -1.81000, -0.10800) to (1.31900, 1.42100, 2.36986).
 
-Right at (-100.99120, -6.53847, -2.21096)°. Open inner assembly (-0.98863, -1.08304, -0.95653) to (0.89094, 1.08304, 0.22234). Sampled loaded sweep of rig Rake and descendants (-1.33335, -1.33334, -1.26220) to (1.33335, 1.33334, 1.26150).
+Right at (-100.99120, -6.53847, -2.21096)°. Open inner assembly (-0.98851, -1.08304, -0.95455) to (0.89082, 1.08304, 0.22234). Sampled loaded sweep of rig Rake and descendants (-1.33335, -1.33334, -1.26220) to (1.33335, 1.33334, 1.26072).
 
-Left at (101.14904, 6.56909, -2.19294)°. Open inner assembly (-0.89081, -1.08253, -0.95686) to (0.98863, 1.08253, 0.22287). Sampled loaded sweep of rig Rake and descendants (-1.33336, -1.33334, -1.26220) to (1.33336, 1.33334, 1.26150).
+Left at (101.14904, 6.56909, -2.19294)°. Open inner assembly (-0.89069, -1.08253, -0.95488) to (0.98851, 1.08253, 0.22287). Sampled loaded sweep of rig Rake and descendants (-1.33336, -1.33334, -1.26220) to (1.33336, 1.33334, 1.26072).
 
 Run `python3 -B design/game/rig-redesign/bell.py` separately for the receiver. This test uses its cleared throat and withdrawal envelope. It excludes floor equipment, crane travel, play and rendered inspection.
 

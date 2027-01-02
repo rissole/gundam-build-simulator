@@ -859,7 +859,7 @@ def turnover(layout, build, scene, attachment):
     assert all(other[k] == spec[k] for k in ("magnetic_points", "handle_points", "spreader_points",
                                              "rig_clearance", "source_pose", "park_position"))
     assert ride == layout["crane"]["ride"]["routes"][bell_crane.OVERS[2]]
-    assert ride["side"] == [0,0,1] and ride["offset"] == 2.60 and ride["standing"] == [-.30,0]
+    assert ride["side"] == [0,0,1] and ride["offset"] == 2.60 and "standing" not in ride
     assert not ride["seat_holds"] and ride["pickup_capture"]["height"] >= 1.25
     center, empty, attached = rigging(spec, ride, ZERO)
     assert dist(center, (0,2.80,0)) < 1e-6 and abs(center[1]+ride["deck_y"]-.60) < 1e-6

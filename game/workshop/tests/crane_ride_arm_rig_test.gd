@@ -23,7 +23,7 @@ func stops_at_floor() -> void:
 		expect(ride.phase=="fly" and low>=0.0 and low<.02 and ride._deck_world().y>0.0 and told>40,"held C at "+str(at)+" stops the arm rig on the floor and says so: its feet at %.3f, "%low+ride.phase+", told "+str(told)+" ticks "+ride.blocked_reason)
 		if at.x==6:
 			game.player.rotation.y=0
-			await steady_on_floor(KEY_W,"hip rig","Raise the crane","the arm rig: ")
+			await steady_on_floor(KEY_W,"booster bell","Raise the crane","the arm rig: ")
 		ride.load_frame.origin.y=.3;crane._refresh();await board()
 		await hold_key(KEY_SPACE,func():return ride.load_frame.origin.y>.5,90)
 		expect(ride.load_frame.origin.y>.5 and ride.blocked_reason.is_empty(),"held Space lifts it off again: "+ride.blocked_reason)

@@ -42,7 +42,7 @@ func run() -> void:
 		expect(game.model.milestone(NEXT,"ready") and cart.pins == 1.0,"the finished engine is on the second cart "+toast())
 		expect(game.model.assemblies.booster_chamber_2.parent == NEXT and game.model.assemblies.booster_chamber_1.parent == LEAD,"each engine has its own chamber")
 		expect(game.model.integrity_errors().is_empty(),"one place per piece "+str(game.model.integrity_errors()))
-		expect(game.equipment.get_equipment("service_crane").next_route() == "backpack_store","the crane goes on to the backpack")
+		expect(game.equipment.get_equipment("service_crane").next_route() == "bell_neck_1","the crane goes on to the first bell's neck ring")
 		if game.model.milestone(NEXT,"ready"):await reloaded()
 	finish("ENGINE_SWAP")
 

@@ -6,6 +6,7 @@ extends "res://tests/kit/stage_section.gd"
 ## between pickup and landing is placed, not flown: crane_ride_test flies the hip,
 ## and clearance along every route is the spatial study's
 ## (design/game/crane-hook-ride/rollout-study.md). Feel is the user's playtest.
+const Sweep = preload("res://scripts/motion_sweep.gd")
 var crane: Node
 var ride: Node3D
 
@@ -31,12 +32,18 @@ func route_data() -> void:
 		var side: Vector3=AssemblyRuntime.vec(data.side)
 		var deck: Vector3=AssemblyRuntime.vec(data.boarding)
 		expect(absf(side.length()-1)<.01 and absf(side.y)<.001,key+" hangs its platform to a level side")
-		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane teleporter: "+str(deck))
+		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7,key+" boards beside the crane teleporter: "+str(deck))
 		expect(data.lamps.size() in [0,2] and data.has("pickup_capture") and data.has("landing_capture"),key+" has both capture zones, and two landing lamps or none")
 		expect(ride._footprint_error(key).is_empty() and str(ride._standing(key,ride._teleport_frame(key,false),false).get("error","")).is_empty(),key+"'s boarding spot is clear for its platform, spreader and rider: "+ride._footprint_error(key))
 	var ready: String=ride.trip()
 	for key in crane.tasks.keys():
 		ride._bring(key)
+		# The platform rests on the floor, unless the trip's own rig, hung under the beam, would then be in it.
+		var deck_y: float=AssemblyRuntime.vec(ride.spec.routes[key].boarding).y
+		var hung: Array=[] if crane._adapter()==null else crane._adapter().hanging()
+		var low:=INF
+		for entry in hung:low=minf(low,(crane._beam_pose()*entry.transform*(Sweep.local_bounds(entry.shape) as AABB)).position.y)
+		expect(absf(deck_y-ride.DECK_REST)<.01 or low>.02 and low<deck_y-ride.DECK_REST,key+" boards on the floor, or higher only for a rig that hangs lower: deck %.2f, rig %.2f"%[deck_y,low])
 		var access=game.equipment.get_equipment("workshop_access")
 		expect(access.front_closed("upper") and ride._upper_error(crane._beam_pose(),false).is_empty(),key+"'s boarding spot is clear of the closed upper gantry")
 		expect(ride._platform_sweep(crane._beam_pose().translated(Vector3.UP*.4),crane._beam_pose()).is_empty(),key+"'s hook can rise from its boarding spot: "+ride._platform_sweep(crane._beam_pose().translated(Vector3.UP*.4),crane._beam_pose()))

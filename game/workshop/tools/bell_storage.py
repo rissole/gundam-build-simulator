@@ -7,8 +7,8 @@ from workshop_zones import ASSETS, euler_basis
 
 # The platform passes east of the finished bell and works from its north.
 TURN = [7.00, .075, 2.10]
-# Keep the original two pickups fixed on the extended skid.
-SOURCES = {"BP-251": [1.06, .31, 35.95], "BP-256": [2.34, .31, 35.95]}
+# The first bell's neck and upper ring, on the ring skid.
+SOURCES = {"BP-251": [1.035, .31, 36.43], "BP-256": [.95, .31, 35.36]}
 
 # The deep room backing onto aisle 8. Pocket parts at its mouth, then each
 # liner, ring and seal on its own panel shelf. Shared hardware stays put.

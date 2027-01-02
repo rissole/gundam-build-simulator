@@ -56,7 +56,7 @@ def floor():
                 rail.bolt((x+.051*k, .462, z), (0, -1, 0), .007, .005)
         obj("Jacks_"+half, jacks, parent=floor)
         positions = sorted(bed.station(s, i)[0][0] for s in bed.SIGN for i in range(3))
-        for lo, hi in zip([.060]+[x+.056 for x in positions], [x-.056 for x in positions]+[4.79]):
+        for lo, hi in zip([.062]+[x+.056 for x in positions], [x-.056 for x in positions]+[4.79]):
             for y in (.486, .554):
                 rail.span(S, (lo, y-.006, z-.060), (hi, y+.006, z+.060), .002)
             for k in (-1, 1):
@@ -66,7 +66,8 @@ def floor():
                 rail.bolt((x, .520, z-sign*.055), (0, 0, -sign), .008, .005)
         for x in positions:
             channel(rail, (x, .520, z+sign*.060), .112, .080, .260, D)
-        rail.box(A, (.082, .520, z), (.044, .080, .120), .004)
+        # One millimetre proud of the flanges and webs it caps.
+        rail.box(A, (.082, .520, z), (.044, .082, .122), .002)
     root = obj("Lift", rail, parent=floor)
     for half in bed.RAIL:
         sign = bed.HALF[half]
@@ -195,13 +196,13 @@ def transom(side, half, head):
 
 def plate(side, half, parent):
     p = Part()
-    p.box(S, (0, .007, 0), (.320, .014, .220), .003)
+    p.box(S, (0, .007, 0), (.318, .014, .220), .003)
     for k in (-1, 1):
         p.box(D, (.101*k, .015, 0), (.086, .002, .090))
         for s in (-1, 1):
             p.bolt((k*.135, .014, s*.084), Y, .008, .004)
-        p.box(A, (k*.155, .007, 0), (.010, .014, .095), .001)
-    p.ring_solid(M, O, Y, [(0, .053), (.016, .053)], .032, 20)
+        p.box(A, (k*.155, .0079, 0), (.010, .0138, .095), .001)
+    p.ring_solid(M, O, Y, [(.001, .053), (.016, .053)], .032, 20)
     obj("Foot_"+side+half, p, (2.425+bed.SIGN[side]*1.880, .560, bed.CENTRE[half]), parent)
 
 
@@ -303,7 +304,7 @@ def axle(mark, head, at, cols):
     p = Part()
     for side in (-1, 1):
         x = .024*side
-        p.box(S, (x, -.043, 0), (.015, .037, .033), .003)
+        p.box(S, (x, -.043, 0), (.014, .037, .033), .003)
         p.rod(D, (x-.008, -.040, 0), (x+.008, -.040, 0), .015, 16)
         p.bolt((side*.032, -.040, 0), (side, 0, 0), .010, .005)
     p.rod(M, (-.032, -.040, 0), (.032, -.040, 0), .0065, 16)
@@ -314,13 +315,13 @@ def axle(mark, head, at, cols):
     for x in (-.138, -.086):
         p.box(D, (x, -.035, 0), (.008, .041, .022), .002)
         p.rod(M, (x-.004, -.020, 0), (x+.004, -.020, 0), .005, 10)
-    p.box(S, (-.112, -.051, 0), (.061, .010, .022), .001)
+    p.box(S, (-.112, -.051, 0), (.058, .010, .022), .001)
     p.lens((.030, -.033, .015), Z, .005)
     carrier = obj("Spring_"+mark, p, at, head, cols.to_4x4())
     obj("Pressure_"+mark, kit.lens_part((.030, -.033, .015), Z, .005), parent=carrier)
     w = Part()
     w.ring_solid(U, O, X, [(-.015, .012), (.015, .012)], .0067, 16)
-    w.ring_solid(S, O, X, [(-.006, .031), (.006, .031)], .0118, 32)
+    w.ring_solid(S, O, X, [(-.0052, .031), (.0052, .031)], .0118, 32)
     w.ring_solid(M, O, X, [(-.006, .034), (-.003, .037), (-.001, .040),
                            (.001, .040), (.003, .037), (.006, .034)], .030, 64)
     obj("Tread_"+mark, w, (0, -.040, 0), carrier)

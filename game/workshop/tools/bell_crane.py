@@ -166,7 +166,7 @@ def turnover(crane, park, unit):
         **turnover_geometry(unit, crane["tasks"][TASK[NECKS[unit]]]["receiver_pose"]))
     crane["ride"]["routes"][task] = dict(
         side=[0, 0, 1], offset=2.60, deck_y=-2.20, boarding_offset=[-.15, 1.55, 2.],
-        standing=[-.30, 0], seat_holds=False,
+        seat_holds=False,
         pickup_capture=dict(radius=.4, height=1.5), landing_capture=dict(radius=.4, height=.85))
     if task in crane["order"]:
         crane["order"].remove(task)

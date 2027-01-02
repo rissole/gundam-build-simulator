@@ -81,6 +81,8 @@ func prepare_table() -> bool:
 	var table: Node = game.equipment.get_equipment("bell_table"+suffix)
 	expect(game.model.milestone(BELL,"lipped") and not game.model.milestone(BELL,"ready") and table.home() and table._loaded(),"Lip secured on the keyed table")
 	expect(not table.placement_error(BELL,cradle.SEAL).is_empty(),"Seal stays out until the transfer")
+	crane._select_route(TRIP)
+	expect(crane.ride.marks.poses().size()==4,"Four pickup marks lie on the lip: "+str(crane.ride.marks.poses().keys()))
 	if not await home_table(table):return false
 	if suffix!="":return true
 	await frames(5)

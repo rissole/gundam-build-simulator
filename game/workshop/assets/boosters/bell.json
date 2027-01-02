@@ -863,8 +863,8 @@
 "builds":[
 ],
 "parents":[
-{"id":"booster_bell_1","definition":"booster_bell_1","label":"Booster bell","base":"BP-251__001","location":"support:bell_neck_rack_1","home":[1.06,0.5,35.95],"home_rotation_degrees":[180,0,0]},
-{"id":"booster_bell_2","definition":"booster_bell_2","label":"Booster bell","base":"BP-251__002","location":"support:bell_neck_rack_2","home":[-0.29,0.5,34.68],"home_rotation_degrees":[180,0,0]}],
+{"id":"booster_bell_1","definition":"booster_bell_1","label":"Booster bell","base":"BP-251__001","location":"support:bell_neck_rack_1","home":[1.035,0.5,36.43],"home_rotation_degrees":[180,0,0]},
+{"id":"booster_bell_2","definition":"booster_bell_2","label":"Booster bell","base":"BP-251__002","location":"support:bell_neck_rack_2","home":[2.4,0.5,32.98],"home_rotation_degrees":[180,0,0]}],
 "assemblies":{
 "booster_bell_1":{
  "title":"Booster bell",
@@ -1350,10 +1350,10 @@
 "bell_upper_rack_2":{"parts":["bp-256"],"item_ids":["BP-256__002"]},
 "bell_lower_rack_2":{"parts":["bp-267"],"item_ids":["BP-267__002"]}},
 "crane_parts":{
-"BP-256__001":{"owner":"booster_bell_1","slot":"BP-256__001","support":"bell_upper_rack_1","delivery_support":"crane_rigging","stock_position":[2.34,0.3637,35.95]},
-"BP-267__001":{"owner":"booster_bell_1","slot":"BP-267__001","support":"bell_lower_rack_1","delivery_support":"crane_rigging","stock_position":[-0.4,0.3587,36.1]},
-"BP-256__002":{"owner":"booster_bell_2","slot":"BP-256__002","support":"bell_upper_rack_2","delivery_support":"crane_rigging","stock_position":[0.79,0.3637,33.9]},
-"BP-267__002":{"owner":"booster_bell_2","slot":"BP-267__002","support":"bell_lower_rack_2","delivery_support":"crane_rigging","stock_position":[2.29,0.3587,34.11]}},
+"BP-256__001":{"owner":"booster_bell_1","slot":"BP-256__001","support":"bell_upper_rack_1","delivery_support":"crane_rigging","stock_position":[0.95,0.3637,35.36]},
+"BP-267__001":{"owner":"booster_bell_1","slot":"BP-267__001","support":"bell_lower_rack_1","delivery_support":"crane_rigging","stock_position":[2.4,0.3587,36.05]},
+"BP-256__002":{"owner":"booster_bell_2","slot":"BP-256__002","support":"bell_upper_rack_2","delivery_support":"crane_rigging","stock_position":[0.95,0.3637,34.2]},
+"BP-267__002":{"owner":"booster_bell_2","slot":"BP-267__002","support":"bell_lower_rack_2","delivery_support":"crane_rigging","stock_position":[2.4,0.3587,34.33]}},
 "crane_rigging":{
 "assemblies":["booster_bell_1","booster_bell_2"],
 "assembly_ids":["booster_bell_1","booster_bell_2"],

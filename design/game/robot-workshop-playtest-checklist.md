@@ -8,6 +8,7 @@ Walk the complete wider workshop yourself. A stage jump only sets the scene.
 Load **Booster bell** (`./play.command -- --stage=booster_bell`). Chapter **Booster bell**. Both engines are on their carts. The first bell stays on its turntable until the crane takes the load in Bell turnover. No player verdict.
 
 - [ ] **STEP 1 OF 4**, “Neck ring”, appears at load. Can you see where the neck ring will land from the crane?
+- [ ] **STEP 1 OF 4**, “Neck ring”, appears at load. The six ring stands were repacked on 2 January because they shut the floor hoist out of the chest racks. Can you tell which ring to lift first?
 - [ ] **STEP 2 OF 4**, “Rollers”. Can you bring each pin within reach by pulling a grip on the rim?
 - [ ] **STEP 3 OF 4**, “Upper ring”. After turning the table, can you find its home position for the second lift?
 - [ ] **STEP 3 OF 4**, “Upper ring”. Once the crane leaves, can you find a clear angle for the first screw? In the input check the lip hid the head from directly outside. Looking along the ring worked.
@@ -95,6 +96,7 @@ Load **Bell turnover** (`./play.command -- --stage=booster_bell_turn`). Chapter 
 
 - [ ] **STEP 1 OF 5**, “Bell cradle”, appears at load. When the rails rise, can you tell where to pin the crossbars?
 - [ ] **STEP 2 OF 5**, “Lifting jaws”. Can you see when all four jaws have locked?
+- [ ] **STEP 2 OF 5**, “Lifting jaws”. You now arrive at the same spot as on other crane trips, with Operate and Upper gantry beside you, 0.55 m further back than before. Is the jaw bar still easy to see and reach?
 - [ ] **STEP 3 OF 5**, “Turnover”. Can you tell which way to pull the pins to turn the bell over?
 - [ ] **STEP 4 OF 5**, “Right cradle”. Is it clear when you can release the magnets?
 - [ ] **STEP 5 OF 5**, “Neck seal”. Can you tell when the rim has completed one full lap?
@@ -1024,7 +1026,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 [archive](history/playtest-checklist-archive-20261218.md).
 
 - [Head frame after the pauldrons](#head-frame-after-the-pauldrons-2027-01-01) has two checks on the transition to the stand.
-- [Booster bell](#booster-bell-2027-01-01) has five checks on the crane, turntable and first fittings. [Booster bell wall](#booster-bell-wall-2027-01-01) has three on the driver and seams.
+- [Booster bell](#booster-bell-2027-01-01) has six checks on the crane, turntable and first fittings. [Booster bell wall](#booster-bell-wall-2027-01-01) has three on the driver and seams.
 - [Knee crossover trial](#knee-crossover-trial-2027-01-02) has two checks. **Play this first:** other cables wait for it.
 - First bell, continued: [cooling tubes](#bell-cooling-tubes-2027-01-02), [hoops](#bell-hoops-2027-01-02), [lower ring](#lower-bell-ring-2027-01-02), [coolant](#bell-coolant-2027-01-02), [heat shield](#bell-heat-shield-2027-01-02), [lip](#bell-lip-2027-01-02) and [turnover](#bell-turnover-2027-01-02).
 - [Second booster bell](#second-booster-bell-2027-01-02) by hand or with Swap.
