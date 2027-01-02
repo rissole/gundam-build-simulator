@@ -157,6 +157,20 @@ New picker titles and instructions follow in order, with changed page goals. Oth
 
 New controls and prompts include “Finished bell”, “Swap”, “Swap in the finished bell”, “Select the left cradle” and “Left cradle”. New refusals are “Roll the first bell”, “Upper ring missing” and “Lower ring missing”. See [the manual and evidence](handoff/swarm/BP13-handoff.md#new-player-text-and-step-locations) for every page.
 
+## Right engine cups, 2027-01-02
+
+On `swarm/BP19` in `.claude/worktrees/BPhardware`. The earlier beam, corners, cheeks and hinge retain steps 1–8. Headless checks only.
+
+Load **Booster swing arm** (`./play.command -- --stage=booster_swing_r`). Chapter **Booster swing arm**.
+
+- [ ] **STEP 9 OF 10** · **Outer engine cup**. Does the ghost show how the cup slides inside the cheek?
+- [ ] **STEP 10 OF 10** · **Inner engine cup**. Can you reach all four screws from the aisle with both magnets attached?
+
+New wording includes “BP-385 · Engine cup”, “Engine cup”, “Outer engine cup”, “Inner engine cup”, “Cup screws”, “Cup screw”, “Tighten the cup screws”, “Finish the hinge block” and “Return the engine cup”.
+
+- “Crane the outer engine cup inside the cheek. Tighten four screws before releasing the magnets.”
+- “Crane the inner engine cup inside the cheek. Tighten four screws before releasing the magnets.”
+
 ## Right swing arm hinge, 2027-01-02
 
 On `swarm/BP14join` in `.claude/worktrees/BPmodels` at `e6f8b42e5`. Headless checks only. The seven earlier steps retain their order in the eight-step chapter.
