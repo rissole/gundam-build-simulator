@@ -35,6 +35,7 @@ func models() -> void:
 	var off: Array = []
 	var odd: Array = []
 	var hardware := band_hardware()
+	var bell_registry: Dictionary = Core.data("res://assets/boosters/rest/booster-rest.json").sources
 	var seated := 0
 	var pump_seats := 0
 	var pump_hardware := 0
@@ -88,6 +89,22 @@ func models() -> void:
 			if path == Core.CHEST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
 			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
+			if path == Core.BELL and record.model == "engine_hardware":
+				# Stock is at the origin. Both the installed screw and its section
+				# view use the registered seat, prior to the diagram offset.
+				var seat: Dictionary = bell_registry[uid.trim_suffix("__approach")]
+				if seat.sub!="bell" or seat.family!=record.family or seat.node!=record.node:off.append(uid)
+				var q: Array = seat.quaternion
+				pose = Transform3D(Basis(Quaternion(q[0],q[1],q[2],q[3])),AssemblyRuntime.vec(seat.position))
+			if path == Core.BELL and record.family=="BP-273" and uid.ends_with("__insertion"):
+				# The diagram shows the ears upright before the driver's quarter
+				# turn. The pivot is the recessed head, off the mesh origin.
+				var slots: Dictionary = Core.data(path).assemblies["booster_bell_%d"%int(record.unit)].slots
+				var petal: Dictionary = slots[slots[uid.trim_suffix("__insertion")].requires[0]]
+				var axis := AssemblyRuntime.vec(petal.outward).normalized()
+				var head := axis*preload("res://scripts/bell_stud_driver.gd").HEAD+Vector3.UP*pose.origin.y
+				var turn := Basis(axis,PI/2)
+				pose = Transform3D(turn*pose.basis,head+turn*(pose.origin-head))
 			if path == Core.EYE:
 				pose.origin.y -= Core.data(path).robot_y
 				if uid in second:pose.origin.x -= .60
