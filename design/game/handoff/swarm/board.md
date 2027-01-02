@@ -5,11 +5,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**2 January 11:25 AEDT.** Five concurrent departments this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local game `7425595ab`, bell audit `52d4c340f`. Headless only, no publishing, rendered review or diagnostics. Weekly 21% at 11:25, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
+**2 January 11:35 AEDT.** Five concurrent departments this run per [.codex/swarm.md](../../../../.codex/swarm.md). Local game `7425595ab`, bell audit `52d4c340f`. Headless only, no publishing, rendered review or diagnostics. Weekly 21% at 11:35, stop at 20%, reset 8 January 18:27 AEDT. No PAUSE. Codex context unknown. [Checkpoint](CHECKPOINT.md#active-run-2-january-0817-aedt).
 
 | Packet and tree under .claude/worktrees | Owner and scope | Finish and wait |
 | --- | --- | --- |
-| BP14 in BPmodels | Integration, game/workshop Swing. Workshop, shelves, web rack and crane. Helper, catalogue and stages | `8c3bf0307` includes the bell audit. All 56 selections passed across revisions. Coordinator checking geometry. Keep shared review before screws and merge |
+| BP14 in BPmodels | Integration, game/workshop Swing. Workshop, shelves, web rack and crane. Helper, catalogue and stages | `8c3bf0307` includes the bell audit. All 56 selections passed across revisions. All 69 starts ready. Coordinator checking geometry. Keep shared review before screws and merge |
 | BPfin in BP4 | Build Sequence, brow and fin interface. Modelling, M30 and M31 specific files | `740565b4b` records hold on `f78d4b906` for fin tip fasteners, panel restraint, spring contacts and neck shelf at least. No private history |
 | BPregister in Cables1 | Integration, booster source generator, tests, registry and handoff | `2b536689d` strengthens shoulder and bore checks. 4,243 identities including provisional fins. Keep offline through fit fixes and recheck |
 | BPfan in BPnose and BPrings in BP5 | Modelling, Build Sequence and Workshop. Offline only | `9213a7dee` and `1327b9824` reviewed. Revised R-62 and OR-288 each seat on both sides. Recheck the pump clip before its next change |
